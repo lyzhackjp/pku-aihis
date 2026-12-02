@@ -11,8 +11,11 @@
     render() {
       const m = recMeta('R-01');
       this.out(`<div class="w12-two"><section><h4>第一次运行 ${tier('预存回放')}</h4>
-        <w12-cast rec="R-01" track='[{"line_match":"dezoomify-rs 2\\\\.20","kind":"term","atom":"可执行文件"},{"line_match":"a value is required","kind":"term","atom":"命令行"}]'></w12-cast>
-        ${m.status !== 'pending' ? `<p>${esc(m.observed || '')}</p><p class="sub">这就是"先试跑"的意思：工具的说明写着支持 IIIF，换到我们选的这张图上，它一块也没下载下来。原因在 D15 的日志里看。</p>` : ''}</section>
+        <w12-cast rec="R-01" file="R-01.cast" track='[{"line_match":"dezoomify-rs 2\\\\.20","kind":"term","atom":"可执行文件"},{"line_match":"a value is required","kind":"term","atom":"命令行"}]'></w12-cast>
+        ${m.status !== 'pending' ? `<p>${esc(m.observed || '')}</p>` : ''}
+        <h4>换一张图再试 ${tier('预存回放')}</h4>
+        <w12-cast rec="R-01" file="R-01_si.cast"></w12-cast>
+        <p class="sub">${esc(m.observed_si || '')} 这就是"先试跑"的意思：说明写着支持 IIIF，换到另一家服务器上，可能一块也下不下来。两次的日志对照见 D15。</p></section>
         <section><h4>搜索与仓库首页</h4>${pending('R-01 截图', '搜索结果、GitHub 首页（README、最近一次提交、Issues、许可证、"不再维护"的说明）、Releases 页、macOS 首次运行被系统拦下')}
         <p class="sub">GitHub 首页上看四样东西：${term('仓库', 'README', 'git')}写了什么、最近一次${term('提交')}是哪天（是否还在维护）、问题报告多不多、${term('许可证')}是什么。然后到 ${term('发布')}页下载对应系统的${term('可执行文件')}。</p>
         <p class="sub">${term('终端')}里输入${term('命令行', '命令')}：程序名后面跟参数；少写一个参数，程序会报错并给出用法提示。</p></section></div>`);
@@ -74,7 +77,7 @@
   }
   const SRC = ['def tiles(W, H, t):', '    """返回 (x, y, w, h) 的列表"""', '    out = []', '    for y in range(0, H, t):', '        for x in range(0, W, t):', '            out.append((x, y, min(t, W - x), min(t, H - y)))', '    return out'];
   class Logs extends Lab {
-    defaults() { return { file: 'info.log', lv: { ERROR: true, WARN: true, INFO: true, DEBUG: false }, bug: true, i: 0, bp: 6 }; }
+    defaults() { return { file: 'si-info.log', lv: { ERROR: true, WARN: true, INFO: true, DEBUG: false }, bug: true, i: 0, bp: 6 }; }
     render() {
       const s = this.s; const m = recMeta('R-14');
       let body;
@@ -83,9 +86,9 @@
         const lines = (m.files[s.file] || '').split('\n').filter(Boolean);
         const lvOf = (l) => (l.match(/\b(ERROR|WARN|INFO|DEBUG)\b/) || [])[1] || 'INFO';
         const shown = lines.filter((l) => s.lv[lvOf(l)]);
-        body = `<p><select data-file>${['info.log', 'debug.log'].map((f) => `<option ${f === s.file ? 'selected' : ''}>${f}</option>`).join('')}</select>　${LV.map((l) => `<label><input type="checkbox" data-lv="${l}" ${s.lv[l] ? 'checked' : ''}> ${l}</label>`).join(' ')}　<span class="sub">显示 ${shown.length}／${lines.length} 行</span></p>
+        body = `<p><select data-file>${[['info.log', '京都：info'], ['debug.log', '京都：debug'], ['si-info.log', '史密森尼：info'], ['si-debug.log', '史密森尼：debug']].map(([f, l]) => `<option value="${f}" ${f === s.file ? 'selected' : ''}>${l}</option>`).join('')}</select>　${LV.map((l) => `<label><input type="checkbox" data-lv="${l}" ${s.lv[l] ? 'checked' : ''}> ${l}</label>`).join(' ')}　<span class="sub">显示 ${shown.length}／${lines.length} 行</span></p>
           <pre class="w12-tty" style="height:16rem">${esc(shown.slice(0, 400).join('\n'))}</pre>
-          <p class="sub">${esc(m.observed || '')} 读日志：每一行写了做什么（下载小块）、对谁（哪个网址）、结果（400 Bad Request），错在哪里一目了然——服务器不接受 dezoomify-rs 请求的小块写法。</p>`;
+          <p class="sub">${esc(m.observed || '')} 读日志：每一行写了做什么（下载小块）、对谁（哪个网址）、结果（200 还是 400）。两家服务器收到的是同一种写法的请求（…/512,512/0/default.png），京都的接受，史密森尼的拒绝——错不在网络，而在两边对 IIIF 的实现不同。</p>`;
       }
       const tr = traceTiles(5, 3, 2, s.bug); const i = Math.min(s.i, tr.length - 1); const cur = tr[i];
       this.out(`<div class="w12-two"><section><h4>同一次下载的${term('日志')}，按级别过滤 ${tier('预存回放', 'R-14')} ${tier('实际计算', '过滤')}</h4>${body}</section>

@@ -26,7 +26,7 @@
 
   /* ================= D01 分片图像是什么 ================= */
   class Tile extends Lab {
-    defaults() { return { src: 'cn-si-F1909.208', scale: 1, W: 5, H: 3, t: 2, manual: true, pick: null }; }
+    defaults() { return { src: 'jp-kyoto-RB00000128', scale: 1, W: 5, H: 3, t: 2, manual: true, pick: null }; }
     render() {
       const s = this.s;
       let g; let label;
@@ -42,7 +42,7 @@
       }
       const picked = s.pick ? (s.manual ? (() => { const [c, r] = s.pick; const t = g.ts.find(([x, y]) => x === c * s.t && y === r * s.t); return t ? `左上角 (${t[0]}, ${t[1]})，宽 ${t[2]}，高 ${t[3]}` : ''; })() : L.fromInfo(D.iiifInfo[s.src], s.scale).tileUrl(...s.pick)) : '';
       const cand = D.iiif.find((c) => c.id === s.src);
-      const preview = !s.manual && s.src === 'cn-si-F1909.208' ? `<figure class="w12-prev"><img src="assets/iiif/si-FS-7462_16-800.jpg" alt="${esc(cand.object)}（缩小预览）" onerror="this.closest('figure').innerHTML='<p class=sub>缩小预览未载入（离线或未随课件提供）；右边的网格仍按 info.json 计算。</p>'"><figcaption class="sub">${esc(cand.institution)}，${esc(cand.object)}，${esc(cand.object_id)}；CC0。缩小预览，原图见 IIIF 地址。</figcaption></figure>` : '';
+      const preview = !s.manual && cand.preview ? `<figure class="w12-prev"><img src="${esc(cand.preview)}" alt="${esc(cand.object)}（缩小预览）" onerror="this.closest('figure').innerHTML='<p class=sub>缩小预览未载入（离线或未随课件提供）；右边的网格仍按 info.json 计算。</p>'"><figcaption class="sub">『${esc(cand.object)}』（${esc(cand.credit || cand.institution)}）；${esc(cand.license)}。缩小预览，原图见 <a href="${esc(cand.record_url || cand.info_json)}" target="_blank" rel="noopener">藏品页</a>。${cand.dezoomify_rs && cand.dezoomify_rs !== '成功' ? ' dezoomify-rs 2.20.0 下载此图' + esc(cand.dezoomify_rs) + '。' : ''}</figcaption></figure>` : '';
       this.out(`<div class="w12-two"><section>
         <h4>输入 ${tier(s.manual ? '实际计算' : '静态', s.manual ? '' : 'info.json 为 2026-12-02 读取的技术元数据')}</h4>
         <p><label><input type="radio" name="tm" value="m" ${s.manual ? 'checked' : ''}> 手算小例</label>　<label><input type="radio" name="tm" value="i" ${s.manual ? '' : 'checked'}> 真实图像的 ${term('JSON', 'info.json')}</label></p>

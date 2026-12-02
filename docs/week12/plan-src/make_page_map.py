@@ -71,7 +71,7 @@ page(id="D02", section="1.1", slot="5—13", minutes=8, anchor="复用现有工�
   lesson_evidence="讲义 1.1；案例 C-01；R-01 回放（待录）",
   layers={"basic": "R-01 回放与 GitHub 截图。", "advanced": "macOS 首次运行被系统拦下的截图与说明。"},
   nature=[("预存回放", "R-01（干净环境）"), ("实际运行", "现场开关，默认关闭")],
-  decided="R-01 在干净环境录得：dezoomify-rs 2.20.0 下载史密森尼候选图时 54 块全被服务器拒绝（400），如实放在页上作“先试跑”的例子；GitHub 网页截图与 macOS 拦截截图仍待教师 Mac。",
+  decided="主图改为京都大学附属図書館藏《日本国備図》（教师 12-02 23:18 确认可达；dezoomify-rs 下载成功）；史密森尼候选图的失败回放保留作对照。GitHub 网页截图交云电脑录，macOS 拦截截图待教师 Mac。",
   live_switch={"default": "off", "fallback": "R-01 同一步的回放"},
   priority="P1", batch=2, cases=["C-01"], recordings=["R-01"], missing=["R-01"],
   term_anchors=[A("终端", "回放第一屏：打开终端", "R-01"), A("命令行", "输入第一条命令", "R-01"),

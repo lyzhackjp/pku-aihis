@@ -37,7 +37,7 @@ const data = {
   terms: J(path.join(docs, 'terms.json')).terms,
   static: J(path.join(docs, 'data/w12-static.json')),
   iiif: J(path.join(docs, 'iiif-candidates.json')).candidates,
-  iiifInfo: { 'cn-si-F1909.208': J(path.join(fx, 'si-FS-7462_16.info.json')) },
+  iiifInfo: { 'jp-kyoto-RB00000128': J(path.join(fx, 'kyoto-RB00000128_00001.info.json')), 'jp-kyoto-RB00000141': J(path.join(fx, 'kyoto-RB00000141_00002.info.json')), 'cn-si-F1909.208': J(path.join(fx, 'si-FS-7462_16.info.json')) },
   services: J(path.join(docs, 'examples/services.escriptorium.example.json')),
   dezoomify: {
     commit: '562e87e', license: 'GPL-3.0',

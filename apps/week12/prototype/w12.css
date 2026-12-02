@@ -85,3 +85,4 @@ body.w12-terms-off .w12-term { border-bottom: none; cursor: inherit; }
 .w12-flaky td.fail { color: #c62828; } .w12-flaky td.pass { color: #2e7d32; } .w12-flaky tr.flaky td:first-child { background: #fff2cc; } .w12-flaky tr { cursor: pointer; } .w12-flaky tr.on td { outline: 1px solid #1f4e79; }
 .w12-pdb { background: #f6f8fa; font: 12px/1.5 Menlo, Consolas, monospace; padding: .4rem; overflow-x: auto; }
 button.small.on { background: #1f4e79; color: #fff; }
+.w12-two section p, .w12-two section .sub { overflow-wrap: anywhere; }

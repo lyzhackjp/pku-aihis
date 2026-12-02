@@ -67,12 +67,12 @@
             ${x.failing ? `<p>最初的反例 W=${x.failing.W}、H=${x.failing.H}、t=${x.failing.t}，一步步缩小：</p><ol class="w12-shrink">${x.steps.map((st) => `<li>W=${st.W}，H=${st.H}，t=${st.t}</li>`).join('')}</ol><p>最简反例 <b>W=${x.shrunk.W}、H=${x.shrunk.H}、t=${x.shrunk.t}</b>：左边 ${x.sides.lhs}，右边 ${x.sides.rhs}。把它抄到左边的手算表里核一遍。</p>` : ''}</div>`; }).join('') + `
             <p class="sub">页面的缩小用贪心法（依次试着减半、减一）。用扩充部分乙二的 Python 代码实际跑 Hypothesis（2026-12-02），"边缘宽写死为 t"同样缩到 W=1、H=1、t=2；原样运行时大输入会超时，见回改清单。</p>`}</section></div>`;
       } else if (s.tab === 'fuzz') {
-        const seedText = JSON.stringify(D.iiifInfo['cn-si-F1909.208'], null, 1);
+        const seedText = JSON.stringify(D.iiifInfo['jp-kyoto-RB00000128'], null, 1);
         const r = this._fz;
         body = `<div class="w12-two"><section><h4>被测的${term('JSON')}解析器 ${tier('教学构造', '预置解析器与它的缺陷')}</h4>
           ${srcBox('解析器的写法（页面内实际运行的就是这一段）', L.parseInfo.toString(), { open: false })}
           <p>这个解析器有两种走法（程序里的${term('分支', '分支', '程序')}）：格式不对就报"格式错误"；格式对就算出每行有几块。缺陷：${esc(L.DEFECT)}。</p>
-          <p>初始输入：史密森尼候选图的 info.json。变异 <select data-k="fn"><option ${s.fn === 200 ? 'selected' : ''}>200</option><option ${s.fn === 1000 ? 'selected' : ''}>1000</option></select> 次　种子 <input type="number" value="${s.fseed}" data-k="fseed" size="4"> <button data-fuzz>开始</button></p>
+          <p>初始输入：京都大学《日本国備図》的 info.json。变异 <select data-k="fn"><option ${s.fn === 200 ? 'selected' : ''}>200</option><option ${s.fn === 1000 ? 'selected' : ''}>1000</option></select> 次　种子 <input type="number" value="${s.fseed}" data-k="fseed" size="4"> <button data-fuzz>开始</button></p>
           ${srcBox('初始输入', seedText)}</section>
           <section><h4>结果 ${tier('实际计算')}</h4>${!r ? '<p class="sub">点"开始"。</p>' : `<p>格式错误（期望的报错）<b>${r.counts.format}</b>　解析成功 <b>${r.counts.ok}</b>　<span class="nil">崩溃 <b>${r.counts.crash}</b></span></p>
             ${r.crashes.slice(0, 6).map((c, i) => `<div class="w12-card2"><b>崩溃 ${i + 1}</b>（第 ${c.index + 1} 次变异）：${esc(c.error.name)}：${esc(c.error.message)} <button class="small" data-dl="${i}">下载这个输入</button> <button class="small" data-re="${i}">重现</button><pre class="srcbox">${esc(c.input.slice(0, 400))}</pre></div>`).join('')}
@@ -88,7 +88,7 @@
       const t = e.target;
       if (t.dataset.tab) this.set({ tab: t.dataset.tab });
       if (t.dataset.run !== undefined) this.set({ ran: true });
-      if (t.dataset.fuzz !== undefined) { this._fz = L.run(JSON.stringify(D.iiifInfo['cn-si-F1909.208'], null, 1), { seed: this.s.fseed, n: this.s.fn }); this.render(); }
+      if (t.dataset.fuzz !== undefined) { this._fz = L.run(JSON.stringify(D.iiifInfo['jp-kyoto-RB00000128'], null, 1), { seed: this.s.fseed, n: this.s.fn }); this.render(); }
       if (t.dataset.dl !== undefined) download(`crash-${t.dataset.dl}.json`, this._fz.crashes[+t.dataset.dl].input, 'application/json');
       if (t.dataset.re !== undefined) { const c = this._fz.crashes[+t.dataset.re]; let msg; try { L.parseInfo(c.input); msg = '没有崩溃（与记录不符）'; } catch (er) { msg = `重现：${er.name}：${er.message}`; } this.querySelector('[data-reout]').innerHTML = `<p class="nil">${esc(msg)}</p>`; }
     }
