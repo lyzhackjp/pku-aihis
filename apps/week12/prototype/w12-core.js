@@ -161,7 +161,9 @@
     const m = recMeta('R-10'); const f = `R-10_cp${n}.cast`;
     if (m.status === 'pending' || !m.files || !m.files[f]) return pending('R-10 ' + '①②③④⑤⑥'[n - 1], what);
     const c = (m.checkpoints || {})[f] || {};
-    return `<w12-cast rec="R-10" file="${f}"></w12-cast><p class="sub">${tier('预存回放')} B 线检查点${esc(c.name || '')}：${esc(c.observed || '')} 仓库：<a href="${esc(m.repo)}" target="_blank" rel="noopener">${esc(m.repo)}</a></p>`;
+    const one = (ff, cc) => `<w12-cast rec="R-10" file="${ff}"></w12-cast><p class="sub">${tier('预存回放')} B 线检查点${esc(cc.name || '')}：${esc(cc.observed || '')}</p>`;
+    const extra = n === 6 && m.files['R-10_cp6b.cast'] ? one('R-10_cp6b.cast', (m.checkpoints || {})['R-10_cp6b.cast'] || {}) : '';
+    return one(f, c) + extra + `<p class="sub">仓库：<a href="${esc(m.repo)}" target="_blank" rel="noopener">${esc(m.repo)}</a></p>`;
   }
   function recShot(id, f, cap) {
     const src = (recMeta(id).images || []).find((x) => x.endsWith('/' + f));
