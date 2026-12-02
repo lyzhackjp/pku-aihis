@@ -1,0 +1,30 @@
+{
+ "status": "recorded",
+ "nature": "静态",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（读取 git 历史，未运行）",
+ "os": "Linux x86_64",
+ "shell": "bash（脚本逐条输入命令，见下）",
+ "tool_versions": {
+  "cargo": "1.97.0 (c980f4866 2026-06-30)",
+  "rustc": "1.97.0 (2d8144b78 2026-07-07)",
+  "git": "2.43.0",
+  "asciinema": "2.4.0"
+ },
+ "model": null,
+ "privacy_scan": {
+  "script": "apps/week12/scripts/scan-privacy.mjs",
+  "passed_at": "2026-12-02",
+  "reviewed_by": "Claude（文本逐行看过；待教师复查）"
+ },
+ "recording_id": "R-05",
+ "title": "dezoomify-rs 的一次真实小提交：Apply the configured connection timeout (#320)",
+ "repo": "A",
+ "commit": "4006acc5cac76cb2e11cf04a06a33327152117cb",
+ "date": "2026-07-27",
+ "stat": "2 files changed, 12 insertions(+)：network.rs 一行修复，arguments.rs 一条新测试",
+ "alternatives": [
+  "39e38c6 fix: include missing duration units and avoid overflow in parse_duration（7+／3−）",
+  "00cd496 Clarify dezoomify-rs maintenance status（README 4+）"
+ ]
+}

@@ -1,6 +1,5 @@
 // 第十二周新模块的固定例子（先写测试，模块在第一批实现）｜候选，未经教师确认｜2026-12-02，第一步
-// 接口说明见 docs/week12/module-interfaces.md。模块文件尚不存在时，相应测试标 TODO（不计失败）；
-// 第一批实现后去掉 TODO，全部必须通过。固定例子取自演示开发方案第八节"验收"，与扩充部分乙一、乙二、乙三核对过。
+// 接口说明见 docs/week12/module-interfaces.md。第一批已实现（2026-12-02），全部必须通过。固定例子取自演示开发方案第八节"验收"，与扩充部分乙一、乙二、乙三核对过。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +13,7 @@ const ex = (n) => JSON.parse(fs.readFileSync(path.join(docs, 'examples', n), 'ut
 const load = async (n) => { try { return await import(`../lib/${n}.mjs`); } catch { return null; } };
 const suite = async (name, fn) => {
   const m = await load(name);
-  const T = (title, body) => test(`${name}：${title}`, m ? {} : { todo: '第一批实现' }, () => body(m));
+  const T = (title, body) => test(`${name}：${title}`, () => { assert.ok(m, `模块 ${name} 未找到`); return body(m); });
   fn(T);
 };
 
@@ -186,9 +185,11 @@ await suite('term-layer', (T) => {
       assert.deepEqual(r.folded.map((s) => s.sense_id), [folded], `${atom}@${page}`);
     }
   });
-  T('"接口"在甲〇不属同词异义：只有一义，不折叠（方案第八节写了它，见出入表）', (m) => {
-    const r = m.senseFor(doc.terms, pm, 'D01', '接口');
-    assert.equal(r.shown, null); assert.deepEqual(r.folded, []);
+  T('"接口"两义（教师 12-02 同意加，待回写甲〇）：D01 显示交接方式，D19 显示 API', (m) => {
+    const r1 = m.senseFor(doc.terms, pm, 'D01', '接口');
+    assert.equal(r1.shown.sense_id, '交接方式'); assert.deepEqual(r1.folded.map((s) => s.sense_id), ['API']);
+    assert.equal(r1.shown.source, '待回写甲〇');
+    assert.equal(m.senseFor(doc.terms, pm, 'D19', '接口').shown.sense_id, 'API');
   });
   T('浮注文字只取自 terms.json：短释义＝本页所在讲义小节的小字，长释义＝甲〇', (m) => {
     const f = m.floatFor(doc.terms, '锁文件', '开发环境');

@@ -1,0 +1,60 @@
+{
+  "title": "第十二周 · 从研究痛点到工具",
+  "pageMap": "../../../docs/week12/page-map.json",
+  "glossary": "../../../docs/week12/glossary.json",
+  "scripts": [
+    "deck-core.js",
+    "w12-core.js",
+    "w12-labs1.js",
+    "w12-labs2.js"
+  ],
+  "deck": {
+    "name": "第十二周 · 从研究痛点到工具",
+    "channel": "pku-aihis-week12-prototype-20261202",
+    "store": "week12-prototype/",
+    "entries": {
+      "through": {
+        "label": "贯穿",
+        "page": "D29"
+      },
+      "words": {
+        "label": "词语页",
+        "page": "D21"
+      },
+      "concepts": {
+        "label": "概念表",
+        "page": "D22"
+      }
+    }
+  },
+  "bodies": {
+    "D00": "w12-map",
+    "D01": "w12-tile",
+    "D02": "w12-page",
+    "D03": "w12-deps",
+    "D04": "w12-page",
+    "D05": "w12-page",
+    "D06": "w12-page",
+    "D07": "w12-git",
+    "D08": "w12-agent",
+    "D09": "w12-page",
+    "D10": "w12-studies",
+    "D11": "w12-kinds",
+    "D12": "w12-cases",
+    "D13": "w12-props",
+    "D14": "w12-page",
+    "D15": "w12-page",
+    "D16": "w12-page",
+    "D17": "w12-page",
+    "D18": "w12-page",
+    "D19": "w12-page",
+    "D20": "w12-decl",
+    "D29": "w12-thru",
+    "D21": "w12-words",
+    "D22": "concept-table",
+    "D24": "w12-page",
+    "D25": "w12-page",
+    "D27": "w12-page",
+    "D28": "w12-page"
+  }
+}

@@ -74,6 +74,13 @@ export function buildTerms({ lecture, jia0, manual, pageMap }) {
     if (!ids) throw new Error(`同词异义"${atom}"缺 sense_ids（terms-manual.json）`);
     t.senses = [r.col2, r.col3].map((g, k) => ({ sense_id: ids[k].id, atom, gloss: g, used: ids[k].used, source: `甲〇八 第${k + 2}栏` }));
   }
+  // 4b. 教师同意新增、尚未回写甲〇的同词异义
+  for (const [atom, x] of Object.entries(manual.extra_senses ?? {})) {
+    const t = byAtom.get(atom);
+    if (!t) throw new Error(`extra_senses 的"${atom}"不在词表中`);
+    if (t.senses) throw new Error(`"${atom}"已有甲〇的同词异义，不能另加`);
+    t.senses = x.senses.map((s) => ({ sense_id: s.id, atom, gloss: s.gloss, used: s.used, source: '待回写甲〇' }));
+  }
   // 5. 概念页中的 A 级词（词表里没有）
   for (const c of manual.concept_atoms ?? []) {
     if (byAtom.has(c.atom)) continue;
@@ -124,7 +131,7 @@ export function checkSync(terms, lecture, jia0) {
       if (!r) { errs.push(`甲〇中已没有"${t.word}"`); continue; }
       if (t.names != null ? r.col2 !== t.names : (r.col2 !== t.gloss_long || (r.col3 ?? null) !== (t.seen_in_demo ?? null))) errs.push(`甲〇与词表不一致：${t.word}`);
     }
-    for (const s of t.senses ?? []) {
+    for (const s of (t.senses ?? []).filter((x) => x.source !== '待回写甲〇')) {
       const r = [...J.values()].find((x) => x.group.startsWith('八') && normAtom(x.word) === s.atom);
       const k = r ? `${r.group}｜${r.word}` : null; if (k) seenJ.add(k);
       const want = s.source.endsWith('第2栏') ? r?.col2 : r?.col3;

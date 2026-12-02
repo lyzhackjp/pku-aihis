@@ -456,6 +456,22 @@
      "section": "测试的分类"
     }
    ],
+   "senses": [
+    {
+     "sense_id": "交接方式",
+     "atom": "接口",
+     "gloss": "两个程序、或一个程序的两个部分之间约定好的交接方式：传什么、用什么格式、得到什么（1.2、4.2）",
+     "used": true,
+     "source": "待回写甲〇"
+    },
+    {
+     "sense_id": "API",
+     "atom": "接口",
+     "gloss": "专指别人开放给程序调用的接口，如在线模型的 API、开放平台的接口（3.3、5.3）",
+     "used": true,
+     "source": "待回写甲〇"
+    }
+   ],
    "a_atoms": [
     "接口"
    ],
@@ -468,9 +484,18 @@
     {
      "page": "D01",
      "atom": "接口",
-     "where": "小块网址按 IIIF 地址模板拼出",
+     "where": "小块网址按 IIIF 地址模板拼出：图像服务约定的交接方式",
      "source": "页面内计算",
-     "status": "ready"
+     "status": "ready",
+     "sense": "交接方式"
+    },
+    {
+     "page": "D19",
+     "atom": "接口",
+     "where": "数据条款对照：网页版与开放平台（API）",
+     "source": "讲义 5.3",
+     "status": "ready",
+     "sense": "API"
     }
    ]
   },

@@ -1,0 +1,160 @@
+/* 第十二周页面公用部分：组件基类、运行性质标签、词语层、终端回放、贯穿记录｜候选，未经教师确认｜2026-12-02（第一批） */
+(() => {
+  'use strict';
+  const { esc, store, download, pageById } = window.Deck;
+  const L = window.W12Lib; const D = window.W12_DATA;
+  const TERMS = D.terms;
+
+  /* ---------- 运行性质（五档，教师 2026-12-02） ---------- */
+  const TIER_CLS = { 实际计算: 'calc', 实际运行: 'live', 预存回放: 'replay', 教学构造: 'teaching-construct', 静态: 'none' };
+  const tier = (t, what) => `<span class="w9-badge ${TIER_CLS[t] || 'none'}" title="${esc(what || '')}">${esc(t)}</span>`;
+
+  /* ---------- 组件基类：页内状态存在本浏览器（键：页号）；坏数据回到默认 ---------- */
+  class Lab extends HTMLElement {
+    connectedCallback() {
+      this.pid = this.closest('deck-slide')?.getAttribute('slide-id') || this.tagName;
+      this.classList.add('w9-lab', 'w12-lab');
+      this.addEventListener('click', (e) => this.onClick && this.onClick(e));
+      this.addEventListener('change', (e) => this.onChange && this.onChange(e));
+      this.addEventListener('input', (e) => this.onInput && this.onInput(e));
+      this.render();
+    }
+    get s() {
+      if (!this._s) { const saved = store.get('page:' + this.pid, {}); this._s = { ...JSON.parse(JSON.stringify(this.defaults())), ...(saved && typeof saved === 'object' ? saved : {}) }; }
+      return this._s;
+    }
+    defaults() { return {}; }
+    set(patch, { redraw = true, persist = true } = {}) { Object.assign(this.s, patch); if (persist) store.set('page:' + this.pid, this.s); if (redraw) this.render(); }
+    page() { return pageById(this.pid); }
+    out(html) {
+      const open = [...this.querySelectorAll('details')].map((d) => d.open);
+      window.Deck.rerender(this, html);
+      const now = this.querySelectorAll('details'); if (now.length === open.length) now.forEach((d, i) => { if (open[i]) d.open = true; });
+      decorate(this);
+    }
+  }
+
+  /* ---------- 词语层 ---------- */
+  const byAtom = new Map(); for (const t of TERMS) for (const a of t.atoms) if (!byAtom.has(a)) byAtom.set(a, t);
+  /** 在页面文字里标出一个词：term('环境') 或 term('分支', '分支', 'git')。不做全文自动匹配。 */
+  const term = (atom, text = atom, sense = null) => byAtom.has(atom) ? `<span class="w12-term" tabindex="0" data-atom="${esc(atom)}"${sense ? ` data-sense="${esc(sense)}"` : ''}>${esc(text)}</span>` : esc(text);
+  const sectionOf = (pid) => { const p = pageById(pid); const a = (p?.anchor || '').split('；')[0].replace(/（\d+分钟）/, ''); return a; };
+  const unknown = { get: () => store.get('unknown-words', []), add(w, pid) { const l = this.get(); if (!l.some((x) => x.word === w)) { l.push({ word: w, page: pid, at: new Date().toISOString().slice(0, 16) }); store.set('unknown-words', l); } } };
+  let pop = null;
+  function showTerm(el) {
+    const atom = el.dataset.atom; const pid = el.closest('deck-slide')?.getAttribute('slide-id');
+    const f = L.floatFor(TERMS, atom, sectionOf(pid));
+    let sense = null;
+    try { sense = L.senseFor(TERMS, D_PAGES(), pid, atom); } catch { /* 无义项 */ }
+    if (el.dataset.sense && sense?.folded?.length) { const want = sense.term.senses.find((s) => s.sense_id === el.dataset.sense && s.atom === atom); if (want) sense = { ...sense, shown: want, folded: sense.term.senses.filter((s) => s.atom === atom && s !== want) }; }
+    pop = pop || Object.assign(document.createElement('div'), { className: 'w12-pop', role: 'dialog' });
+    const anchors = (f.term.anchors || []).filter((a) => a.atom === atom);
+    pop.innerHTML = f.kind === '产品名'
+      ? `<b>${esc(atom)}</b> <span class="sub">产品名</span><p>类别：${esc(f.category)}</p>`
+      : `<b>${esc(atom)}</b> <span class="sub">${esc(f.kind)} 级${f.term.word !== atom ? ` · 词条"${esc(f.term.word)}"` : ''}</span>
+        ${sense?.shown ? `<p class="w12-sense"><span class="sub">这里取：</span>${esc(sense.shown.gloss)}${sense.shown.source === '待回写甲〇' ? ' <span class="sub">（待回写甲〇）</span>' : ''}</p>${sense.folded.map((s) => `<details><summary>另一义</summary><p>${esc(s.gloss)}${s.used ? '' : '（本讲不用这个意思）'}</p></details>`).join('')}` : ''}
+        ${f.short ? `<p><span class="sub">讲义小字：</span>${esc(f.short)}</p>` : ''}
+        ${f.long ? `<details><summary>甲〇的解释</summary><p>${esc(f.long)}</p>${f.seen ? `<p class="sub">演示时在哪里看到：${esc(f.seen)}</p>` : ''}</details>` : ''}
+        ${f.concept ? `<p class="sub">另见概念页"${esc(f.concept)}"。</p>` : ''}
+        ${anchors.length ? `<p class="sub">在演示中看见：${anchors.map((a) => `<a href="#${esc(a.page)}">${esc(a.page)}</a>${a.status === 'planned' ? '（待录）' : ''}`).join(' ')}</p>` : ''}
+        <p><button class="small" data-unknown="${esc(atom)}">我还是不懂这个词</button> <a href="#D21" class="small">词语页</a></p>`;
+    document.body.append(pop);
+    const r = el.getBoundingClientRect();
+    pop.style.left = Math.max(8, Math.min(innerWidth - 360, r.left)) + 'px';
+    pop.style.top = (r.bottom + 6 + scrollY) + 'px';
+    pop.hidden = false;
+  }
+  const D_PAGES = () => window.DECK_DATA.pages;
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest?.('.w12-term'); if (t && !document.body.classList.contains('w12-terms-off')) { showTerm(t); e.stopPropagation(); return; }
+    const u = e.target.closest?.('[data-unknown]'); if (u) { unknown.add(u.dataset.unknown, u.closest('.w12-pop') ? location.hash.slice(1) : ''); u.textContent = '已登记（词语页可导出）'; return; }
+    if (pop && !e.target.closest('.w12-pop')) pop.hidden = true;
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop) pop.hidden = true; if ((e.key === 'Enter') && e.target.classList?.contains('w12-term')) showTerm(e.target); });
+  document.addEventListener('mouseover', (e) => { const t = e.target.closest?.('.w12-term'); if (t && !document.body.classList.contains('w12-terms-off') && matchMedia('(hover: hover)').matches) { clearTimeout(t._h); t._h = setTimeout(() => t.matches(':hover') && showTerm(t), 350); } });
+
+  /* 每页"本页用词"：取页表该页的 term_anchors（显式标记，不做全文匹配） */
+  function decorate(lab) {
+    const slide = lab.closest('deck-slide'); if (!slide || slide.querySelector('.w12-words')) return;
+    const p = pageById(lab.pid); const an = p?.term_anchors || []; if (!an.length) return;
+    const box = document.createElement('details'); box.className = 'w12-words';
+    const atoms = [...new Map(an.map((a) => [a.atom + (a.sense || ''), a])).values()];
+    box.innerHTML = `<summary>本页用词（${atoms.length}）</summary><p>${atoms.map((a) => `${term(a.atom, a.atom + (a.sense ? `（${a.sense}）` : ''), a.sense)}<span class="sub"> ${esc(a.where)}${a.status === 'planned' ? '｜待课前录制' : ''}</span>`).join('<br>')}</p>`;
+    lab.append(box);
+  }
+
+  /* ---------- 终端回放 ---------- */
+  const REC = D.recordings;
+  const recMeta = (id) => REC[id] || { recording_id: id, status: 'pending', files: {} };
+  function pending(id, what = '') {
+    return `<div class="w12-pending"><b>待课前录制</b>（${esc(id)}${what ? '：' + esc(what) : ''}）。录制前这里不显示任何输出；录制步骤见课前环境方案。</div>`;
+  }
+  function recLine(m) {
+    return `<p class="sub w12-recmeta">${tier(m.nature || '预存回放')} ${esc(m.recording_id)}｜${esc(m.title || '')}｜录制 ${esc(m.recorded_at || '')}，${esc(m.machine || '')}${m.commit ? `，提交 ${esc(String(m.commit).slice(0, 7))}` : ''}${m.tool_versions ? '，' + esc(Object.entries(m.tool_versions).map(([k, v]) => `${k} ${v}`).join('、')) : ''}</p>`;
+  }
+  class Cast extends HTMLElement {
+    connectedCallback() {
+      if (this._b) return; this._b = true;
+      const id = this.getAttribute('rec'); const m = recMeta(id);
+      const file = this.getAttribute('file') || Object.keys(m.files || {}).find((f) => f.endsWith('.cast'));
+      if (m.status === 'pending' || !file || !m.files?.[file]) { this.innerHTML = pending(id, this.getAttribute('what') || ''); return; }
+      this.cast = L.load(m.files[file], { recording_id: id, recorded_at: m.recorded_at });
+      this.lines = this.cast.events.filter((e) => e.type === 'o');
+      this.track = JSON.parse(this.getAttribute('track') || '[]');
+      this.cards = this.track.length ? L.annotate({ ...this.cast, events: this.lines }, { items: this.track }, TERMS) : [];
+      this.i = 0; this.dur = this.lines.at(-1)?.time || 0;
+      this.innerHTML = `${recLine(m)}<div class="w12-term-pane"><pre class="w12-tty" aria-live="off"></pre><aside class="w12-cards"></aside></div>
+        <div class="w12-castbar"><button class="small" data-c="play">▶ 播放</button><button class="small" data-c="step">下一段</button><button class="small" data-c="end">到结尾</button><button class="small" data-c="reset">从头</button>
+        <input type="range" min="0" max="${this.lines.length}" value="0" data-c="seek" aria-label="回放进度"><input type="search" placeholder="搜索输出" data-c="q" size="10"><span class="sub" data-c="pos"></span></div>`;
+      this.addEventListener('click', (e) => { const c = e.target.dataset?.c; if (c === 'play') this.toggle(); if (c === 'step') this.go(this.nextCmd()); if (c === 'end') this.go(this.lines.length); if (c === 'reset') this.go(0); });
+      this.addEventListener('input', (e) => { if (e.target.dataset.c === 'seek') this.go(+e.target.value); });
+      this.addEventListener('change', (e) => { if (e.target.dataset.c === 'q' && e.target.value) { const h = L.search({ events: this.lines.map((x) => ({ ...x, text: L.stripAnsi(x.text) })) }, e.target.value); this.go(h.length ? h.find((x) => x.index >= this.i)?.index + 1 || h[0].index + 1 : this.i); this.querySelector('[data-c=pos]').textContent = h.length ? `找到 ${h.length} 处` : '没有找到'; } });
+      this.go(+(this.getAttribute('start') || 0) || Math.min(this.lines.length, this.lines.findIndex((e) => /\n/.test(e.text)) + 1 || 0));
+    }
+    disconnectedCallback() { clearInterval(this.t); }
+    nextCmd(from = this.i) { for (let k = from + 1; k < this.lines.length; k++) if (/demo@w12 .* %/.test(L.stripAnsi(this.lines[k].text))) return k + 1; return this.lines.length; }
+    toggle() { if (this.t) { clearInterval(this.t); this.t = null; this.querySelector('[data-c=play]').textContent = '▶ 播放'; return; } this.querySelector('[data-c=play]').textContent = '⏸ 暂停'; this.t = setInterval(() => { if (this.i >= this.lines.length) return this.toggle(); this.go(this.i + 1); }, 60); }
+    go(n) {
+      this.i = Math.max(0, Math.min(this.lines.length, n));
+      // 终端里的回车（\r）表示回到行首覆盖：进度条只留最后一次的样子
+      const raw = this.lines.slice(0, this.i).map((e) => e.text).join('').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\x1b\][^\x07]*\x07/g, '').replace(/[\x0e\x0f]/g, '');
+      const txt = raw.split('\n').map((l) => { const parts = l.split('\r').filter((x) => x !== ''); return parts.length ? parts[parts.length - 1] : ''; }).join('\n');
+      const pre = this.querySelector('.w12-tty'); pre.textContent = txt.split('\n').slice(-400).join('\n'); pre.scrollTop = pre.scrollHeight;
+      this.querySelector('[data-c=seek]').value = this.i;
+      this.querySelector('[data-c=pos]').textContent = `${this.i}/${this.lines.length}｜${(this.lines[this.i - 1]?.time || 0).toFixed(1)} 秒`;
+      const shown = this.cards.filter((c) => c.index < this.i);
+      this.querySelector('.w12-cards').innerHTML = shown.map((c) => `<div class="w12-card">${term(c.atom, c.atom, c.sense_id)}<span class="sub">${esc((c.term.lecture[0]?.gloss_short || c.term.gloss_long || '').slice(0, 60))}…</span></div>`).join('');
+    }
+  }
+  window.Deck.register('w12-cast', Cast);
+
+  /* ---------- 贯穿记录（D29 与 D00 共用）：导出前去掉 Key 一类字段；导入先验证，坏文件保留旧记录 ---------- */
+  const TK = 'through';
+  const Through = {
+    get() { const r = store.get(TK, null); return r && r.kind === 'w12-through/v1' ? r : { kind: 'w12-through/v1', mine: {}, todo: '' }; },
+    save(r) { store.set(TK, r); document.dispatchEvent(new CustomEvent('w12-through')); },
+    exportJson() { const r = this.get(); return JSON.stringify({ ...r, exported: new Date().toISOString() }, (k, v) => (/^(apiKey|key|token|authorization)$/i.test(k) ? undefined : v), 1); },
+    importJson(text) {
+      let j; try { j = JSON.parse(text); } catch { throw new Error('不是 JSON 文件'); }
+      if (j.kind !== 'w12-through/v1' || typeof j.mine !== 'object') throw new Error('不是第十二周的贯穿记录（kind 应为 w12-through/v1）');
+      for (const v of Object.values(j.mine)) if (typeof v !== 'string') throw new Error('记录内容格式不对');
+      this.save({ kind: j.kind, mine: j.mine, todo: String(j.todo || '') });
+    },
+  };
+
+  /* ---------- 顶栏：词语层开关、不懂的词 ---------- */
+  function topBar() {
+    const top = document.querySelector('.deck-top'); if (!top) return false; if (top.querySelector('.w12-bar')) return true;
+    const span = document.createElement('span'); span.className = 'w12-bar';
+    const draw = () => { const off = document.body.classList.contains('w12-terms-off'); span.innerHTML = `<button class="small ${off ? '' : 'on'}" data-w12-terms title="背景词的悬停释义">词语层：${off ? '关' : '开'}</button>`; };
+    if (store.get('terms-off', false)) document.body.classList.add('w12-terms-off');
+    draw();
+    span.addEventListener('click', (e) => { if (e.target.closest('[data-w12-terms]')) { document.body.classList.toggle('w12-terms-off'); store.set('terms-off', document.body.classList.contains('w12-terms-off')); draw(); } });
+    top.insertBefore(span, top.querySelector('[data-act="presenter"]') || null);
+    return true;
+  }
+  (function waitTop(n) { if (!topBar() && n > 0) setTimeout(() => waitTop(n - 1), 100); })(50);
+
+  const srcBox = (title, text, { open = false, lang = '' } = {}) => `<details ${open ? 'open' : ''}><summary>${esc(title)}</summary><pre class="srcbox ${esc(lang)}">${esc(text)}</pre></details>`;
+  window.W12 = { L, D, TERMS, esc, tier, Lab, term, pending, recMeta, recLine, Through, unknown, srcBox, download };
+})();

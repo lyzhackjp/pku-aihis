@@ -1,0 +1,12 @@
+diff --git a/src/download_state.rs b/src/download_state.rs
+index 78bbde6..9a42d23 100644
+--- a/src/download_state.rs
++++ b/src/download_state.rs
+@@ -350,6 +350,7 @@ fn probe_succeeded(role: TileRole, size: Vec2d) -> bool {
+ enum WorkError {
+     Source(TileSourceError),
+     Download(TileDownloadError),
++    Timeout,
+ }
+ 
+ // Helper function, private to this module

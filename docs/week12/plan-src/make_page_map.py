@@ -20,7 +20,7 @@ P = []
 def page(**k):
     nat = k.pop("nature")
     k["nature"] = [{"tier": t, "what": w} for t, w in nat]
-    k["mode"] = "｜".join(f"{LEGACY[t]}（{w}）" for t, w in nat)
+    k["mode"] = "｜".join(f"{t}（{w}）" for t, w in nat) + "　〔课程旧档：" + "／".join(dict.fromkeys(LEGACY[t] for t, _ in nat)) + "〕"
     k.setdefault("status", "planned")
     k.setdefault("theme", "light")
     for f in ["aliases", "concepts", "extension", "cases", "changes", "missing", "term_anchors", "recordings"]:
@@ -53,9 +53,9 @@ page(id="D01", section="导入", slot="0—5", minutes=5, anchor="导入", layou
   layers={"basic": "预置一张公有领域 IIIF 图的 info.json：网格与块数实际计算；小块网址。", "advanced": "读入任意 info.json；切换缩放级别（scaleFactors）。"},
   nature=[("实际计算", "网格、块数、小块网址"), ("静态", "预置 info.json 的元数据")],
   priority="P0", batch=1, extension=["乙二"], cases=["C-01"],
-  changes=["方案写“左边是浏览器里缩放浏览的样子”；离线时没有图像本身，左栏改为“联网时加载缩略图，断网时显示网格与说明”。是否允许把选定图像的一张缩小预览随课件发布，待教师定（问题 Q-07）。"],
-  missing=["IIIF 图像待教师从三个候选中选定（问题 Q-06）"],
-  term_anchors=[A("接口", "小块网址按 IIIF 地址模板拼出", "页面内计算", "ready"),
+  changes=["方案写“左边是浏览器里缩放浏览的样子”；离线时没有图像本身，左栏改为“联网时加载缩略图，断网时显示网格与说明”。教师 12-02 准许随课件存一张缩小预览（CC0），断网时显示预览与网格。"],
+  decided="主图：史密森尼《龚氏家族肖像与文书》（教师 12-02 定）；NDL 伊能图、斯坦福世界地图作对照。",
+  term_anchors=[A("接口", "小块网址按 IIIF 地址模板拼出：图像服务约定的交接方式", "页面内计算", "ready", sense="交接方式"),
                 A("JSON", "info.json 原文与解析出的宽、高、小块边长并排", "页面内计算", "ready"),
                 A("服务器", "点一个小块：一次请求，服务器回一块", "页面内计算（联网时）", "ready")],
   concepts=["分片图像", "IIIF"],
@@ -174,7 +174,7 @@ page(id="D07", section="3.2", slot="50—62", minutes=12, anchor="git 与 GitHub
   nature=[("实际运行", "现场 git 命令"), ("预存回放", "R-11 兜底、R-10 截图"), ("实际计算", "diff-view 渲染"), ("静态", "dezoomify-rs CI.yml")],
   live_switch={"default": "on", "fallback": "R-11"},
   priority="P0", batch=1, extension=["丙一"], recordings=["R-05", "R-10 ③④⑥", "R-11"], missing=["R-05", "R-10 ③④⑥", "R-11"],
-  changes=["扩充部分丙一的基础层是“嵌入 Learn Git Branching 中文关卡”；它是外部网站，断网不可用，讲义 3.2 的课堂操作是“读一段 diff”。本页按讲义把 diff 放基础层，Learn Git Branching 以链接与二维码放进阶层。是否改为课上嵌入，待教师定（问题 Q-09）。"],
+  changes=["扩充部分丙一的基础层是“嵌入 Learn Git Branching 中文关卡”；它是外部网站，断网不可用，讲义 3.2 的课堂操作是“读一段 diff”。本页按讲义把 diff 放基础层，Learn Git Branching 以链接与二维码放进阶层。教师 12-02 定：不嵌入，教师上课时在线演示该网站。"],
   term_anchors=[A("git", "现场 git init", "现场；兜底 R-11", "planned"),
                 A("仓库", ".git 隐藏文件夹出现", "现场；兜底 R-11", "planned", sense="git"),
                 A("提交", "git log --oneline 第一列", "现场；兜底 R-11", "planned"),
@@ -284,7 +284,7 @@ page(id="D13", section="4.4", slot="98—110", minutes=12, anchor="不写固定�
   nature=[("实际计算", "tile-grid、mini-fuzz"), ("预存回放", "R-10 ④⑤；覆盖率引导；甲三缩小动画"), ("教学构造", "预置解析器与它的缺陷")],
   priority="P0", batch=1, extension=["甲三", "乙二", "乙三", "乙四"], cases=["C-06"],
   recordings=["R-10 ④⑤"], missing=["R-10 ④⑤（回放部分）"],
-  changes=["扩充部分乙二只点名一种错误写法（把 min(t, W - x) 改成 t）；“三种常见错误”另两种（丢掉边缘不满的小块、宽高写反）由本线程补出，标教学构造，待教师确认（问题 Q-10）。",
+  changes=["扩充部分乙二只点名一种错误写法（把 min(t, W - x) 改成 t）；“三种常见错误”另两种（丢掉边缘不满的小块、宽高写反）由本线程补出，标教学构造，教师 12-02 同意使用。",
            "D24（变异测试）保留为单独的课后页，本页进阶层放链接，不并入：本页课上已有三层。"],
   term_anchors=[A("函数", "tile-grid 显示被测函数的签名", "页面内计算", "ready"),
                 A("分支", "预置解析器源码里 if／else 两条走法高亮", "页面内计算", "ready", sense="程序"),
@@ -379,6 +379,7 @@ page(id="D19", section="5.3", slot="146—155", minutes=9, anchor="许可证、�
   layers={"basic": "许可证卡、数据条款对照、CITATION.cff。", "advanced": "—"},
   nature=[("静态", "许可证卡与数据条款"), ("实际计算", "CITATION.cff 预览")],
   priority="P1", batch=2,
+  term_anchors=[A("接口", "数据条款对照：网页版与开放平台（API）", "讲义 5.3", "ready", sense="API")],
   concepts=["开源许可证"],
   notes={"purpose": "许可证、数据去向、项目记录。", "guide": "—", "mechanism": "数据条款据讲义 5.3，查看日期照录。"})
 
@@ -393,6 +394,20 @@ page(id="D20", section="结语", slot="155—160", minutes=5, anchor="结语", l
   nature=[("实际计算", "草稿生成"), ("教学构造", "录制前的示例输入")],
   priority="P0", batch=1,
   notes={"purpose": "回到第十一周的使用说明。", "guide": "—", "mechanism": "导出中不含 Key（schema 强制）。"})
+
+page(id="D29", section="贯穿", slot="全讲（各页链入；课后整理）", minutes=0, anchor="B 线六个检查点；扩充部分乙〇第四列", layout="through",
+  title="贯穿：一个小工具的六个检查点",
+  question="一个从两句需求出发的小工具，经过哪六步才交到别人手里？换成你自己的那件事，每一步要做什么？",
+  transition="把散在各页的 B 线串成一条线。",
+  steps=["① 需求", "② 环境", "③ 第一版", "④ 测试与持续集成", "⑤ 模糊测试", "⑥ 打包与评审"],
+  student_operation="逐阶段查看 tiny-tiles-demo 在这一步做了什么（回放片段、提交号、链到讲解页）；同时为导入时写下的那件事填同一阶段的一栏（乙〇第四列）；最后导出整份记录。",
+  observable_output="侧栏六阶段的完成状态；每阶段左为 B 线的做法与证据（提交号、回放时间点），右为学生自己的填写；导出 Markdown。",
+  lesson_evidence="B 线示例仓库 tiny-tiles-demo（录制后）；演示开发方案第四节；扩充部分乙〇；docs/week12/b-line/录制脚本_六个检查点.md",
+  layers={"basic": "六阶段与各阶段的 B 线证据。", "advanced": "可切换为引文核对器（若另做 B′ 线）；或按指引自己做一个小程序、复现一个小工具。"},
+  nature=[("预存回放", "R-10 各检查点"), ("实际计算", "贯穿记录的保存、导出与恢复"), ("静态", "阶段说明")],
+  priority="P0", batch=1, extension=["乙〇"], recordings=["R-10 ①—⑥"], missing=["R-10（未录前各阶段显示“待课前录制”）"],
+  changes=["方案没有贯穿页；教师 12-02 定：以 B 线六个检查点做贯穿页。之后若另做引文核对器（B′ 线），作为可切换的第二条线；也可让学生按指引自己做一个小程序或复现一个小工具。"],
+  notes={"purpose": "让六个检查点成为全讲的一条线。", "guide": "课上在各讲解页点“贯穿”进出；课后学生自己填完。", "mechanism": "记录存浏览器；导出前不含 Key；导入先验证，坏文件保留旧记录。"})
 
 # ---------------- 第二部分：课后进阶页与工具页 ----------------
 page(id="D21", section="附录", slot="课后", minutes=0, anchor="甲〇；各节“本节用词”", layout="concepts",
@@ -442,7 +457,7 @@ page(id="D25", section="课后", slot="课后", minutes=0, anchor="扩充部分�
   layers={"basic": "乙五拖放。", "advanced": "乙六校验与重试。"},
   nature=[("静态", "机制卡"), ("教学构造", "拖放判定"), ("预存回放", "乙六的模型输出"), ("实际计算", "校验与统计")],
   priority="P2", batch=3, extension=["乙五", "乙六"],
-  missing=["第七周练习材料能否随公开课件发布，待核（问题 Q-12）"],
+  changes=["乙六预置的第七周练习材料不放进公开可见的课件（教师 12-02）：公开构建中只留结构与教学构造样例，第七周材料仅本机载入。"],
   notes={"purpose": "连接前几周。", "guide": "—", "mechanism": "—"})
 
 page(id="D27", section="课后", slot="课后", minutes=0, anchor="案例整理", layout="workbench",
@@ -469,6 +484,15 @@ page(id="D28", section="附录", slot="课后", minutes=0, anchor="工具与资�
   nature=[("静态", "资源表")],
   priority="P1", batch=2, extension=["丁一", "丁二"],
   notes={"purpose": "—", "guide": "—", "mechanism": "二维码在构建时生成。"})
+
+# 第一批（2026-12-02）：所有页都有组件；FULL 为完整实现，其余为"页表内容＋已有静态材料＋录制槽"的通用组件
+FULL = {"D00": "w12-map", "D01": "w12-tile", "D03": "w12-deps", "D07": "w12-git", "D08": "w12-agent", "D10": "w12-studies", "D11": "w12-kinds",
+        "D12": "w12-cases", "D13": "w12-props", "D20": "w12-decl", "D21": "w12-words", "D22": "concept-table", "D29": "w12-thru"}
+for p in P:
+    p["status"] = "prototype"
+    p["build"] = "完整" if p["id"] in FULL else "部分：页表内容、已有静态材料与录制槽（待课前录制）"
+    p["component"] = FULL.get(p["id"], "w12-page")
+    p["through"] = {"D05": "① 需求", "D06": "② 环境", "D07": "②③④⑥ git 与持续集成", "D08": "③ 第一版", "D09": "③ 第一版", "D13": "④⑤ 测试", "D17": "⑥ 评审", "D18": "⑥ 打包"}.get(p["id"], "")
 
 ids = [p["id"] for p in P]
 assert len(ids) == len(set(ids))

@@ -1,0 +1,23 @@
+{
+ "status": "recorded",
+ "nature": "预存回放",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（Claude 云端工作区，Linux 容器；临时提示符 demo@w12）",
+ "os": "Linux x86_64",
+ "shell": "bash（脚本逐条输入命令，见下）",
+ "tool_versions": {
+  "git": "2.43.0",
+  "asciinema": "2.4.0"
+ },
+ "model": null,
+ "how": "apps/week12 外的录制脚本 run.sh 逐条打印提示符与命令再执行；asciinema rec -i 2 把超过 2 秒的停顿压到 2 秒（编译等待被压缩）。录制后把工作目录 /tmp/rec/… 替换为 ~/…。",
+ "privacy_scan": {
+  "script": "apps/week12/scripts/scan-privacy.mjs",
+  "passed_at": "2026-12-02",
+  "reviewed_by": "Claude（文本逐行看过；待教师复查）"
+ },
+ "recording_id": "R-11",
+ "title": "git init—add—commit—log（D07 现场操作的兜底回放）",
+ "repo": "空文件夹",
+ "commit": null
+}

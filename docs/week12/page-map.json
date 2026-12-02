@@ -54,14 +54,17 @@
     "what": "引文核对器一列"
    }
   ],
-  "mode": "静态内容（对照表与图例）｜教学构造（引文核对器一列）",
-  "status": "planned",
+  "mode": "静态（对照表与图例）｜教学构造（引文核对器一列）　〔课程旧档：静态内容／教学构造〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
   "missing": [],
   "recordings": [],
-  "footer": "D00 · 静态／教学构造；扩充部分乙〇（演示接口）"
+  "footer": "D00 · 静态／教学构造；扩充部分乙〇（演示接口）",
+  "build": "完整",
+  "component": "w12-map",
+  "through": ""
  },
  {
   "id": "D01",
@@ -89,17 +92,16 @@
    "C-01"
   ],
   "changes": [
-   "方案写“左边是浏览器里缩放浏览的样子”；离线时没有图像本身，左栏改为“联网时加载缩略图，断网时显示网格与说明”。是否允许把选定图像的一张缩小预览随课件发布，待教师定（问题 Q-07）。"
+   "方案写“左边是浏览器里缩放浏览的样子”；离线时没有图像本身，左栏改为“联网时加载缩略图，断网时显示网格与说明”。教师 12-02 准许随课件存一张缩小预览（CC0），断网时显示预览与网格。"
   ],
-  "missing": [
-   "IIIF 图像待教师从三个候选中选定（问题 Q-06）"
-  ],
+  "decided": "主图：史密森尼《龚氏家族肖像与文书》（教师 12-02 定）；NDL 伊能图、斯坦福世界地图作对照。",
   "term_anchors": [
    {
     "atom": "接口",
-    "where": "小块网址按 IIIF 地址模板拼出",
+    "where": "小块网址按 IIIF 地址模板拼出：图像服务约定的交接方式",
     "source": "页面内计算",
-    "status": "ready"
+    "status": "ready",
+    "sense": "交接方式"
    },
    {
     "atom": "JSON",
@@ -133,12 +135,16 @@
     "what": "预置 info.json 的元数据"
    }
   ],
-  "mode": "浏览器实时（网格、块数、小块网址）｜静态内容（预置 info.json 的元数据）",
-  "status": "planned",
+  "mode": "实际计算（网格、块数、小块网址）｜静态（预置 info.json 的元数据）　〔课程旧档：浏览器实时／静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
+  "missing": [],
   "recordings": [],
-  "footer": "D01 · 实际计算／静态；讲义导入"
+  "footer": "D01 · 实际计算／静态；讲义导入",
+  "build": "完整",
+  "component": "w12-tile",
+  "through": ""
  },
  {
   "id": "D02",
@@ -232,14 +238,17 @@
     "what": "现场开关，默认关闭"
    }
   ],
-  "mode": "保存结果回放（R-01）｜本地方案（现场开关，默认关闭）",
-  "status": "planned",
+  "mode": "预存回放（R-01）｜实际运行（现场开关，默认关闭）　〔课程旧档：保存结果回放／本地方案〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
   "extension": [],
   "changes": [],
-  "footer": "D02 · 预存回放／实际运行；讲义 1.1"
+  "footer": "D02 · 预存回放／实际运行；讲义 1.1",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D03",
@@ -376,11 +385,14 @@
     "what": "事故表"
    }
   ],
-  "mode": "浏览器实时（依赖树（读 Cargo.lock）、服务拓扑、正则耗时）｜静态内容（事故表）",
-  "status": "planned",
+  "mode": "实际计算（依赖树（读 Cargo.lock）、服务拓扑、正则耗时）｜静态（事故表）　〔课程旧档：浏览器实时／静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "missing": [],
-  "footer": "D03 · 实际计算／静态；讲义 1.2 @fig-levels、@fig-incidents，1.3"
+  "footer": "D03 · 实际计算／静态；讲义 1.2 @fig-levels、@fig-incidents，1.3",
+  "build": "完整",
+  "component": "w12-deps",
+  "through": ""
  },
  {
   "id": "D04",
@@ -462,13 +474,16 @@
     "what": "技术栈筛选"
    }
   ],
-  "mode": "静态内容（受众卡、截图）｜浏览器实时（技术栈筛选）",
-  "status": "planned",
+  "mode": "静态（受众卡、截图）｜实际计算（技术栈筛选）　〔课程旧档：静态内容／浏览器实时〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "extension": [],
   "cases": [],
-  "footer": "D04 · 静态／实际计算；讲义 2.1、2.2 @fig-stack"
+  "footer": "D04 · 静态／实际计算；讲义 2.1、2.2 @fig-stack",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D05",
@@ -530,13 +545,16 @@
     "what": "R-10 检查点①"
    }
   ],
-  "mode": "静态内容（两句需求与 AGENTS.md）｜保存结果回放（R-10 检查点①）",
-  "status": "planned",
+  "mode": "静态（两句需求与 AGENTS.md）｜预存回放（R-10 检查点①）　〔课程旧档：静态内容／保存结果回放〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "extension": [],
   "cases": [],
-  "footer": "D05 · 静态／预存回放；讲义 2.3"
+  "footer": "D05 · 静态／预存回放；讲义 2.3",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": "① 需求"
  },
  {
   "id": "D06",
@@ -648,13 +666,16 @@
     "what": "两个编造的包名"
    }
   ],
-  "mode": "保存结果回放（R-10 ②、R-04）｜浏览器实时（包名核验（预存数据））｜教学构造（两个编造的包名）",
-  "status": "planned",
+  "mode": "预存回放（R-10 ②、R-04）｜实际计算（包名核验（预存数据））｜教学构造（两个编造的包名）　〔课程旧档：保存结果回放／浏览器实时／教学构造〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "extension": [],
   "changes": [],
-  "footer": "D06 · 预存回放／实际计算／教学构造；讲义 3.1"
+  "footer": "D06 · 预存回放／实际计算／教学构造；讲义 3.1",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": "② 环境"
  },
  {
   "id": "D07",
@@ -693,7 +714,7 @@
    "R-11"
   ],
   "changes": [
-   "扩充部分丙一的基础层是“嵌入 Learn Git Branching 中文关卡”；它是外部网站，断网不可用，讲义 3.2 的课堂操作是“读一段 diff”。本页按讲义把 diff 放基础层，Learn Git Branching 以链接与二维码放进阶层。是否改为课上嵌入，待教师定（问题 Q-09）。"
+   "扩充部分丙一的基础层是“嵌入 Learn Git Branching 中文关卡”；它是外部网站，断网不可用，讲义 3.2 的课堂操作是“读一段 diff”。本页按讲义把 diff 放基础层，Learn Git Branching 以链接与二维码放进阶层。教师 12-02 定：不嵌入，教师上课时在线演示该网站。"
   ],
   "term_anchors": [
    {
@@ -814,12 +835,15 @@
     "what": "dezoomify-rs CI.yml"
    }
   ],
-  "mode": "本地方案（现场 git 命令）｜保存结果回放（R-11 兜底、R-10 截图）｜浏览器实时（diff-view 渲染）｜静态内容（dezoomify-rs CI.yml）",
-  "status": "planned",
+  "mode": "实际运行（现场 git 命令）｜预存回放（R-11 兜底、R-10 截图）｜实际计算（diff-view 渲染）｜静态（dezoomify-rs CI.yml）　〔课程旧档：本地方案／保存结果回放／浏览器实时／静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "cases": [],
-  "footer": "D07 · 实际运行／预存回放／实际计算／静态；讲义 3.2"
+  "footer": "D07 · 实际运行／预存回放／实际计算／静态；讲义 3.2",
+  "build": "完整",
+  "component": "w12-git",
+  "through": "②③④⑥ git 与持续集成"
  },
  {
   "id": "D08",
@@ -944,10 +968,13 @@
     "what": "现场智能体，默认关闭"
    }
   ],
-  "mode": "静态内容（源码与示意图）｜浏览器实时（hook-sim 规则匹配）｜保存结果回放（R-06、R-07、R-08、R-10 ③）｜教学构造（各工具的执行结果（hook-sim 内））｜本地方案（现场智能体，默认关闭）",
-  "status": "planned",
+  "mode": "静态（源码与示意图）｜实际计算（hook-sim 规则匹配）｜预存回放（R-06、R-07、R-08、R-10 ③）｜教学构造（各工具的执行结果（hook-sim 内））｜实际运行（现场智能体，默认关闭）　〔课程旧档：静态内容／浏览器实时／保存结果回放／教学构造／本地方案〕",
+  "status": "prototype",
   "theme": "light",
-  "footer": "D08 · 静态／实际计算／预存回放／教学构造／实际运行；讲义 3.3"
+  "footer": "D08 · 静态／实际计算／预存回放／教学构造／实际运行；讲义 3.3",
+  "build": "完整",
+  "component": "w12-agent",
+  "through": "③ 第一版"
  },
  {
   "id": "D09",
@@ -1015,13 +1042,16 @@
     "what": "R-09、R-10 ③ 中的 ruff 段"
    }
   ],
-  "mode": "保存结果回放（R-09、R-10 ③ 中的 ruff 段）",
-  "status": "planned",
+  "mode": "预存回放（R-09、R-10 ③ 中的 ruff 段）　〔课程旧档：保存结果回放〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "extension": [],
   "changes": [],
-  "footer": "D09 · 预存回放；讲义 3.4"
+  "footer": "D09 · 预存回放；讲义 3.4",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": "③ 第一版"
  },
  {
   "id": "D10",
@@ -1058,8 +1088,8 @@
     "what": "论文所报数字，不复算"
    }
   ],
-  "mode": "静态内容（论文所报数字，不复算）",
-  "status": "planned",
+  "mode": "静态（论文所报数字，不复算）　〔课程旧档：静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
@@ -1068,7 +1098,10 @@
   "missing": [],
   "term_anchors": [],
   "recordings": [],
-  "footer": "D10 · 静态；讲义 4.1"
+  "footer": "D10 · 静态；讲义 4.1",
+  "build": "完整",
+  "component": "w12-studies",
+  "through": ""
  },
  {
   "id": "D11",
@@ -1157,13 +1190,16 @@
     "what": "R-12 cargo test"
    }
   ],
-  "mode": "浏览器实时（拖放判定）｜静态内容（测试源码（562e87e））｜保存结果回放（R-12 cargo test）",
-  "status": "planned",
+  "mode": "实际计算（拖放判定）｜静态（测试源码（562e87e））｜预存回放（R-12 cargo test）　〔课程旧档：浏览器实时／静态内容／保存结果回放〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "cases": [],
   "changes": [],
-  "footer": "D11 · 实际计算／静态／预存回放；讲义 4.2 @fig-test-grain、@fig-test-goal"
+  "footer": "D11 · 实际计算／静态／预存回放；讲义 4.2 @fig-test-grain、@fig-test-goal",
+  "build": "完整",
+  "component": "w12-kinds",
+  "through": ""
  },
  {
   "id": "D12",
@@ -1201,8 +1237,8 @@
     "what": "表格与导出"
    }
   ],
-  "mode": "浏览器实时（表格与导出）",
-  "status": "planned",
+  "mode": "实际计算（表格与导出）　〔课程旧档：浏览器实时〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "extension": [],
@@ -1211,7 +1247,10 @@
   "missing": [],
   "term_anchors": [],
   "recordings": [],
-  "footer": "D12 · 实际计算；讲义 4.3"
+  "footer": "D12 · 实际计算；讲义 4.3",
+  "build": "完整",
+  "component": "w12-cases",
+  "through": ""
  },
  {
   "id": "D13",
@@ -1248,7 +1287,7 @@
    "R-10 ④⑤（回放部分）"
   ],
   "changes": [
-   "扩充部分乙二只点名一种错误写法（把 min(t, W - x) 改成 t）；“三种常见错误”另两种（丢掉边缘不满的小块、宽高写反）由本线程补出，标教学构造，待教师确认（问题 Q-10）。",
+   "扩充部分乙二只点名一种错误写法（把 min(t, W - x) 改成 t）；“三种常见错误”另两种（丢掉边缘不满的小块、宽高写反）由本线程补出，标教学构造，教师 12-02 同意使用。",
    "D24（变异测试）保留为单独的课后页，本页进阶层放链接，不并入：本页课上已有三层。"
   ],
   "term_anchors": [
@@ -1302,11 +1341,14 @@
     "what": "预置解析器与它的缺陷"
    }
   ],
-  "mode": "浏览器实时（tile-grid、mini-fuzz）｜保存结果回放（R-10 ④⑤；覆盖率引导；甲三缩小动画）｜教学构造（预置解析器与它的缺陷）",
-  "status": "planned",
+  "mode": "实际计算（tile-grid、mini-fuzz）｜预存回放（R-10 ④⑤；覆盖率引导；甲三缩小动画）｜教学构造（预置解析器与它的缺陷）　〔课程旧档：浏览器实时／保存结果回放／教学构造〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
-  "footer": "D13 · 实际计算／预存回放／教学构造；讲义 4.4"
+  "footer": "D13 · 实际计算／预存回放／教学构造；讲义 4.4",
+  "build": "完整",
+  "component": "w12-props",
+  "through": "④⑤ 测试"
  },
  {
   "id": "D14",
@@ -1358,15 +1400,18 @@
     "what": "R-13"
    }
   ],
-  "mode": "保存结果回放（R-13）",
-  "status": "planned",
+  "mode": "预存回放（R-13）　〔课程旧档：保存结果回放〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
   "extension": [],
   "cases": [],
   "changes": [],
-  "footer": "D14 · 预存回放；讲义 4.5"
+  "footer": "D14 · 预存回放；讲义 4.5",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D15",
@@ -1420,14 +1465,17 @@
     "what": "pdb-sim 的变量快照（预存）"
    }
   ],
-  "mode": "保存结果回放（R-14 日志）｜浏览器实时（级别过滤）｜教学构造（pdb-sim 的变量快照（预存））",
-  "status": "planned",
+  "mode": "预存回放（R-14 日志）｜实际计算（级别过滤）｜教学构造（pdb-sim 的变量快照（预存））　〔课程旧档：保存结果回放／浏览器实时／教学构造〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "cases": [],
   "changes": [],
   "term_anchors": [],
-  "footer": "D15 · 预存回放／实际计算／教学构造；讲义 4.6"
+  "footer": "D15 · 预存回放／实际计算／教学构造；讲义 4.6",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D16",
@@ -1493,15 +1541,18 @@
     "what": "live-compat.yml"
    }
   ],
-  "mode": "浏览器实时（失败率）｜教学构造（结果矩阵（若取得 dezoomify-rs 实际记录则改为预存回放））｜静态内容（live-compat.yml）",
-  "status": "planned",
+  "mode": "实际计算（失败率）｜教学构造（结果矩阵（若取得 dezoomify-rs 实际记录则改为预存回放））｜静态（live-compat.yml）　〔课程旧档：浏览器实时／教学构造／静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "cases": [],
   "changes": [],
   "missing": [],
   "recordings": [],
-  "footer": "D16 · 实际计算／教学构造／静态；讲义 4.7"
+  "footer": "D16 · 实际计算／教学构造／静态；讲义 4.7",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D17",
@@ -1559,13 +1610,16 @@
     "what": "PR 页截图"
    }
   ],
-  "mode": "静态内容（PR 页截图）",
-  "status": "planned",
+  "mode": "静态（PR 页截图）　〔课程旧档：静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "extension": [],
   "cases": [],
-  "footer": "D17 · 静态；讲义 4.8"
+  "footer": "D17 · 静态；讲义 4.8",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": "⑥ 评审"
  },
  {
   "id": "D18",
@@ -1646,13 +1700,16 @@
     "what": "R-15"
    }
   ],
-  "mode": "浏览器实时（pack-decide）｜静态内容（optimized-builds.yml）｜保存结果回放（R-15）",
-  "status": "planned",
+  "mode": "实际计算（pack-decide）｜静态（optimized-builds.yml）｜预存回放（R-15）　〔课程旧档：浏览器实时／静态内容／保存结果回放〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "cases": [],
   "changes": [],
-  "footer": "D18 · 实际计算／静态／预存回放；讲义 5.1 @fig-pack、5.2"
+  "footer": "D18 · 实际计算／静态／预存回放；讲义 5.1 @fig-pack、5.2",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": "⑥ 打包"
  },
  {
   "id": "D19",
@@ -1673,6 +1730,15 @@
   },
   "priority": "P1",
   "batch": 2,
+  "term_anchors": [
+   {
+    "atom": "接口",
+    "where": "数据条款对照：网页版与开放平台（API）",
+    "source": "讲义 5.3",
+    "status": "ready",
+    "sense": "API"
+   }
+  ],
   "concepts": [
    "开源许可证"
   ],
@@ -1691,17 +1757,19 @@
     "what": "CITATION.cff 预览"
    }
   ],
-  "mode": "静态内容（许可证卡与数据条款）｜浏览器实时（CITATION.cff 预览）",
-  "status": "planned",
+  "mode": "静态（许可证卡与数据条款）｜实际计算（CITATION.cff 预览）　〔课程旧档：静态内容／浏览器实时〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "extension": [],
   "cases": [],
   "changes": [],
   "missing": [],
-  "term_anchors": [],
   "recordings": [],
-  "footer": "D19 · 静态／实际计算；讲义 5.3"
+  "footer": "D19 · 静态／实际计算；讲义 5.3",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D20",
@@ -1737,8 +1805,8 @@
     "what": "录制前的示例输入"
    }
   ],
-  "mode": "浏览器实时（草稿生成）｜教学构造（录制前的示例输入）",
-  "status": "planned",
+  "mode": "实际计算（草稿生成）｜教学构造（录制前的示例输入）　〔课程旧档：浏览器实时／教学构造〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
@@ -1748,7 +1816,80 @@
   "missing": [],
   "term_anchors": [],
   "recordings": [],
-  "footer": "D20 · 实际计算／教学构造；讲义结语"
+  "footer": "D20 · 实际计算／教学构造；讲义结语",
+  "build": "完整",
+  "component": "w12-decl",
+  "through": ""
+ },
+ {
+  "id": "D29",
+  "section": "贯穿",
+  "slot": "全讲（各页链入；课后整理）",
+  "minutes": 0,
+  "anchor": "B 线六个检查点；扩充部分乙〇第四列",
+  "layout": "through",
+  "title": "贯穿：一个小工具的六个检查点",
+  "question": "一个从两句需求出发的小工具，经过哪六步才交到别人手里？换成你自己的那件事，每一步要做什么？",
+  "transition": "把散在各页的 B 线串成一条线。",
+  "steps": [
+   "① 需求",
+   "② 环境",
+   "③ 第一版",
+   "④ 测试与持续集成",
+   "⑤ 模糊测试",
+   "⑥ 打包与评审"
+  ],
+  "student_operation": "逐阶段查看 tiny-tiles-demo 在这一步做了什么（回放片段、提交号、链到讲解页）；同时为导入时写下的那件事填同一阶段的一栏（乙〇第四列）；最后导出整份记录。",
+  "observable_output": "侧栏六阶段的完成状态；每阶段左为 B 线的做法与证据（提交号、回放时间点），右为学生自己的填写；导出 Markdown。",
+  "lesson_evidence": "B 线示例仓库 tiny-tiles-demo（录制后）；演示开发方案第四节；扩充部分乙〇；docs/week12/b-line/录制脚本_六个检查点.md",
+  "layers": {
+   "basic": "六阶段与各阶段的 B 线证据。",
+   "advanced": "可切换为引文核对器（若另做 B′ 线）；或按指引自己做一个小程序、复现一个小工具。"
+  },
+  "priority": "P0",
+  "batch": 1,
+  "extension": [
+   "乙〇"
+  ],
+  "recordings": [
+   "R-10 ①—⑥"
+  ],
+  "missing": [
+   "R-10（未录前各阶段显示“待课前录制”）"
+  ],
+  "changes": [
+   "方案没有贯穿页；教师 12-02 定：以 B 线六个检查点做贯穿页。之后若另做引文核对器（B′ 线），作为可切换的第二条线；也可让学生按指引自己做一个小程序或复现一个小工具。"
+  ],
+  "notes": {
+   "purpose": "让六个检查点成为全讲的一条线。",
+   "guide": "课上在各讲解页点“贯穿”进出；课后学生自己填完。",
+   "mechanism": "记录存浏览器；导出前不含 Key；导入先验证，坏文件保留旧记录。"
+  },
+  "nature": [
+   {
+    "tier": "预存回放",
+    "what": "R-10 各检查点"
+   },
+   {
+    "tier": "实际计算",
+    "what": "贯穿记录的保存、导出与恢复"
+   },
+   {
+    "tier": "静态",
+    "what": "阶段说明"
+   }
+  ],
+  "mode": "预存回放（R-10 各检查点）｜实际计算（贯穿记录的保存、导出与恢复）｜静态（阶段说明）　〔课程旧档：保存结果回放／浏览器实时／静态内容〕",
+  "status": "prototype",
+  "theme": "light",
+  "aliases": [],
+  "concepts": [],
+  "cases": [],
+  "term_anchors": [],
+  "footer": "D29 · 预存回放／实际计算／静态；B 线示例仓库 tiny-tiles-demo（录制后）",
+  "build": "完整",
+  "component": "w12-thru",
+  "through": ""
  },
  {
   "id": "D21",
@@ -1787,8 +1928,8 @@
     "what": "搜索、自测、登记导出"
    }
   ],
-  "mode": "静态内容（词表）｜浏览器实时（搜索、自测、登记导出）",
-  "status": "planned",
+  "mode": "静态（词表）｜实际计算（搜索、自测、登记导出）　〔课程旧档：静态内容／浏览器实时〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
@@ -1797,7 +1938,10 @@
   "missing": [],
   "term_anchors": [],
   "recordings": [],
-  "footer": "D21 · 静态／实际计算；扩充部分甲〇（演示接口）"
+  "footer": "D21 · 静态／实际计算；扩充部分甲〇（演示接口）",
+  "build": "完整",
+  "component": "w12-words",
+  "through": ""
  },
  {
   "id": "D22",
@@ -1832,8 +1976,8 @@
     "what": "概念表"
    }
   ],
-  "mode": "静态内容（概念表）",
-  "status": "planned",
+  "mode": "静态（概念表）　〔课程旧档：静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
@@ -1842,7 +1986,10 @@
   "missing": [],
   "term_anchors": [],
   "recordings": [],
-  "footer": "D22 · 静态；概念讲解表_修订候选_20261128.typ"
+  "footer": "D22 · 静态；概念讲解表_修订候选_20261128.typ",
+  "build": "完整",
+  "component": "concept-table",
+  "through": ""
  },
  {
   "id": "D24",
@@ -1888,15 +2035,18 @@
     "what": "学生输入部分（简化）"
    }
   ],
-  "mode": "保存结果回放（三组测试的变异结果（待课前用 mutmut 跑出））｜浏览器实时（学生输入部分（简化））",
-  "status": "planned",
+  "mode": "预存回放（三组测试的变异结果（待课前用 mutmut 跑出））｜实际计算（学生输入部分（简化））　〔课程旧档：保存结果回放／浏览器实时〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
   "cases": [],
   "changes": [],
   "term_anchors": [],
-  "footer": "D24 · 预存回放／实际计算；扩充部分乙四"
+  "footer": "D24 · 预存回放／实际计算；扩充部分乙四",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D25",
@@ -1921,8 +2071,8 @@
    "乙五",
    "乙六"
   ],
-  "missing": [
-   "第七周练习材料能否随公开课件发布，待核（问题 Q-12）"
+  "changes": [
+   "乙六预置的第七周练习材料不放进公开可见的课件（教师 12-02）：公开构建中只留结构与教学构造样例，第七周材料仅本机载入。"
   ],
   "notes": {
    "purpose": "连接前几周。",
@@ -1947,16 +2097,19 @@
     "what": "校验与统计"
    }
   ],
-  "mode": "静态内容（机制卡）｜教学构造（拖放判定）｜保存结果回放（乙六的模型输出）｜浏览器实时（校验与统计）",
-  "status": "planned",
+  "mode": "静态（机制卡）｜教学构造（拖放判定）｜预存回放（乙六的模型输出）｜实际计算（校验与统计）　〔课程旧档：静态内容／教学构造／保存结果回放／浏览器实时〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
   "cases": [],
-  "changes": [],
+  "missing": [],
   "term_anchors": [],
   "recordings": [],
-  "footer": "D25 · 静态／教学构造／预存回放／实际计算；扩充部分乙五、乙六"
+  "footer": "D25 · 静态／教学构造／预存回放／实际计算；扩充部分乙五、乙六",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D27",
@@ -1991,8 +2144,8 @@
     "what": "案例卡"
    }
   ],
-  "mode": "静态内容（案例卡）",
-  "status": "planned",
+  "mode": "静态（案例卡）　〔课程旧档：静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
@@ -2001,7 +2154,10 @@
   "missing": [],
   "term_anchors": [],
   "recordings": [],
-  "footer": "D27 · 静态；案例整理.typ C-01—C-17"
+  "footer": "D27 · 静态；案例整理.typ C-01—C-17",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  },
  {
   "id": "D28",
@@ -2037,8 +2193,8 @@
     "what": "资源表"
    }
   ],
-  "mode": "静态内容（资源表）",
-  "status": "planned",
+  "mode": "静态（资源表）　〔课程旧档：静态内容〕",
+  "status": "prototype",
   "theme": "light",
   "aliases": [],
   "concepts": [],
@@ -2047,6 +2203,9 @@
   "missing": [],
   "term_anchors": [],
   "recordings": [],
-  "footer": "D28 · 静态；讲义附录“工具与资源”"
+  "footer": "D28 · 静态；讲义附录“工具与资源”",
+  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
+  "component": "w12-page",
+  "through": ""
  }
 ]

@@ -40,7 +40,8 @@ test('首次看见：删去"分支"程序义的锚点（D13），报"义项没�
 test('页表：并入页保留旧编号（D23→D03、D26→D08），导航与锚点可沿用', () => {
   assert.ok(pageMap.find((p) => p.id === 'D03').aliases.includes('D23'));
   assert.ok(pageMap.find((p) => p.id === 'D08').aliases.includes('D26'));
-  assert.equal(pageMap.length, 27);
+  assert.equal(pageMap.length, 28);
+  assert.equal(pageMap.find((p) => p.layout === 'through')?.id, 'D29');
 });
 
 test('同词异义：八组都挂上两义；"编译""环境"的第二义标为本讲不用', () => {
