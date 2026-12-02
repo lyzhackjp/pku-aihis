@@ -1,0 +1,4509 @@
+{
+ "_note": "候选，未经教师确认。由 apps/week12/scripts/build-terms.mjs 生成，勿手改；释义改动先改讲义或甲〇（教师定），再重新生成。",
+ "sources": {
+  "lecture": "讲义_修订候选_20261128.typ",
+  "lecture_words": 153,
+  "ext": "讲义附录_扩充部分.typ",
+  "jia0_rows": 64
+ },
+ "counts": {
+  "A": 33,
+  "B": 111,
+  "产品名": 24
+ },
+ "terms": [
+  {
+   "term_id": "T001",
+   "word": "终端、命令行",
+   "atoms": [
+    "终端",
+    "命令行"
+   ],
+   "group": "一、在哪里输命令",
+   "gloss_long": "电脑上一个只能打字的窗口。macOS：打开\"应用程序—实用工具—终端\"；Windows：在开始菜单搜\"终端\"或\"PowerShell\"。窗口里有一个等你输入的提示符（常见的是 `$` 或 `>`），输入一行命令按回车，电脑执行后把结果显示在下面",
+   "seen_in_demo": "演示一开始，教师打开终端，输入 `pwd`（显示\"我现在在哪个文件夹\"），再输入 `ls`（列出这个文件夹里的文件），与访达或资源管理器里看到的同一个文件夹对照",
+   "lecture": [
+    {
+     "word": "终端、命令行",
+     "gloss_short": "电脑上一个只能打字的窗口：输入一行命令，按回车，电脑执行后把结果以文字显示出来。macOS 上叫\"终端\"（在\"应用程序—实用工具\"里），Windows 上叫\"终端\"或\"PowerShell\"。本讲的命令都在这里输入",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [
+    "终端",
+    "命令行"
+   ],
+   "level": "A",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": [
+    {
+     "page": "D02",
+     "atom": "终端",
+     "where": "回放第一屏：打开终端",
+     "source": "R-01",
+     "status": "planned"
+    },
+    {
+     "page": "D02",
+     "atom": "命令行",
+     "where": "输入第一条命令",
+     "source": "R-01",
+     "status": "planned"
+    },
+    {
+     "page": "D07",
+     "atom": "终端",
+     "where": "教师现场打开终端",
+     "source": "现场；兜底 R-11",
+     "status": "planned"
+    },
+    {
+     "page": "D07",
+     "atom": "命令行",
+     "where": "pwd、ls",
+     "source": "现场；兜底 R-11",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T002",
+   "word": "命令、参数",
+   "atoms": [
+    "命令",
+    "参数"
+   ],
+   "group": "一、在哪里输命令",
+   "gloss_long": "一行命令的第一个词是要运行的程序，后面跟的是参数，告诉它具体做什么。`dezoomify-rs https://… out.jpg`：程序是 dezoomify-rs，两个参数分别是网址和要存成的文件名；以 `-` 或 `--` 开头的参数叫选项，如 `--logging debug`",
+   "seen_in_demo": "演示时故意少写一个参数，看程序给出的报错和用法提示",
+   "lecture": [
+    {
+     "word": "参数、解析",
+     "gloss_short": "参数是运行命令时跟在后面的附加信息，例如要下载的网址；解析是读入一段文字或文件，拆出程序要用的各项内容。\"命令行参数解析\"就是读懂用户在命令后面写了什么",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T003",
+   "word": "路径",
+   "atoms": [
+    "路径"
+   ],
+   "group": "一、在哪里输命令",
+   "gloss_long": "文件在电脑里的位置，用 `/` 分隔各层文件夹（Windows 用 `\\`）。`~` 代表自己的用户文件夹；`.` 代表当前文件夹，`..` 代表上一层",
+   "seen_in_demo": "教师把一个文件从访达拖进终端，终端里出现它的完整路径",
+   "lecture": [],
+   "a_atoms": [
+    "路径"
+   ],
+   "level": "A",
+   "sections": [],
+   "anchors": [
+    {
+     "page": "D06",
+     "atom": "路径",
+     "where": "提示符里的当前文件夹",
+     "source": "R-10 ②",
+     "status": "planned"
+    },
+    {
+     "page": "D07",
+     "atom": "路径",
+     "where": "pwd 的输出",
+     "source": "现场；兜底 R-11",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T004",
+   "word": "文件后缀与隐藏文件",
+   "atoms": [
+    "文件后缀",
+    "隐藏文件"
+   ],
+   "group": "一、在哪里输命令",
+   "gloss_long": "后缀表示文件类型：`.py` 是 Python 源码，`.rs` 是 Rust 源码，`.md` 是 Markdown 文本，`.json`、`.yml`、`.toml` 是三种常用的数据与配置文本格式。名字以点开头的文件（`.env`、`.gitignore`、`.github/`）默认隐藏，`ls -a` 才列得出",
+   "seen_in_demo": "`ls` 与 `ls -a` 前后对照；用文本编辑器打开一个 `.toml` 文件，看它只是普通文字",
+   "lecture": [],
+   "a_atoms": [
+    "文件后缀",
+    "隐藏文件"
+   ],
+   "level": "A",
+   "sections": [],
+   "anchors": [
+    {
+     "page": "D05",
+     "atom": "文件后缀",
+     "where": "点开 AGENTS.md：一个 .md 纯文本文件",
+     "source": "dezoomify-rs AGENTS.md",
+     "status": "ready"
+    },
+    {
+     "page": "D06",
+     "atom": "隐藏文件",
+     "where": "ls 与 ls -a 前后对照",
+     "source": "R-10 ②",
+     "status": "planned"
+    },
+    {
+     "page": "D07",
+     "atom": "文件后缀",
+     "where": "ls -a 列出 .git",
+     "source": "现场；兜底 R-11",
+     "status": "planned"
+    },
+    {
+     "page": "D07",
+     "atom": "隐藏文件",
+     "where": "ls -a 列出 .git",
+     "source": "现场；兜底 R-11",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T005",
+   "word": "等宽字体",
+   "atoms": [
+    "等宽字体"
+   ],
+   "group": "一、在哪里输命令",
+   "gloss_long": "讲义里用等宽字体排的都是代码、命令或文件名，要原样照抄，一个字符也不能改",
+   "seen_in_demo": "—",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T006",
+   "word": "几个常用命令",
+   "atoms": [
+    "几个常用命令"
+   ],
+   "group": "一、在哪里输命令",
+   "gloss_long": "`pwd` 显示当前所在的文件夹；`ls` 列出文件；`cd 文件夹名` 进入一个文件夹；`mkdir 名字` 新建文件夹；`cat 文件名` 显示文件内容；`printf \"文字\" > 文件名` 把文字写进一个文件（`>` 表示\"写到\"）；两条命令之间的 `&&` 表示\"前一条成功了再做后一条\"",
+   "seen_in_demo": "教师现场依次输入，访达或资源管理器里同步看到新文件夹、新文件出现",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T007",
+   "word": "源码、代码",
+   "atoms": [
+    "源码",
+    "代码"
+   ],
+   "group": "二、软件由什么构成",
+   "gloss_long": "写给人读的程序文字。一个项目的源码通常是一个文件夹，里面有许多文本文件",
+   "seen_in_demo": "在 GitHub 上打开 dezoomify-rs 的 `src/` 文件夹，点开一个 `.rs` 文件",
+   "lecture": [
+    {
+     "word": "程序、代码、源码",
+     "gloss_short": "程序是让电脑按步骤做事的一份说明，一步一步写给电脑执行；写给人读的文字形式叫代码，整个项目的代码合称源码（源代码）",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T008",
+   "word": "函数",
+   "atoms": [
+    "函数"
+   ],
+   "group": "二、软件由什么构成",
+   "gloss_long": "完成一件事的一段代码，有名字，给它输入，它做完后返回结果，可以反复调用；与数学函数只是名字相同",
+   "seen_in_demo": "屏幕上打开扩充部分乙二的 `tiles.py`：从 `def tiles(W, H, t):` 到 `return out` 的七行就是一个函数；下面一行 `tiles(5, 3, 2)` 调用它，终端打印出六个小块",
+   "lecture": [
+    {
+     "word": "函数、方法、类",
+     "gloss_short": "程序里最小的几种组织单位：函数是完成一件事的一段代码，方法是属于某个类的函数，类是把相关的数据和函数组织在一起的单位",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [
+    "函数"
+   ],
+   "level": "A",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": [
+    {
+     "page": "D11",
+     "atom": "函数",
+     "where": "测试源码里被调用的函数",
+     "source": "dezoomify-rs tests/（562e87e）",
+     "status": "ready"
+    },
+    {
+     "page": "D13",
+     "atom": "函数",
+     "where": "tile-grid 显示被测函数的签名",
+     "source": "页面内计算",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T009",
+   "word": "库、软件包",
+   "atoms": [
+    "库",
+    "软件包"
+   ],
+   "group": "二、软件由什么构成",
+   "gloss_long": "别人写好、供其他程序调用的代码叫库；把库打包好、可以一条命令装上的，叫软件包。日常说话两者常混用",
+   "seen_in_demo": "`uv add hypothesis`（uv 是 Python 的项目管理工具，这条命令意为\"给本项目加上 hypothesis 这个库\"）：终端显示下载了哪些包",
+   "lecture": [
+    {
+     "word": "软件包、软件包仓库",
+     "gloss_short": "软件包是打包好、可以一条命令安装的一份现成代码；软件包仓库是集中存放它们的网站，如 Python 的 PyPI。与 3.2 的\"git 仓库\"不是一回事",
+     "section": "复用现有工具与资源"
+    },
+    {
+     "word": "库",
+     "gloss_short": "别人写好、供其他程序调用的现成代码，例如\"读 PDF 的库\"。与图书馆、数据库都无关",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "a_atoms": [
+    "库"
+   ],
+   "level": "A",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "库",
+     "where": "依赖树上 reqwest 一类节点",
+     "source": "页面读 Cargo.lock",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T010",
+   "word": "依赖",
+   "atoms": [
+    "依赖"
+   ],
+   "group": "二、软件由什么构成",
+   "gloss_long": "一个程序用到的每一个库都是它的一个依赖；依赖自己又有依赖，层层相连。4.2 说的\"外部依赖\"另指程序运行时要碰到的网络、文件、数据库（见本节八）",
+   "seen_in_demo": "`cargo tree`（Rust 工具 cargo 的一条命令，意为\"列出依赖树\"）把 dezoomify-rs 的依赖画成一棵树，直接依赖十九个，连同依赖的依赖，锁文件里一共记了三百八十多个包",
+   "lecture": [
+    {
+     "word": "依赖",
+     "gloss_short": "一个程序运行时要用到的别人的库，每个库算一个依赖；\"直接列出的依赖有十九个\"就是它直接用了十九个现成的库",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "senses": [
+    {
+     "sense_id": "库",
+     "atom": "依赖",
+     "gloss": "程序用到的别人的库（1.1、3.1）",
+     "used": true,
+     "source": "甲〇八 第2栏"
+    },
+    {
+     "sense_id": "外部依赖",
+     "atom": "依赖",
+     "gloss": "\"外部依赖\"：程序运行时要碰到的网络、文件、数据库（4.2、甲二）",
+     "used": true,
+     "source": "甲〇八 第3栏"
+    }
+   ],
+   "a_atoms": [
+    "依赖"
+   ],
+   "level": "A",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "依赖",
+     "where": "依赖树的每一条边",
+     "source": "页面读 Cargo.lock",
+     "status": "ready",
+     "sense": "库"
+    },
+    {
+     "page": "D06",
+     "atom": "依赖",
+     "where": "uv add 的输出",
+     "source": "R-10 ②",
+     "status": "planned",
+     "sense": "库"
+    },
+    {
+     "page": "D11",
+     "atom": "依赖",
+     "where": "联网测试：只在设了 DEZOOMIFY_LIVE_TESTS 时运行",
+     "source": "dezoomify-rs tests/live_dezoomers.rs",
+     "status": "ready",
+     "sense": "外部依赖"
+    }
+   ]
+  },
+  {
+   "term_id": "T011",
+   "word": "框架、生态、技术栈",
+   "atoms": [
+    "框架",
+    "生态",
+    "技术栈"
+   ],
+   "group": "二、软件由什么构成",
+   "gloss_long": "框架是一套搭好的骨架，程序在它上面写；生态是一种语言周围现成的库、工具、文档与社区；技术栈是一个项目选用的语言、框架、工具的整套组合",
+   "seen_in_demo": "课件中的技术栈表：点选\"命令行工具\"，表中 Rust、Go 一行高亮，旁边并排 dezoomify-rs 的 `Cargo.toml`，可以看到它的技术栈就是 Rust 加十九个库",
+   "lecture": [
+    {
+     "word": "生态",
+     "gloss_short": "一种语言或平台周围现成的库、工具、文档和用户社区的总和",
+     "section": "软件复杂度会带来什么困难"
+    },
+    {
+     "word": "框架",
+     "gloss_short": "一套搭好的骨架和规则，程序在它上面写，例如做网页常用的 React",
+     "section": "技术栈选择"
+    }
+   ],
+   "a_atoms": [
+    "框架",
+    "生态",
+    "技术栈"
+   ],
+   "level": "A",
+   "sections": [
+    "软件复杂度会带来什么困难",
+    "技术栈选择"
+   ],
+   "anchors": [
+    {
+     "page": "D00",
+     "atom": "技术栈",
+     "where": "乙〇对照表“设计”一行",
+     "source": "页面数据（乙〇表）",
+     "status": "ready"
+    },
+    {
+     "page": "D04",
+     "atom": "框架",
+     "where": "技术栈表“做界面的框架”一列",
+     "source": "页面数据（讲义图 3）",
+     "status": "ready"
+    },
+    {
+     "page": "D04",
+     "atom": "生态",
+     "where": "技术栈表“生态”一列",
+     "source": "页面数据（讲义图 3）",
+     "status": "ready"
+    },
+    {
+     "page": "D04",
+     "atom": "技术栈",
+     "where": "筛选表本身",
+     "source": "页面数据（讲义图 3）",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T012",
+   "word": "接口（API）",
+   "atoms": [
+    "接口"
+   ],
+   "group": "二、软件由什么构成",
+   "gloss_long": "两个程序、或一个程序的两个部分之间约定好的交接方式：传什么、用什么格式、得到什么。调用在线模型的 API、库对外提供的函数、操作系统提供给程序用的功能（如 Windows API）都是接口。本讲凡说\"接口\"，都是这一个意思",
+   "seen_in_demo": "浏览器里打开一个 IIIF 图像的 `info.json` 网址：屏幕上出现一段 JSON，写着宽、高、小块边长。IIIF 标准约定了这段文字的格式，任何下载器都按它来读，这就是接口",
+   "lecture": [
+    {
+     "word": "接口",
+     "gloss_short": "两个程序、或一个程序的两个部分之间约定好的交接方式：传什么、用什么格式、得到什么。调用在线模型的 API、库对外提供的函数、操作系统提供给程序用的功能（如 Windows API），都是接口",
+     "section": "软件复杂度会带来什么困难"
+    },
+    {
+     "word": "接口",
+     "gloss_short": "见 1.2 小字",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [
+    "接口"
+   ],
+   "level": "A",
+   "sections": [
+    "软件复杂度会带来什么困难",
+    "测试的分类"
+   ],
+   "anchors": [
+    {
+     "page": "D01",
+     "atom": "接口",
+     "where": "小块网址按 IIIF 地址模板拼出",
+     "source": "页面内计算",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T013",
+   "word": "JSON、YAML、TOML",
+   "atoms": [
+    "JSON",
+    "YAML",
+    "TOML"
+   ],
+   "group": "二、软件由什么构成",
+   "gloss_long": "三种按固定格式书写的纯文本，既可以用来写程序的设置（配置文件），也可以用来在程序之间传数据；都能用记事本一类的文本编辑器打开",
+   "seen_in_demo": "同一个 `info.json` 用浏览器和文本编辑器各打开一次",
+   "lecture": [
+    {
+     "word": "JSON",
+     "gloss_short": "一种按固定格式书写的纯文本，既可写程序的设置，也可在程序之间传数据；`.json` 文件用记事本一类的文本编辑器就能打开",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [
+    "JSON",
+    "YAML",
+    "TOML"
+   ],
+   "level": "A",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": [
+    {
+     "page": "D01",
+     "atom": "JSON",
+     "where": "info.json 原文与解析出的宽、高、小块边长并排",
+     "source": "页面内计算",
+     "status": "ready"
+    },
+    {
+     "page": "D06",
+     "atom": "TOML",
+     "where": "pyproject.toml 与 Cargo.toml",
+     "source": "dezoomify-rs Cargo.toml",
+     "status": "ready"
+    },
+    {
+     "page": "D07",
+     "atom": "YAML",
+     "where": "CI.yml 逐行注释",
+     "source": "dezoomify-rs CI.yml",
+     "status": "ready"
+    },
+    {
+     "page": "D08",
+     "atom": "JSON",
+     "where": "opencode 会话里工具调用的参数",
+     "source": "R-10 ③",
+     "status": "planned"
+    },
+    {
+     "page": "D13",
+     "atom": "JSON",
+     "where": "mini-fuzz 变异出的 info.json",
+     "source": "页面内计算",
+     "status": "ready"
+    },
+    {
+     "page": "D16",
+     "atom": "YAML",
+     "where": "live-compat.yml",
+     "source": "dezoomify-rs live-compat.yml",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T014",
+   "word": "配置文件",
+   "atoms": [
+    "配置文件"
+   ],
+   "group": "二、软件由什么构成",
+   "gloss_long": "记录程序设置的文本文件",
+   "seen_in_demo": "`Cargo.toml`、`.github/workflows/CI.yml`",
+   "lecture": [
+    {
+     "word": "配置文件",
+     "gloss_short": "记录程序设置的一个文本文件，例如 `Cargo.toml` 记着 dezoomify-rs 用了哪些依赖",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T015",
+   "word": "编译、构建、可执行文件",
+   "atoms": [
+    "编译",
+    "构建",
+    "可执行文件"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "编译是把源码翻译成电脑能直接执行的文件（与编辑文献的\"编译\"无关）；构建是从源码到成品的全过程，编译是其中一步；得到的成品叫可执行文件，双击或在终端输入名字就能运行",
+   "seen_in_demo": "`cargo build` 时终端逐行显示 `Compiling …`，结束后 `target/` 文件夹里多出一个可执行文件",
+   "lecture": [
+    {
+     "word": "编译",
+     "gloss_short": "把写给人读的代码，翻译成电脑能直接执行的文件；与编辑文献的\"编译\"无关。Rust 这类语言要先编译才能运行",
+     "section": "导入：代码便宜了，读代码没有"
+    },
+    {
+     "word": "可执行文件",
+     "gloss_short": "双击（或在终端输入名字）就能运行的程序文件，例如 Windows 上的 `.exe`",
+     "section": "只做单体应用"
+    },
+    {
+     "word": "构建",
+     "gloss_short": "把源码变成可以运行或交付的成品的全过程，编译是其中一步",
+     "section": "技术栈选择"
+    }
+   ],
+   "senses": [
+    {
+     "sense_id": "译成可执行文件",
+     "atom": "编译",
+     "gloss": "把源码译成可执行文件（全讲）",
+     "used": true,
+     "source": "甲〇八 第2栏"
+    },
+    {
+     "sense_id": "编辑汇集",
+     "atom": "编译",
+     "gloss": "日常与史学中的编辑、汇集：本讲不用这个意思",
+     "used": false,
+     "source": "甲〇八 第3栏"
+    }
+   ],
+   "a_atoms": [
+    "编译",
+    "构建",
+    "可执行文件"
+   ],
+   "level": "A",
+   "sections": [
+    "导入：代码便宜了，读代码没有",
+    "只做单体应用",
+    "技术栈选择"
+   ],
+   "anchors": [
+    {
+     "page": "D02",
+     "atom": "可执行文件",
+     "where": "Releases 下载的文件",
+     "source": "R-01",
+     "status": "planned"
+    },
+    {
+     "page": "D06",
+     "atom": "构建",
+     "where": "cargo build --locked 报“锁文件需要更新”",
+     "source": "R-04",
+     "status": "planned"
+    },
+    {
+     "page": "D09",
+     "atom": "编译",
+     "where": "cargo check 输出的 Checking 行",
+     "source": "R-09",
+     "status": "planned",
+     "sense": "译成可执行文件"
+    },
+    {
+     "page": "D11",
+     "atom": "编译",
+     "where": "cargo test 回放里的 Compiling 行",
+     "source": "R-12",
+     "status": "planned",
+     "sense": "译成可执行文件"
+    },
+    {
+     "page": "D11",
+     "atom": "构建",
+     "where": "cargo test 先构建再运行",
+     "source": "R-12",
+     "status": "planned"
+    },
+    {
+     "page": "D18",
+     "atom": "可执行文件",
+     "where": "dist/ 中出现的那个文件",
+     "source": "R-15",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T016",
+   "word": "解释器",
+   "atoms": [
+    "解释器"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "Python 这类语言不事先编译，由解释器边读边执行；电脑上要先有解释器",
+   "seen_in_demo": "`python3 --version` 显示解释器版本",
+   "lecture": [
+    {
+     "word": "解释执行、解释器",
+     "gloss_short": "Python 这类语言不事先编译，由一个叫解释器的程序边读代码边执行；所以用户电脑上要先有解释器",
+     "section": "打包与分发"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "打包与分发"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T017",
+   "word": "运行时",
+   "atoms": [
+    "运行时"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "有两个意思：一是\"程序运行的时候\"（运行时才暴露的错误）；二是执行字节码的那个程序（如 Java 虚拟机），要先安装",
+   "seen_in_demo": "第一义：同一个类型错误，Rust 在编译时报出，Python 要运行到那一行才报出，两段回放并排；第二义：`java -version` 显示已装的运行时",
+   "lecture": [
+    {
+     "word": "运行时、推送",
+     "gloss_short": "本节\"运行时\"指程序运行的时候；\"推送到全球节点\"指把文件下发到世界各地的服务器。5.1 的\"运行时\"和 3.2 的\"推送\"另有所指",
+     "section": "软件复杂度会带来什么困难"
+    },
+    {
+     "word": "字节码、运行时",
+     "gloss_short": "字节码是编译到一半、不针对任何平台的中间形式；运行时是执行它的那个程序（如 Java 虚拟机），要先安装",
+     "section": "打包与分发"
+    }
+   ],
+   "senses": [
+    {
+     "sense_id": "运行的时候",
+     "atom": "运行时",
+     "gloss": "程序运行的时候（1.2、2.2）",
+     "used": true,
+     "source": "甲〇八 第2栏"
+    },
+    {
+     "sense_id": "执行字节码的程序",
+     "atom": "运行时",
+     "gloss": "执行字节码的程序，如 Java 虚拟机（5.1）",
+     "used": true,
+     "source": "甲〇八 第3栏"
+    }
+   ],
+   "a_atoms": [
+    "运行时"
+   ],
+   "level": "A",
+   "sections": [
+    "软件复杂度会带来什么困难",
+    "打包与分发"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "运行时",
+     "where": "事故表“运行时崩溃”格",
+     "source": "事故表（甲一）",
+     "status": "ready",
+     "sense": "运行的时候"
+    },
+    {
+     "page": "D18",
+     "atom": "运行时",
+     "where": "pack-decide 选“字节码”时的卡片",
+     "source": "页面内计算",
+     "status": "ready",
+     "sense": "执行字节码的程序"
+    }
+   ]
+  },
+  {
+   "term_id": "T018",
+   "word": "环境",
+   "atoms": [
+    "环境"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "程序运行所处的条件：操作系统、语言版本、装了哪些依赖、有哪些设置。\"配环境\"就是把这些装好、设好。\"隔离环境\"是只给一个项目用的一套依赖",
+   "seen_in_demo": "`uv sync`（意为\"按锁文件把依赖装齐\"）之后，项目里出现隐藏的 `.venv` 文件夹，这就是这个项目自己的环境",
+   "lecture": [
+    {
+     "word": "环境",
+     "gloss_short": "程序运行所处的条件：哪种操作系统、装了哪个版本的语言、装了哪些依赖、有哪些设置",
+     "section": "开发环境"
+    }
+   ],
+   "senses": [
+    {
+     "sense_id": "运行条件",
+     "atom": "环境",
+     "gloss": "程序运行的条件（3.1）",
+     "used": true,
+     "source": "甲〇八 第2栏"
+    },
+    {
+     "sense_id": "日常",
+     "atom": "环境",
+     "gloss": "日常的\"周围环境\"：本讲不用这个意思",
+     "used": false,
+     "source": "甲〇八 第3栏"
+    }
+   ],
+   "a_atoms": [
+    "环境"
+   ],
+   "level": "A",
+   "sections": [
+    "开发环境"
+   ],
+   "anchors": [
+    {
+     "page": "D06",
+     "atom": "环境",
+     "where": "uv sync 后 ls -a 列出 .venv 的那一行",
+     "source": "R-10 ②",
+     "status": "planned"
+    },
+    {
+     "page": "D14",
+     "atom": "环境",
+     "where": "新电脑上缺 Python 的那一行",
+     "source": "R-13",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T019",
+   "word": "环境变量",
+   "atoms": [
+    "环境变量"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "在终端或系统里设置的一个\"名字＝值\"，程序启动时可以读取，常用来开关功能或放密钥",
+   "seen_in_demo": "`DEZOOMIFY_LIVE_TESTS=1 cargo test`：设上它，联网测试才会运行",
+   "lecture": [
+    {
+     "word": "环境变量",
+     "gloss_short": "在终端或系统里设置的一个名字和值，程序启动时可以读取，用来开关某些功能",
+     "section": "测试基础设施的维护"
+    }
+   ],
+   "a_atoms": [
+    "环境变量"
+   ],
+   "level": "A",
+   "sections": [
+    "测试基础设施的维护"
+   ],
+   "anchors": [
+    {
+     "page": "D16",
+     "atom": "环境变量",
+     "where": "live-compat.yml 中 DEZOOMIFY_LIVE_TESTS: 1",
+     "source": "dezoomify-rs live-compat.yml",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T020",
+   "word": "进程、子进程",
+   "atoms": [
+    "进程",
+    "子进程"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "一个正在运行的程序叫一个进程；一个程序启动另一个程序，后者就是它的子进程",
+   "seen_in_demo": "回放 mini-swe-agent：每执行一条命令，系统的进程列表（macOS 的\"活动监视器\"、Windows 的\"任务管理器\"）里多出一个进程，命令结束它就消失",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T021",
+   "word": "服务器、服务",
+   "atoms": [
+    "服务器",
+    "服务"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "服务器是一直开着、通过网络为别的电脑提供数据或计算的电脑；服务是在上面一直运行、等待请求的程序",
+   "seen_in_demo": "浏览器打开图书馆的一个 IIIF 网址：返回的 JSON 和小块图像，都是对方服务器上的图像服务送来的；网址开头的域名就是那台服务器",
+   "lecture": [
+    {
+     "word": "服务器、服务",
+     "gloss_short": "服务器是一直开着、通过网络给别的电脑提供数据或计算的电脑；服务是在服务器上一直运行、等待请求的程序。eScriptorium 要同时运行十来个这样的程序；出处注里的 web、db、redis、nginx、celery 等就是这些服务的名字，分别负责网页、数据库、缓存与消息、转发网页请求、后台任务",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [
+    "服务器",
+    "服务"
+   ],
+   "level": "A",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": [
+    {
+     "page": "D01",
+     "atom": "服务器",
+     "where": "点一个小块：一次请求，服务器回一块",
+     "source": "页面内计算（联网时）",
+     "status": "ready"
+    },
+    {
+     "page": "D03",
+     "atom": "服务",
+     "where": "拓扑图上每个方框",
+     "source": "eScriptorium docker-compose.yml",
+     "status": "ready"
+    },
+    {
+     "page": "D03",
+     "atom": "服务器",
+     "where": "nginx 一框",
+     "source": "eScriptorium docker-compose.yml",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T022",
+   "word": "虚拟机、容器、沙箱",
+   "atoms": [
+    "虚拟机",
+    "容器",
+    "沙箱"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "虚拟机是在一台电脑里模拟出的另一台完整电脑；容器更轻，只把一个程序和它需要的东西装进隔离的\"盒子\"；沙箱是一类限制（能读写哪些文件、能否联网），可以用容器实现，也可以由程序自己实现",
+   "seen_in_demo": "持续集成的运行页面第一行写着 `ubuntu-latest`：GitHub 临时开出的一台 Linux 虚拟机；Codex 在只读沙箱里执行写文件命令，被拒绝，切到\"只改当前项目\"后成功",
+   "lecture": [
+    {
+     "word": "容器、Docker",
+     "gloss_short": "容器把一个程序和它需要的一切装进一个隔离的\"盒子\"，在哪台电脑上都能同样运行；Docker 是最常用的容器工具。\"容器编排\"指同时启动、管理许多容器",
+     "section": "软件复杂度会带来什么困难"
+    },
+    {
+     "word": "虚拟机",
+     "gloss_short": "在一台真实电脑里模拟出来的另一台电脑；持续集成用的是 GitHub 提供的虚拟机",
+     "section": "git 与 GitHub"
+    },
+    {
+     "word": "沙箱",
+     "gloss_short": "给程序划定的活动范围：能读写哪些文件、能不能联网；越界的操作被直接拒绝",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [
+    "容器",
+    "沙箱"
+   ],
+   "level": "A",
+   "sections": [
+    "软件复杂度会带来什么困难",
+    "git 与 GitHub",
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "容器",
+     "where": "拓扑图方框的类别标签",
+     "source": "eScriptorium docker-compose.yml",
+     "status": "ready"
+    },
+    {
+     "page": "D08",
+     "atom": "沙箱",
+     "where": "R-08：Codex 只读与只改当前项目两档",
+     "source": "R-08",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T023",
+   "word": "本机、云端",
+   "atoms": [
+    "本机",
+    "云端"
+   ],
+   "group": "三、软件怎样跑起来、在哪里跑",
+   "gloss_long": "本机是自己这台电脑；云端是服务商的服务器",
+   "seen_in_demo": "—",
+   "lecture": [
+    {
+     "word": "本机",
+     "gloss_short": "你自己的这台电脑，与服务商的\"云端\"相对",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T024",
+   "word": "git、GitHub",
+   "atoms": [
+    "git",
+    "GitHub"
+   ],
+   "group": "四、代码放在哪里、怎样改",
+   "gloss_long": "git 是装在自己电脑上、在终端里用的版本控制软件；GitHub 是存放 git 仓库的网站，提供网页上的协作功能",
+   "seen_in_demo": "同一个项目，终端里 `git log` 与 GitHub 网页上的提交列表对照",
+   "lecture": [
+    {
+     "word": "GitHub",
+     "gloss_short": "存放与分享代码的网站，绝大多数开源项目都在这里",
+     "section": "复用现有工具与资源"
+    },
+    {
+     "word": "git",
+     "gloss_short": "要装在自己电脑上的一个版本控制软件，在终端里用；GitHub 是存放 git 仓库的网站，两者不是一回事",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "a_atoms": [
+    "git"
+   ],
+   "level": "A",
+   "sections": [
+    "复用现有工具与资源",
+    "git 与 GitHub"
+   ],
+   "anchors": [
+    {
+     "page": "D07",
+     "atom": "git",
+     "where": "现场 git init",
+     "source": "现场；兜底 R-11",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T025",
+   "word": "仓库",
+   "atoms": [
+    "仓库"
+   ],
+   "group": "四、代码放在哪里、怎样改",
+   "gloss_long": "有两个意思：git 仓库是交给 git 管理的项目文件夹连同全部修改历史；软件包仓库是存放软件包的网站（如 PyPI）",
+   "seen_in_demo": "`git init` 后文件夹里多出隐藏的 `.git` 文件夹：历史都存在这里",
+   "lecture": [
+    {
+     "word": "仓库",
+     "gloss_short": "交给 git 管理的那个项目文件夹，连同它的全部修改历史；`git init` 就是让一个普通文件夹开始被 git 记录",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "senses": [
+    {
+     "sense_id": "软件包仓库",
+     "atom": "仓库",
+     "gloss": "软件包仓库：存放软件包的网站（1.1、5.2）",
+     "used": true,
+     "source": "甲〇八 第2栏"
+    },
+    {
+     "sense_id": "git",
+     "atom": "仓库",
+     "gloss": "git 仓库：受 git 管理的项目文件夹（3.2）",
+     "used": true,
+     "source": "甲〇八 第3栏"
+    }
+   ],
+   "a_atoms": [
+    "仓库"
+   ],
+   "level": "A",
+   "sections": [
+    "git 与 GitHub"
+   ],
+   "anchors": [
+    {
+     "page": "D02",
+     "atom": "仓库",
+     "where": "GitHub 首页",
+     "source": "R-01 截图",
+     "status": "planned",
+     "sense": "git"
+    },
+    {
+     "page": "D06",
+     "atom": "仓库",
+     "where": "PyPI 查询页截图",
+     "source": "包名核验预存数据",
+     "status": "planned",
+     "sense": "软件包仓库"
+    },
+    {
+     "page": "D07",
+     "atom": "仓库",
+     "where": ".git 隐藏文件夹出现",
+     "source": "现场；兜底 R-11",
+     "status": "planned",
+     "sense": "git"
+    }
+   ]
+  },
+  {
+   "term_id": "T026",
+   "word": "提交、提交号",
+   "atoms": [
+    "提交",
+    "提交号"
+   ],
+   "group": "四、代码放在哪里、怎样改",
+   "gloss_long": "一次有记录的修改：改了哪些文件的哪几行、谁、何时、为什么；每次提交有一个编号。提交只记在自己电脑上，推送后才到 GitHub",
+   "seen_in_demo": "`git commit` 后 `git log --oneline` 多出一行",
+   "lecture": [
+    {
+     "word": "提交号",
+     "gloss_short": "每次提交自动得到的一串字母数字编号，用来指认这一次修改",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "a_atoms": [
+    "提交"
+   ],
+   "level": "A",
+   "sections": [
+    "git 与 GitHub"
+   ],
+   "anchors": [
+    {
+     "page": "D02",
+     "atom": "提交",
+     "where": "首页“最近一次提交”",
+     "source": "R-01 截图",
+     "status": "planned"
+    },
+    {
+     "page": "D07",
+     "atom": "提交",
+     "where": "git log --oneline 第一列",
+     "source": "现场；兜底 R-11",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T027",
+   "word": "分支、主线、合并",
+   "atoms": [
+    "分支",
+    "主线",
+    "合并"
+   ],
+   "group": "四、代码放在哪里、怎样改",
+   "gloss_long": "分支是一条独立的修改线，在上面改不影响主线；改好后合并回主线。程序里的\"分支\"（如果……否则……）是另一回事",
+   "seen_in_demo": "Learn Git Branching 的动画；`git switch` 切换分支时，编辑器里同一个文件的内容随之变化",
+   "lecture": [
+    {
+     "word": "合并",
+     "gloss_short": "把一条分支上的改动并入主线（3.2 细讲）",
+     "section": "技术栈选择"
+    },
+    {
+     "word": "主线",
+     "gloss_short": "项目公认的那条正式版本线，常叫 main 或 master",
+     "section": "git 与 GitHub"
+    },
+    {
+     "word": "分支",
+     "gloss_short": "一条独立的修改线：在上面改动不影响主线，改好再合并回来；与 4.4 程序里的\"分支\"无关",
+     "section": "git 与 GitHub"
+    },
+    {
+     "word": "分支（程序里）",
+     "gloss_short": "程序遇到\"如果……就……否则……\"时分出的不同走法；与 git 的分支无关",
+     "section": "不写固定例子：属性测试与模糊测试"
+    }
+   ],
+   "senses": [
+    {
+     "sense_id": "git",
+     "atom": "分支",
+     "gloss": "git 的分支：独立的修改线（3.2）",
+     "used": true,
+     "source": "甲〇八 第2栏"
+    },
+    {
+     "sense_id": "程序",
+     "atom": "分支",
+     "gloss": "程序里的分支：条件判断分出的走法（4.4、甲三）",
+     "used": true,
+     "source": "甲〇八 第3栏"
+    }
+   ],
+   "a_atoms": [
+    "分支",
+    "合并"
+   ],
+   "level": "A",
+   "sections": [
+    "技术栈选择",
+    "git 与 GitHub",
+    "不写固定例子：属性测试与模糊测试"
+   ],
+   "anchors": [
+    {
+     "page": "D07",
+     "atom": "分支",
+     "where": "git switch -c 后编辑器里文件变了",
+     "source": "R-10 ⑥",
+     "status": "planned",
+     "sense": "git"
+    },
+    {
+     "page": "D07",
+     "atom": "合并",
+     "where": "package 分支的 PR 合并",
+     "source": "R-10 ⑥",
+     "status": "planned"
+    },
+    {
+     "page": "D13",
+     "atom": "分支",
+     "where": "预置解析器源码里 if／else 两条走法高亮",
+     "source": "页面内计算",
+     "status": "ready",
+     "sense": "程序"
+    }
+   ]
+  },
+  {
+   "term_id": "T028",
+   "word": "推送",
+   "atoms": [
+    "推送"
+   ],
+   "group": "四、代码放在哪里、怎样改",
+   "gloss_long": "把本机的提交上传到 GitHub。1.2 中的\"推送到全球节点\"是另一个意思：服务商把文件下发到各地服务器",
+   "seen_in_demo": "`git push` 后刷新 GitHub 网页",
+   "lecture": [
+    {
+     "word": "推送",
+     "gloss_short": "把自己电脑上的提交上传到 GitHub",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "senses": [
+    {
+     "sense_id": "下发",
+     "atom": "推送",
+     "gloss": "服务商把文件下发到各地服务器（1.2）",
+     "used": true,
+     "source": "甲〇八 第2栏"
+    },
+    {
+     "sense_id": "git",
+     "atom": "推送",
+     "gloss": "把本机提交上传到 GitHub（3.2）",
+     "used": true,
+     "source": "甲〇八 第3栏"
+    }
+   ],
+   "a_atoms": [
+    "推送"
+   ],
+   "level": "A",
+   "sections": [
+    "git 与 GitHub"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "推送",
+     "where": "Cloudflare 2025 一列“推到全球”",
+     "source": "事故表（甲一）",
+     "status": "ready",
+     "sense": "下发"
+    },
+    {
+     "page": "D07",
+     "atom": "推送",
+     "where": "git push 后刷新网页，提交列表多一行",
+     "source": "R-10 ③",
+     "status": "planned",
+     "sense": "git"
+    }
+   ]
+  },
+  {
+   "term_id": "T029",
+   "word": "拉取请求（PR）",
+   "atoms": [
+    "拉取请求"
+   ],
+   "group": "四、代码放在哪里、怎样改",
+   "gloss_long": "在 GitHub 上请求项目把某条分支上的改动拉进主线；别人在这个页面上逐行审阅、讨论，同意后合并",
+   "seen_in_demo": "打开 dezoomify-rs 的一个已合并的 PR 页面",
+   "lecture": [
+    {
+     "word": "拉取请求（PR）",
+     "gloss_short": "在 GitHub 网页上请求项目\"把我分支上的改动拉进主线\"，别人在这个页面上审阅、讨论后合并",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "a_atoms": [
+    "拉取请求"
+   ],
+   "level": "A",
+   "sections": [
+    "git 与 GitHub"
+   ],
+   "anchors": [
+    {
+     "page": "D07",
+     "atom": "拉取请求",
+     "where": "PR 页",
+     "source": "R-10 ⑥ 截图",
+     "status": "planned"
+    },
+    {
+     "page": "D17",
+     "atom": "拉取请求",
+     "where": "PR 评审页",
+     "source": "R-10 ⑥ 截图",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T030",
+   "word": "持续集成（CI）",
+   "atoms": [
+    "持续集成"
+   ],
+   "group": "四、代码放在哪里、怎样改",
+   "gloss_long": "每次推送或开 PR，GitHub 自动在它的虚拟机上编译、测试，结果用红灯绿灯显示",
+   "seen_in_demo": "PR 页面下方的检查结果；点开看每一步的输出",
+   "lecture": [
+    {
+     "word": "持续集成（CI）",
+     "gloss_short": "每次推送或开 PR，GitHub 自动在它自己的服务器上编译、测试，结果以红灯绿灯显示在网页上",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "a_atoms": [
+    "持续集成"
+   ],
+   "level": "A",
+   "sections": [
+    "git 与 GitHub"
+   ],
+   "anchors": [
+    {
+     "page": "D07",
+     "atom": "持续集成",
+     "where": "dezoomify-rs CI.yml 的三系统矩阵",
+     "source": "dezoomify-rs CI.yml",
+     "status": "ready"
+    },
+    {
+     "page": "D16",
+     "atom": "持续集成",
+     "where": "定时运行的检查",
+     "source": "dezoomify-rs live-compat.yml",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T031",
+   "word": "发布",
+   "atoms": [
+    "发布"
+   ],
+   "group": "五、软件的一生",
+   "gloss_long": "正式推出一个版本，让人可以下载或安装，例如在 GitHub 的发布页面放上各平台的文件",
+   "seen_in_demo": "dezoomify-rs 的 Releases 页面",
+   "lecture": [],
+   "a_atoms": [
+    "发布"
+   ],
+   "level": "A",
+   "sections": [],
+   "anchors": [
+    {
+     "page": "D02",
+     "atom": "发布",
+     "where": "Releases 页",
+     "source": "R-01 截图",
+     "status": "planned"
+    },
+    {
+     "page": "D18",
+     "atom": "发布",
+     "where": "optimized-builds.yml 与 Releases 页的对应",
+     "source": "dezoomify-rs optimized-builds.yml",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T032",
+   "word": "分发",
+   "atoms": [
+    "分发"
+   ],
+   "group": "五、软件的一生",
+   "gloss_long": "把做好的文件送到用户手里的渠道。dezoomify-rs 的分发渠道有两条：GitHub 的发布页面与 Homebrew",
+   "seen_in_demo": "Releases 页面上三个平台的文件；终端里 `brew install dezoomify-rs` 一条命令装好",
+   "lecture": [],
+   "a_atoms": [
+    "分发"
+   ],
+   "level": "A",
+   "sections": [],
+   "anchors": [
+    {
+     "page": "D18",
+     "atom": "分发",
+     "where": "pack-decide 的交付方式卡片",
+     "source": "页面内计算",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T033",
+   "word": "部署",
+   "atoms": [
+    "部署"
+   ],
+   "group": "五、软件的一生",
+   "gloss_long": "把软件装到它要运行的地方，并让它真的运行起来。dezoomify-rs 这样的单机工具，用户下载后解压、放好就算部署完了，分发与部署几乎是一回事；eScriptorium 这样的平台，部署是机构的技术人员在服务器上用 Docker 启动十来个服务、配好数据库，是一件独立的大工作",
+   "seen_in_demo": "eScriptorium 的 `docker-compose.yml`：web、db、redis、nginx、celery 等十几个服务逐个列出，部署时用 Docker 一起启动",
+   "lecture": [
+    {
+     "word": "部署",
+     "gloss_short": "把做好的软件交到用户手上、让它能在用户那里用起来",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [
+    "部署"
+   ],
+   "level": "A",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "部署",
+     "where": "eScriptorium 用 Docker 一起启动全部服务",
+     "source": "eScriptorium docker-compose.yml",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T034",
+   "word": "上线",
+   "atoms": [
+    "上线"
+   ],
+   "group": "五、软件的一生",
+   "gloss_long": "网站或服务的新版本开始对用户生效",
+   "seen_in_demo": "—",
+   "lecture": [
+    {
+     "word": "上线",
+     "gloss_short": "让一个软件或新版本正式开始给用户使用",
+     "section": "需求文档与提示词"
+    }
+   ],
+   "a_atoms": [
+    "上线"
+   ],
+   "level": "A",
+   "sections": [
+    "需求文档与提示词"
+   ],
+   "anchors": [
+    {
+     "page": "D04",
+     "atom": "上线",
+     "where": "新版 dezoomify 网页截图",
+     "source": "R-03",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T035",
+   "word": "版本号",
+   "atoms": [
+    "版本号"
+   ],
+   "group": "五、软件的一生",
+   "gloss_long": "常用\"主版本.次版本.修订号\"，如 dezoomify-rs 当前的 2.20.0；主版本号变，常意味着旧的用法不再适用",
+   "seen_in_demo": "`dezoomify-rs --version` 显示 2.20.0；Releases 页面上各版本按号排列",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T036",
+   "word": "维护、归档",
+   "atoms": [
+    "维护",
+    "归档"
+   ],
+   "group": "五、软件的一生",
+   "gloss_long": "维护是有人持续修错、更新、回答问题；\"已停止维护\"表示不再更新，出了问题也没人管",
+   "seen_in_demo": "dezoomify-rs README 开头的说明",
+   "lecture": [
+    {
+     "word": "维护、提交",
+     "gloss_short": "维护指有人持续修错、更新、回答问题；一次提交是对代码的一次有记录的修改（3.2 细讲），\"最近一次提交\"就是最近一次有人改它",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T037",
+   "word": "bug、报错、异常",
+   "atoms": [
+    "bug",
+    "报错",
+    "异常"
+   ],
+   "group": "六、出错的时候",
+   "gloss_long": "bug 是程序里的错误；报错是程序显示出的出错信息；异常是程序运行中出现的错误情况，程序可以事先写好遇到它时怎么办（例如报\"格式错误\"后继续），没写的就会崩溃",
+   "seen_in_demo": "dezoomify-rs 输入一个错误网址，终端显示的报错",
+   "lecture": [
+    {
+     "word": "报错",
+     "gloss_short": "程序运行失败时显示的出错信息",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T038",
+   "word": "崩溃、卡死",
+   "atoms": [
+    "崩溃",
+    "卡死"
+   ],
+   "group": "六、出错的时候",
+   "gloss_long": "崩溃是程序意外中止；卡死是程序还在运行却不再有反应",
+   "seen_in_demo": "模糊测试找到的那个输入让 B 线的小工具崩溃：终端打印出一段报错后程序退出；卡死则是光标一直不动，只能按 Ctrl＋C 强行中止",
+   "lecture": [
+    {
+     "word": "崩溃、越界",
+     "gloss_short": "崩溃是程序意外中止；越界是程序读写了不属于它的那块内存或超出了预定的范围，常导致崩溃",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T039",
+   "word": "日志、调试",
+   "atoms": [
+    "日志",
+    "调试"
+   ],
+   "group": "六、出错的时候",
+   "gloss_long": "日志是程序运行时写下的记录；调试是找出并改正错误的过程，调试器是帮助调试的工具",
+   "seen_in_demo": "同一次下载，在 `--logging info` 与 `--logging debug` 下的输出对照",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T040",
+   "word": "读本讲的办法",
+   "atoms": [
+    "读本讲的办法"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "读本讲的办法",
+     "gloss_short": "凡用`等宽字体`排的都是代码、命令或文件名，不必逐字看懂，读它旁边的中文即可；以＊开头的\"出处\"小注供核对，可以跳过；本讲反复出现的背景词，在每节开头像这样用小字简释，较完整的解释与图示见《讲义附录：扩充部分》甲〇",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T041",
+   "word": "开源",
+   "atoms": [
+    "开源"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "开源",
+     "gloss_short": "源码公开，任何人都能看、能改，按它的许可证使用",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T042",
+   "word": "测试（可数）",
+   "atoms": [
+    "测试"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "测试（可数）",
+     "gloss_short": "检查程序做得对不对的一次检查。写成程序、能一键重跑的叫自动化测试，\"两百七十多个测试\"就是两百七十多段这样的检查程序；4.3 先在纸上写的\"给什么输入、期望什么输出\"叫测试用例，是写测试的第一步；4.5 的人工测试则是人亲手试用",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [
+    "测试"
+   ],
+   "level": "A",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": [
+    {
+     "page": "D11",
+     "atom": "测试",
+     "where": "点开一个测试名：十来行源码",
+     "source": "dezoomify-rs tests/（562e87e）",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T043",
+   "word": "Rust、Linux",
+   "atoms": [
+    "Rust",
+    "Linux"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "Rust、Linux",
+     "gloss_short": "Rust 是一种编程语言；Linux 是与 Windows、macOS 并列的一种操作系统",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T044",
+   "word": "内存",
+   "atoms": [
+    "内存"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "内存",
+     "gloss_short": "电脑运行程序时临时存放数据的地方；断电即清空，与硬盘上长期保存的文件不同。\"内存耗尽\"就是程序占满了它",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T045",
+   "word": "字节、位",
+   "atoms": [
+    "字节",
+    "位"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "字节、位",
+     "gloss_short": "电脑存储数据的基本单位：一位只能是 0 或 1，八位组成一个字节；一个汉字通常占两到三个字节",
+     "section": "导入：代码便宜了，读代码没有"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "导入：代码便宜了，读代码没有"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T046",
+   "word": "网络请求、解码",
+   "atoms": [
+    "网络请求",
+    "解码"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "网络请求、解码",
+     "gloss_short": "程序向网站要数据，叫发出请求；把图片文件还原成像素，叫解码",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T047",
+   "word": "问题报告",
+   "atoms": [
+    "问题报告"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "问题报告",
+     "gloss_short": "GitHub 上用户报告错误、提出建议的页面（Issues）",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T048",
+   "word": "试跑",
+   "atoms": [
+    "试跑"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "试跑",
+     "gloss_short": "照项目说明装好、拿一份真实材料运行一次，看能不能用",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T049",
+   "word": "根目录",
+   "atoms": [
+    "根目录"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "根目录",
+     "gloss_short": "项目最外层的那个文件夹；`Cargo.toml` 一类配置文件通常放在这里",
+     "section": "复用现有工具与资源"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "复用现有工具与资源"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T050",
+   "word": "数据库、缓存、任务队列、消息通道",
+   "atoms": [
+    "数据库",
+    "缓存",
+    "任务队列",
+    "消息通道"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "数据库、缓存、任务队列、消息通道",
+     "gloss_short": "数据库是存取大量记录的程序；缓存把常用结果暂存起来以便更快取用；任务队列把耗时的工作（如文字识别）排队交给后台去做；消息通道让几个服务之间互相传话",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T051",
+   "word": "前端",
+   "atoms": [
+    "前端"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "前端",
+     "gloss_short": "用户在浏览器里看到并操作的那一部分程序；与之相对，在服务器上运行的叫后端",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T052",
+   "word": "配环境",
+   "atoms": [
+    "配环境"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "配环境",
+     "gloss_short": "在电脑上装好、设好运行某个程序所需的语言、工具和依赖（3.1 细讲）；\"环境配不起来\"就是装了半天，程序还是跑不起来",
+     "section": "软件复杂度会带来什么困难"
+    },
+    {
+     "word": "配环境",
+     "gloss_short": "见 1.2 小字",
+     "section": "理解用户和用户需求"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难",
+    "理解用户和用户需求"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T053",
+   "word": "返回",
+   "atoms": [
+    "返回"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "返回",
+     "gloss_short": "程序或函数做完一件事后交回结果，例如\"查询返回了重复行\"",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T054",
+   "word": "网关、代理",
+   "atoms": [
+    "网关",
+    "代理"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "网关、代理",
+     "gloss_short": "挡在一大批服务器前面、负责接收和转发请求的程序或服务器，所有访问都先经过它",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T055",
+   "word": "核数",
+   "atoms": [
+    "核数"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "核数",
+     "gloss_short": "CPU（处理器）里能同时干活的计算单元数；核数多，能同时处理的请求就多",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T056",
+   "word": "压力测试",
+   "atoms": [
+    "压力测试"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "压力测试",
+     "gloss_short": "模拟大量用户同时访问，看系统撑不撑得住",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T057",
+   "word": "故障切换",
+   "atoms": [
+    "故障切换"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "故障切换",
+     "gloss_short": "一处服务器出问题时，自动把用户转到另一处的机制",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T058",
+   "word": "`unwrap()`",
+   "atoms": [
+    "unwrap"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`unwrap()`",
+     "gloss_short": "Rust 里的一种写法，意思是\"认定这里一定成功，失败就让程序中止\"",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T059",
+   "word": "内核",
+   "atoms": [
+    "内核"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "内核",
+     "gloss_short": "操作系统最核心、权限最高的部分；在这里出错，整台电脑会停下（蓝屏）",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T060",
+   "word": "正则表达式",
+   "atoms": [
+    "正则表达式"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "正则表达式",
+     "gloss_short": "一种按规则查找文字的写法，例如\"找所有四位数字\"",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [
+    "正则表达式"
+   ],
+   "level": "A",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "正则表达式",
+     "where": "进阶层 regex-timer",
+     "source": "页面内计算",
+     "status": "ready"
+    },
+    {
+     "page": "D08",
+     "atom": "正则表达式",
+     "where": "hook-sim 规则改成正则",
+     "source": "页面内计算",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T061",
+   "word": "重构",
+   "atoms": [
+    "重构"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "重构",
+     "gloss_short": "不改变程序功能，只改写代码的组织方式",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T062",
+   "word": "特征文件、字段",
+   "atoms": [
+    "特征文件",
+    "字段"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "特征文件、字段",
+     "gloss_short": "特征文件是 Cloudflare 内部自动生成、交给代理程序读取的一份数据文件；字段是一条记录里的一项，例如\"名称\"\"数值\"各是一个字段",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T063",
+   "word": "查询、重复行",
+   "atoms": [
+    "查询",
+    "重复行"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "查询、重复行",
+     "gloss_short": "查询是向数据库提出的一次\"把符合条件的记录找出来\"；重复行是同一条记录被返回了两次",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T064",
+   "word": "写死",
+   "atoms": [
+    "写死"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "写死",
+     "gloss_short": "把一个数值直接写在代码里，不能随情况改变，例如\"最多 200 项\"",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T065",
+   "word": "内存安全的语言",
+   "atoms": [
+    "内存安全的语言"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "内存安全的语言",
+     "gloss_short": "Rust 一类语言能在编译时防止程序乱读乱写内存，但管不住\"数字超过了上限\"这类逻辑错误",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T066",
+   "word": "灾难性回溯",
+   "atoms": [
+    "灾难性回溯"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "灾难性回溯",
+     "gloss_short": "某些正则表达式遇到特定的文字时，要尝试的匹配方式成倍增加，计算量爆炸，CPU 被占满",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T067",
+   "word": "测试套件",
+   "atoms": [
+    "测试套件"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "测试套件",
+     "gloss_short": "一个项目全部测试的总和",
+     "section": "软件复杂度会带来什么困难"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "软件复杂度会带来什么困难"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T068",
+   "word": "架构",
+   "atoms": [
+    "架构"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "架构",
+     "gloss_short": "一个软件由哪些部分组成、各部分怎样连接",
+     "section": "只做单体应用"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "只做单体应用"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T069",
+   "word": "安装包",
+   "atoms": [
+    "安装包"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "安装包",
+     "gloss_short": "下载后双击、按提示一步步装好软件的那个文件（5.1 细讲）",
+     "section": "理解用户和用户需求"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "理解用户和用户需求"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T070",
+   "word": "README",
+   "atoms": [
+    "README"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "README",
+     "gloss_short": "项目首页上的说明文件，写这个项目做什么、怎样安装运行",
+     "section": "理解用户和用户需求"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "理解用户和用户需求"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T071",
+   "word": "Homebrew",
+   "atoms": [
+    "Homebrew"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "Homebrew",
+     "gloss_short": "macOS 上用一条命令安装软件的工具",
+     "section": "理解用户和用户需求"
+    }
+   ],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [
+    "理解用户和用户需求"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T072",
+   "word": "清单文件、限流、并发、超时",
+   "atoms": [
+    "清单文件",
+    "限流",
+    "并发",
+    "超时"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "清单文件、限流、并发、超时",
+     "gloss_short": "IIIF 的清单文件列出一部书所有页面的图像地址；限流是网站限制每人每秒能要多少次数据；并发是同时发出多少个请求；超时是等多久没有回应就放弃",
+     "section": "理解用户和用户需求"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "理解用户和用户需求"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T073",
+   "word": "产品名",
+   "atoms": [
+    "产品名"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "产品名",
+     "gloss_short": "本节表里的 Go、Java、C\\#、TypeScript、C、C++ 都是编程语言；Electron、Tauri、Qt、Flutter 等是做图形界面的框架。认出它们的类别即可，不必记",
+     "section": "技术栈选择"
+    }
+   ],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [
+    "技术栈选择"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T074",
+   "word": "原生",
+   "atoms": [
+    "原生"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "原生",
+     "gloss_short": "直接用操作系统自己提供的功能来做，不借助跨平台的框架",
+     "section": "技术栈选择"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "技术栈选择"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T075",
+   "word": "编译期",
+   "atoms": [
+    "编译期"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "编译期",
+     "gloss_short": "即编译的时候；\"在编译期挡住错误\"就是程序还没运行，编译器就已经报错",
+     "section": "技术栈选择"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "技术栈选择"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T076",
+   "word": "类型、类型错误",
+   "atoms": [
+    "类型",
+    "类型错误"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "类型、类型错误",
+     "gloss_short": "程序里每个数据都有类型，如整数、文字、日期；把文字当数字来算，就是类型错误",
+     "section": "技术栈选择"
+    }
+   ],
+   "a_atoms": [
+    "类型"
+   ],
+   "level": "A",
+   "sections": [
+    "技术栈选择"
+   ],
+   "anchors": [
+    {
+     "page": "D09",
+     "atom": "类型",
+     "where": "cargo check 的报错行",
+     "source": "R-09",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T077",
+   "word": "静态检查",
+   "atoms": [
+    "静态检查"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "静态检查",
+     "gloss_short": "不运行程序，只读代码就找出问题（3.4 细讲）",
+     "section": "技术栈选择"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "技术栈选择"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T078",
+   "word": "范式",
+   "atoms": [
+    "范式"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "范式",
+     "gloss_short": "组织代码的基本风格与套路",
+     "section": "技术栈选择"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "技术栈选择"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T079",
+   "word": "确定的",
+   "atoms": [
+    "确定的"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "确定的",
+     "gloss_short": "指每次给同样的输入，都得到同样的结果，不靠模型去猜",
+     "section": "技术栈选择"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "技术栈选择"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T080",
+   "word": "技能包（skill）",
+   "atoms": [
+    "技能包"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "技能包（skill）",
+     "gloss_short": "给编程智能体读的一套说明文件，教它做某一类事",
+     "section": "需求文档与提示词"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "需求文档与提示词"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T081",
+   "word": "`.md` 文件",
+   "atoms": [
+    ".md 文件"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`.md` 文件",
+     "gloss_short": "用 Markdown 格式写的纯文本文件，用任何文本编辑器都能打开",
+     "section": "需求文档与提示词"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "需求文档与提示词"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T082",
+   "word": "目录",
+   "atoms": [
+    "目录"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "目录",
+     "gloss_short": "即文件夹",
+     "section": "需求文档与提示词"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "需求文档与提示词"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T083",
+   "word": "事事预先规定的老路",
+   "atoms": [
+    "事事预先规定的老路"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "事事预先规定的老路",
+     "gloss_short": "指先花大量时间把每个细节写成长篇说明、再严格照着写代码的旧做法",
+     "section": "需求文档与提示词"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "需求文档与提示词"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T084",
+   "word": "工具链",
+   "atoms": [
+    "工具链"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "工具链",
+     "gloss_short": "一种语言从装依赖、编译到运行需要的整套工具，通常一起安装",
+     "section": "开发环境"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "开发环境"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T085",
+   "word": "隔离环境",
+   "atoms": [
+    "隔离环境"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "隔离环境",
+     "gloss_short": "只给某一个项目用的一套依赖，与其他项目互不干扰",
+     "section": "开发环境"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "开发环境"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T086",
+   "word": "锁文件",
+   "atoms": [
+    "锁文件"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "锁文件",
+     "gloss_short": "自动生成的一个文件，记下每个依赖实际装的精确版本，让别人照着装出一模一样的环境",
+     "section": "开发环境"
+    }
+   ],
+   "a_atoms": [
+    "锁文件"
+   ],
+   "level": "A",
+   "sections": [
+    "开发环境"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "锁文件",
+     "where": "树的数据来自 Cargo.lock",
+     "source": "页面读 Cargo.lock",
+     "status": "ready"
+    },
+    {
+     "page": "D06",
+     "atom": "锁文件",
+     "where": "uv.lock 打开的那一刻",
+     "source": "R-10 ②",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "term_id": "T087",
+   "word": "`cargo build --locked`",
+   "atoms": [
+    "cargo build --locked"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`cargo build --locked`",
+     "gloss_short": "`cargo` 是 Rust 的工具；这条命令意思是\"编译，并严格按锁文件装依赖\"",
+     "section": "开发环境"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "开发环境"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T088",
+   "word": "密钥（API Key）",
+   "atoms": [
+    "密钥"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "密钥（API Key）",
+     "gloss_short": "调用在线服务时证明\"是我\"的一串字符，相当于密码",
+     "section": "开发环境"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "开发环境"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T089",
+   "word": "`.env`",
+   "atoms": [
+    ".env"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`.env`",
+     "gloss_short": "常用来存放密钥的文件名；名字以点开头的文件在文件夹里默认是隐藏的",
+     "section": "开发环境"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "开发环境"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T090",
+   "word": "`#` 后面的字",
+   "atoms": [
+    "# 后面的字"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`#` 后面的字",
+     "gloss_short": "命令块里 `#` 之后是注释，只给人看，电脑不执行",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "git 与 GitHub"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T091",
+   "word": "变基",
+   "atoms": [
+    "变基"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "变基",
+     "gloss_short": "git 中整理提交历史的一种操作，初学可以不用",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "git 与 GitHub"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T092",
+   "word": "出处注里的 CI.yml",
+   "atoms": [
+    "出处注里的 CI.yml"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "出处注里的 CI.yml",
+     "gloss_short": "持续集成的配置文件，写明在哪几种系统的虚拟机上（\"矩阵\"）、按什么步骤运行；可以跳过",
+     "section": "git 与 GitHub"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "git 与 GitHub"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T093",
+   "word": "执行命令",
+   "atoms": [
+    "执行命令"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "执行命令",
+     "gloss_short": "在终端里运行一行命令；编程智能体替你在终端里输入并运行",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T094",
+   "word": "权限",
+   "atoms": [
+    "权限"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "权限",
+     "gloss_short": "一个程序被允许读写哪些文件、能否联网、能否删除东西",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T095",
+   "word": "opencode、pi、Codex、DeepSeek Harness",
+   "atoms": [
+    "opencode",
+    "pi",
+    "Codex",
+    "DeepSeek Harness"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "opencode、pi、Codex、DeepSeek Harness",
+     "gloss_short": "四个编程智能体，都在终端里运行",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T096",
+   "word": "插件、扩展",
+   "atoms": [
+    "插件",
+    "扩展"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "插件、扩展",
+     "gloss_short": "给一个软件加装的附加功能，按它规定的格式写成",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T097",
+   "word": "`rm -rf`",
+   "atoms": [
+    "rm -rf"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`rm -rf`",
+     "gloss_short": "强制删除文件和整个文件夹、不经回收站的命令",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T098",
+   "word": "抛出错误",
+   "atoms": [
+    "抛出错误"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "抛出错误",
+     "gloss_short": "程序主动报错并停止当前这一步，这里用来让命令不被执行",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T099",
+   "word": "子智能体",
+   "atoms": [
+    "子智能体"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "子智能体",
+     "gloss_short": "主智能体为了分担任务而另外启动的智能体",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T100",
+   "word": "会话",
+   "atoms": [
+    "会话"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "会话",
+     "gloss_short": "与智能体从开始到结束的一次完整交互",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T101",
+   "word": "副本",
+   "atoms": [
+    "副本"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "副本",
+     "gloss_short": "复制出来的一份文件或项目，改坏了不影响原件",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T102",
+   "word": "事件",
+   "atoms": [
+    "事件"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "事件",
+     "gloss_short": "程序运行中发生的一件事，例如\"智能体要执行一个工具了\"；钩子就挂在这类事件上，事件一发生，钩子先运行",
+     "section": "编程智能体：循环、权限、沙箱与钩子"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "编程智能体：循环、权限、沙箱与钩子"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T103",
+   "word": "React、ESLint、Ruff、clippy",
+   "atoms": [
+    "React",
+    "ESLint",
+    "Ruff",
+    "clippy"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "React、ESLint、Ruff、clippy",
+     "gloss_short": "React 是做网页界面的框架；ESLint、Ruff、clippy 分别是 JavaScript、Python、Rust 的代码检查器",
+     "section": "静态分析与类型系统"
+    }
+   ],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [
+    "静态分析与类型系统"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T104",
+   "word": "强类型、代数数据类型",
+   "atoms": [
+    "强类型",
+    "代数数据类型"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "强类型、代数数据类型",
+     "gloss_short": "强类型指语言严格检查每个值的类型；代数数据类型是一种能写出\"这个值只能是下面几种情况之一\"的类型",
+     "section": "静态分析与类型系统"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "静态分析与类型系统"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T105",
+   "word": "ML 系语言",
+   "atoms": [
+    "ML 系语言"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "ML 系语言",
+     "gloss_short": "指 ML 这门编程语言及其后继（如 OCaml、F\\#），与机器学习无关",
+     "section": "静态分析与类型系统"
+    }
+   ],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [
+    "静态分析与类型系统"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T106",
+   "word": "枚举",
+   "atoms": [
+    "枚举"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "枚举",
+     "gloss_short": "把所有可能的情况一一列出的类型",
+     "section": "静态分析与类型系统"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "静态分析与类型系统"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T107",
+   "word": "编译器、编译不过",
+   "atoms": [
+    "编译器",
+    "编译不过"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "编译器、编译不过",
+     "gloss_short": "编译器是负责编译的程序；编译不过就是它发现了错误，拒绝生成可执行文件",
+     "section": "静态分析与类型系统"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "静态分析与类型系统"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T108",
+   "word": "自动重跑",
+   "atoms": [
+    "自动重跑"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "自动重跑",
+     "gloss_short": "测试写成程序以后，一条命令（或持续集成）就能把全部测试再运行一遍",
+     "section": "为什么测试要放在中心"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "为什么测试要放在中心"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T109",
+   "word": "编程库",
+   "atoms": [
+    "编程库"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "编程库",
+     "gloss_short": "即库，见 1.1",
+     "section": "为什么测试要放在中心"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "为什么测试要放在中心"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T110",
+   "word": "模块、组件",
+   "atoms": [
+    "模块",
+    "组件"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "模块、组件",
+     "gloss_short": "程序中相对独立的一部分，例如\"处理 IIIF 的那部分\"",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T111",
+   "word": "替身",
+   "atoms": [
+    "替身"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "替身",
+     "gloss_short": "测试时用来顶替真实网络、文件或数据库的假部件：它按预先写好的方式回答，测试因此不必真的联网",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T112",
+   "word": "序列化",
+   "atoms": [
+    "序列化"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "序列化",
+     "gloss_short": "把程序里的数据写成可以存盘或传输的文本、字节，例如写成 JSON",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T113",
+   "word": "吞吐量、负载",
+   "atoms": [
+    "吞吐量",
+    "负载"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "吞吐量、负载",
+     "gloss_short": "单位时间内能处理多少请求；系统当下承受的工作量",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T114",
+   "word": "注入",
+   "atoms": [
+    "注入"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "注入",
+     "gloss_short": "攻击者把恶意内容伪装成正常输入，让程序把它当作命令执行",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T115",
+   "word": "SAST、DAST",
+   "atoms": [
+    "SAST",
+    "DAST"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "SAST、DAST",
+     "gloss_short": "前者读代码找安全问题，后者运行程序、从外部攻击它来找问题",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T116",
+   "word": "`.rs` 文件",
+   "atoms": [
+    ".rs 文件"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`.rs` 文件",
+     "gloss_short": "Rust 的源码文件；`.py` 是 Python 的，`.js`、`.ts` 是 JavaScript、TypeScript 的",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T117",
+   "word": "外部依赖",
+   "atoms": [
+    "外部依赖"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "外部依赖",
+     "gloss_short": "与 1.1 的\"依赖\"（用到的库）不同：这里指程序运行时要碰到的外部东西，如网络、文件、数据库；单元测试用替身代替它们，测试才快而稳定",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T118",
+   "word": "组件测试与集成测试",
+   "atoms": [
+    "组件测试与集成测试"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "组件测试与集成测试",
+     "gloss_short": "组件测试只测一个部件，它碰到的外部东西全换成替身；集成测试把几个真实的部件接在一起测，看它们交接时出不出错",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T119",
+   "word": "脚本",
+   "atoms": [
+    "脚本"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "脚本",
+     "gloss_short": "为完成一件具体事情写的小程序，通常一个文件、直接运行；与剧本无关",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [
+    "脚本"
+   ],
+   "level": "A",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": [
+    {
+     "page": "D03",
+     "atom": "脚本",
+     "where": "三个层次左栏：一过性程序",
+     "source": "页面数据",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "term_id": "T120",
+   "word": "字节数据",
+   "atoms": [
+    "字节数据"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "字节数据",
+     "gloss_short": "还没被解读的原始数据，就是一串字节",
+     "section": "测试的分类"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试的分类"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T121",
+   "word": "像素",
+   "atoms": [
+    "像素"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "像素",
+     "gloss_short": "组成数字图像的最小色点",
+     "section": "测试用例怎样写"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试用例怎样写"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T122",
+   "word": "权威工具的输出",
+   "atoms": [
+    "权威工具的输出"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "权威工具的输出",
+     "gloss_short": "公认可靠的另一个程序给出的结果，用来对照",
+     "section": "测试用例怎样写"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试用例怎样写"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T123",
+   "word": "变异",
+   "atoms": [
+    "变异"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "变异",
+     "gloss_short": "把一个输入随机改动一点（翻转几位、删几个字符）得到新的输入",
+     "section": "不写固定例子：属性测试与模糊测试"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "不写固定例子：属性测试与模糊测试"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T124",
+   "word": "编码",
+   "atoms": [
+    "编码"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "编码",
+     "gloss_short": "文字存成字节的规则，如 UTF-8；编码错了会出现乱码",
+     "section": "不写固定例子：属性测试与模糊测试"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "不写固定例子：属性测试与模糊测试"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T125",
+   "word": "解析",
+   "atoms": [
+    "解析"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "解析",
+     "gloss_short": "读入一段文本或文件，拆出程序要用的各项内容",
+     "section": "不写固定例子：属性测试与模糊测试"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "不写固定例子：属性测试与模糊测试"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T126",
+   "word": "XML",
+   "atoms": [
+    "XML"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "XML",
+     "gloss_short": "一种常见的数据文本格式，与 JSON 一样能用文本编辑器打开",
+     "section": "不写固定例子：属性测试与模糊测试"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "不写固定例子：属性测试与模糊测试"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T127",
+   "word": "vibe coding",
+   "atoms": [
+    "vibe coding"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "vibe coding",
+     "gloss_short": "主要靠和模型对话、让它写代码，自己很少逐行读代码的开发方式",
+     "section": "人工测试"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "人工测试"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T128",
+   "word": "默认值",
+   "atoms": [
+    "默认值"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "默认值",
+     "gloss_short": "用户不设置时程序自动采用的值",
+     "section": "人工测试"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "人工测试"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T129",
+   "word": "重现",
+   "atoms": [
+    "重现"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "重现",
+     "gloss_short": "按同样的步骤再做一遍，让问题再次出现",
+     "section": "人工测试"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "人工测试"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T130",
+   "word": "变量",
+   "atoms": [
+    "变量"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "变量",
+     "gloss_short": "程序里给一个数字、一段文字等数据起的名字，例如 `W` 代表图像的宽",
+     "section": "日志与调试器"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "日志与调试器"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T131",
+   "word": "标准库",
+   "atoms": [
+    "标准库"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "标准库",
+     "gloss_short": "随语言一起安装、不必另装的库",
+     "section": "日志与调试器"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "日志与调试器"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T132",
+   "word": "断点",
+   "atoms": [
+    "断点"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "断点",
+     "gloss_short": "让程序运行到这里暂停的标记",
+     "section": "日志与调试器"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "日志与调试器"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T133",
+   "word": "`print`",
+   "atoms": [
+    "print"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`print`",
+     "gloss_short": "让程序把某个数据显示在屏幕上的一行代码",
+     "section": "日志与调试器"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "日志与调试器"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T134",
+   "word": "测试基础设施",
+   "atoms": [
+    "测试基础设施"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "测试基础设施",
+     "gloss_short": "让测试能自动运行的整套东西：测试代码、测试数据、持续集成的配置",
+     "section": "测试基础设施的维护"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试基础设施的维护"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T135",
+   "word": "端口",
+   "atoms": [
+    "端口"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "端口",
+     "gloss_short": "一台电脑上区分不同网络服务的编号",
+     "section": "测试基础设施的维护"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试基础设施的维护"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T136",
+   "word": "`.yml` 文件、cron",
+   "atoms": [
+    ".yml 文件",
+    "cron"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "`.yml` 文件、cron",
+     "gloss_short": "`.yml` 是 YAML 格式的配置文本，持续集成的设置就写在这里；cron 是定时规则的写法，\"17 6 \\* \\* 1\"意为每周一 6 点 17 分",
+     "section": "测试基础设施的维护"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "测试基础设施的维护"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T137",
+   "word": "代码风格",
+   "atoms": [
+    "代码风格"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "代码风格",
+     "gloss_short": "命名、缩进、排列等写法上的约定",
+     "section": "代码评审"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "代码评审"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T138",
+   "word": "结对编程",
+   "atoms": [
+    "结对编程"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "结对编程",
+     "gloss_short": "两个人坐在一起写同一段代码，一人写，一人看",
+     "section": "代码评审"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "代码评审"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T139",
+   "word": "机器码",
+   "atoms": [
+    "机器码"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "机器码",
+     "gloss_short": "处理器能直接执行的最底层的命令，人很难读懂；编译型语言编译后得到的就是它",
+     "section": "打包与分发"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "打包与分发"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T140",
+   "word": "平台",
+   "atoms": [
+    "平台"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "平台",
+     "gloss_short": "一种操作系统加一种处理器的组合，如\"macOS 加苹果芯片\"；不同平台要各编译一份",
+     "section": "打包与分发"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "打包与分发"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T141",
+   "word": "磁盘镜像",
+   "atoms": [
+    "磁盘镜像"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "磁盘镜像",
+     "gloss_short": "macOS 上常见的 `.dmg` 安装文件，打开后像插入了一个 U 盘",
+     "section": "打包与分发"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "打包与分发"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T142",
+   "word": "版本标签",
+   "atoms": [
+    "版本标签"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "版本标签",
+     "gloss_short": "给某一次提交起的名字，如 v0.1.0，表示\"这是某个正式版本\"",
+     "section": "打包与分发"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "打包与分发"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T143",
+   "word": "签名",
+   "atoms": [
+    "签名"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "签名",
+     "gloss_short": "开发者向苹果或微软登记身份后，给程序盖上的电子印章；系统据此确认程序来自谁、没被改过",
+     "section": "打包与分发"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "打包与分发"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T144",
+   "word": "包管理器",
+   "atoms": [
+    "包管理器"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "包管理器",
+     "gloss_short": "用命令安装、更新、卸载软件的工具，如 Homebrew、pip、npm",
+     "section": "发布与上架"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "发布与上架"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T145",
+   "word": "PyPI、crates.io、npm",
+   "atoms": [
+    "PyPI",
+    "crates.io",
+    "npm"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "PyPI、crates.io、npm",
+     "gloss_short": "分别是 Python、Rust、JavaScript 的软件包仓库",
+     "section": "发布与上架"
+    }
+   ],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [
+    "发布与上架"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T146",
+   "word": "在线服务、开放平台",
+   "atoms": [
+    "在线服务",
+    "开放平台"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "在线服务、开放平台",
+     "gloss_short": "在线服务指在服务商服务器上运行、通过网络使用的功能；DeepSeek 的\"开放平台\"是给开发者用程序调用模型（API）的那一部分，和平时用的网页版、App 适用不同的协议",
+     "section": "许可证、隐私与项目记录"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "许可证、隐私与项目记录"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T147",
+   "word": "检查脚本",
+   "atoms": [
+    "检查脚本"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "检查脚本",
+     "gloss_short": "一个专做检查的小程序，例如上传前扫一遍有没有不该上传的文件",
+     "section": "许可证、隐私与项目记录"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "许可证、隐私与项目记录"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T148",
+   "word": "DOI",
+   "atoms": [
+    "DOI"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "DOI",
+     "gloss_short": "数字对象唯一标识符，给论文、数据或软件版本的永久编号",
+     "section": "许可证、隐私与项目记录"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "许可证、隐私与项目记录"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T149",
+   "word": "生命周期",
+   "atoms": [
+    "生命周期"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [
+    {
+     "word": "生命周期",
+     "gloss_short": "一个软件从规划、设计、开发、测试到部署、维护的全过程",
+     "section": "结语：使用说明中的代码部分"
+    }
+   ],
+   "a_atoms": [],
+   "level": "B",
+   "sections": [
+    "结语：使用说明中的代码部分"
+   ],
+   "anchors": []
+  },
+  {
+   "term_id": "T150",
+   "word": "编程语言",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "Python、Rust、Go、Java、C\\#、C、C++、JavaScript、TypeScript、Erlang；ML 系语言（OCaml、F\\# 等，与机器学习无关）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T151",
+   "word": "终端里的外壳",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "bash、zsh、PowerShell：在终端里接收并执行命令的程序",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T152",
+   "word": "图像格式与标准",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "IIIF（一套公开标准，规定图像服务应提供什么样的接口）；Zoomify、DeepZoom、krpano（几家公司各自的分片图像格式）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T153",
+   "word": "做界面的框架",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "React、Vue（网页）；Electron、Tauri、Qt、Avalonia、Flutter、React Native（桌面或手机）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T154",
+   "word": "库",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "MuPDF、PDFium（读 PDF）；reqwest（网络请求）；pydantic、Instructor（结构化数据）；logging、log、env_logger、slog、SLF4J、pino、winston（日志）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T155",
+   "word": "服务程序",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "nginx（站在最前面，接收外来的网页请求并转给后面的服务）、web（eScriptorium 的网页程序本身）、redis（缓存与消息）、celery（后台任务）、PostgreSQL（数据库，eScriptorium 里叫 db）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T156",
+   "word": "编程智能体",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "opencode、pi、Codex（OpenAI 的产品，与古抄本无关）、DeepSeek Harness、mini-swe-agent",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T157",
+   "word": "代码检查器",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "clippy（Rust）、Ruff（Python）、ESLint（JavaScript）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T158",
+   "word": "测试工具",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "pytest、Hypothesis、proptest、atheris、cargo-fuzz、libFuzzer、AFL++、mutmut、criterion",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T159",
+   "word": "调试器与编辑器",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "pdb（Python 调试器）；VS Code（代码编辑器）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T160",
+   "word": "语言自带的工具与包管理器",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "cargo（Rust）、uv 与 pip（Python）、npm（JavaScript）、Homebrew（macOS 上装软件）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T161",
+   "word": "打包与安装包工具",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "PyInstaller、Nuitka、Inno Setup",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T162",
+   "word": "软件包仓库",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "PyPI（Python）、crates.io（Rust）、npm 仓库（JavaScript）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T163",
+   "word": "代码托管网站",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "GitHub、GitLab：存放 git 仓库的网站",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T164",
+   "word": "软件商店",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "App Store、Microsoft Store",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T165",
+   "word": "许可证",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "MIT、GPL、Apache、MPL、AGPL（这里的 MIT 是一种许可证的名字，与麻省理工学院同名）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T166",
+   "word": "公司与服务",
+   "atoms": [],
+   "group": "七、名字是什么类别的东西",
+   "names": "Cloudflare（网络服务商）、CrowdStrike（安全软件公司）、Microsoft 365（微软的办公云服务）",
+   "lecture": [],
+   "a_atoms": [],
+   "level": "产品名",
+   "sections": [],
+   "anchors": []
+  },
+  {
+   "term_id": "T167",
+   "word": "覆盖",
+   "atoms": [
+    "覆盖"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [],
+   "senses": [
+    {
+     "sense_id": "范围",
+     "atom": "覆盖",
+     "gloss": "管到的范围：\"钩子覆盖到哪一层\"\"覆盖率\"（3.3、4.2、甲三）",
+     "used": true,
+     "source": "甲〇八 第2栏"
+    },
+    {
+     "sense_id": "替换",
+     "atom": "覆盖",
+     "gloss": "用新文件替换旧文件（3.3\"删除、覆盖\"）",
+     "used": true,
+     "source": "甲〇八 第3栏"
+    }
+   ],
+   "a_atoms": [
+    "覆盖"
+   ],
+   "level": "A",
+   "sections": [],
+   "anchors": [
+    {
+     "page": "D08",
+     "atom": "覆盖",
+     "where": "C-15：钩子覆盖不到子智能体",
+     "source": "案例卡 C-15",
+     "status": "ready",
+     "sense": "范围"
+    },
+    {
+     "page": "D08",
+     "atom": "覆盖",
+     "where": "R-08：写文件命令覆盖已有文件",
+     "source": "R-08",
+     "status": "planned",
+     "sense": "替换"
+    },
+    {
+     "page": "D13",
+     "atom": "覆盖",
+     "where": "进阶层“已覆盖分支数—运行次数”曲线",
+     "source": "预存回放（乙三）",
+     "status": "planned",
+     "sense": "范围"
+    }
+   ]
+  },
+  {
+   "term_id": "T168",
+   "word": "钩子",
+   "atoms": [
+    "钩子"
+   ],
+   "group": null,
+   "gloss_long": null,
+   "seen_in_demo": null,
+   "lecture": [],
+   "concept": "钩子",
+   "a_atoms": [
+    "钩子"
+   ],
+   "level": "A",
+   "sections": [],
+   "anchors": [
+    {
+     "page": "D08",
+     "atom": "钩子",
+     "where": "hook-sim：命令停在钩子处并显示理由",
+     "source": "页面内计算",
+     "status": "ready"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "_note": "手写小例子，教学构造，不是任何真实运行的输出；只用来定结构与写测试。",
+ "cast_id": "example-b2",
+ "meta": {
+  "recording_id": "R-10",
+  "status": "recorded",
+  "nature": "教学构造",
+  "recorded_at": "2026-12-02T00:00:00+08:00",
+  "machine": "示例机（化名）",
+  "os": "macOS",
+  "shell": "zsh",
+  "tool_versions": {
+   "uv": "（录制时填）"
+  },
+  "model": null,
+  "repo": "B",
+  "commit": null
+ },
+ "events": [
+  {
+   "time": 0.0,
+   "type": "o",
+   "text": "demo@w12 ~ % "
+  },
+  {
+   "time": 0.5,
+   "type": "i",
+   "text": "uv init tiny-tiles\n"
+  },
+  {
+   "time": 1.2,
+   "type": "o",
+   "text": "Initialized project `tiny-tiles` at `~/tiny-tiles`\n"
+  },
+  {
+   "time": 2.0,
+   "type": "i",
+   "text": "cd tiny-tiles && ls\n"
+  },
+  {
+   "time": 2.3,
+   "type": "o",
+   "text": "README.md  main.py  pyproject.toml\n"
+  },
+  {
+   "time": 3.0,
+   "type": "i",
+   "text": "uv add requests pillow\n"
+  },
+  {
+   "time": 5.8,
+   "type": "o",
+   "text": "Resolved 7 packages\n"
+  },
+  {
+   "time": 6.5,
+   "type": "i",
+   "text": "ls -a\n"
+  },
+  {
+   "time": 6.7,
+   "type": "o",
+   "text": ".  ..  .git  .gitignore  .python-version  .venv  README.md  main.py  pyproject.toml  uv.lock\n"
+  }
+ ],
+ "checkpoints": [
+  {
+   "name": "② 环境：uv init",
+   "time": 0.5
+  },
+  {
+   "name": "② 环境：uv add",
+   "time": 3.0
+  },
+  {
+   "name": "② 环境：ls -a",
+   "time": 6.5
+  }
+ ]
+}

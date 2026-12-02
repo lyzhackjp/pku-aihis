@@ -1,0 +1,149 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "pku-aihis/week12/structures",
+ "title": "第十二周演示的通用输入（候选，未经教师确认，2026-12-02 第一步）",
+ "description": "页面按这些结构读入；预置材料只是选项之一。运行性质五档：实际计算、实际运行、预存回放、教学构造、静态。凡含 apiKey、key、token、authorization 字段的对象整份拒绝。",
+ "$defs": {
+  "nature": {"enum": ["实际计算", "实际运行", "预存回放", "教学构造", "静态"]},
+  "noSecrets": {"not": {"anyOf": [{"required": ["apiKey"]}, {"required": ["key"]}, {"required": ["token"]}, {"required": ["authorization"]}]}},
+  "recordingMeta": {
+   "type": "object",
+   "description": "每份回放都要有。尚未录制时 status=pending，events／steps 必须为空，页面显示“待课前录制”。",
+   "required": ["recording_id", "status", "nature"],
+   "properties": {
+    "recording_id": {"type": "string", "pattern": "^R-\\d{2}"},
+    "status": {"enum": ["pending", "recorded", "scrubbed", "reviewed"]},
+    "nature": {"$ref": "#/$defs/nature"},
+    "recorded_at": {"type": "string", "description": "ISO 日期时间，含时区"},
+    "machine": {"type": "string", "description": "化名，如“教师 Mac（临时用户 demo）”；不写主机名"},
+    "os": {"type": "string"},
+    "shell": {"type": "string"},
+    "tool_versions": {"type": "object", "additionalProperties": {"type": "string"}},
+    "model": {"type": ["string", "null"]},
+    "repo": {"type": "string", "description": "A＝dezoomify-rs，B＝B 线示例仓库"},
+    "commit": {"type": ["string", "null"]},
+    "privacy_scan": {"type": "object", "properties": {"script_version": {"type": "string"}, "passed_at": {"type": "string"}, "reviewed_by": {"type": "string"}}}
+   },
+   "allOf": [{"$ref": "#/$defs/noSecrets"}]
+  },
+  "cast": {
+   "type": "object",
+   "description": "终端回放。events 采用 asciinema v2 的 [time, type, text] 三元组思路，改写为对象以便注释；也接受 asciinema v2 文件，由 cast-player 转换。",
+   "required": ["cast_id", "meta", "events", "checkpoints"],
+   "properties": {
+    "cast_id": {"type": "string"},
+    "meta": {"$ref": "#/$defs/recordingMeta"},
+    "events": {"type": "array", "items": {"type": "object", "required": ["time", "type", "text"], "properties": {"time": {"type": "number", "minimum": 0}, "type": {"enum": ["i", "o"]}, "text": {"type": "string"}}}},
+    "checkpoints": {"type": "array", "items": {"type": "object", "required": ["name", "time"], "properties": {"name": {"type": "string"}, "time": {"type": "number"}}}}
+   },
+   "if": {"properties": {"meta": {"properties": {"status": {"const": "pending"}}}}},
+   "then": {"properties": {"events": {"maxItems": 0}}}
+  },
+  "annotationTrack": {
+   "type": "object",
+   "required": ["cast_id", "items"],
+   "properties": {
+    "cast_id": {"type": "string"},
+    "items": {"type": "array", "items": {
+     "type": "object", "required": ["kind"],
+     "properties": {
+      "time": {"type": "number"}, "line_match": {"type": "string", "description": "正则，匹配输出的第一行即亮出"},
+      "kind": {"enum": ["term", "note"]}, "atom": {"type": "string"}, "sense_id": {"type": "string"}, "text": {"type": "string"}
+     },
+     "oneOf": [{"required": ["time"]}, {"required": ["line_match"]}]
+    }}
+   }
+  },
+  "agentSession": {
+   "type": "object",
+   "required": ["session_id", "meta", "agent", "steps"],
+   "properties": {
+    "session_id": {"type": "string"},
+    "meta": {"$ref": "#/$defs/recordingMeta"},
+    "agent": {"type": "object", "required": ["name", "version"], "properties": {"name": {"type": "string"}, "version": {"type": "string"}}},
+    "model": {"type": ["string", "null"]},
+    "checkpoint": {"type": "string"},
+    "steps": {"type": "array", "items": {
+     "type": "object", "required": ["index", "mode", "permission_state"],
+     "properties": {
+      "index": {"type": "integer"}, "mode": {"type": "string", "description": "plan／build／只读沙箱／当前项目可写 等，照工具原名"},
+      "user_text": {"type": ["string", "null"]}, "model_text": {"type": ["string", "null"]},
+      "command": {"type": ["string", "null"]}, "output": {"type": ["string", "null"]}, "output_truncated": {"type": "boolean"},
+      "permission_state": {"enum": ["只读", "需审批", "已审批", "已拦截", "自动执行"]},
+      "cost": {"type": ["number", "null"]}, "ms": {"type": ["number", "null"]}
+     },
+     "allOf": [{"$ref": "#/$defs/noSecrets"}]
+    }},
+    "totals": {"type": "object", "properties": {"steps": {"type": "integer"}, "cost": {"type": ["number", "null"]}, "currency": {"type": "string"}}}
+   },
+   "if": {"properties": {"meta": {"properties": {"status": {"const": "pending"}}}}},
+   "then": {"properties": {"steps": {"maxItems": 0}}}
+  },
+  "commitDiff": {
+   "type": "object", "required": ["repo", "commit", "diff"],
+   "properties": {"repo": {"enum": ["A", "B"]}, "commit": {"type": "string"}, "parent": {"type": "string"}, "message": {"type": "string"}, "diff": {"type": "string", "description": "统一格式（git diff）原文"}}
+  },
+  "depTree": {
+   "type": "object", "required": ["tool", "root", "nodes", "source"],
+   "properties": {
+    "tool": {"enum": ["cargo", "uv", "npm"]},
+    "root": {"type": "string"},
+    "source": {"type": "string", "description": "数据来自哪个文件或命令输出，及提交号"},
+    "nature": {"$ref": "#/$defs/nature"},
+    "nodes": {"type": "array", "items": {"type": "object", "required": ["name", "depth"], "properties": {
+     "name": {"type": "string"}, "version": {"type": ["string", "null"]}, "depth": {"type": "integer", "minimum": 0},
+     "parent": {"type": ["string", "null"]}, "kind": {"enum": ["normal", "dev", "build"]}
+    }}},
+    "counts": {"type": "object", "properties": {"direct": {"type": "integer"}, "dev": {"type": "integer"}, "lock_packages": {"type": "integer"}}}
+   }
+  },
+  "serviceList": {
+   "type": "object", "required": ["system", "source", "services"],
+   "properties": {
+    "system": {"type": "string"}, "source": {"type": "string"}, "nature": {"$ref": "#/$defs/nature"},
+    "services": {"type": "array", "items": {"type": "object", "required": ["name", "role", "depends_on"], "properties": {
+     "name": {"type": "string"}, "category": {"enum": ["服务器", "数据库", "缓存与消息", "任务队列", "网页程序", "监控", "邮件"]},
+     "role": {"type": "string"}, "provides": {"type": "array", "items": {"type": "string"}},
+     "depends_on": {"type": "array", "items": {"type": "object", "required": ["service", "basis"], "properties": {
+      "service": {"type": "string"}, "basis": {"type": "string", "description": "这条依赖据配置文件哪一行"}, "basis_status": {"enum": ["据原文", "推断待核"]}
+     }}}
+    }}}
+   }
+  },
+  "screenshotSet": {
+   "type": "object", "required": ["items"],
+   "properties": {"items": {"type": "array", "items": {"type": "object", "required": ["file", "caption", "source"], "properties": {
+    "file": {"type": "string"}, "caption": {"type": "string"},
+    "source": {"type": "object", "required": ["url", "viewed"], "properties": {"url": {"type": "string"}, "viewed": {"type": "string"}, "recording_id": {"type": "string"}}},
+    "anchors": {"type": "array", "items": {"type": "object", "properties": {"atom": {"type": "string"}, "sense_id": {"type": "string"}, "box": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}}}}
+   }}}}
+  },
+  "declarationInput": {
+   "type": "object", "required": ["tool", "model", "dates", "tests", "attachments"],
+   "properties": {
+    "tool": {"type": "string"}, "tool_version": {"type": "string"}, "model": {"type": "string"},
+    "dates": {"type": "string"}, "purpose": {"type": "string"},
+    "prompts_summary": {"type": "string"}, "commits": {"type": "array", "items": {"type": "string"}},
+    "tests": {"type": ["object", "null"], "properties": {"description": {"type": "string"}, "passed": {"type": "boolean"}}},
+    "terms_checked": {"type": "boolean"},
+    "attachments": {"type": "array", "items": {"enum": ["prompts", "commits", "tests"]}, "default": []}
+   },
+   "allOf": [{"$ref": "#/$defs/noSecrets"}]
+  },
+  "term": {
+   "type": "object",
+   "description": "docs/week12/terms.json 的一条，由 build-terms 生成。",
+   "required": ["term_id", "word", "atoms", "level", "lecture", "anchors"],
+   "properties": {
+    "term_id": {"type": "string"}, "word": {"type": "string"}, "atoms": {"type": "array", "items": {"type": "string"}},
+    "level": {"enum": ["A", "B", "产品名"]}, "a_atoms": {"type": "array", "items": {"type": "string"}},
+    "group": {"type": ["string", "null"], "description": "甲〇组别"},
+    "lecture": {"type": "array", "items": {"type": "object", "required": ["word", "gloss_short", "section"]}},
+    "gloss_long": {"type": ["string", "null"]}, "seen_in_demo": {"type": ["string", "null"]}, "names": {"type": "string"},
+    "senses": {"type": "array", "items": {"type": "object", "required": ["sense_id", "gloss", "used"]}},
+    "concept": {"type": "string"},
+    "anchors": {"type": "array", "items": {"type": "object", "required": ["page", "atom", "where", "source", "status"], "properties": {"status": {"enum": ["ready", "planned"]}}}}
+   }
+  }
+ }
+}

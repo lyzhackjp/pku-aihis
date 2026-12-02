@@ -1,0 +1,68 @@
+{
+ "_note": "候选，未经教师确认；详见 iiif-candidates.md。只核对地址可达，未下载图像。",
+ "candidates": [
+  {
+   "id": "cn-si-F1909.208",
+   "field": "中国史",
+   "institution": "Smithsonian National Museum of Asian Art (Freer)",
+   "object": "Portraits and documents of the Gong family",
+   "object_id": "F1909.208",
+   "image_id": "FS-7462_16",
+   "info_json": "https://ids.si.edu/ids/iiif/FS-7462_16/info.json",
+   "width": 4160,
+   "height": 2622,
+   "tile": 512,
+   "iiif": "Image API 2 level2",
+   "license": "CC0 1.0",
+   "terms_url": "https://www.si.edu/termsofuse",
+   "record_url": "https://api.si.edu/openaccess/api/v1.0/content/edanmdm:fsg_F1909.208",
+   "viewed": "2026-12-02",
+   "reach": {
+    "cloud": "未测",
+    "teacher_net": "200"
+   }
+  },
+  {
+   "id": "world-stanford-pd875sq8724",
+   "field": "世界史",
+   "institution": "Stanford University Libraries, Map Collections",
+   "object": "Tabu. Nova Orbis (Lorenz Fries, 1522; 1541 ed.)",
+   "object_id": "pd875sq8724",
+   "image_id": "pd875sq8724_00_0001",
+   "manifest": "https://purl.stanford.edu/pd875sq8724/iiif/manifest",
+   "info_json": "https://stacks.stanford.edu/image/iiif/pd875sq8724%2Fpd875sq8724_00_0001/info.json",
+   "width": 13475,
+   "height": 9820,
+   "tile": 1024,
+   "iiif": "Image API 2 level2",
+   "license": "Public Domain Mark 1.0",
+   "terms_url": "https://purl.stanford.edu/pd875sq8724",
+   "viewed": "2026-12-02",
+   "reach": {
+    "cloud": "200",
+    "teacher_net": "info.json 5 秒内未连通（两次）"
+   }
+  },
+  {
+   "id": "jp-ndl-1286654",
+   "field": "日本史",
+   "institution": "国立国会図書館",
+   "object": "[大日本沿海輿地全図] 第107図 駿河・遠江",
+   "object_id": "info:ndljp/pid/1286654（WB39-6）",
+   "image_id": "R0000001",
+   "manifest": "https://dl.ndl.go.jp/api/iiif/1286654/manifest.json",
+   "info_json": "https://dl.ndl.go.jp/api/iiif/1286654/R0000001/info.json",
+   "width": 6140,
+   "height": 10528,
+   "tile": 1024,
+   "iiif": "Image API 2 level1",
+   "license": "pdm",
+   "terms_url": "https://ndl.go.jp/jp/use/reproduction/index.html",
+   "viewed": "2026-12-02",
+   "reach": {
+    "cloud": "200",
+    "teacher_net": "首页 200；IIIF 接口 5 秒内未连通"
+   }
+  }
+ ]
+}

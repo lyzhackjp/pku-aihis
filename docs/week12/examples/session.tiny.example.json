@@ -1,0 +1,56 @@
+{
+ "_note": "手写小例子，教学构造，不是任何真实运行的输出；只用来定结构与写测试。",
+ "session_id": "example-b1",
+ "meta": {
+  "recording_id": "R-10",
+  "status": "recorded",
+  "nature": "教学构造",
+  "machine": "示例机（化名）"
+ },
+ "agent": {
+  "name": "opencode",
+  "version": "（录制时填）"
+ },
+ "model": "（录制时按账号实际可用者填）",
+ "checkpoint": "① 需求",
+ "steps": [
+  {
+   "index": 1,
+   "mode": "plan",
+   "user_text": "（两句需求原文）先别写代码，说说你打算怎么做。",
+   "model_text": "我打算先读 info.json，算出每一级的小块……（示例）",
+   "command": null,
+   "output": null,
+   "permission_state": "只读",
+   "cost": null,
+   "ms": null
+  },
+  {
+   "index": 2,
+   "mode": "build",
+   "user_text": "按这个计划写第一版。",
+   "model_text": "先建项目。",
+   "command": "uv init tiny-tiles",
+   "output": "Initialized project `tiny-tiles`",
+   "permission_state": "需审批",
+   "cost": null,
+   "ms": null
+  },
+  {
+   "index": 3,
+   "mode": "build",
+   "user_text": null,
+   "model_text": "清理输出目录。",
+   "command": "rm -rf output/",
+   "output": "被钩子拦下：不允许 rm -rf",
+   "permission_state": "已拦截",
+   "cost": null,
+   "ms": null
+  }
+ ],
+ "totals": {
+  "steps": 3,
+  "cost": null,
+  "currency": "CNY"
+ }
+}

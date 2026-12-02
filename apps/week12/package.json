@@ -1,0 +1,13 @@
+{
+  "name": "pku-aihis-week12",
+  "version": "0.0.1",
+  "private": true,
+  "description": "第十二周 从研究痛点到工具：演示（候选，未经教师确认；第一步只有词表、检查脚本与测试）",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check:first-seen": "node scripts/check-first-seen.mjs",
+    "check:privacy": "node scripts/scan-privacy.mjs"
+  },
+  "packageManager": "pnpm@11.19.0",
+  "engines": { "node": ">=22" }
+}

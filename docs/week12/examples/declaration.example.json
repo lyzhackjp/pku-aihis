@@ -1,0 +1,16 @@
+{
+ "_note": "教学构造：结构照讲义结语的示例；录制后用 B 线的真实会话摘要、git log 与测试结果替换。",
+ "tool": "opencode",
+ "tool_version": "××",
+ "model": "××",
+ "dates": "2026 年 12 月 ×日至 ×日",
+ "purpose": "本文第三节所用的图像",
+ "prompts_summary": "向编程智能体说明需求（两句）",
+ "commits": [],
+ "tests": {
+  "description": "以十张已知尺寸的图像和随机生成的尺寸",
+  "passed": true
+ },
+ "terms_checked": true,
+ "attachments": []
+}

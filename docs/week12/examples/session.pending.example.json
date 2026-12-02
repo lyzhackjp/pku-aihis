@@ -1,0 +1,15 @@
+{
+ "_note": "尚未录制：steps 为空。",
+ "session_id": "R-06",
+ "meta": {
+  "recording_id": "R-06",
+  "status": "pending",
+  "nature": "预存回放"
+ },
+ "agent": {
+  "name": "mini-swe-agent",
+  "version": "（录制时填）"
+ },
+ "model": null,
+ "steps": []
+}

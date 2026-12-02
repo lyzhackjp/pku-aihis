@@ -1,0 +1,35 @@
+{
+ "_note": "结构示例；截图文件在录制后加入。",
+ "items": [
+  {
+   "file": "R-01/github-home.png",
+   "caption": "dezoomify-rs 的 GitHub 首页",
+   "source": {
+    "url": "https://github.com/lovasoa/dezoomify-rs",
+    "viewed": "（录制日期）",
+    "recording_id": "R-01"
+   },
+   "anchors": [
+    {
+     "atom": "仓库",
+     "sense_id": "git",
+     "box": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "atom": "提交",
+     "box": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

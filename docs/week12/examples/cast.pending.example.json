@@ -1,0 +1,11 @@
+{
+ "_note": "尚未录制的回放：events 为空，页面显示“待课前录制”。",
+ "cast_id": "R-01",
+ "meta": {
+  "recording_id": "R-01",
+  "status": "pending",
+  "nature": "预存回放"
+ },
+ "events": [],
+ "checkpoints": []
+}
