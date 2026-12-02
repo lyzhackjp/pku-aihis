@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { register } = window.Deck;
-  const { L, D, esc, tier, Lab, term, pending, srcBox, Through } = window.W12;
+  const { L, D, esc, tier, Lab, term, pending, srcBox, Through, cpCast } = window.W12;
   const S = D.static;
 
   /* ================= D00 五个阶段的地图 ================= */
@@ -156,7 +156,7 @@
         const ci = D.dezoomify.files['CI.yml'];
         const notes = { 'runs-on: ${{ matrix.os }}': '每台虚拟机各跑一遍', 'os: [macos-latest, windows-latest, ubuntu-latest]': '三种系统：三台虚拟机', '- run: cargo build --locked': '先确认能编译（冒烟）；--locked：锁文件不符就失败', '- run: cargo test': '跑全部测试', '- run: cargo clippy --tests -- -D warnings': '代码检查器：有警告就算失败' };
         body = `<div class="w12-two"><section><h4>dezoomify-rs 的${term('持续集成')}配置（${term('YAML')}）${tier('静态', '562e87e 原文件')}</h4><pre class="srcbox w12-yml">${ci.split('\n').map((l) => { const k = Object.keys(notes).find((x) => l.trim() === x); return k ? `<mark title="${esc(notes[k])}">${esc(l)}</mark>  <span class="sub"># ${esc(notes[k])}</span>` : esc(l); }).join('\n')}</pre></section>
-          <section><h4>B 线示例仓库：推送、${term('拉取请求')}、红灯与绿灯</h4>${pending('R-10 ③④⑥', '提交列表、Actions 红灯与绿灯、package 分支的 PR 页截图')}
+          <section><h4>B 线示例仓库：推送、${term('拉取请求')}、红灯与绿灯</h4>${cpCast(6, '推分支、开拉取请求、三平台检查、合并')}<p class="sub">Actions 只录到绿灯（三平台全部通过）；没有录红灯。建仓库与第一次推送见 D08 的检查点③。</p>
           <p class="sub">${term('推送', '推送', 'git')}：把本机的提交上传到 GitHub；${term('分支', '分支', 'git')}与${term('合并')}在 PR 页上看。进阶：教师课上在线演示 Learn Git Branching 中文关卡（learngitbranching.js.org/?locale=zh_CN）。</p></section></div>`;
       }
       this.out(`<div class="w12-tabs">${tabs.map(([k, l]) => `<button class="${s.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>${body}`);

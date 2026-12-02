@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { register, pageById } = window.Deck;
-  const { L, D, TERMS, esc, tier, Lab, term, pending, srcBox, Through, unknown, download, recMeta } = window.W12;
+  const { L, D, TERMS, esc, tier, Lab, term, pending, srcBox, Through, unknown, download, recMeta, cpCast } = window.W12;
   const S = D.static;
 
   /* ================= D08 编程智能体：hook-sim（钩子） ================= */
@@ -15,7 +15,7 @@
       const loop = ['模型提出一条命令', '钩子检查', '执行（或拦下）', '把输出交回模型'];
       this.out(`<div class="w12-two"><section><h4>智能体的循环 ${tier('静态')}</h4><ol class="w12-loop">${loop.map((x, i) => `<li class="${i === 1 ? 'on' : ''}">${esc(x)}</li>`).join('')}</ol>
         <p>${term('钩子')}插在"执行"之前：命令先过一道规则。${term('沙箱')}与${term('权限')}管的是"能碰到什么"，钩子管的是"这一条让不让过"。</p>
-        <h4>进阶：真实工具的录制</h4>${pending('R-06', 'mini-swe-agent 一次完整运行，逐步看模型写了什么、执行了什么、看到了什么')}${pending('R-07', 'opencode 插件钩子在真实会话中拦下 rm -rf；子智能体能否绕过')}${pending('R-08', 'Codex 两档沙箱下同一条写文件命令')}${pending('R-10 ③', 'B 线第一版：plan 切到 build')}
+        <h4>进阶：真实工具的录制</h4>${pending('R-06', 'mini-swe-agent 一次完整运行，逐步看模型写了什么、执行了什么、看到了什么')}${recMeta('R-07').status === 'pending' ? pending('R-07', 'opencode 插件钩子在真实会话中拦下 rm -rf；子智能体能否绕过') : `<h4>R-07：插件拦下 rm -rf ${tier('预存回放')}</h4><w12-cast rec="R-07" file="R-07.cast"></w12-cast><p class="sub">${esc(recMeta('R-07').observed || '')}</p>`}${pending('R-08', 'Codex 两档沙箱下同一条写文件命令')}<h4>B 线检查点③：第一版</h4>${cpCast(3, 'B 线第一版')}
         <p class="sub">${term('覆盖', '覆盖', '范围')}不到的地方：案例 C-15 报告过子智能体绕过 opencode 钩子（当前版本的实际行为待 R-07 实测）。</p></section>
         <section><h4>钩子规则试验 ${tier('实际计算', '页面内规则匹配')} ${tier('教学构造', '各工具的执行结果')}</h4>
         <p>匹配方式 <select data-k="match"><option value="substring" ${s.match === 'substring' ? 'selected' : ''}>子串</option><option value="regex" ${s.match === 'regex' ? 'selected' : ''}>${'正则'}</option></select>
@@ -79,7 +79,7 @@
             <p class="sub">大多数变异被"格式错误"正常拒绝；少数让程序崩溃，被保存下来。下载的输入交给同一个解析器即可重现——它就是下一条回归测试。真正的模糊测试工具（atheris、libFuzzer）靠覆盖率引导，这里只是随机变异。</p>`}
             <div data-reout></div></section></div>`;
       } else {
-        body = `${pending('R-10 ④', '智能体写出 Hypothesis 测试、第一次失败报出最简反例、按反例修改')}${pending('R-10 ⑤', 'atheris 在 tiny-tiles-demo 的解析函数上跑一分钟')}<p class="sub">进阶：变异测试见 D24；正则耗时见 D03 进阶。</p>`;
+        body = `<h4>B 线检查点④：属性测试</h4>${cpCast(4, '属性测试')}<h4>B 线检查点⑤：模糊测试</h4>${cpCast(5, '模糊测试')}<p class="sub">进阶：变异测试见 D24；正则耗时见 D03 进阶。</p>`;
       }
       this.out(`<div class="w12-tabs">${tabs.map(([k, l]) => `<button class="${s.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>${body}`);
     }
@@ -152,7 +152,7 @@
         <p><button class="small" data-exp>导出记录（Markdown）</button> <button class="small" data-expj>导出 JSON</button> <label class="small pack-btn">恢复<input type="file" accept=".json" data-imp hidden></label></p><p class="sub" data-msg></p></aside>
         <section><h4>${esc(cp.id)} ${esc(cp.name)}：${esc(cp.what)}</h4>
         <p class="sub">讲解页：${cp.pages.map((p) => `<a href="#${p}">${p} ${esc(pageById(p)?.title || '')}</a>`).join('　')}</p>
-        <h4>tiny-tiles-demo 在这一步</h4>${m.status === 'pending' ? pending(cp.rec, '回放片段与提交号') : `<w12-cast rec="${recId}"></w12-cast>`}
+        <h4>tiny-tiles-demo 在这一步</h4>${cpCast(s.at + 1, cp.name)}
         <h4>换成我的那件事 ${tier('实际计算', '存在本浏览器')}</h4><textarea rows="5" data-cp="${s.at}" placeholder="这一步你要做什么？用什么工具？怎样知道做对了？">${esc(r.mine['cp' + s.at] || '')}</textarea>
         <p class="sub">之后若另做引文核对器，作为第二条线放在这里；也可以按这六步自己做一个小程序，或复现一个小工具。</p></section></div>`);
     }

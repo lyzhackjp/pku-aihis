@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { register } = window.Deck;
-  const { L, D, esc, tier, Lab, term, pending, srcBox, recMeta, download } = window.W12;
+  const { L, D, esc, tier, Lab, term, pending, srcBox, recMeta, download, cpCast, recShot } = window.W12;
   const imgs = (id) => (recMeta(id).images || []);
   const shot = (src, cap) => `<figure class="w12-shot"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"><figcaption class="sub">${esc(cap)}</figcaption></figure>`;
 
@@ -16,7 +16,7 @@
         <h4>换一张图再试 ${tier('预存回放')}</h4>
         <w12-cast rec="R-01" file="R-01_si.cast"></w12-cast>
         <p class="sub">${esc(m.observed_si || '')} 这就是"先试跑"的意思：说明写着支持 IIIF，换到另一家服务器上，可能一块也下不下来。两次的日志对照见 D15。</p></section>
-        <section><h4>搜索与仓库首页</h4>${pending('R-01 截图', '搜索结果、GitHub 首页（README、最近一次提交、Issues、许可证、"不再维护"的说明）、Releases 页、macOS 首次运行被系统拦下')}
+        <section><h4>搜索与仓库首页 ${tier('静态', '2026-12-03 截图，未登录')}</h4>${recShot('R-01', 'R-01_search.png', 'GitHub 站内搜索 IIIF downloader，按星标排序')}${recShot('R-01', 'R-01_github-home.png', '仓库首页：顶部写着 2026-11-02 起已归档、只读')}<p class="sub">首页顶部的黄条说明这个仓库已经归档：作者不再维护，也不再接受问题报告。原地址 lovasoa/dezoomify-rs 已转到 dezoomify 组织名下。</p>${recShot('R-01', 'R-01_releases.png', 'v2.20.0 发布页：三个平台的文件')}${pending('R-01 附', 'macOS 首次运行被系统拦下')}
         <p class="sub">GitHub 首页上看四样东西：${term('仓库', 'README', 'git')}写了什么、最近一次${term('提交')}是哪天（是否还在维护）、问题报告多不多、${term('许可证')}是什么。然后到 ${term('发布')}页下载对应系统的${term('可执行文件')}。</p>
         <p class="sub">${term('终端')}里输入${term('命令行', '命令')}：程序名后面跟参数；少写一个参数，程序会报错并给出用法提示。</p></section></div>`);
     }
@@ -52,7 +52,7 @@
     defaults() { return { picks: {} }; }
     render() {
       const s = this.s; const P = D.pypi; const done = Object.keys(s.picks).length === P.items.length;
-      this.out(`<div class="w12-two"><section><h4>B 线检查点②：uv 建项目 ${tier('预存回放')}</h4>${pending('R-10 ②', 'uv init、uv add、uv sync、ls 与 ls -a 前后对照、打开 uv.lock')}
+      this.out(`<div class="w12-two"><section><h4>B 线检查点②：uv 建项目 ${tier('预存回放')}</h4>${cpCast(2, 'uv 建项目')}
         <h4>A 线对照：${term('锁文件')}挡住"偷偷换版本" ${tier('预存回放')}</h4>
         <w12-cast rec="R-04" track='[{"line_match":"Cargo\\\\.lock","kind":"term","atom":"锁文件"},{"line_match":"cargo build","kind":"term","atom":"构建"}]'></w12-cast>
         <p class="sub">把 Cargo.toml 里 regex 的版本要求改成 =1.13.0，锁文件里记的是 1.13.1；加了 --locked，cargo 拒绝改锁文件，直接报错。实际报错原文见回放。</p>
@@ -155,9 +155,9 @@
         <p>平台 ${['Windows', 'macOS', 'Linux'].map((p) => `<label><input type="checkbox" data-plat="${p}" ${s.plats.includes(p) ? 'checked' : ''}> ${p}</label>`).join(' ')}</p>
         ${cards.map(([h, b]) => `<div class="w12-card2"><b>${esc(h)}</b><br>${esc(b)}</div>`).join('')}
         <p class="sub">${s.run === 'byte' ? `这里的${term('运行时', '运行时', '执行字节码的程序')}指执行字节码的那个程序。` : ''}${term('打包')}、${term('分发')}、${term('可执行文件')}的意思见词语层。</p>
-        <h4>B 线检查点⑥：PyInstaller ${tier('预存回放')}</h4>${pending('R-15', 'uv run pyinstaller --onefile；dist/ 中出现一个文件')}</section>
+        <h4>B 线检查点⑥：PyInstaller ${tier('预存回放')}</h4>${cpCast(6, 'PyInstaller 打包')}<p class="sub">这次打出的是 macOS（arm64）版，14 MB；Windows、Linux 要各打一次。</p></section>
         <section><h4>dezoomify-rs 的${term('发布')}流程 ${tier('静态', '562e87e 原文件')}</h4>${srcBox('optimized-builds.yml', D.dezoomify.files['optimized-builds.yml'], { open: true })}
-        <p class="sub">读法：打标签或手动触发 → 三台虚拟机各编译一份 → 产物上传 → 附到 Releases 页。${pending('R-01 附', 'Releases 页上三个平台的文件、macOS 首次运行被拦下的截图')}</p></section></div>`);
+        <p class="sub">读法：打标签或手动触发 → 三台虚拟机各编译一份 → 产物上传 → 附到 Releases 页。${recShot('R-01', 'R-01_releases.png', 'v2.20.0 发布页：linux.tgz、macos.tgz、.exe')}${pending('R-01 附', 'macOS 首次运行被拦下的截图')}</p></section></div>`);
     }
     onChange(e) { const t = e.target; if (t.dataset.k) this.set({ [t.dataset.k]: t.value }); if (t.dataset.plat) { const p = new Set(this.s.plats); t.checked ? p.add(t.dataset.plat) : p.delete(t.dataset.plat); this.set({ plats: ['Windows', 'macOS', 'Linux'].filter((x) => p.has(x)) }); } }
   }

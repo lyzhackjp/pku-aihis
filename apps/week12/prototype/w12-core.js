@@ -156,5 +156,16 @@
   (function waitTop(n) { if (!topBar() && n > 0) setTimeout(() => waitTop(n - 1), 100); })(50);
 
   const srcBox = (title, text, { open = false, lang = '' } = {}) => `<details ${open ? 'open' : ''}><summary>${esc(title)}</summary><pre class="srcbox ${esc(lang)}">${esc(text)}</pre></details>`;
-  window.W12 = { L, D, TERMS, esc, tier, Lab, term, pending, recMeta, recLine, Through, unknown, srcBox, download };
+  // B 线检查点回放：n 为 1—6；未录时显示待录
+  function cpCast(n, what = '') {
+    const m = recMeta('R-10'); const f = `R-10_cp${n}.cast`;
+    if (m.status === 'pending' || !m.files || !m.files[f]) return pending('R-10 ' + '①②③④⑤⑥'[n - 1], what);
+    const c = (m.checkpoints || {})[f] || {};
+    return `<w12-cast rec="R-10" file="${f}"></w12-cast><p class="sub">${tier('预存回放')} B 线检查点${esc(c.name || '')}：${esc(c.observed || '')} 仓库：<a href="${esc(m.repo)}" target="_blank" rel="noopener">${esc(m.repo)}</a></p>`;
+  }
+  function recShot(id, f, cap) {
+    const src = (recMeta(id).images || []).find((x) => x.endsWith('/' + f));
+    return src ? `<figure class="w12-shot"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"><figcaption class="sub">${esc(cap)}</figcaption></figure>` : '';
+  }
+  window.W12 = { L, D, TERMS, esc, tier, Lab, term, pending, recMeta, recLine, Through, unknown, srcBox, download, cpCast, recShot };
 })();

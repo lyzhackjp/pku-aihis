@@ -1,0 +1,51 @@
+{
+ "nature": "预存回放",
+ "recorded_at": "2026-12-03 01:36—01:57",
+ "machine": "教师 Mac（macOS 26.6.2，arm64），脚本驱动，教师在场确认每一步对外操作",
+ "tool_versions": {
+  "opencode": "1.19.6",
+  "模型": "deepseek/deepseek-flash（DeepSeek V4.1 Flash）",
+  "uv": "0.13.12",
+  "gh": "2.106.0",
+  "asciinema": "3.2.1（v2 格式输出）",
+  "Python": "3.12.1"
+ },
+ "how": "提示语写在脚本里，用 opencode run 非交互运行；build 轮加 --auto 自动批准智能体自己提出的命令，git push、gh、rm -rf、sudo 在配置里禁止，只由脚本在教师输入 y 后执行。",
+ "privacy_scan": {
+  "scrub": "主目录路径换成 ~，本机用户名换成 demo，去掉终端颜色查询序列；GitHub 登录名 lyzhackjp 与 noreply 邮箱按教师 12-02 决定保留",
+  "script": "scan-privacy 通过（2026-12-03）",
+  "reviewed_by": "Claude 逐条读过文字；待教师复查"
+ },
+ "repo": "https://github.com/lyzhackjp/tiny-tiles-demo",
+ "recording_id": "R-10",
+ "status": "recorded",
+ "title": "B 线六个检查点：tiny-tiles-demo 从两句需求到打包",
+ "checkpoints": {
+  "R-10_cp1.cast": {
+   "name": "① 需求",
+   "observed": "plan 模式先查看环境（空目录、Python 3.12、已装 Pillow 和 requests），列出七步计划与八个问题；回答后压成五步，并写明两个默认假设。"
+  },
+  "R-10_cp2.cast": {
+   "name": "② 环境",
+   "observed": "uv init、uv add requests pillow；列出含隐藏文件的全部文件；读 uv.lock 前二十行并说明与 pyproject.toml 的区别；建只有变量名的 .env 并加进 .gitignore；git init 与首次提交。"
+  },
+  "R-10_cp3.cast": {
+   "name": "③ 第一版",
+   "observed": "智能体写出 src/tiny_tiles/cli.py，用京都大学《日本国備図》实测：96 块下载完，拼成 6144×4096 的 output.jpg（2.6 MB，图不入库）；ruff 报 1 处（兜底捕获 Exception），加 noqa 后通过；加 MIT 许可证、提交；教师确认后 gh repo create 建公开仓库并推送。"
+  },
+  "R-10_cp4.cast": {
+   "name": "④ 测试与持续集成",
+   "observed": "抽出纯函数 compute_tile_grid，用 Hypothesis 写块数与面积的属性测试（3 passed）；按提示故意把边缘宽写成块边长，2 failed，回放里有 Hypothesis 给出的反例；改回后 3 passed；加三平台 GitHub Actions，推送。脚本里等待 Actions 的那条命令出错（推送后 8 秒内还查不到运行编号，gh 只打出用法），三平台的结果见 ⑥ 合并前的 gh pr checks（全部通过）。"
+  },
+  "R-10_cp5.cast": {
+   "name": "⑤ 模糊测试",
+   "observed": "atheris 在这台 Mac 上装不上（Apple Clang 不带 libFuzzer，构建失败，回放里有原始报错）；智能体改用 Hypothesis 生成任意 JSON 跑 60 秒，找到并修好三处崩溃（@context 列表含非字符串时 TypeError；宽高为 -Infinity 时 OverflowError；非法 id 时 ValueError），补回归测试，6 passed；再跑 60 秒未发现崩溃（107431 个输入）。本条在 ⑥ 之后录，提交落在 package 分支、未进 main。"
+  },
+  "R-10_cp6.cast": {
+   "name": "⑥ 打包与评审",
+   "observed": "新建 package 分支；PyInstaller 打出 14 MB 的单文件（Mach-O arm64），运行 --help 正常（即 R-15）；推送并开拉取请求 #1。评审一步因脚本写错参数顺序，opencode 报\"File not found\"，没有生成评审意见，贴评论也因内容为空被拒（如实保留）；三平台检查全部通过后合并。"
+  }
+ },
+ "observed": "六段回放对应六个检查点；每段的观察见 checkpoints。",
+ "missing": "⑥ 的智能体评审没有录成（脚本错误），可课前补录约 2 分钟；屏幕视频在课程文件夹 第十二周/demo/录制输出/，含桌面与本机信息，不入库、不公开。"
+}

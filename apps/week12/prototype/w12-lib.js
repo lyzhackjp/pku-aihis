@@ -656,7 +656,7 @@ const PATTERNS = [
   { kind: '令牌', re: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}/g },
   { kind: '令牌', re: /\bgithub_pat_[A-Za-z0-9_]{20,}/g },
   { kind: '令牌', re: /\bBearer\s+[A-Za-z0-9._~+/-]{16,}=*/g },
-  { kind: 'Key', re: /\b[A-Z][A-Z0-9_]*(?:API_KEY|_TOKEN|_SECRET)\s*[=:]\s*["']?(?!\$|<|\*{3}|x{3}|\.\.\.)[^\s"']{8,}/g },
+  { kind: 'Key', re: /\b[A-Z][A-Z0-9_]*(?:API_KEY|_TOKEN|_SECRET)\s*[=:]\s*["']?(?!\$|<|\*{3}|x{3}|\.\.\.|`|[、，。；])[^\s"'`、，。；]{8,}/g },
   { kind: '邮箱', re: /[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com\b|example\.(?:com|org)\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g },
   { kind: '主机名', re: /\b[A-Za-z0-9-]+(?:-MacBook|-MBP|-iMac)[A-Za-z0-9-]*(?:\.local)?\b/gi },
 ];
