@@ -169,6 +169,7 @@
    "basic": "R-01 回放与 GitHub 截图。",
    "advanced": "macOS 首次运行被系统拦下的截图与说明。"
   },
+  "decided": "R-01 在干净环境录得：dezoomify-rs 2.20.0 下载史密森尼候选图时 54 块全被服务器拒绝（400），如实放在页上作“先试跑”的例子；GitHub 网页截图与 macOS 拦截截图仍待教师 Mac。",
   "live_switch": {
    "default": "off",
    "fallback": "R-01 同一步的回放"
@@ -231,14 +232,14 @@
   "nature": [
    {
     "tier": "预存回放",
-    "what": "R-01"
+    "what": "R-01（干净环境）"
    },
    {
     "tier": "实际运行",
     "what": "现场开关，默认关闭"
    }
   ],
-  "mode": "预存回放（R-01）｜实际运行（现场开关，默认关闭）　〔课程旧档：保存结果回放／本地方案〕",
+  "mode": "预存回放（R-01（干净环境））｜实际运行（现场开关，默认关闭）　〔课程旧档：保存结果回放／本地方案〕",
   "status": "prototype",
   "theme": "light",
   "aliases": [],
@@ -246,8 +247,8 @@
   "extension": [],
   "changes": [],
   "footer": "D02 · 预存回放／实际运行；讲义 1.1",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整（页内仍有待课前录制的部分）",
+  "component": "w12-try",
   "through": ""
  },
  {
@@ -481,8 +482,8 @@
   "extension": [],
   "cases": [],
   "footer": "D04 · 静态／实际计算；讲义 2.1、2.2 @fig-stack",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整",
+  "component": "w12-stack",
   "through": ""
  },
  {
@@ -673,8 +674,8 @@
   "extension": [],
   "changes": [],
   "footer": "D06 · 预存回放／实际计算／教学构造；讲义 3.1",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整（页内仍有待课前录制的部分）",
+  "component": "w12-env",
   "through": "② 环境"
  },
  {
@@ -1473,8 +1474,8 @@
   "changes": [],
   "term_anchors": [],
   "footer": "D15 · 预存回放／实际计算／教学构造；讲义 4.6",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整",
+  "component": "w12-logs",
   "through": ""
  },
  {
@@ -1550,8 +1551,8 @@
   "missing": [],
   "recordings": [],
   "footer": "D16 · 实际计算／教学构造／静态；讲义 4.7",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整",
+  "component": "w12-flaky",
   "through": ""
  },
  {
@@ -1707,8 +1708,8 @@
   "cases": [],
   "changes": [],
   "footer": "D18 · 实际计算／静态／预存回放；讲义 5.1 @fig-pack、5.2",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整（页内仍有待课前录制的部分）",
+  "component": "w12-pack",
   "through": "⑥ 打包"
  },
  {
@@ -1767,8 +1768,8 @@
   "missing": [],
   "recordings": [],
   "footer": "D19 · 静态／实际计算；讲义 5.3",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整",
+  "component": "w12-lic",
   "through": ""
  },
  {
@@ -2044,8 +2045,8 @@
   "changes": [],
   "term_anchors": [],
   "footer": "D24 · 预存回放／实际计算；扩充部分乙四",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整",
+  "component": "w12-mut",
   "through": ""
  },
  {
@@ -2155,8 +2156,8 @@
   "term_anchors": [],
   "recordings": [],
   "footer": "D27 · 静态；案例整理.typ C-01—C-17",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整",
+  "component": "w12-cases17",
   "through": ""
  },
  {
@@ -2204,8 +2205,8 @@
   "term_anchors": [],
   "recordings": [],
   "footer": "D28 · 静态；讲义附录“工具与资源”",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整",
+  "component": "w12-res",
   "through": ""
  }
 ]

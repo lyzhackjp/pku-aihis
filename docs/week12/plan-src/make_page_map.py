@@ -70,7 +70,8 @@ page(id="D02", section="1.1", slot="5—13", minutes=8, anchor="复用现有工�
   observable_output="少写参数时的报错与用法提示；完整运行得到整图；词语卡依次亮出。",
   lesson_evidence="讲义 1.1；案例 C-01；R-01 回放（待录）",
   layers={"basic": "R-01 回放与 GitHub 截图。", "advanced": "macOS 首次运行被系统拦下的截图与说明。"},
-  nature=[("预存回放", "R-01"), ("实际运行", "现场开关，默认关闭")],
+  nature=[("预存回放", "R-01（干净环境）"), ("实际运行", "现场开关，默认关闭")],
+  decided="R-01 在干净环境录得：dezoomify-rs 2.20.0 下载史密森尼候选图时 54 块全被服务器拒绝（400），如实放在页上作“先试跑”的例子；GitHub 网页截图与 macOS 拦截截图仍待教师 Mac。",
   live_switch={"default": "off", "fallback": "R-01 同一步的回放"},
   priority="P1", batch=2, cases=["C-01"], recordings=["R-01"], missing=["R-01"],
   term_anchors=[A("终端", "回放第一屏：打开终端", "R-01"), A("命令行", "输入第一条命令", "R-01"),
@@ -487,10 +488,13 @@ page(id="D28", section="附录", slot="课后", minutes=0, anchor="工具与资�
 
 # 第一批（2026-12-02）：所有页都有组件；FULL 为完整实现，其余为"页表内容＋已有静态材料＋录制槽"的通用组件
 FULL = {"D00": "w12-map", "D01": "w12-tile", "D03": "w12-deps", "D07": "w12-git", "D08": "w12-agent", "D10": "w12-studies", "D11": "w12-kinds",
-        "D12": "w12-cases", "D13": "w12-props", "D20": "w12-decl", "D21": "w12-words", "D22": "concept-table", "D29": "w12-thru"}
+        "D12": "w12-cases", "D13": "w12-props", "D20": "w12-decl", "D21": "w12-words", "D22": "concept-table", "D29": "w12-thru",
+        "D02": "w12-try", "D04": "w12-stack", "D06": "w12-env", "D15": "w12-logs", "D16": "w12-flaky", "D18": "w12-pack", "D19": "w12-lic", "D24": "w12-mut", "D27": "w12-cases17", "D28": "w12-res"}
+# 这些页的组件已完整；其中仍有待录制的部分（R-01 截图、R-10、R-15）在页内显示“待课前录制”
+PARTIAL_REC = {"D02", "D06", "D18"}
 for p in P:
     p["status"] = "prototype"
-    p["build"] = "完整" if p["id"] in FULL else "部分：页表内容、已有静态材料与录制槽（待课前录制）"
+    p["build"] = ("完整（页内仍有待课前录制的部分）" if p["id"] in PARTIAL_REC else "完整") if p["id"] in FULL else "部分：页表内容、已有静态材料与录制槽（待课前录制）"
     p["component"] = FULL.get(p["id"], "w12-page")
     p["through"] = {"D05": "① 需求", "D06": "② 环境", "D07": "②③④⑥ git 与持续集成", "D08": "③ 第一版", "D09": "③ 第一版", "D13": "④⑤ 测试", "D17": "⑥ 评审", "D18": "⑥ 打包"}.get(p["id"], "")
 

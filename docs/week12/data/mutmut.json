@@ -1,0 +1,28 @@
+{
+ "source": "2026-12-02 在干净环境用 mutmut 3.9.0（Python 3.13，Hypothesis 6.170.27）对扩充部分乙二的 tiles.py 实际运行；测试为本线程按乙四“三组”写法所写（教学构造）",
+ "function": "# tiles.py（教学构造）\ndef tiles(W, H, t):\n    \"\"\"返回 (x, y, w, h) 的列表：每块左上角坐标与宽高。\"\"\"\n    out = []\n    for y in range(0, H, t):\n        for x in range(0, W, t):\n            out.append((x, y, min(t, W - x), min(t, H - y)))\n    return out\n",
+ "groups": [
+  {
+   "id": "g1",
+   "label": "只有一个固定例子（块数）",
+   "killed": 22,
+   "total": 26,
+   "tests": "import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), \"..\", \"src\"))\nfrom tiles import tiles\ndef test_fixed_5_3_2():\n    assert len(tiles(5, 3, 2)) == 6\n"
+  },
+  {
+   "id": "g2",
+   "label": "补上面积与边缘宽",
+   "killed": 26,
+   "total": 26,
+   "tests": "import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), \"..\", \"src\"))\nfrom tiles import tiles\ndef test_area_and_edge():\n    t = tiles(5, 3, 2)\n    assert sum(w*h for _,_,w,h in t) == 15\n    assert t[2] == (4, 0, 1, 2)\n"
+  },
+  {
+   "id": "g3",
+   "label": "再加两条属性测试",
+   "killed": 26,
+   "total": 26,
+   "tests": "import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), \"..\", \"src\"))\nfrom tiles import tiles\nfrom hypothesis import given, settings, strategies as st\nsize = st.integers(1, 64)\n@settings(deadline=None, max_examples=60)\n@given(st.integers(1, 300), st.integers(1, 300), size)\ndef test_count(W, H, t):\n    assert len(tiles(W, H, t)) == -(-W // t) * -(-H // t)\n@settings(deadline=None, max_examples=60)\n@given(st.integers(1, 300), st.integers(1, 300), size)\ndef test_area(W, H, t):\n    assert sum(w * h for _, _, w, h in tiles(W, H, t)) == W * H\n"
+  }
+ ],
+ "survived_g1": "== tiles.x_tiles__mutmut_6\n-    for y in range(0, H, t):\n+    for y in range(0, t):\n== tiles.x_tiles__mutmut_16\n-            out.append((x, y, min(t, W - x), min(t, H - y)))\n+            out.append(None)\n== tiles.x_tiles__mutmut_21\n-            out.append((x, y, min(t, W - x), min(t, H - y)))\n+            out.append((x, y, min(t, W + x), min(t, H - y)))\n== tiles.x_tiles__mutmut_26\n-            out.append((x, y, min(t, W - x), min(t, H - y)))\n+            out.append((x, y, min(t, W - x), min(t, H + y)))\n"
+}

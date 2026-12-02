@@ -6,7 +6,8 @@
     "deck-core.js",
     "w12-core.js",
     "w12-labs1.js",
-    "w12-labs2.js"
+    "w12-labs2.js",
+    "w12-labs3.js"
   ],
   "deck": {
     "name": "第十二周 · 从研究痛点到工具",
@@ -30,11 +31,11 @@
   "bodies": {
     "D00": "w12-map",
     "D01": "w12-tile",
-    "D02": "w12-page",
+    "D02": "w12-try",
     "D03": "w12-deps",
-    "D04": "w12-page",
+    "D04": "w12-stack",
     "D05": "w12-page",
-    "D06": "w12-page",
+    "D06": "w12-env",
     "D07": "w12-git",
     "D08": "w12-agent",
     "D09": "w12-page",
@@ -43,18 +44,18 @@
     "D12": "w12-cases",
     "D13": "w12-props",
     "D14": "w12-page",
-    "D15": "w12-page",
-    "D16": "w12-page",
+    "D15": "w12-logs",
+    "D16": "w12-flaky",
     "D17": "w12-page",
-    "D18": "w12-page",
-    "D19": "w12-page",
+    "D18": "w12-pack",
+    "D19": "w12-lic",
     "D20": "w12-decl",
     "D29": "w12-thru",
     "D21": "w12-words",
     "D22": "concept-table",
-    "D24": "w12-page",
+    "D24": "w12-mut",
     "D25": "w12-page",
-    "D27": "w12-page",
-    "D28": "w12-page"
+    "D27": "w12-cases17",
+    "D28": "w12-res"
   }
 }

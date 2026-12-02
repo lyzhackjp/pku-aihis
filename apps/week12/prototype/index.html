@@ -12,6 +12,7 @@
 <script src="w12-core.js"></script>
 <script src="w12-labs1.js"></script>
 <script src="w12-labs2.js"></script>
+<script src="w12-labs3.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
@@ -21,21 +22,21 @@
 <deck-slide slide-id="D01" data-status="prototype" kicker="D01 / 导入" header-title="分片图像是什么" transition="先看本讲要做的那件小事：把网页上一张分片图像完整地存下来。" theme="light" layout="workbench" mode="实际计算（网格、块数、小块网址）｜静态（预置 info.json 的元数据）　〔课程旧档：浏览器实时／静态内容〕" notes="目的：把“分片”变成看得见的网格，为 4.4 的属性测试埋下两条性质。
 范例引导：先用 W=5、H=3、t=2 手算 6 块，再换真实图像。
 机制背景：tile-grid 与 D13 共用同一函数。"><w12-tile></w12-tile><div slot="footer">D01 · 实际计算／静态；讲义导入</div></deck-slide>
-<deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 教案 1.1" header-title="先搜索，再试跑" transition="这件事是否已经有人做过？先搜索，再试跑。" theme="light" layout="flow4" mode="预存回放（R-01）｜实际运行（现场开关，默认关闭）　〔课程旧档：保存结果回放／本地方案〕" notes="目的：复用之前先试跑。
+<deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 教案 1.1" header-title="先搜索，再试跑" transition="这件事是否已经有人做过？先搜索，再试跑。" theme="light" layout="flow4" mode="预存回放（R-01（干净环境））｜实际运行（现场开关，默认关闭）　〔课程旧档：保存结果回放／本地方案〕" notes="目的：复用之前先试跑。
 范例引导：现场开关默认关闭；网络与时间允许才现场跑最后一步。
-机制背景：回放注明录制日期、dezoomify-rs 版本、操作系统。"><w12-page></w12-page><div slot="footer">D02 · 预存回放／实际运行；讲义 1.1</div></deck-slide>
+机制背景：回放注明录制日期、dezoomify-rs 版本、操作系统。"><w12-try></w12-try><div slot="footer">D02 · 预存回放／实际运行；讲义 1.1</div></deck-slide>
 <deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 教案 1.2—1.3" header-title="依赖、层次与复杂度" transition="复用的同时也接手了别人的依赖。" theme="light" layout="workbench" mode="实际计算（依赖树（读 Cargo.lock）、服务拓扑、正则耗时）｜静态（事故表）　〔课程旧档：浏览器实时／静态内容〕" notes="目的：把“引入一个依赖，就同时引入了它的依赖”变成看得见的树。
 范例引导：先只展开直接依赖，再全部展开；关掉 redis 一次即可。
 机制背景：依赖树读 Cargo.lock 的 [[package]] 与 dependencies；服务依赖据环境变量文件，不是 compose 里的声明。"><w12-deps></w12-deps><div slot="footer">D03 · 实际计算／静态；讲义 1.2 @fig-levels、@fig-incidents，1.3</div></deck-slide>
 <deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 教案 2.1—2.2" header-title="受众与技术栈" transition="复杂度定下以后，再问这个工具给谁用。" theme="light" layout="flow4" mode="静态（受众卡、截图）｜实际计算（技术栈筛选）　〔课程旧档：静态内容／浏览器实时〕" notes="目的：先定受众，再定技术栈。
 范例引导：筛选只示范一组勾选。
-机制背景：表格照讲义图 3 录入。"><w12-page></w12-page><div slot="footer">D04 · 静态／实际计算；讲义 2.1、2.2 @fig-stack</div></deck-slide>
+机制背景：表格照讲义图 3 录入。"><w12-stack></w12-stack><div slot="footer">D04 · 静态／实际计算；讲义 2.1、2.2 @fig-stack</div></deck-slide>
 <deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.3" header-title="一两句提示与 AGENTS.md（B 线检查点①）" transition="需求想清楚以后，才轮到把它写下来交给模型。" theme="light" layout="flow4" mode="静态（两句需求与 AGENTS.md）｜预存回放（R-10 检查点①）　〔课程旧档：静态内容／保存结果回放〕" notes="目的：简单工具一两句即可。
 范例引导：两句需求的原文待教师确认（见 docs/week12/b-line/需求两句.md）。
 机制背景：AGENTS.md 照 562e87e 原文显示（英文），旁注中文。"><w12-page></w12-page><div slot="footer">D05 · 静态／预存回放；讲义 2.3</div></deck-slide>
 <deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 3.1" header-title="环境：一个项目自己的那套东西（B 线检查点②）" transition="动手写之前，先给项目配一个自己的环境。" theme="light" layout="flow4" mode="预存回放（R-10 ②、R-04）｜实际计算（包名核验（预存数据））｜教学构造（两个编造的包名）　〔课程旧档：保存结果回放／浏览器实时／教学构造〕" notes="目的：让“环境”“锁文件”在屏幕上出现一次。
 范例引导：回放到 .venv 出现时暂停。
-机制背景：.env 内容在录制时就不写真值；回放里只出现文件名。"><w12-page></w12-page><div slot="footer">D06 · 预存回放／实际计算／教学构造；讲义 3.1</div></deck-slide>
+机制背景：.env 内容在录制时就不写真值；回放里只出现文件名。"><w12-env></w12-env><div slot="footer">D06 · 预存回放／实际计算／教学构造；讲义 3.1</div></deck-slide>
 <deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 3.2" header-title="git：提交、差异、分支、PR、持续集成" transition="环境配好，接下来让每一步改动都留下记录。" theme="light" layout="workbench" mode="实际运行（现场 git 命令）｜预存回放（R-11 兜底、R-10 截图）｜实际计算（diff-view 渲染）｜静态（dezoomify-rs CI.yml）　〔课程旧档：本地方案／保存结果回放／浏览器实时／静态内容〕" notes="目的：现场比回放更有说服力的几步就现场做。
 范例引导：空文件夹在教师机器上提前建好，路径不含用户名。
 机制背景：现场失败一键切 R-11。"><w12-git></w12-git><div slot="footer">D07 · 实际运行／预存回放／实际计算／静态；讲义 3.2</div></deck-slide>
@@ -62,19 +63,19 @@
 机制背景：R-13 在第二台电脑或新用户账户上录。"><w12-page></w12-page><div slot="footer">D14 · 预存回放；讲义 4.5</div></deck-slide>
 <deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.6" header-title="日志与调试器" transition="测试告诉我们错了，日志与调试器告诉我们错在哪里。" theme="light" layout="workbench" mode="预存回放（R-14 日志）｜实际计算（级别过滤）｜教学构造（pdb-sim 的变量快照（预存））　〔课程旧档：保存结果回放／浏览器实时／教学构造〕" notes="目的：日志是给将来的自己看的。
 范例引导：时间不足只演示 breakpoint() 与 p。
-机制背景：日志附生成它的命令行与版本号。"><w12-page></w12-page><div slot="footer">D15 · 预存回放／实际计算／教学构造；讲义 4.6</div></deck-slide>
+机制背景：日志附生成它的命令行与版本号。"><w12-logs></w12-logs><div slot="footer">D15 · 预存回放／实际计算／教学构造；讲义 4.6</div></deck-slide>
 <deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 4.7" header-title="偶发失败与测试的维护" transition="测试多了，本身也要维护。" theme="light" layout="workbench" mode="实际计算（失败率）｜教学构造（结果矩阵（若取得 dezoomify-rs 实际记录则改为预存回放））｜静态（live-compat.yml）　〔课程旧档：浏览器实时／教学构造／静态内容〕" notes="目的：偶发失败不能忽略。
 范例引导：—
-机制背景：矩阵若用教学构造，页面标明。"><w12-page></w12-page><div slot="footer">D16 · 实际计算／教学构造／静态；讲义 4.7</div></deck-slide>
+机制背景：矩阵若用教学构造，页面标明。"><w12-flaky></w12-flaky><div slot="footer">D16 · 实际计算／教学构造／静态；讲义 4.7</div></deck-slide>
 <deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 4.8" header-title="代码评审" transition="测试之外，还要有人看。" theme="light" layout="flow4" mode="静态（PR 页截图）　〔课程旧档：静态内容〕" notes="目的：评审是测试之外的另一道防线。
 范例引导：—
 机制背景：评审意见来自另一个新会话，只给它 diff 与测试结果。"><w12-page></w12-page><div slot="footer">D17 · 静态；讲义 4.8</div></deck-slide>
 <deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 5.1—5.2" header-title="打包、安装包与发布（B 线检查点⑥）" transition="测试通过，接下来把它交出去。" theme="light" layout="workbench" mode="实际计算（pack-decide）｜静态（optimized-builds.yml）｜预存回放（R-15）　〔课程旧档：浏览器实时／静态内容／保存结果回放〕" notes="目的：交付方式由受众决定。
 范例引导：—
-机制背景：pack-decide 规则照扩充部分丙三。"><w12-page></w12-page><div slot="footer">D18 · 实际计算／静态／预存回放；讲义 5.1 @fig-pack、5.2</div></deck-slide>
+机制背景：pack-decide 规则照扩充部分丙三。"><w12-pack></w12-pack><div slot="footer">D18 · 实际计算／静态／预存回放；讲义 5.1 @fig-pack、5.2</div></deck-slide>
 <deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 教案 5.3" header-title="许可证、数据去向与项目记录" transition="交出去之前，还要交代清楚三件事。" theme="light" layout="workbench" mode="静态（许可证卡与数据条款）｜实际计算（CITATION.cff 预览）　〔课程旧档：静态内容／浏览器实时〕" notes="目的：许可证、数据去向、项目记录。
 范例引导：—
-机制背景：数据条款据讲义 5.3，查看日期照录。"><w12-page></w12-page><div slot="footer">D19 · 静态／实际计算；讲义 5.3</div></deck-slide>
+机制背景：数据条款据讲义 5.3，查看日期照录。"><w12-lic></w12-lic><div slot="footer">D19 · 静态／实际计算；讲义 5.3</div></deck-slide>
 <deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 结语" header-title="使用说明中的代码部分" transition="最后，把这一路留下的记录写进使用说明。" theme="light" layout="workbench" mode="实际计算（草稿生成）｜教学构造（录制前的示例输入）　〔课程旧档：浏览器实时／教学构造〕" notes="目的：回到第十一周的使用说明。
 范例引导：—
 机制背景：导出中不含 Key（schema 强制）。"><w12-decl></w12-decl><div slot="footer">D20 · 实际计算／教学构造；讲义结语</div></deck-slide>
@@ -89,15 +90,15 @@
 机制背景：typ-concepts-to-md.mjs 转换。"><concept-table></concept-table><div slot="footer">D22 · 静态；概念讲解表_修订候选_20261128.typ</div></deck-slide>
 <deck-slide slide-id="D24" data-status="prototype" kicker="D24 / 教案 4.4、4.8（课后）" header-title="变异测试" transition="课后进阶：检验测试本身。" theme="light" layout="workbench" mode="预存回放（三组测试的变异结果（待课前用 mutmut 跑出））｜实际计算（学生输入部分（简化））　〔课程旧档：保存结果回放／浏览器实时〕" notes="目的：覆盖率不等于测试质量。
 范例引导：—
-机制背景：变异得分＝被杀死的变异体数／变异体总数。"><w12-page></w12-page><div slot="footer">D24 · 预存回放／实际计算；扩充部分乙四</div></deck-slide>
+机制背景：变异得分＝被杀死的变异体数／变异体总数。"><w12-mut></w12-mut><div slot="footer">D24 · 预存回放／实际计算；扩充部分乙四</div></deck-slide>
 <deck-slide slide-id="D25" data-status="prototype" kicker="D25 / 课后" header-title="从机制卡到程序；带校验的固定抽取流程" transition="课后进阶：把前几周的东西做成程序。" theme="light" layout="workbench" mode="静态（机制卡）｜教学构造（拖放判定）｜预存回放（乙六的模型输出）｜实际计算（校验与统计）　〔课程旧档：静态内容／教学构造／保存结果回放／浏览器实时〕" notes="目的：连接前几周。
 范例引导：—
 机制背景：—"><w12-page></w12-page><div slot="footer">D25 · 静态／教学构造／预存回放／实际计算；扩充部分乙五、乙六</div></deck-slide>
 <deck-slide slide-id="D27" data-status="prototype" kicker="D27 / 课后" header-title="案例页" transition="课后读案例。" theme="light" layout="workbench" mode="静态（案例卡）　〔课程旧档：静态内容〕" notes="目的：—
 范例引导：—
-机制背景：—"><w12-page></w12-page><div slot="footer">D27 · 静态；案例整理.typ C-01—C-17</div></deck-slide>
+机制背景：—"><w12-cases17></w12-cases17><div slot="footer">D27 · 静态；案例整理.typ C-01—C-17</div></deck-slide>
 <deck-slide slide-id="D28" data-status="prototype" kicker="D28 / 附录" header-title="工具、资源与可练习的材料" transition="课后自学的入口。" theme="light" layout="workbench" mode="静态（资源表）　〔课程旧档：静态内容〕" notes="目的：—
 范例引导：—
-机制背景：二维码在构建时生成。"><w12-page></w12-page><div slot="footer">D28 · 静态；讲义附录“工具与资源”</div></deck-slide>
+机制背景：二维码在构建时生成。"><w12-res></w12-res><div slot="footer">D28 · 静态；讲义附录“工具与资源”</div></deck-slide>
 </deck-container></template>
 </body></html>

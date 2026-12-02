@@ -1,0 +1,24 @@
+{
+ "status": "recorded",
+ "nature": "预存回放",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（Claude 云端工作区，Linux 容器；临时提示符 demo@w12）",
+ "os": "Linux x86_64",
+ "tool_versions": {
+  "dezoomify-rs": "2.20.0（由 562e87e 源码编译的调试版，未用发布版）",
+  "asciinema": "2.4.0"
+ },
+ "model": null,
+ "repo": "A",
+ "commit": "562e87e",
+ "privacy_scan": {
+  "script": "apps/week12/scripts/scan-privacy.mjs",
+  "passed_at": "2026-12-02",
+  "reviewed_by": "Claude（待教师复查）"
+ },
+ "recording_id": "R-01",
+ "title": "第一次运行：--version；少写参数的报错；下载史密森尼候选图（失败）",
+ "how": "脚本逐条输入；asciinema -i 2 压缩停顿；路径替换为 ~/r01。",
+ "observed": "`--max-width` 不给值：error: a value is required for '--max-width <MAX_WIDTH>' but none was supplied。下载 https://ids.si.edu/ids/iiif/FS-7462_16/info.json：找到图像（4160×2622），54 块全部失败，ERROR Could not get any tile for the image。原因见 R-14 的 debug 日志：dezoomify-rs 请求 …/512,512/0/default.png，服务器对这种尺寸写法与 PNG 一律回 400。",
+ "missing": "搜索、GitHub 首页、Releases 下载与 macOS 首次运行被拦截的截图：须在教师 Mac 上（GitHub 网页在这一环境中不可访问）。"
+}

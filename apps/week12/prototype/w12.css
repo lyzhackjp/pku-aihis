@@ -77,3 +77,11 @@ body.w12-terms-off .w12-term { border-bottom: none; cursor: inherit; }
 .w12-lab textarea, .w12-lab input, .w12-lab select { max-width: 100%; }
 .w12-lab section { min-width: 0; }
 .w12-hero h2 { margin: .2rem 0 .4rem; font-size: 1.9rem; }
+
+.w12-shot img { max-width: 100%; border: 1px solid #ddd; }
+.w12-res { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .5rem; }
+.w12-res .w12-card2 { display: flex; gap: .6rem; align-items: flex-start; }
+.w12-res a { word-break: break-all; }
+.w12-flaky td.fail { color: #c62828; } .w12-flaky td.pass { color: #2e7d32; } .w12-flaky tr.flaky td:first-child { background: #fff2cc; } .w12-flaky tr { cursor: pointer; } .w12-flaky tr.on td { outline: 1px solid #1f4e79; }
+.w12-pdb { background: #f6f8fa; font: 12px/1.5 Menlo, Consolas, monospace; padding: .4rem; overflow-x: auto; }
+button.small.on { background: #1f4e79; color: #fff; }

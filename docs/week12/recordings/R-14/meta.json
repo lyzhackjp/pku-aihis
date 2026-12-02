@@ -1,0 +1,23 @@
+{
+ "status": "recorded",
+ "nature": "预存回放",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（Claude 云端工作区，Linux 容器；临时提示符 demo@w12）",
+ "os": "Linux x86_64",
+ "tool_versions": {
+  "dezoomify-rs": "2.20.0（由 562e87e 源码编译的调试版，未用发布版）",
+  "asciinema": "2.4.0"
+ },
+ "model": null,
+ "repo": "A",
+ "commit": "562e87e",
+ "privacy_scan": {
+  "script": "apps/week12/scripts/scan-privacy.mjs",
+  "passed_at": "2026-12-02",
+  "reviewed_by": "Claude（待教师复查）"
+ },
+ "recording_id": "R-14",
+ "title": "同一次下载的 info 与 debug 两档日志（史密森尼候选图，失败）",
+ "how": "两次运行，输出存文件；把响应头整段替换为“响应头已略”，把本机代理地址替换为“本机代理”；进度条只留最后一行。下载的图不入库（实际也没有生成）。",
+ "observed": "info 档 56 行：已能看到每块的 WARN“HTTP status client error (400 Bad Request) for url (…/512,512/0/default.png). Retrying…”与最后的 ERROR；debug 档 665 行：另有每次请求的建立、响应状态与重试（status=400 共 108 次）。"
+}

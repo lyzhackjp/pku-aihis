@@ -16,11 +16,18 @@ const recDir = path.join(docs, 'recordings');
 const recordings = {};
 for (const id of R_IDS) {
   const d = path.join(recDir, id);
-  if (!fs.existsSync(path.join(d, 'meta.json'))) { recordings[id] = { recording_id: id, status: 'pending', files: {} }; continue; }
+  if (!fs.existsSync(path.join(d, 'meta.json'))) { recordings[id] = { recording_id: id, status: 'pending', files: {}, images: [] }; continue; }
   const meta = J(path.join(d, 'meta.json'));
   const files = {};
-  for (const f of fs.readdirSync(d)) if (f !== 'meta.json' && !f.startsWith('.')) files[f] = T(path.join(d, f));
-  recordings[id] = { ...meta, files };
+  const images = [];
+  for (const f of fs.readdirSync(d)) {
+    if (f === 'meta.json' || f.startsWith('.')) continue;
+    if (/\.(png|jpe?g|gif|webp)$/i.test(f)) {           // 截图：复制到 prototype/assets/rec/<编号>/，数据里只记路径
+      const dst = path.join(app, 'prototype/assets/rec', id); fs.mkdirSync(dst, { recursive: true });
+      fs.copyFileSync(path.join(d, f), path.join(dst, f)); images.push(`assets/rec/${id}/${f}`);
+    } else files[f] = T(path.join(d, f));
+  }
+  recordings[id] = { ...meta, files, images };
 }
 
 const dz = path.join(docs, 'data/dezoomify-rs-562e87e');
@@ -39,6 +46,11 @@ const data = {
     files: Object.fromEntries(fs.readdirSync(dz).map((f) => [f, T(path.join(dz, f))])),
   },
   declaration: J(path.join(docs, 'examples/declaration.example.json')),
+  cases: J(path.join(docs, 'data/cases.json')),
+  mutmut: J(path.join(docs, 'data/mutmut.json')),
+  pypi: J(path.join(docs, 'data/pypi-check.json')),
+  resources: J(path.join(docs, 'data/resources.json')),
+  c06: fs.existsSync(path.join(docs, 'recordings/C-06/记录.md')) ? T(path.join(docs, 'recordings/C-06/记录.md')) : null,
   recordings,
 };
 // 其余两张候选图的 info.json 摘要（2026-12-02 读取；技术元数据）
