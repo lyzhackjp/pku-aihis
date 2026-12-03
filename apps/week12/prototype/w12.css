@@ -107,3 +107,12 @@ p.w12-pending, .w12-pending { display: inline-block; margin: .2rem 0; padding: 1
 .w12-thru-tools .small { white-space: nowrap; }
 .w12-thru aside blockquote { font-size: 13px; margin: .3rem 0; }
 w12-thru > .flow-question, .w12-lab > .flow-question { margin: 0 0 .5rem; }
+.w12-card .full { display: none; }
+.w12-card.cut:hover .short, .w12-card.cut:focus-within .short, .w12-card.cut:focus .short { display: none; }
+.w12-card.cut:hover .full, .w12-card.cut:focus-within .full, .w12-card.cut:focus .full { display: inline; }
+.w12-card.cut { cursor: default; }
+.w12-cards { max-height: clamp(14rem, 38vh, 22rem); overflow: auto; }
+.w12-ctabs > .w12-tabs { margin: .2rem 0 .4rem; }
+.w12-concept { border-top: 1px solid #dde3ea; margin-top: .4rem; padding-top: .3rem; max-height: 16rem; overflow: auto; }
+.w12-concept p { margin: .25rem 0; }
+.w12-pop { max-width: 420px; }

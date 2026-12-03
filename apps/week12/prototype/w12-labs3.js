@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { register } = window.Deck;
-  const { L, D, esc, tier, Lab, term, pending, srcBox, recMeta, download, cpCast, recShot } = window.W12;
+  const { L, D, esc, tier, Lab, term, pending, srcBox, recMeta, download, cpCast, recShot, castTabs } = window.W12;
   const imgs = (id) => (recMeta(id).images || []);
   const shot = (src, cap) => `<figure class="w12-shot"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"><figcaption class="sub">${esc(cap)}</figcaption></figure>`;
 
@@ -10,13 +10,13 @@
   class Try extends Lab {
     render() {
       const m = recMeta('R-01');
-      this.out(`<div class="w12-two"><section><h4>第一次运行 ${tier('预存回放')}</h4>
-        <w12-cast rec="R-01" file="R-01.cast" track='[{"line_match":"dezoomify-rs 2\\\\.20","kind":"term","atom":"可执行文件"},{"line_match":"a value is required","kind":"term","atom":"命令行"}]'></w12-cast>
-        ${m.status !== 'pending' ? `<p>${esc(m.observed || '')}</p>` : ''}
-        <h4>换一张图再试 ${tier('预存回放')}</h4>
-        <w12-cast rec="R-01" file="R-01_si.cast"></w12-cast>
-        <p class="sub">${esc(m.observed_si || '')} 这就是"先试跑"的意思：说明写着支持 IIIF，换到另一家服务器上，可能一块也下不下来。两次的日志对照见 D15。</p></section>
-        <section><h4>搜索与仓库首页 ${tier('静态', '2026-12-03 截图，未登录')}</h4>${recShot('R-01', 'R-01_search.png', 'GitHub 站内搜索 IIIF downloader，按星标排序')}${recShot('R-01', 'R-01_github-home.png', '仓库首页：顶部写着 2026-11-02 起已归档、只读')}<p class="sub">首页顶部的黄条说明这个仓库已经归档：作者不再维护，也不再接受问题报告。原地址 lovasoa/dezoomify-rs 已转到 dezoomify 组织名下。</p>${recShot('R-01', 'R-01_releases.png', 'v2.20.0 发布页：三个平台的文件')}${pending('R-01 附', 'macOS 首次运行被系统拦下')}
+      this.out(`<div class="w12-two"><section><h4>两次试跑 ${tier('预存回放')}</h4>${castTabs([
+        { label: '① 第一次运行：京都的图', html: `<w12-cast rec="R-01" file="R-01.cast" track='[{"line_match":"dezoomify-rs 2\\\\.20","kind":"term","atom":"可执行文件"},{"line_match":"a value is required","kind":"term","atom":"命令行"}]'></w12-cast>${m.status !== 'pending' ? `<p class="sub">${esc(m.observed || '')}</p>` : ''}` },
+        { label: '② 换一张图再试', html: `<w12-cast rec="R-01" file="R-01_si.cast"></w12-cast><p class="sub">${esc(m.observed_si || '')} 这就是"先试跑"的意思：说明写着支持 IIIF，换到另一家服务器上，可能一块也下不下来。两次的日志对照见 D15。</p>` }])}</section>
+        <section><h4>搜索与仓库首页 ${tier('静态', '2026-12-03 截图，未登录')}</h4>${castTabs([
+        { label: '搜索', html: recShot('R-01', 'R-01_search.png', 'GitHub 站内搜索 IIIF downloader，按星标排序') },
+        { label: '仓库首页', html: recShot('R-01', 'R-01_github-home.png', '仓库首页：顶部写着 2026-11-02 起已归档、只读') + '<p class="sub">首页顶部的黄条说明这个仓库已经归档：作者不再维护，也不再接受问题报告。原地址 lovasoa/dezoomify-rs 已转到 dezoomify 组织名下。</p>' },
+        { label: '发布页', html: recShot('R-01', 'R-01_releases.png', 'v2.20.0 发布页：三个平台的文件') }])}${pending('R-01 附', 'macOS 首次运行被系统拦下')}
         <p class="sub">GitHub 首页上看四样东西：${term('仓库', 'README', 'git')}写了什么、最近一次${term('提交')}是哪天（是否还在维护）、问题报告多不多、${term('许可证')}是什么。然后到 ${term('发布')}页下载对应系统的${term('可执行文件')}。</p>
         <p class="sub">${term('终端')}里输入${term('命令行', '命令')}：程序名后面跟参数；少写一个参数，程序会报错并给出用法提示。</p></section></div>`);
     }
@@ -52,10 +52,10 @@
     defaults() { return { picks: {} }; }
     render() {
       const s = this.s; const P = D.pypi; const done = Object.keys(s.picks).length === P.items.length;
-      this.out(`<div class="w12-two"><section><h4>B 线检查点②：uv 建项目 ${tier('预存回放')}</h4>${cpCast(2, 'uv 建项目')}
-        <h4>A 线对照：${term('锁文件')}挡住"偷偷换版本" ${tier('预存回放')}</h4>
-        <w12-cast rec="R-04" track='[{"line_match":"Cargo\\\\.lock","kind":"term","atom":"锁文件"},{"line_match":"cargo build","kind":"term","atom":"构建"}]'></w12-cast>
-        <p class="sub">把 Cargo.toml 里 regex 的版本要求改成 =1.13.0，锁文件里记的是 1.13.1；加了 --locked，cargo 拒绝改锁文件，直接报错。实际报错原文见回放。</p>
+      this.out(`<div class="w12-two"><section><h4>环境的两段回放 ${tier('预存回放')}</h4>${castTabs([
+        { label: 'B 线②：uv 建项目', html: cpCast(2, 'uv 建项目') },
+        { label: 'A 线：锁文件挡住"偷偷换版本"', html: `<w12-cast rec="R-04" track='[{"line_match":"Cargo\\\\.lock","kind":"term","atom":"锁文件"},{"line_match":"cargo build","kind":"term","atom":"构建"}]'></w12-cast>
+        <p class="sub">把 Cargo.toml 里 regex 的版本要求改成 =1.13.0，${term('锁文件')}里记的是 1.13.1；加了 --locked，cargo 拒绝改锁文件，直接报错。实际报错原文见回放。</p>` }])}
         ${srcBox('Cargo.toml（TOML 格式，562e87e）', D.dezoomify.cargoToml)}${srcBox('Cargo.lock 开头', D.dezoomify.cargoLock.split('\n').slice(0, 30).join('\n'))}</section>
         <section><h4>包名核验 ${tier('实际计算', '判定')} ${tier('教学构造', '两个编造的名字')}</h4>
         <p>编程智能体推荐了下面五个${term('库')}。哪两个是它编造的？先猜，再看软件包${term('仓库', '仓库', '软件包仓库')} PyPI 的查询结果。</p>

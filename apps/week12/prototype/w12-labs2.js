@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { register, pageById } = window.Deck;
-  const { L, D, TERMS, esc, tier, Lab, term, pending, srcBox, Through, unknown, download, recMeta, cpCast, recShot } = window.W12;
+  const { L, D, TERMS, esc, tier, Lab, term, pending, srcBox, Through, unknown, download, recMeta, cpCast, recShot, castTabs } = window.W12;
   const S = D.static;
 
   /* ================= D08 编程智能体：hook-sim（钩子） ================= */
@@ -15,7 +15,10 @@
       const loop = ['模型提出一条命令', '钩子检查', '执行（或拦下）', '把输出交回模型'];
       this.out(`<div class="w12-two"><section><h4>智能体的循环 ${tier('静态')}</h4><ol class="w12-loop">${loop.map((x, i) => `<li class="${i === 1 ? 'on' : ''}">${esc(x)}</li>`).join('')}</ol>
         <p>${term('钩子')}插在"执行"之前：命令先过一道规则。${term('沙箱')}与${term('权限')}管的是"能碰到什么"，钩子管的是"这一条让不让过"。</p>
-        <h4>进阶：真实工具的录制</h4>${pending('R-06', 'mini-swe-agent 一次完整运行，逐步看模型写了什么、执行了什么、看到了什么')}${recMeta('R-07').status === 'pending' ? pending('R-07', 'opencode 插件钩子在真实会话中拦下 rm -rf；子智能体能否绕过') : `<h4>R-07：插件拦下 rm -rf ${tier('预存回放')}</h4><w12-cast rec="R-07" file="R-07.cast"></w12-cast><p class="sub">${esc(recMeta('R-07').observed || '')}</p>`}${pending('R-08', 'Codex 两档沙箱下同一条写文件命令')}<h4>B 线检查点③：第一版</h4>${cpCast(3, 'B 线第一版')}
+        <h4>真实工具的录制 ${tier('预存回放')}</h4>${castTabs([
+          { label: 'R-07：插件拦下 rm -rf', html: recMeta('R-07').status === 'pending' ? pending('R-07', 'opencode 插件钩子在真实会话中拦下 rm -rf') : `<w12-cast rec="R-07" file="R-07.cast"></w12-cast><p class="sub">${esc(recMeta('R-07').observed || '')}</p>` },
+          { label: 'B 线③：第一版', html: cpCast(3, '第一版') },
+          { label: '进阶：待录的两段', html: pending('R-06', 'mini-swe-agent 一次完整运行，逐步看模型写了什么、执行了什么、看到了什么') + '<br>' + pending('R-08', 'Codex 两档沙箱下同一条写文件命令') }])}
         <p class="sub">${term('覆盖', '覆盖', '范围')}不到的地方：案例 C-15 报告过子智能体绕过 opencode 钩子；R-07 里让智能体派子智能体去删，模型直接拒绝、没有派出，所以这一点本课没有测到。</p></section>
         <section><h4>钩子规则试验 ${tier('实际计算', '页面内规则匹配')} ${tier('教学构造', '各工具的执行结果')}</h4>
         <p>匹配方式 <select data-k="match"><option value="substring" ${s.match === 'substring' ? 'selected' : ''}>子串</option><option value="regex" ${s.match === 'regex' ? 'selected' : ''}>${'正则'}</option></select>
@@ -33,6 +36,25 @@
   register('w12-agent', Agent);
 
   /* ================= D12 写三条测试用例 ================= */
+  // 示例用例（教学构造；期望值都写明从哪里知道）
+  const CASE_EX = [
+    { name: 'tiny-tiles：分片计算', task: '给定图像宽 W、高 H、小块边长 t，算出全部小块的位置与宽高',
+      rows: { normal: { in: 'W=5，H=3，t=2', out: '6 块，面积之和 15；最右一列宽 1、最下一行高 1（手算，见 D01）' },
+        edge: { in: 'W=1，H=1，t=2（图比一块还小）', out: '只有 1 块，宽高都是 1（手算；Hypothesis 缩小出的反例正是这一组）' },
+        bad: { in: 't=0', out: '报错"小块边长必须是正整数"，不进入死循环（需求：出了错要用中文说清楚）' } } },
+    { name: 'tiny-tiles：下载整图', task: '给一个 IIIF info.json 网址，下载最高分辨率的全部小块并拼成整图',
+      rows: { normal: { in: '京都大学《日本国備図》的 info.json', out: '得到 6144×4096 的整图，共 96 块（info.json 里写的最大尺寸；R-01 实测）' },
+        edge: { in: '同馆《二条御城廻図》，3072×2048，正好是块边长的整数倍', out: '24 块，没有不满一块的边缘小块，整图尺寸不变' },
+        bad: { in: '服务器对小块一律回 400 的那张图', out: '用中文报出"下载小块"这一步失败及状态码，不生成残缺的整图（R-14 日志）' } } },
+    { name: '引文核对器：起始页', task: '给一段引文和带页码的原文，判断是否逐字相同，并报出起始页',
+      rows: { normal: { in: '原文第 120 页中间截取的一句', out: '"逐字相同"，起始页 120（翻原书核对）' },
+        edge: { in: '从第 197 页最后一句跨到第 198 页的引文', out: '起始页报 197，而不是 198（案例 C-07 的错误就在这里）' },
+        bad: { in: '空引文；或原文没有页码标记', out: '报错说明缺什么，不给出页码' } } },
+    { name: '和历与公历换算', task: '把"明治××年"一类和历年份换算成公历年份',
+      rows: { normal: { in: '明治 10 年', out: '1877 年（年表）' },
+        edge: { in: '明治 45 年／大正元年', out: '都是 1912 年；改元那年两个年号并存（年表）' },
+        bad: { in: '明治 50 年', out: '报错"明治只到 45 年"，不推算出 1917 年' } } },
+  ];
   const KINDS3 = [['normal', '正常', '这条输入在"一般情况"的哪一类里？同一类里换一个值，结果该不该一样？（等价类）'], ['edge', '边界', '它是不是正好落在"刚好可以"与"刚好不行"的交界上？（边界值）'], ['bad', '错误输入', '程序遇到它时，应该给出什么样的报错，而不是崩溃或给出错的结果？（错误输入）']];
   class Cases extends Lab {
     defaults() { return { task: '', rows: { normal: { in: '', out: '' }, edge: { in: '', out: '' }, bad: { in: '', out: '' } } }; }
@@ -41,11 +63,17 @@
       this.out(`<p>我导入时写下的那件事：<input data-task value="${esc(s.task)}" size="50" placeholder="例如：把一百张图片按拍摄日期重命名"></p>
         <table class="items w12-cases"><tr><th></th><th>给什么输入</th><th>期望什么输出（从哪里知道）</th></tr>${KINDS3.map(([k, l]) => `<tr><th>${l}</th><td><textarea rows="2" data-r="${k}" data-f="in">${esc(s.rows[k].in)}</textarea></td><td><textarea rows="2" data-r="${k}" data-f="out">${esc(s.rows[k].out)}</textarea></td></tr>`).join('')}</table>
         ${full ? `<h4>自查</h4><ul>${KINDS3.map(([, l, q]) => `<li><b>${l}</b>：${esc(q)}</li>`).join('')}</ul>` : '<p class="sub">三栏填完后显示自查问题。也可以写在纸上。</p>'}
-        <p><button class="small" data-export>导出 Markdown</button> ${tier('实际计算', '只存在本浏览器')}</p>`);
+        <p><button class="small" data-export>导出 Markdown</button> ${tier('实际计算', '只存在本浏览器')}</p>
+        <details class="w12-caseex" ${s.ex != null ? 'open' : ''}><summary>看几组示例 ${tier('教学构造')}</summary>
+        <p>${CASE_EX.map((x, i) => `<button class="small ${s.ex === i ? 'on' : ''}" data-ex="${i}">${esc(x.name)}</button>`).join(' ')}</p>
+        ${s.ex != null ? (() => { const x = CASE_EX[s.ex]; return `<p class="sub">要做的事：${esc(x.task)}</p><table class="items"><tr><th></th><th>给什么输入</th><th>期望什么输出（从哪里知道）</th></tr>${KINDS3.map(([k, l]) => `<tr><th>${l}</th><td>${esc(x.rows[k].in)}</td><td>${esc(x.rows[k].out)}</td></tr>`).join('')}</table><p><button class="small" data-fill="${s.ex}">照这一组填进上面的表</button> <span class="sub">${full ? '（会覆盖已填的内容）' : ''}</span></p>`; })() : '<p class="sub">点一组看看：每条都写明期望值从哪里来，而不是让程序自己算。</p>'}</details>`);
     }
     onInput(e) { const t = e.target; if (t.dataset.task !== undefined) this.set({ task: t.value }, { redraw: false }); if (t.dataset.r) { const rows = this.s.rows; rows[t.dataset.r][t.dataset.f] = t.value; this.set({ rows }, { redraw: false }); } }
     onChange() { this.render(); }
-    onClick(e) { if (e.target.dataset.export !== undefined) { const s = this.s; download('三条测试用例.md', `# 三条测试用例\n\n要做的事：${s.task}\n\n${KINDS3.map(([k, l]) => `## ${l}\n- 输入：${s.rows[k].in}\n- 期望输出：${s.rows[k].out}`).join('\n\n')}\n`); } }
+    onClick(e) {
+      if (e.target.dataset.ex !== undefined) return this.set({ ex: +e.target.dataset.ex });
+      if (e.target.dataset.fill !== undefined) { const x = CASE_EX[+e.target.dataset.fill]; return this.set({ task: x.task, rows: JSON.parse(JSON.stringify(x.rows)) }); }
+      if (e.target.dataset.export !== undefined) { const s = this.s; download('三条测试用例.md', `# 三条测试用例\n\n要做的事：${s.task}\n\n${KINDS3.map(([k, l]) => `## ${l}\n- 输入：${s.rows[k].in}\n- 期望输出：${s.rows[k].out}`).join('\n\n')}\n`); } }
   }
   register('w12-cases', Cases);
 
@@ -82,7 +110,7 @@
             <p class="sub">大多数变异被"格式错误"正常拒绝；少数让程序崩溃，被保存下来。下载的输入交给同一个解析器即可重现——它就是下一条回归测试。真正的模糊测试工具（atheris、libFuzzer）靠覆盖率引导，这里只是随机变异。</p>`}
             <div data-reout></div></section></div>`;
       } else {
-        body = `<h4>B 线检查点④：属性测试</h4>${cpCast(4, '属性测试')}<h4>B 线检查点⑤：模糊测试</h4>${cpCast(5, '模糊测试')}<p class="sub">进阶：变异测试见 D24；正则耗时见 D03 进阶。</p>`;
+        body = `${castTabs([{ label: 'B 线④：属性测试', html: cpCast(4, '属性测试') }, { label: 'B 线⑤：模糊测试', html: cpCast(5, '模糊测试') }])}<p class="sub">进阶：变异测试见 D24；正则耗时见 D03 进阶。</p>`;
       }
       this.out(`${body}`);
     }

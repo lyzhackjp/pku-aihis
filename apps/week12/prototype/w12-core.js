@@ -9,6 +9,20 @@
   const TIER_CLS = { 实际计算: 'calc', 实际运行: 'live', 预存回放: 'replay', 教学构造: 'teaching-construct', 静态: 'none' };
   const tier = (t, what) => `<span class="w9-badge ${TIER_CLS[t] || 'none'}" title="${esc(what || '')}">${esc(t)}</span>`;
 
+  /* ---------- 同一栏里的多段回放：用标签切换，不必往下滑 ---------- */
+  let ctabN = 0;
+  function castTabs(items) {
+    const list = items.filter(Boolean); if (list.length < 2) return list.map((x) => x.html).join('');
+    const id = 'ct' + (++ctabN);
+    return `<div class="w12-ctabs" data-ct="${id}"><div class="w12-tabs" role="tablist">${list.map((x, i) => `<button class="${i ? '' : 'on'}" role="tab" data-ctab="${i}">${esc(x.label)}</button>`).join('')}</div>${list.map((x, i) => `<div class="w12-cpane" data-cpane="${i}"${i ? ' hidden' : ''}>${x.html}</div>`).join('')}</div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ctab]'); if (!b) return;
+    const box = b.closest('.w12-ctabs'); const i = b.dataset.ctab;
+    box.querySelectorAll(':scope > .w12-tabs [data-ctab]').forEach((x) => x.classList.toggle('on', x === b));
+    box.querySelectorAll(':scope > .w12-cpane').forEach((x) => { x.hidden = x.dataset.cpane !== i; });
+  });
+
   /* ---------- 页面外壳：本页问题＋步骤条（上）、正文（中间滚动）、动手观察（下）；照第十一周 W11.shell ---------- */
   function shell(page, html, { active } = {}) {
     const steps = page.steps || [];
@@ -50,6 +64,13 @@
   const sectionOf = (pid) => { const p = pageById(pid); const a = (p?.anchor || '').split('；')[0].replace(/（\d+分钟）/, ''); return a; };
   const unknown = { get: () => store.get('unknown-words', []), add(w, pid) { const l = this.get(); if (!l.some((x) => x.word === w)) { l.push({ word: w, page: pid, at: new Date().toISOString().slice(0, 16) }); store.set('unknown-words', l); } } };
   let pop = null;
+  // 关键概念（讲义 40 个）：浮窗里直接显示概念表的解释，不必跳到概念页
+  const CONCEPTS = new Map(((window.DECK_DATA || {}).glossary?.categories || []).flatMap((c) => c.terms || []).map((t) => [t.term, t]));
+  function conceptBox(name) {
+    const c = CONCEPTS.get(name); if (!c) return '';
+    const fx = c.fields || {};
+    return `<div class="w12-concept"><p><span class="sub">概念：</span><b>${esc(c.term)}</b>${c.en ? ` <span class="sub">${esc(c.en)}</span>` : ''}</p>${(c.paragraphs || []).map((x) => `<p>${esc(x)}</p>`).join('')}${fx.problem ? `<p><span class="sub">要解决的问题：</span>${esc(fx.problem)}</p>` : ''}${fx.confusion ? `<p><span class="sub">容易混淆：</span>${esc(fx.confusion)}</p>` : ''}<p class="sub"><a href="#D22">概念表</a></p></div>`;
+  }
   function showTerm(el) {
     const atom = el.dataset.atom; const pid = el.closest('deck-slide')?.getAttribute('slide-id');
     const f = L.floatFor(TERMS, atom, sectionOf(pid));
@@ -64,7 +85,7 @@
         ${sense?.shown ? `<p class="w12-sense"><span class="sub">这里取：</span>${esc(sense.shown.gloss)}${sense.shown.source === '待回写甲〇' ? ' <span class="sub">（待回写甲〇）</span>' : ''}</p>${sense.folded.map((s) => `<details><summary>另一义</summary><p>${esc(s.gloss)}${s.used ? '' : '（本讲不用这个意思）'}</p></details>`).join('')}` : ''}
         ${f.short ? `<p><span class="sub">讲义小字：</span>${esc(f.short)}</p>` : ''}
         ${f.long ? `<details><summary>甲〇的解释</summary><p>${esc(f.long)}</p>${f.seen ? `<p class="sub">演示时在哪里看到：${esc(f.seen)}</p>` : ''}</details>` : ''}
-        ${f.concept ? `<p class="sub">另见概念页"${esc(f.concept)}"。</p>` : ''}
+        ${conceptBox(f.concept || atom)}
         ${anchors.length ? `<p class="sub">在演示中看见：${anchors.map((a) => `<a href="#${esc(a.page)}">${esc(a.page)}</a>${a.status === 'planned' ? '（待录）' : ''}`).join(' ')}</p>` : ''}
         <p><button class="small" data-unknown="${esc(atom)}">我还是不懂这个词</button> <a href="#D21" class="small">词语页</a></p>`;
     document.body.append(pop);
@@ -135,7 +156,7 @@
       this.querySelector('[data-c=seek]').value = this.i;
       this.querySelector('[data-c=pos]').textContent = `${this.i}/${this.lines.length}｜${(this.lines[this.i - 1]?.time || 0).toFixed(1)} 秒`;
       const shown = this.cards.filter((c) => c.index < this.i);
-      this.querySelector('.w12-cards').innerHTML = shown.map((c) => `<div class="w12-card">${term(c.atom, c.atom, c.sense_id)}<span class="sub">${esc((c.term.lecture[0]?.gloss_short || c.term.gloss_long || '').slice(0, 60))}…</span></div>`).join('');
+      this.querySelector('.w12-cards').innerHTML = shown.map((c) => { const full = c.term.lecture[0]?.gloss_short || c.term.gloss_long || ''; const cut = full.length > 60; return `<div class="w12-card${cut ? ' cut' : ''}" tabindex="0" title="${esc(full)}">${term(c.atom, c.atom, c.sense_id)}<span class="sub short">${esc(cut ? full.slice(0, 60) + '…' : full)}</span>${cut ? `<span class="sub full">${esc(full)}</span>` : ''}</div>`; }).join('');
     }
   }
   window.Deck.register('w12-cast', Cast);
@@ -174,12 +195,12 @@
     if (m.status === 'pending' || !m.files || !m.files[f]) return pending('R-10 ' + '①②③④⑤⑥'[n - 1], what);
     const c = (m.checkpoints || {})[f] || {};
     const one = (ff, cc) => `<w12-cast rec="R-10" file="${ff}"></w12-cast><p class="sub">${tier('预存回放')} B 线检查点${esc(cc.name || '')}：${esc(cc.observed || '')}</p>`;
-    const extra = n === 6 && m.files['R-10_cp6b.cast'] ? one('R-10_cp6b.cast', (m.checkpoints || {})['R-10_cp6b.cast'] || {}) : '';
-    return one(f, c) + extra + `<p class="sub">仓库：<a href="${esc(m.repo)}" target="_blank" rel="noopener">${esc(m.repo)}</a></p>`;
+    const body = n === 6 && m.files['R-10_cp6b.cast'] ? castTabs([{ label: '⑥ 打包、拉取请求与合并', html: one(f, c) }, { label: '⑥ 评审（补录）', html: one('R-10_cp6b.cast', (m.checkpoints || {})['R-10_cp6b.cast'] || {}) }]) : one(f, c);
+    return body + `<p class="sub">仓库：<a href="${esc(m.repo)}" target="_blank" rel="noopener">${esc(m.repo)}</a></p>`;
   }
   function recShot(id, f, cap) {
     const src = (recMeta(id).images || []).find((x) => x.endsWith('/' + f));
     return src ? `<figure class="w12-shot"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"><figcaption class="sub">${esc(cap)}</figcaption></figure>` : '';
   }
-  window.W12 = { L, D, TERMS, esc, tier, Lab, term, pending, recMeta, recLine, Through, unknown, srcBox, download, cpCast, recShot };
+  window.W12 = { L, D, TERMS, esc, tier, Lab, term, pending, recMeta, recLine, Through, unknown, srcBox, download, cpCast, recShot, castTabs };
 })();
