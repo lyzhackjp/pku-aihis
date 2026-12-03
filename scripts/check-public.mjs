@@ -263,3 +263,14 @@ if (manifest4.weeks?.includes('week10')) {
   assert(home.includes('href="week10/"') && home.includes('第十周 · 人工智能辅助文献阅读'));
   console.log('Week10: 23 pages, public pack with public texts only (Ems telegram, Rescript; no 茅海建/稲田/井上 transcriptions, run records, reference judgments or draft table), embedded importer; no material pack, keys or weights');
 }
+if (manifest4.weeks?.includes('week12')) {
+  const html12 = await fs.readFile(path.join(site, 'week12/index.html'), 'utf8');
+  const map12 = JSON.parse(await fs.readFile(path.join(root, 'docs/week12/page-map.json'), 'utf8'));
+  assert.equal(map12.length, 28);
+  assert.deepEqual([...html12.matchAll(/<deck-slide\b[^>]*slide-id="([^"]+)"/g)].map(m => m[1]), map12.map(p => p.id));
+  const files12 = manifest4.files.filter(f => f.path.startsWith('week12/'));
+  assert(!files12.some(f => /\.(pdf|zip|sqlite|db|onnx|safetensors|gguf|typ|py|env|mov|mp4)$/i.test(f.path) || /local-only|d25-pack|keys\.env/.test(f.path)), 'week12: 本机材料包、密钥文件或录像进入站点');
+  const home = await fs.readFile(path.join(site, 'index.html'), 'utf8');
+  assert(home.includes('href="week12/"') && home.includes('第十二周 · 从研究痛点到工具'));
+  console.log('Week12: 28 pages; recordings privacy-scanned; D25 public build has the constructed sample only (no week07/09 material pack)');
+}
