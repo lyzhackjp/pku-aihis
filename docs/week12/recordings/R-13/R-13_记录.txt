@@ -1,0 +1,74 @@
+# R-13 Windows 上从陌生人角度装一遍 tiny-tiles-demo
+# 来源：PowerShell 5.1 Start-Transcript 的文字记录（2026-12-03 10:13—10:16）。
+# 已处理：Windows 用户名与计算机名换成 demo，用户主目录换成 ~，另一项目的路径换成 <另一项目的 venv>；去掉脚本抬头的进程信息。
+# 注意：PowerShell 5.1 的文字记录收不到外部程序（python、uv、pytest）的输出。
+#       标【据录屏补录】的行是从同一次的屏幕录像里逐字抄下的，不是文字记录本身。
+
+==== 0 这台电脑上有什么
+demo@w12 w12rec13 > [Environment]::OSVersion.VersionString; $PSVersionTable.PSVersion.ToString(); foreach ($t in "python","py","uv","git") { … }
+Microsoft Windows NT 10.0.26300.0
+5.1.26100.9818
+python：有（<另一项目的 venv>\Scripts\python.exe）
+py：有（C:\Windows\py.exe）
+uv：有（~\.local\bin\uv.exe）
+git：有（C:\Program Files\Git\cmd\git.exe）
+
+==== 1 拿到成品：从 GitHub 下载源码压缩包
+demo@w12 w12rec13 > Invoke-WebRequest -UseBasicParsing -Uri https://github.com/lyzhackjp/tiny-tiles-demo/archive/refs/heads/main.zip -OutFile tiny-tiles.zip; Expand-Archive -Force tiny-tiles.zip .; Get-ChildItem tiny-tiles-demo-main
+
+    目录: ~\w12rec13\tiny-tiles-demo-main
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         2026/12/3     10:13                .github
+d-----         2026/12/3     10:13                src
+d-----         2026/12/3     10:13                tests
+-a----         2026/12/2      9:50            178 .gitignore
+-a----         2026/12/2      9:50              5 .python-version
+-a----         2026/12/2      9:50           1066 LICENSE
+-a----         2026/12/2      9:50            516 pyproject.toml
+-a----         2026/12/2      9:50              0 README.md
+-a----         2026/12/2      9:50         104461 uv.lock
+
+==== 2 读说明
+demo@w12 tiny-tiles-demo-main > Get-Content README.md; "（README 共 $((Get-Item README.md).Length) 字节）"
+（README 共 0 字节）
+
+==== 3 有没有现成的 Windows 程序可以双击
+demo@w12 tiny-tiles-demo-main > Get-ChildItem -Recurse -Include *.exe,*.msi | Select-Object -First 5; "（找到 …个）"
+（找到 0 个）
+
+==== 4 直接用 Python 运行试试
+demo@w12 tiny-tiles-demo-main > python -m tiny_tiles --help
+【据录屏补录】<另一项目的 venv>\Scripts\python.exe: No module named tiny_tiles
+
+==== 5 按项目的做法装 uv（官方安装命令）
+demo@w12 tiny-tiles-demo-main > powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+【据录屏补录】downloading uv 0.13.12 (x86_64-pc-windows-msvc)
+【据录屏补录】installing to ~\.local\bin
+【据录屏补录】  uv.exe  uvx.exe  uvw.exe
+【据录屏补录】everything's installed!
+
+==== 6 用锁文件装出同样的环境
+demo@w12 tiny-tiles-demo-main > uv sync --locked
+【据录屏补录】Using CPython 3.12.16
+【据录屏补录】Creating virtual environment at: .venv
+【据录屏补录】Resolved 22 packages in 1ms
+【据录屏补录】      Built tiny-tiles @ file:///~/w12rec13/tiny-tiles-demo-main
+【据录屏补录】（下载 21 个包，其中有 pytest、hypothesis、pyinstaller、pyinstaller-hooks-contrib 等开发用的包）
+
+==== 7 运行：下载京都大学《日本国備図》
+demo@w12 tiny-tiles-demo-main > uv run tiny-tiles "https://rmda.kulib.kyoto-u.ac.jp/iiif/3/RB00000128%2FRB00000128_00001_0.ptif/info.json"; Get-ChildItem *.jpg
+【据录屏补录】[信息] 6144×4096，瓦片 512×512，缩放因子 1。
+【据录屏补录】[下载瓦片] 96/96
+【据录屏补录】完成：已保存到 ~\w12rec13\tiny-tiles-demo-main\output.jpg (6144×4096)
+-a----         2026/12/3     10:16        2767668 output.jpg
+
+==== 8 给它一个错误的网址，看报错看不看得懂
+demo@w12 tiny-tiles-demo-main > uv run tiny-tiles "https://example.com/not-iiif/info.json"
+【据录屏补录】错误：【获取 info.json】服务器返回 HTTP 404 Not Found，网址：https://example.com/not-iiif/info.json
+
+==== 9 跑一遍测试
+demo@w12 tiny-tiles-demo-main > uv run pytest -q
+【据录屏补录】...                                                                      [100%]
+【据录屏补录】3 passed in 2.43s

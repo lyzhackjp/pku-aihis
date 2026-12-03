@@ -7,7 +7,8 @@
     "w12-core.js",
     "w12-labs1.js",
     "w12-labs2.js",
-    "w12-labs3.js"
+    "w12-labs3.js",
+    "w12-labs4.js"
   ],
   "deck": {
     "name": "第十二周 · 从研究痛点到工具",
@@ -43,7 +44,7 @@
     "D11": "w12-kinds",
     "D12": "w12-cases",
     "D13": "w12-props",
-    "D14": "w12-page",
+    "D14": "w12-d14",
     "D15": "w12-logs",
     "D16": "w12-flaky",
     "D17": "w12-page",
@@ -54,7 +55,7 @@
     "D21": "w12-words",
     "D22": "concept-table",
     "D24": "w12-mut",
-    "D25": "w12-page",
+    "D25": "w12-d25",
     "D27": "w12-cases17",
     "D28": "w12-res"
   }

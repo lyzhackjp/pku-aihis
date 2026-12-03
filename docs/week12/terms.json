@@ -1,9 +1,9 @@
 {
  "_note": "候选，未经教师确认。由 apps/week12/scripts/build-terms.mjs 生成，勿手改；释义改动先改讲义或甲〇（教师定），再重新生成。",
  "sources": {
-  "lecture": "L2.typ",
+  "lecture": "讲义_修订候选_20261203.typ",
   "lecture_words": 153,
-  "ext": "E2.typ",
+  "ext": "讲义附录_扩充部分_修订候选_20261203.typ",
   "jia0_rows": 65
  },
  "counts": {
@@ -835,7 +835,7 @@
      "atom": "环境",
      "where": "新电脑上缺 Python 的那一行",
      "source": "R-13",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },

@@ -1,0 +1,100 @@
+{
+ "recording_id": "R-13",
+ "status": "recorded",
+ "nature": "预存回放",
+ "title": "在另一台 Windows 电脑上，照陌生人的路子装一遍 tiny-tiles-demo",
+ "recorded_at": "2026-12-03 10:13—10:16",
+ "machine": "教师的 Windows 电脑（Windows NT 10.0.26300，PowerShell 5.1，管理员窗口）；不是全新机器：已装 git、py、uv，另一项目的 Python 虚拟环境在 PATH 最前面",
+ "tool_versions": {
+  "uv": "0.13.12",
+  "CPython（uv 下载）": "3.12.16",
+  "PowerShell": "5.1.26100"
+ },
+ "repo": "https://github.com/lyzhackjp/tiny-tiles-demo",
+ "how": "脚本 r13.ps1 逐步执行，每步问“卡住了吗”；会装软件或联网的步骤由教师输入 y 确认。文字记录用 Start-Transcript；同时录了屏幕。",
+ "limit": "PowerShell 5.1 的文字记录收不到外部程序（python、uv、pytest）的输出；这些输出据同一次的录屏逐字补录，在文字记录里标【据录屏补录】。三张截图取自录屏，本机路径已用灰块遮去。",
+ "steps": [
+  {
+   "n": 0,
+   "what": "这台电脑上有什么",
+   "result": "python、py、uv、git 都有；python 指向另一个项目的虚拟环境",
+   "stuck": "不是全新机器，结果偏乐观",
+   "fix": "说明书写明“需要什么、怎样确认装好了”；真正的陌生人测试要用干净的虚拟机或新账户"
+  },
+  {
+   "n": 1,
+   "what": "下载源码压缩包",
+   "result": "成功；9 个文件与文件夹",
+   "stuck": "",
+   "fix": ""
+  },
+  {
+   "n": 2,
+   "what": "读说明",
+   "result": "README 是 0 字节的空文件",
+   "stuck": "陌生人到这里就不知道下一步做什么",
+   "fix": "补 README：一句话说明用途、安装、一条可复制的运行命令、出错去哪里问"
+  },
+  {
+   "n": 3,
+   "what": "找能双击的程序",
+   "result": "0 个 .exe／.msi",
+   "stuck": "不会命令行的人到这里就停了",
+   "fix": "在发布页放打好的 Windows 程序，并在 README 里给出下载链接（B 线⑥做过打包；源码压缩包里本来就不会有 .exe）"
+  },
+  {
+   "n": 4,
+   "what": "直接用 python 运行",
+   "result": "No module named tiny_tiles",
+   "stuck": "报错只说找不到模块，不说要先装",
+   "fix": "README 写明必须先 uv sync，再用 uv run；回归测试：在没有装本包的环境里运行，检查提示是否指向安装说明"
+  },
+  {
+   "n": 5,
+   "what": "装 uv",
+   "result": "装上 0.13.12",
+   "stuck": "要在管理员窗口里运行一段从网上取来的脚本",
+   "fix": "说明书给出官方安装页链接，并提醒先看脚本再执行"
+  },
+  {
+   "n": 6,
+   "what": "uv sync --locked",
+   "result": "成功：下载 CPython 3.12.16 与 22 个包",
+   "stuck": "连开发用的 pytest、pyinstaller 也一起装了",
+   "fix": "给使用者的命令改成 uv sync --locked --no-dev"
+  },
+  {
+   "n": 7,
+   "what": "下载京都大学《日本国備図》",
+   "result": "96/96 块，output.jpg 2,767,668 字节，6144×4096",
+   "stuck": "",
+   "fix": ""
+  },
+  {
+   "n": 8,
+   "what": "错误的网址",
+   "result": "错误：【获取 info.json】服务器返回 HTTP 404 Not Found，网址：…",
+   "stuck": "",
+   "fix": "报错看得懂（B 线③加的“哪一步、什么错、哪个网址”格式起了作用）"
+  },
+  {
+   "n": 9,
+   "what": "跑测试",
+   "result": "3 passed in 2.43s",
+   "stuck": "",
+   "fix": ""
+  }
+ ],
+ "observed": "在 Windows 上，按 uv 的路子能完整跑通：下载、运行、报错、测试都正常。卡住的地方都在“能跑通之前”：README 是空的，没有可双击的程序，直接用 python 运行只得到 No module named tiny_tiles。这台电脑不是全新机器，所以真正的陌生人可能卡得更早。教师没有写“卡住之处”文件；上表的“卡住之处”是 Claude 依据记录整理的，请教师复核。",
+ "privacy_scan": {
+  "scrub": "Windows 用户名与计算机名换成 demo，主目录换成 ~，另一项目的文件夹名换成 <另一项目的 venv>；截图里的本机路径用灰块遮去，最后一行提示符裁掉",
+  "script": "scan-privacy 通过（2026-12-03）",
+  "reviewed_by": "Claude 逐行读过文字、逐张看过截图；待教师复查"
+ },
+ "screenshots": {
+  "R-13_step3-6.png": "第 3—6 步：找不到 .exe；python 报 No module named tiny_tiles；装 uv。",
+  "R-13_step6-sync.png": "第 6 步：uv sync --locked 下载 Python 与依赖（含开发用的包）。",
+  "R-13_step7-9.png": "第 7—9 步：96 块全部下载；错误网址的报错；3 个测试通过。"
+ },
+ "files_note": "R-13_记录.txt（清理后的文字记录，含据录屏补录的行）；三张录屏截图。原始录屏留在教师电脑的录制输出文件夹，不进仓库。"
+}

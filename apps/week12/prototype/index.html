@@ -13,6 +13,7 @@
 <script src="w12-labs1.js"></script>
 <script src="w12-labs2.js"></script>
 <script src="w12-labs3.js"></script>
+<script src="w12-labs4.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
@@ -58,9 +59,9 @@
 <deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 教案 4.4" header-title="不写固定例子：属性测试与模糊测试（B 线检查点④⑤）" transition="固定例子总有想不到的情况。" theme="light" layout="workbench" mode="实际计算（tile-grid、mini-fuzz）｜预存回放（R-10 ④⑤；覆盖率引导；甲三缩小动画）｜教学构造（预置解析器与它的缺陷）　〔课程旧档：浏览器实时／保存结果回放／教学构造〕" notes="目的：让“缩小反例”被看见。
 范例引导：先手算，再随机。
 机制背景：tile-grid 与 D01 共用；随机数用固定种子，课上可复现。"><w12-props></w12-props><div slot="footer">D13 · 实际计算／预存回放／教学构造；讲义 4.4</div></deck-slide>
-<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 4.5" header-title="人工测试：换一台电脑" transition="自动测试之外，还要换一个人、换一台电脑试。" theme="light" layout="flow4" mode="预存回放（R-13）　〔课程旧档：保存结果回放〕" notes="目的：“在我电脑上能跑”的反面。
+<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 4.5" header-title="人工测试：换一台电脑" transition="自动测试之外，还要换一个人、换一台电脑试。" theme="light" layout="flow4" mode="预存回放（R-13 文字记录与录屏截图（教师的 Windows 电脑，2026-12-03））　〔课程旧档：保存结果回放〕" notes="目的：“在我电脑上能跑”的反面。
 范例引导：—
-机制背景：R-13 在第二台电脑或新用户账户上录。"><w12-page></w12-page><div slot="footer">D14 · 预存回放；讲义 4.5</div></deck-slide>
+机制背景：R-13 在第二台电脑或新用户账户上录。"><w12-d14></w12-d14><div slot="footer">D14 · 预存回放；讲义 4.5</div></deck-slide>
 <deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.6" header-title="日志与调试器" transition="测试告诉我们错了，日志与调试器告诉我们错在哪里。" theme="light" layout="workbench" mode="预存回放（R-14 日志）｜实际计算（级别过滤）｜教学构造（pdb-sim 的变量快照（预存））　〔课程旧档：保存结果回放／浏览器实时／教学构造〕" notes="目的：日志是给将来的自己看的。
 范例引导：时间不足只演示 breakpoint() 与 p。
 机制背景：日志附生成它的命令行与版本号。"><w12-logs></w12-logs><div slot="footer">D15 · 预存回放／实际计算／教学构造；讲义 4.6</div></deck-slide>
@@ -91,9 +92,9 @@
 <deck-slide slide-id="D24" data-status="prototype" kicker="D24 / 教案 4.4、4.8（课后）" header-title="变异测试" transition="课后进阶：检验测试本身。" theme="light" layout="workbench" mode="预存回放（三组测试的变异结果（mutmut 3.9.0 实跑））｜实际计算（补一条测试后的重算）　〔课程旧档：保存结果回放／浏览器实时〕" notes="目的：覆盖率不等于测试质量。
 范例引导：—
 机制背景：变异得分＝被杀死的变异体数／变异体总数。"><w12-mut></w12-mut><div slot="footer">D24 · 预存回放／实际计算；扩充部分乙四</div></deck-slide>
-<deck-slide slide-id="D25" data-status="prototype" kicker="D25 / 课后" header-title="从机制卡到程序；带校验的固定抽取流程" transition="课后进阶：把前几周的东西做成程序。" theme="light" layout="workbench" mode="静态（机制卡）｜教学构造（拖放判定）｜预存回放（乙六的模型输出）｜实际计算（校验与统计）　〔课程旧档：静态内容／教学构造／保存结果回放／浏览器实时〕" notes="目的：连接前几周。
+<deck-slide slide-id="D25" data-status="prototype" kicker="D25 / 课后" header-title="从机制卡到程序；带校验的固定抽取流程" transition="课后进阶：把前几周的东西做成程序。" theme="light" layout="workbench" mode="教学构造（公开构建里的样例机制卡与样例抽取记录（虚构））｜静态（导入的本机材料包里的机制卡）｜预存回放（本机材料包里的模型输出）｜实际计算（程序骨架、校验、重试路径与正确率）　〔课程旧档：教学构造／静态内容／保存结果回放／浏览器实时〕" notes="目的：连接前几周。
 范例引导：—
-机制背景：—"><w12-page></w12-page><div slot="footer">D25 · 静态／教学构造／预存回放／实际计算；扩充部分乙五、乙六</div></deck-slide>
+机制背景：—"><w12-d25></w12-d25><div slot="footer">D25 · 教学构造／静态／预存回放／实际计算；扩充部分乙五、乙六</div></deck-slide>
 <deck-slide slide-id="D27" data-status="prototype" kicker="D27 / 课后" header-title="案例页" transition="课后读案例。" theme="light" layout="workbench" mode="静态（案例卡）　〔课程旧档：静态内容〕" notes="目的：—
 范例引导：—
 机制背景：—"><w12-cases17></w12-cases17><div slot="footer">D27 · 静态；案例整理.typ C-01—C-17</div></deck-slide>
