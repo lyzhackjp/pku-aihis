@@ -95,7 +95,7 @@
         <section><h4>进阶：调试器（模拟 pdb） ${tier('实际计算', '页面逐行执行同一个函数并记下变量')}</h4>
         <p><label><input type="checkbox" data-bug ${s.bug ? 'checked' : ''}> 用带错的写法（边缘宽写死为 t）</label>　调用 tiles(5, 3, 2)</p>
         <pre class="w12-pdb">${SRC.map((l, k) => `${k + 1 === cur.line ? '→' : ' '}${k + 1 === s.bp ? '●' : ' '} ${k + 1}  ${esc(s.bug && k === 5 ? '            out.append((x, y, t, min(t, H - y)))' : l)}`).join('\n')}</pre>
-        <p>(Pdb) <button class="small" data-pdb="n">n 下一行</button> <button class="small" data-pdb="c">c 继续到断点</button> <button class="small" data-pdb="r">重新开始</button>　<span class="sub">断点在第 ${s.bp} 行（点行号旁按钮换）</span></p>
+        <p>(Pdb) <button class="small" data-pdb="n">n 下一行</button> <button class="small" data-pdb="c">c 继续到断点</button> <button class="small" data-pdb="r">重新开始</button>　<span class="sub">断点在第 ${s.bp} 行</span></p>
         <table class="items">${Object.entries(cur.vars).map(([k, v]) => `<tr><td>p ${esc(k)}</td><td><code>${esc(JSON.stringify(v))}</code></td></tr>`).join('')}</table>
         <p class="sub">${cur.line === 7 ? `返回 ${cur.vars.out.length} 块，面积之和 ${cur.vars.out.reduce((a, [, , w, h]) => a + w * h, 0)}（应为 15）。` : '在第 6 行停下，看 x 与 w：x=4 时 W−x=1，正确写法 w=1；带错写法 w=2，错就在这一块。'}</p></section></div>`);
     }
@@ -224,6 +224,7 @@
 
   /* ================= D28 工具与资源 ================= */
   class Res extends Lab {
+    get noShell() { return true; }
     defaults() { return { st: '全部' }; }
     render() {
       const R = D.resources; const st = this.s.st; const list = R.items.filter((x) => st === '全部' || x.stage === st);

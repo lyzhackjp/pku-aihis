@@ -51,6 +51,9 @@
 
   /* ================= D13 属性测试与模糊测试 ================= */
   class Props extends Lab {
+    get tabKeys() { return [['prop', '属性测试（tile-grid）'], ['fuzz', '模糊测试（mini-fuzz）'], ['rec', 'B 线检查点④⑤']].map((x) => x[0]); }
+    get activeStep() { return Math.max(0, this.tabKeys.indexOf(this.s.tab)); }
+    onStep(i) { this.set({ tab: this.tabKeys[i] }); }
     defaults() { return { tab: 'prop', variant: 'correct', n: 100, seed: 1, ran: false, fseed: 1, fn: 1000 }; }
     render() {
       const s = this.s; const tabs = [['prop', '属性测试（tile-grid）'], ['fuzz', '模糊测试（mini-fuzz）'], ['rec', 'B 线检查点④⑤']];
@@ -81,7 +84,7 @@
       } else {
         body = `<h4>B 线检查点④：属性测试</h4>${cpCast(4, '属性测试')}<h4>B 线检查点⑤：模糊测试</h4>${cpCast(5, '模糊测试')}<p class="sub">进阶：变异测试见 D24；正则耗时见 D03 进阶。</p>`;
       }
-      this.out(`<div class="w12-tabs">${tabs.map(([k, l]) => `<button class="${s.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>${body}`);
+      this.out(`${body}`);
     }
     onChange(e) { const k = e.target.dataset.k; if (k === 'variant') this.set({ variant: e.target.value, ran: false }); if (k === 'n' || k === 'fn') this.set({ [k]: +e.target.value, ran: false }); if (k === 'seed' || k === 'fseed') this.set({ [k]: Math.max(1, +e.target.value || 1), ran: false }); }
     onClick(e) {
@@ -115,6 +118,7 @@
 
   /* ================= D21 词语页 ================= */
   class Words extends Lab {
+    get noShell() { return true; }
     defaults() { return { q: '', only: 'all' }; }
     render() {
       const s = this.s; const q = s.q.trim();
@@ -143,13 +147,14 @@
 
   /* ================= D29 贯穿：一个小工具的六个检查点 ================= */
   class Thru extends Lab {
+    get noShell() { return true; }
     defaults() { return { at: 0 }; }
     render() {
       const s = this.s; const cps = S.checkpoints; const r = Through.get(); const cp = cps[s.at];
       const recId = 'R-10'; const m = recMeta(recId);
-      this.out(`<div class="w12-thru"><aside><p class="sub">需求（B 线，教师 12-02 定稿）</p><blockquote>${esc(S.b_line_requirement)}</blockquote>
+      this.out(`<p class="flow-question">${esc(this.page().question || '')}</p><div class="w12-thru"><aside>
         ${cps.map((c, i) => `<button class="${i === s.at ? 'on' : ''}" data-at="${i}">${esc(c.id)} ${esc(c.name)}${r.mine['cp' + i] ? ' ✓' : ''}</button>`).join('')}
-        <p><button class="small" data-exp>导出记录（Markdown）</button> <button class="small" data-expj>导出 JSON</button> <label class="small pack-btn">恢复<input type="file" accept=".json" data-imp hidden></label></p><p class="sub" data-msg></p></aside>
+        <p class="w12-thru-tools"><button class="small" data-exp>导出 Markdown</button> <button class="small" data-expj>导出 JSON</button> <label class="small pack-btn">恢复<input type="file" accept=".json" data-imp hidden></label></p><details><summary class="sub">需求原文（B 线，教师 12-02 定稿）</summary><blockquote>${esc(S.b_line_requirement)}</blockquote></details><p class="sub" data-msg></p></aside>
         <section><h4>${esc(cp.id)} ${esc(cp.name)}：${esc(cp.what)}</h4>
         <p class="sub">讲解页：${cp.pages.map((p) => `<a href="#${p}">${p} ${esc(pageById(p)?.title || '')}</a>`).join('　')}</p>
         <h4>tiny-tiles-demo 在这一步</h4>${cpCast(s.at + 1, cp.name)}
@@ -183,15 +188,17 @@
   };
   class Page extends Lab {
     render() {
-      const p = this.page(); const recs = (p.recordings || []).map((r) => r.split(/[ （]/)[0]).filter((r) => /^R-\d\d$/.test(r));
-      const uniq = [...new Set(recs)];
-      this.out(`<div class="w12-two"><section><p class="flow-question">${esc(p.question)}</p>
-        <p><b>学生操作</b>：${esc(p.student_operation)}</p><p><b>看到什么</b>：${esc(p.observable_output)}</p>
+      const p = this.page(); const CP = '①②③④⑤⑥';
+      const extraHas = (r) => EXTRA[p.id] && EXTRA[p.id].toString().includes(`"${r}"`);
+      const items = [...new Set(p.recordings || [])].map((r) => { const id = r.split(/[ （]/)[0]; const n = CP.indexOf((r.match(/[①-⑥]/) || [''])[0]) + 1; return { id, n }; })
+        .filter((x) => /^R-\d\d$/.test(x.id) && !extraHas(x.id));
+      const isDone = (r) => { const id = r.split(/[ （]/)[0]; const n = CP.indexOf((r.match(/[①-⑥]/) || [''])[0]) + 1; const m = recMeta(id); return m.status !== 'pending' && (!n || (m.files && m.files[`R-10_cp${n}.cast`])); };
+      this.out(`<div class="w12-two"><section><p><b>看到什么</b>：${esc(p.observable_output)}</p>
         <p><b>基础层</b>：${esc(p.layers?.basic || '')}<br><b>进阶层</b>：${esc(p.layers?.advanced || '')}</p>
         <p>${(p.nature || []).map((n) => tier(n.tier, n.what) + ' ' + esc(n.what)).join('　')}</p>
         <p class="sub">依据：${esc(p.lesson_evidence)}</p>${EXTRA[p.id] ? EXTRA[p.id]() : ''}</section>
-        <section>${uniq.length ? uniq.map((r) => recMeta(r).status === 'pending' ? pending(r) : `<w12-cast rec="${r}"></w12-cast>`).join('') : '<p class="sub">本页不需要录制。</p>'}
-        ${(p.missing || []).length ? `<p class="sub">缺：${esc(p.missing.join('；'))}</p>` : ''}</section></div>`);
+        <section>${items.length ? items.map((x) => x.id === 'R-10' && x.n ? cpCast(x.n) : recMeta(x.id).status === 'pending' ? pending(x.id) : `<w12-cast rec="${x.id}"></w12-cast>`).join('') : (EXTRA[p.id] ? '' : '<p class="sub">本页不需要录制。</p>')}
+        ${(p.missing || []).filter((r) => !isDone(r)).length ? `<p class="sub">缺：${esc(p.missing.filter((r) => !isDone(r)).join('；'))}</p>` : ''}</section></div>`);
     }
   }
   register('w12-page', Page);

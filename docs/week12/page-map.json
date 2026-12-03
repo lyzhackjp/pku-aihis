@@ -76,7 +76,7 @@
   "title": "分片图像是什么",
   "question": "一张在网页上可以无限放大的图，在服务器上是怎样存放的？",
   "transition": "先看本讲要做的那件小事：把网页上一张分片图像完整地存下来。",
-  "student_operation": "改宽、高、小块边长或缩放级别，块数与边缘不满一块的小块随之变化；点一个小块，显示它的网址。",
+  "student_operation": "改宽、高、小块边长，看块数和橙色的边缘小块；切到“真实图像的 info.json”，换一张图；点网格里的一块，看它的位置或网址。",
   "observable_output": "网格与块数 N＝⌈W/t⌉·⌈H/t⌉；边缘小块标出实际宽高；点小块显示按 IIIF 地址模板拼出的网址。",
   "lesson_evidence": "讲义导入；扩充部分乙二（tile-grid 小例）；案例 C-01；IIIF 图像的 info.json（候选见 docs/week12/iiif-candidates.md）",
   "layers": {
@@ -144,7 +144,12 @@
   "footer": "D01 · 实际计算／静态；讲义导入",
   "build": "完整",
   "component": "w12-tile",
-  "through": ""
+  "through": "",
+  "steps": [
+   "手算小例",
+   "换成真实 info.json",
+   "点一块看网址"
+  ]
  },
  {
   "id": "D02",
@@ -157,12 +162,12 @@
   "question": "想做一个工具之前，怎样确认已经有人做过、能不能直接用？",
   "transition": "这件事是否已经有人做过？先搜索，再试跑。",
   "steps": [
-   "搜索",
+   "第一次运行",
+   "换一张图再试",
    "读仓库首页",
-   "下载发布版",
-   "第一次运行"
+   "看发布页"
   ],
-  "student_operation": "跟着回放逐步暂停；在 GitHub 首页截图上点 README、最近一次提交、Issues、许可证四处。",
+  "student_operation": "跟着回放看第一次运行：程序先列出 7 档分辨率，再问下哪一档；再看换一张图后一块也下不下来；读右边截图里“已归档”的黄条与发布页上三个平台的文件。",
   "observable_output": "少写参数时的报错与用法提示；完整运行得到整图；词语卡依次亮出。",
   "lesson_evidence": "讲义 1.1；案例 C-01；R-01 回放（待录）",
   "layers": {
@@ -261,7 +266,7 @@
   "title": "依赖、层次与复杂度",
   "question": "一个工具从“一过性程序”长成“产品”“系统”，多出来的困难在哪里？",
   "transition": "复用的同时也接手了别人的依赖。",
-  "student_operation": "展开依赖树；在服务拓扑上“关掉”一个服务；点事故表一格看“触发—潜伏—放大—暴露—缺的防线”。进阶：拖动正则耗时的输入长度。",
+  "student_operation": "点上方步骤切换：展开依赖树；在服务拓扑上“关掉”一个服务；点事故表一行看“触发—潜伏—放大—暴露—缺的防线”。进阶：拖动长度滑块，点“计时”看正则耗时。",
   "observable_output": "直接依赖 19 个（另有开发依赖 3 个，分开显示），锁文件 386 个包；关掉 redis 后失效的服务与功能；事故表“缺的防线”一行汇成几类测试；进阶层耗时曲线在某个长度后陡升。",
   "lesson_evidence": "讲义 1.2 @fig-levels、@fig-incidents，1.3；扩充部分甲一；案例 C-02—C-06；dezoomify-rs 562e87e 的 Cargo.toml、Cargo.lock；eScriptorium docker-compose.yml 与 variables.env_example",
   "layers": {
@@ -393,7 +398,14 @@
   "footer": "D03 · 实际计算／静态；讲义 1.2 @fig-levels、@fig-incidents，1.3",
   "build": "完整",
   "component": "w12-deps",
-  "through": ""
+  "through": "",
+  "steps": [
+   "依赖树",
+   "三个层次",
+   "关掉一个服务",
+   "四次事故",
+   "进阶：正则耗时"
+  ]
  },
  {
   "id": "D04",
@@ -408,10 +420,9 @@
   "steps": [
    "受众",
    "交付形态",
-   "技术栈筛选",
-   "兜底原则"
+   "技术栈筛选"
   ],
-  "student_operation": "选受众，看对应的交付形态卡；在技术栈表里勾“命令行工具”“要跨平台分发”“希望智能体少犯错”，相应行高亮。",
+  "student_operation": "点三类受众，看各自交付什么；在右边勾选需求（命令行、图形界面、跨平台、处理数据、放在服务器上），相应行高亮。",
   "observable_output": "四类受众各配一个形态截图；技术栈表按勾选高亮；产品名悬停只显示类别。",
   "lesson_evidence": "讲义 2.1、2.2 @fig-stack；R-03 截图（待录）",
   "layers": {
@@ -568,12 +579,11 @@
   "question": "为什么“在我电脑上能跑”不够？一个项目自己的环境里有什么？",
   "transition": "动手写之前，先给项目配一个自己的环境。",
   "steps": [
-   "uv init",
-   "uv add",
-   "uv sync",
-   "打开 uv.lock"
+   "uv 建项目（B 线②）",
+   "锁文件挡住换版本",
+   "包名核验"
   ],
-  "student_operation": "跟着回放看 ls 与 ls -a 的前后对照；包名核验：五个包名中找出两个编造的。",
+  "student_operation": "看 B 线检查点②回放里 uv 建项目；看锁文件怎样挡住“偷偷换版本”；包名核验：五个包名先猜哪两个是编造的，全部选完后看查询结果。",
   "observable_output": "pyproject.toml、uv.lock、.venv 依次出现；锁文件里精确的版本号；.env 只显示文件名并打码，.gitignore 里写着它。",
   "lesson_evidence": "讲义 3.1；案例 C-12；R-10 检查点②、R-04（待录）",
   "layers": {
@@ -688,7 +698,7 @@
   "title": "git：提交、差异、分支、PR、持续集成",
   "question": "代码怎样留下每一步的记录，又怎样交给别人检查？",
   "transition": "环境配好，接下来让每一步改动都留下记录。",
-  "student_operation": "看教师现场 git init—add—commit—log；读一段 diff（讲义 3.2 课堂操作）；在 PR 与持续集成截图上找红灯与绿灯。进阶：Learn Git Branching 中文关卡（丙一）。",
+  "student_operation": "点上方步骤切换：看现场演示的步骤；读一段 diff；看 B 线检查点⑥里推分支、开拉取请求、三平台检查与合并。",
   "observable_output": "现场：.git 出现、提交号出现在 git log 第一列；diff-view 显示 B 线第一版代码的提交；CI 页面三台虚拟机、一个红灯、修好后的绿灯。",
   "lesson_evidence": "讲义 3.2；扩充部分丙一；dezoomify-rs CI.yml（562e87e）；R-10 ③④⑥、R-05、R-11（待录）",
   "layers": {
@@ -844,7 +854,12 @@
   "footer": "D07 · 实际运行／预存回放／实际计算／静态；讲义 3.2",
   "build": "完整",
   "component": "w12-git",
-  "through": "②③④⑥ git 与持续集成"
+  "through": "②③④⑥ git 与持续集成",
+  "steps": [
+   "现场：空文件夹到第一次提交",
+   "读一段 diff",
+   "PR 与持续集成"
+  ]
  },
  {
   "id": "D08",
@@ -856,7 +871,7 @@
   "title": "编程智能体：循环、权限、钩子（B 线检查点③）",
   "question": "编程智能体每一步在做什么？危险命令在哪一步、靠什么拦下？",
   "transition": "写代码的活，现在可以交给编程智能体。",
-  "student_operation": "点循环示意图的一步，mini-swe-agent 源码对应行高亮；在 hook-sim 里先用子串规则、再改成正则，看哪些命令被拦、哪些绕过。",
+  "student_operation": "在钩子规则里先用子串匹配、再改成正则，看右边哪些命令被拦、哪些漏过；往下看插件真实拦下 rm -rf 的回放，以及 B 线检查点③。",
   "observable_output": "源码与示意图联动；子串规则拦下 rm -rf output/、放过 rm -r -f output/ 并提示“绕过”；正则两条都拦；ls、git status 始终放行。",
   "lesson_evidence": "讲义 3.3；扩充部分乙一、丙四；案例 C-08、C-14、C-15；mini-swe-agent 04d809c 源码；R-06、R-07、R-08、R-10 ③（待录）",
   "layers": {
@@ -975,7 +990,13 @@
   "footer": "D08 · 静态／实际计算／预存回放／教学构造／实际运行；讲义 3.3",
   "build": "完整",
   "component": "w12-agent",
-  "through": "③ 第一版"
+  "through": "③ 第一版",
+  "steps": [
+   "循环与沙箱",
+   "钩子规则",
+   "插件拦下 rm -rf",
+   "B 线③ 第一版"
+  ]
  },
  {
   "id": "D09",
@@ -1064,7 +1085,7 @@
   "title": "自觉快不等于实际快",
   "question": "用了 AI，开发是变快了还是变慢了？谁说了算？",
   "transition": "测试为什么要放在中心？先看三项研究。",
-  "student_operation": "先猜“用 AI 后耗时变化”，再翻开实测；对照自估与实测。",
+  "student_operation": "先在心里猜“用 AI 后耗时变化”，再点“翻开实测”，对照自估与实测。",
   "observable_output": "METR 2025 三个数字（事前预计、事后自估、实测）并排，附置信区间与实验条件；Perry 2023、Shen 与 Tamkin 2026 各一张卡。",
   "lesson_evidence": "讲义 4.1；案例 C-09、C-10、C-11（数字已在 11-29 核对）",
   "layers": {
@@ -1102,7 +1123,12 @@
   "footer": "D10 · 静态；讲义 4.1",
   "build": "完整",
   "component": "w12-studies",
-  "through": ""
+  "through": "",
+  "steps": [
+   "先猜",
+   "翻开实测",
+   "对照"
+  ]
  },
  {
   "id": "D11",
@@ -1114,7 +1140,7 @@
   "title": "测试的分类与金字塔",
   "question": "一个项目的测试，各在测什么、在哪一层？",
   "transition": "测试有颗粒度之分，也有目标之分。",
-  "student_operation": "把 dezoomify-rs 的测试拖到颗粒度与目标的格子里；点一个测试名，看它的源码。进阶：对照体检表找缺口。",
+  "student_operation": "用下拉框切换颗粒度与目标两种分法，看 dezoomify-rs 的测试落在哪一格；看 cargo test 的回放。",
   "observable_output": "放对的格子变绿；点开测试名显示文件与行号（562e87e）；cargo test 回放逐个列出测试名与 ok。",
   "lesson_evidence": "讲义 4.2 @fig-test-grain、@fig-test-goal；扩充部分甲二；R-12（待录）",
   "layers": {
@@ -1200,7 +1226,12 @@
   "footer": "D11 · 实际计算／静态／预存回放；讲义 4.2 @fig-test-grain、@fig-test-goal",
   "build": "完整",
   "component": "w12-kinds",
-  "through": ""
+  "through": "",
+  "steps": [
+   "按颗粒度",
+   "按目标",
+   "看 cargo test 回放"
+  ]
  },
  {
   "id": "D12",
@@ -1212,7 +1243,7 @@
   "title": "写三条测试用例",
   "question": "为自己的那件事，写出正常、边界、错误输入三条测试用例。",
   "transition": "分类讲完，自己写三条。",
-  "student_operation": "在三栏表格里填写，或在纸上写；填完后看每栏的自查问题。",
+  "student_operation": "在三栏里填写（或在纸上写），填完看每栏的自查问题；可导出。",
   "observable_output": "三条用例；按等价类、边界值、错误输入各给一个自查问题；可导出。",
   "lesson_evidence": "讲义 4.3",
   "layers": {
@@ -1251,7 +1282,13 @@
   "footer": "D12 · 实际计算；讲义 4.3",
   "build": "完整",
   "component": "w12-cases",
-  "through": ""
+  "through": "",
+  "steps": [
+   "写那件事",
+   "填三栏",
+   "自查",
+   "导出"
+  ]
  },
  {
   "id": "D13",
@@ -1263,7 +1300,7 @@
   "title": "不写固定例子：属性测试与模糊测试（B 线检查点④⑤）",
   "question": "不给固定例子，怎样检验“对一切输入都成立”？",
   "transition": "固定例子总有想不到的情况。",
-  "student_operation": "tile-grid：先手算 W=5、H=3、t=2，再点“生成一百组”；选一种错误写法重新测试，看反例缩小。mini-fuzz：开始、暂停，点开一个崩溃输入并下载。",
+  "student_operation": "点上方步骤切换。属性测试：先手算 W=5、H=3、t=2，再点“生成并检验”；换一种错误写法，看反例怎样缩小。模糊测试：点“开始”，点开一个崩溃输入并下载。",
   "observable_output": "正确写法一百组（验收一千组）全部通过；“边缘宽度写死为 t”缩小到 W=1、H=1、t=2，面积两边 2 与 1；大多数变异被“格式错误”正常拒绝，少数崩溃被标红保存。",
   "lesson_evidence": "讲义 4.4；扩充部分甲三、乙二、乙三、乙四；案例 C-06；R-10 ④⑤（待录）",
   "layers": {
@@ -1349,7 +1386,12 @@
   "footer": "D13 · 实际计算／预存回放／教学构造；讲义 4.4",
   "build": "完整",
   "component": "w12-props",
-  "through": "④⑤ 测试"
+  "through": "④⑤ 测试",
+  "steps": [
+   "属性测试（tile-grid）",
+   "模糊测试（mini-fuzz）",
+   "B 线检查点④⑤"
+  ]
  },
  {
   "id": "D14",
@@ -1424,7 +1466,7 @@
   "title": "日志与调试器",
   "question": "程序出错时，怎样知道它做到哪一步、哪里出了问题？",
   "transition": "测试告诉我们错了，日志与调试器告诉我们错在哪里。",
-  "student_operation": "切换日志级别开关；进阶：pdb-sim 中点 n、s、c、p。",
+  "student_operation": "切换日志文件（京都的成功、史密森尼的失败）与级别复选框，看显示的行数变化。进阶：在调试器里点 n、c，看变量。",
   "observable_output": "级别越低显示的行越多；pdb-sim 当前行移动、变量表更新。",
   "lesson_evidence": "讲义 4.6；扩充部分甲四、丙二；R-14（待录）",
   "layers": {
@@ -1476,7 +1518,12 @@
   "footer": "D15 · 预存回放／实际计算／教学构造；讲义 4.6",
   "build": "完整",
   "component": "w12-logs",
-  "through": ""
+  "through": "",
+  "steps": [
+   "读日志",
+   "按级别过滤",
+   "进阶：调试器"
+  ]
  },
  {
   "id": "D16",
@@ -1488,7 +1535,7 @@
   "title": "偶发失败与测试的维护",
   "question": "同一份代码，测试有时过、有时不过，是怎么回事？",
   "transition": "测试多了，本身也要维护。",
-  "student_operation": "点矩阵中时过时不过的一行，选最可能的成因；读 live-compat.yml 的三处注释。",
+  "student_operation": "点矩阵里时过时不过的一行，选最可能的成因；读右边 live-compat.yml 的三处。",
   "observable_output": "全绿全红的为确定；时红时绿的高亮并算出失败率；配置中“每周一定时”“失败不阻止合并”“用环境变量开关”三处标出。",
   "lesson_evidence": "讲义 4.7；扩充部分甲五；dezoomify-rs live-compat.yml（562e87e）",
   "layers": {
@@ -1553,7 +1600,13 @@
   "footer": "D16 · 实际计算／教学构造／静态；讲义 4.7",
   "build": "完整",
   "component": "w12-flaky",
-  "through": ""
+  "through": "",
+  "steps": [
+   "看十次运行",
+   "找时过时不过的一行",
+   "选成因",
+   "读 live-compat.yml"
+  ]
  },
  {
   "id": "D17",
@@ -1632,7 +1685,7 @@
   "title": "打包、安装包与发布（B 线检查点⑥）",
   "question": "怎样把工具交到不会用命令行的人手里？",
   "transition": "测试通过，接下来把它交出去。",
-  "student_operation": "在 pack-decide 中选语言运行方式、受众、平台；点 optimized-builds.yml 的一行看注释；看检查点⑥打包回放。",
+  "student_operation": "选运行方式、受众、平台，看交付卡变化；看 B 线检查点⑥的打包回放；读 optimized-builds.yml。",
   "observable_output": "对应的交付方式卡片；配置行与“三台虚拟机—三个文件—一个发布页”联动；dist/ 中出现一个文件，大小说明解释器也装进去了。",
   "lesson_evidence": "讲义 5.1 @fig-pack、5.2；扩充部分丙三；dezoomify-rs optimized-builds.yml（562e87e）；R-15（待录）",
   "layers": {
@@ -1710,7 +1763,13 @@
   "footer": "D18 · 实际计算／静态／预存回放；讲义 5.1 @fig-pack、5.2",
   "build": "完整（页内仍有待课前录制的部分）",
   "component": "w12-pack",
-  "through": "⑥ 打包"
+  "through": "⑥ 打包",
+  "steps": [
+   "选运行方式与受众",
+   "看交付卡",
+   "B 线⑥ 打包",
+   "读发布流程"
+  ]
  },
  {
   "id": "D19",
@@ -1722,7 +1781,7 @@
   "title": "许可证、数据去向与项目记录",
   "question": "交出去之前，还要交代哪些事？",
   "transition": "交出去之前，还要交代清楚三件事。",
-  "student_operation": "对照三种许可证；填 CITATION.cff 几个字段，看右侧生成的引用格式。",
+  "student_operation": "对照三种许可证；填 CITATION.cff 的几个字段，看下方生成的引用格式。",
   "observable_output": "MIT、GPL-3.0、Apache-2.0 三栏对照；CITATION.cff 预览实时更新。",
   "lesson_evidence": "讲义 5.3",
   "layers": {
@@ -1770,7 +1829,12 @@
   "footer": "D19 · 静态／实际计算；讲义 5.3",
   "build": "完整",
   "component": "w12-lic",
-  "through": ""
+  "through": "",
+  "steps": [
+   "对照三种许可证",
+   "填 CITATION.cff",
+   "看生成的引用"
+  ]
  },
  {
   "id": "D20",
@@ -1782,7 +1846,7 @@
   "title": "使用说明中的代码部分",
   "question": "交作业时，怎样如实说明代码是怎样写出来、怎样检验过的？",
   "transition": "最后，把这一路留下的记录写进使用说明。",
-  "student_operation": "勾选要列入的项；取消“测试”一项看草稿变化。",
+  "student_operation": "勾选要列入的项；取消“测试”一项，看草稿变化。",
   "observable_output": "按讲义结语示例生成的说明草稿；附件一栏默认为空；取消测试后，“以……做测试，全部通过后方才使用”一句消失，并提示“没有测试，这句话就不能写”。",
   "lesson_evidence": "讲义结语；B 线会话摘要、git log、测试结果（录制后接入）",
   "layers": {
@@ -1820,7 +1884,12 @@
   "footer": "D20 · 实际计算／教学构造；讲义结语",
   "build": "完整",
   "component": "w12-decl",
-  "through": ""
+  "through": "",
+  "steps": [
+   "勾选要列入的项",
+   "看草稿变化",
+   "导出"
+  ]
  },
  {
   "id": "D29",
@@ -2002,7 +2071,7 @@
   "title": "变异测试",
   "question": "覆盖率高，测试就好吗？",
   "transition": "课后进阶：检验测试本身。",
-  "student_operation": "切换三组测试；为一个存活的变异体写一条新测试，点重算。",
+  "student_operation": "看三组测试的变异得分；勾选一条补充测试，页面立刻重算存活的变异体与得分。",
   "observable_output": "三组覆盖率可能都是 100%，变异得分差别很大；补一条测试后某个变异体由白变红。",
   "lesson_evidence": "扩充部分乙四；甲三进阶层",
   "layers": {
@@ -2047,7 +2116,12 @@
   "footer": "D24 · 预存回放／实际计算；扩充部分乙四",
   "build": "完整",
   "component": "w12-mut",
-  "through": ""
+  "through": "",
+  "steps": [
+   "三组测试的得分",
+   "选一条补充测试",
+   "看重算结果"
+  ]
  },
  {
   "id": "D25",
@@ -2059,7 +2133,7 @@
   "title": "从机制卡到程序；带校验的固定抽取流程",
   "question": "一张机制卡怎样拆成需求、参数与测试？不确定的模型调用怎样包进确定的校验？",
   "transition": "课后进阶：把前几周的东西做成程序。",
-  "student_operation": "拖放机制卡各栏；改字段的校验规则，看被拒绝的条数。",
+  "student_operation": "本页交互尚未实现，课上口头讲解；第七周材料不在公开课件中。",
   "observable_output": "程序骨架逐步填满；把“已知结局”拖到“测试”时提醒；拒绝数随规则变化。",
   "lesson_evidence": "扩充部分乙五、乙六；第九周 4.3；第七周练习材料",
   "layers": {
@@ -2122,7 +2196,7 @@
   "title": "案例页",
   "question": "本讲的十七个案例。",
   "transition": "课后读案例。",
-  "student_operation": "按讲义节次筛选；点开卡片。",
+  "student_operation": "点左侧的案例编号，看问题、材料、发现与局限。",
   "observable_output": "十七张卡片，各附学生可做与出处。",
   "lesson_evidence": "案例整理.typ C-01—C-17",
   "layers": {

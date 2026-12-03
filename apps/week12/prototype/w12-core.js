@@ -9,12 +9,19 @@
   const TIER_CLS = { 实际计算: 'calc', 实际运行: 'live', 预存回放: 'replay', 教学构造: 'teaching-construct', 静态: 'none' };
   const tier = (t, what) => `<span class="w9-badge ${TIER_CLS[t] || 'none'}" title="${esc(what || '')}">${esc(t)}</span>`;
 
+  /* ---------- 页面外壳：本页问题＋步骤条（上）、正文（中间滚动）、动手观察（下）；照第十一周 W11.shell ---------- */
+  function shell(page, html, { active } = {}) {
+    const steps = page.steps || [];
+    const rail = steps.map((t, i) => `<span data-step="${i}" class="${active === i ? 'active' : ''}">${String(i + 1).padStart(2, '0')} · ${esc(t)}</span>${i < steps.length - 1 ? '<b aria-hidden="true">→</b>' : ''}`).join('');
+    return `<div class="flow-shell w9-shell"><div class="flow-head"><p class="flow-question">${esc(page.question || '')}</p>${rail ? `<div class="flow-rail" aria-label="教学步骤">${rail}</div>` : ''}</div><div class="w9-shell-body">${html}</div>${page.student_operation ? `<p class="flow-try">动手观察：${esc(page.student_operation)}</p>` : ''}</div>`;
+  }
+
   /* ---------- 组件基类：页内状态存在本浏览器（键：页号）；坏数据回到默认 ---------- */
   class Lab extends HTMLElement {
     connectedCallback() {
       this.pid = this.closest('deck-slide')?.getAttribute('slide-id') || this.tagName;
       this.classList.add('w9-lab', 'w12-lab');
-      this.addEventListener('click', (e) => this.onClick && this.onClick(e));
+      this.addEventListener('click', (e) => { const st = e.target.closest('[data-step]'); if (st && this.onStep) return this.onStep(+st.dataset.step); this.onClick && this.onClick(e); });
       this.addEventListener('change', (e) => this.onChange && this.onChange(e));
       this.addEventListener('input', (e) => this.onInput && this.onInput(e));
       this.render();
@@ -26,9 +33,11 @@
     defaults() { return {}; }
     set(patch, { redraw = true, persist = true } = {}) { Object.assign(this.s, patch); if (persist) store.set('page:' + this.pid, this.s); if (redraw) this.render(); }
     page() { return pageById(this.pid); }
+    get noShell() { return false; }
     out(html) {
       const open = [...this.querySelectorAll('details')].map((d) => d.open);
-      window.Deck.rerender(this, html);
+      const p = this.page();
+      window.Deck.rerender(this, p && !this.noShell ? shell(p, html, { active: this.activeStep }) : html);
       const now = this.querySelectorAll('details'); if (now.length === open.length) now.forEach((d, i) => { if (open[i]) d.open = true; });
       decorate(this);
     }
@@ -87,10 +96,11 @@
   const REC = D.recordings;
   const recMeta = (id) => REC[id] || { recording_id: id, status: 'pending', files: {} };
   function pending(id, what = '') {
-    return `<div class="w12-pending"><b>待课前录制</b>（${esc(id)}${what ? '：' + esc(what) : ''}）。录制前这里不显示任何输出；录制步骤见课前环境方案。</div>`;
+    return `<p class="w12-pending" title="录制前这里不显示任何输出；录制步骤见课前环境方案">${esc(id)} 待课前录制${what ? '：' + esc(what) : ''}</p>`;
   }
   function recLine(m) {
-    return `<p class="sub w12-recmeta">${tier(m.nature || '预存回放')} ${esc(m.recording_id)}｜${esc(m.title || '')}｜录制 ${esc(m.recorded_at || '')}，${esc(m.machine || '')}${m.commit ? `，提交 ${esc(String(m.commit).slice(0, 7))}` : ''}${m.tool_versions ? '，' + esc(Object.entries(m.tool_versions).map(([k, v]) => `${k} ${v}`).join('、')) : ''}</p>`;
+    const more = `${esc(m.machine || '')}${m.commit ? `，提交 ${esc(String(m.commit).slice(0, 7))}` : ''}${m.tool_versions ? '；' + esc(Object.entries(m.tool_versions).map(([k, v]) => `${k} ${v}`).join('、')) : ''}`;
+    return `<div class="sub w12-recmeta">${tier(m.nature || '预存回放')} ${esc(m.recording_id)}｜${esc(m.title || '')}｜录制 ${esc(String(m.recorded_at || '').slice(0, 10))} <details style="display:inline"><summary>录制环境</summary>${more}</details></div>`;
   }
   class Cast extends HTMLElement {
     connectedCallback() {
@@ -104,12 +114,14 @@
       this.cards = this.track.length ? L.annotate({ ...this.cast, events: this.lines }, { items: this.track }, TERMS) : [];
       this.i = 0; this.dur = this.lines.at(-1)?.time || 0;
       this.innerHTML = `${recLine(m)}<div class="w12-term-pane"><pre class="w12-tty" aria-live="off"></pre><aside class="w12-cards"></aside></div>
-        <div class="w12-castbar"><button class="small" data-c="play">▶ 播放</button><button class="small" data-c="step">下一段</button><button class="small" data-c="end">到结尾</button><button class="small" data-c="reset">从头</button>
+        <div class="w12-castbar"><button class="small" data-c="play">▶ 播放</button><button class="small" data-c="step" title="跳到下一条命令">下一段</button><button class="small" data-c="end">到结尾</button><button class="small" data-c="reset">从头</button>
         <input type="range" min="0" max="${this.lines.length}" value="0" data-c="seek" aria-label="回放进度"><input type="search" placeholder="搜索输出" data-c="q" size="10"><span class="sub" data-c="pos"></span></div>`;
       this.addEventListener('click', (e) => { const c = e.target.dataset?.c; if (c === 'play') this.toggle(); if (c === 'step') this.go(this.nextCmd()); if (c === 'end') this.go(this.lines.length); if (c === 'reset') this.go(0); });
       this.addEventListener('input', (e) => { if (e.target.dataset.c === 'seek') this.go(+e.target.value); });
       this.addEventListener('change', (e) => { if (e.target.dataset.c === 'q' && e.target.value) { const h = L.search({ events: this.lines.map((x) => ({ ...x, text: L.stripAnsi(x.text) })) }, e.target.value); this.go(h.length ? h.find((x) => x.index >= this.i)?.index + 1 || h[0].index + 1 : this.i); this.querySelector('[data-c=pos]').textContent = h.length ? `找到 ${h.length} 处` : '没有找到'; } });
-      this.go(+(this.getAttribute('start') || 0) || Math.min(this.lines.length, this.lines.findIndex((e) => /\n/.test(e.text)) + 1 || 0));
+      // 默认显示第一条命令及其输出（停在第二个提示符之前）
+      const first = this.nextCmd(-1); const second = first < this.lines.length ? this.nextCmd(first) : this.lines.length;
+      this.go(+(this.getAttribute('start') || 0) || Math.max(1, second - 1));
     }
     disconnectedCallback() { clearInterval(this.t); }
     nextCmd(from = this.i) { for (let k = from + 1; k < this.lines.length; k++) if (/demo@w12 .* %/.test(L.stripAnsi(this.lines[k].text))) return k + 1; return this.lines.length; }

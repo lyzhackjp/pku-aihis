@@ -185,10 +185,10 @@ await suite('term-layer', (T) => {
       assert.deepEqual(r.folded.map((s) => s.sense_id), [folded], `${atom}@${page}`);
     }
   });
-  T('"接口"两义（教师 12-02 同意加，待回写甲〇）：D01 显示交接方式，D19 显示 API', (m) => {
+  T('"接口"两义（教师 12-02 同意加，12-03 已回写甲〇八）：D01 显示交接方式，D19 显示 API', (m) => {
     const r1 = m.senseFor(doc.terms, pm, 'D01', '接口');
     assert.equal(r1.shown.sense_id, '交接方式'); assert.deepEqual(r1.folded.map((s) => s.sense_id), ['API']);
-    assert.equal(r1.shown.source, '待回写甲〇');
+    assert.equal(r1.shown.source, '甲〇八 第2栏');
     assert.equal(m.senseFor(doc.terms, pm, 'D19', '接口').shown.sense_id, 'API');
   });
   T('浮注文字只取自 terms.json：短释义＝本页所在讲义小节的小字，长释义＝甲〇', (m) => {

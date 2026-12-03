@@ -54,7 +54,7 @@ const L = process.env.W12_LECTURE; const E = process.env.W12_EXT;
 test('三处一致：terms.json 的讲义小字与甲〇释义，与当前讲义、扩充部分逐字相同', { skip: !(L && E) && '未设 W12_LECTURE／W12_EXT（讲义与扩充部分在课程材料文件夹）' }, () => {
   const lecture = extractLecture(fs.readFileSync(L, 'utf8'));
   const jia0 = extractJia0(fs.readFileSync(E, 'utf8'));
-  assert.equal(lecture.length, 153); assert.equal(jia0.length, 64);
+  assert.equal(lecture.length, 153); assert.equal(jia0.length, 65);   // 12-03 甲〇八加"接口"
   assert.deepEqual(checkSync(terms, lecture, jia0), []);
   // 改动讲义中一条小字，比对就要报出来
   const changed = lecture.map((w) => (w.word === '锁文件' ? { ...w, gloss_short: w.gloss_short + '（改）' } : w));

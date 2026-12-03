@@ -7,6 +7,7 @@
 
   /* ================= D00 五个阶段的地图 ================= */
   class Map0 extends Lab {
+    get noShell() { return true; }
     defaults() { return { stage: 0 }; }
     render() {
       const lc = S.lifecycle; const st = this.s.stage; const mine = Through.get().mine;
@@ -71,6 +72,9 @@
 
   /* ================= D03 依赖、层次与复杂度 ================= */
   class Deps extends Lab {
+    get tabKeys() { return [['tree', '依赖树'], ['levels', '三个层次'], ['services', '关掉一个服务'], ['incidents', '四次事故'], ['regex', '进阶：正则耗时']].map((x) => x[0]); }
+    get activeStep() { return Math.max(0, this.tabKeys.indexOf(this.s.tab)); }
+    onStep(i) { this.set({ tab: this.tabKeys[i] }); }
     defaults() { return { tab: 'tree', open: ['dezoomify-rs'], all: false, off: [], stage: null, n: 16 }; }
     tree() { if (!this._t) { const dz = D.dezoomify; this._t = L.buildTree(L.parseCargoLock(dz.cargoLock), 'dezoomify-rs', L.parseCargoToml(dz.cargoToml)); } return this._t; }
     render() {
@@ -113,7 +117,7 @@
         body = `<p>Cloudflare 2019 年那条规则的毛病在于"灾难性回溯"：某些${term('正则表达式')}遇到特定输入，要试的走法随长度成倍增加。下面用一个简化的正则 <code>(a+)+$</code> 去匹配 n 个 a 后面跟一个 b 的字符串（不是原规则）。${tier('实际计算')} ${tier('教学构造', '简化的正则')}</p>
           <p>长度 n <input type="range" min="10" max="25" value="${s.n}" data-n> <b>${s.n}</b>　<button class="small" data-run>计时</button></p><div data-out>${this._rx || '<span class="sub">点"计时"。n 每加 1，耗时大约翻一倍；25 以上会让浏览器卡住，这里不让拖过 25。</span>'}</div>`;
       }
-      this.out(`<div class="w12-tabs">${tabs.map(([k, l]) => `<button class="${s.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>${body}`);
+      this.out(`${body}`);
     }
     onClick(e) {
       const t = e.target;
@@ -136,6 +140,9 @@
 
   /* ================= D07 git ================= */
   class Git extends Lab {
+    get tabKeys() { return [['live', '现场：从空文件夹到第一次提交'], ['diff', '读一段 diff'], ['ci', 'PR 与持续集成']].map((x) => x[0]); }
+    get activeStep() { return Math.max(0, this.tabKeys.indexOf(this.s.tab)); }
+    onStep(i) { this.set({ tab: this.tabKeys[i] }); }
     defaults() { return { tab: 'live' }; }
     render() {
       const s = this.s; const tabs = [['live', '现场：从空文件夹到第一次提交'], ['diff', '读一段 diff'], ['ci', 'PR 与持续集成']];
@@ -159,7 +166,7 @@
           <section><h4>B 线示例仓库：推送、${term('拉取请求')}、红灯与绿灯</h4>${cpCast(6, '推分支、开拉取请求、三平台检查、合并')}<p class="sub">Actions 只录到绿灯（三平台全部通过）；没有录红灯。建仓库与第一次推送见 D08 的检查点③。</p>
           <p class="sub">${term('推送', '推送', 'git')}：把本机的提交上传到 GitHub；${term('分支', '分支', 'git')}与${term('合并')}在 PR 页上看。进阶：教师课上在线演示 Learn Git Branching 中文关卡（learngitbranching.js.org/?locale=zh_CN）。</p></section></div>`;
       }
-      this.out(`<div class="w12-tabs">${tabs.map(([k, l]) => `<button class="${s.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>${body}`);
+      this.out(`${body}`);
     }
     onClick(e) { if (e.target.dataset.tab) this.set({ tab: e.target.dataset.tab }); }
   }
