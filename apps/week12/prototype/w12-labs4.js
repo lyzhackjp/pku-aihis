@@ -103,18 +103,19 @@
       } else {
         const fields = ex.fields.map((fd) => ({ ...fd, ...(s.rules[fd.name] || {}) }));
         const res = ex.records.map((r) => ({ r, out: runRecord(r, fields) }));
+        const RT = ex.retry !== false; const AL = (i) => `第 ${i + 1} ${RT ? '次' : '份'}输出${ex.attempt_labels?.[i] ? `（${esc(ex.attempt_labels[i])}）` : ''}`;
         const okN = res.filter((x) => x.out.ok).length; const retried = res.filter((x) => x.out.ok && x.out.at > 0).length;
         const acc = fields.map((fd) => { const n = res.filter((x) => x.r.gold && fd.name in x.r.gold).length; const c = res.filter((x) => x.out.ok && x.r.gold && JSON.stringify(x.out.value[fd.name]) === JSON.stringify(x.r.gold[fd.name])).length; return { fd, n, c }; });
         const op = s.open != null ? res[s.open] : null;
         body = `<div class="w12-two"><section><h4>一　校验规则 ${tier('实际计算')}</h4>
           <table class="items">${fields.filter((fd) => fd.type === 'int').map((fd) => `<tr><th>${esc(fd.label)}</th><td>整数，从 <input type="number" data-rule="${fd.name}|min" value="${fd.min ?? ''}" style="width:6em"> 到 <input type="number" data-rule="${fd.name}|max" value="${fd.max ?? ''}" style="width:6em"></td></tr>`).join('')}</table>
           <p class="sub">改上下限，右边立刻重算。规则写在程序里，不靠模型自觉遵守（讲义 2.2"能确定的部分就做成确定的"）。</p>
-          <h4>二　每条记录走了哪条路 ${fromPack.ex ? tier('预存回放', '本机材料包里的模型输出') : tier('教学构造', '虚构的模型输出')}</h4>
-          <table class="items">${res.map((x, i) => `<tr class="${x.out.ok ? (x.out.at ? '' : 'okrow') : 'badrow'}" data-open="${i}" style="cursor:pointer"><td>${esc(x.r.id)}</td><td>${esc(String(x.r.excerpt).slice(0, 24))}${String(x.r.excerpt).length > 24 ? '…' : ''}</td><td>${x.out.ok ? (x.out.at ? `重试后合格（第 ${x.out.at + 1} 次）` : '一次合格') : `<span class="nil">失败（${x.r.attempts.length} 次都不合格）</span>`}</td></tr>`).join('')}</table>
-          <p>合格 ${okN}／${res.length}（其中重试后合格 ${retried}）；失败 ${res.length - okN}。</p></section>
+          <h4>二　每条记录走了哪条路 ${fromPack.ex ? tier('预存回放', '本机材料包里的模型输出') : tier('教学构造', '虚构的模型输出')}</h4>${ex.retry === false ? `<p class="sub">这批输出不是一次调用的重试，而是${esc((ex.attempt_labels || []).join('、') || '几次独立运行')}的预存结果；页面依次校验，第一份合格的写入结果。</p>` : ''}
+          <table class="items">${res.map((x, i) => `<tr class="${x.out.ok ? (x.out.at ? '' : 'okrow') : 'badrow'}" data-open="${i}" style="cursor:pointer"><td>${esc(x.r.id)}</td><td>${esc(String(x.r.excerpt).slice(0, 24))}${String(x.r.excerpt).length > 24 ? '…' : ''}</td><td>${x.out.ok ? (x.out.at ? (RT ? `重试后合格（第 ${x.out.at + 1} 次）` : `第 ${x.out.at + 1} 份才合格`) : (RT ? '一次合格' : '第 1 份合格')) : `<span class="nil">失败（${x.r.attempts.length} ${RT ? '次' : '份'}都不合格）</span>`}</td></tr>`).join('')}</table>
+          <p>合格 ${okN}／${res.length}（其中${RT ? '重试后' : '换用后一份输出才'}合格 ${retried}）；失败 ${res.length - okN}。</p></section>
           <section><h4>三　点一条看经过</h4>${op ? `<p><b>${esc(op.r.id)}</b>　原文：${esc(op.r.excerpt)}${op.r.page ? `（第 ${esc(op.r.page)} 页）` : ''}</p>
-            <ol>${op.out.path.map((p) => `<li>第 ${p.i + 1} 次输出：<code>${esc(JSON.stringify(p.value))}</code>${p.errs.length ? `<br><span class="nil">不合格：${p.errs.map(([fd, e]) => `${esc(fd.label)}${esc(e)}`).join('；')}</span>${p.i < op.r.attempts.length - 1 ? '<br><span class="sub">带着这条错误信息重试</span>' : '<br><b class="nil">重试用完，明确报失败，不写入结果</b>'}` : '<br><span class="ok">合格，写入结果</span>'}</li>`).join('')}</ol>
-            ${op.r.gold ? `<p class="sub">人工核定：<code>${esc(JSON.stringify(op.r.gold))}</code>${op.out.ok && JSON.stringify(op.out.value) !== JSON.stringify(op.r.gold) ? ' <b class="warn">通过了校验，却和人工核定不一致：校验只管格式与范围，管不了对错。</b>' : ''}</p>` : ''}` : '<p class="sub">点左边表格里的一行。</p>'}
+            <ol>${op.out.path.map((p) => `<li>${AL(p.i)}：<code>${esc(JSON.stringify(p.value))}</code>${p.errs.length ? `<br><span class="nil">不合格：${p.errs.map(([fd, e]) => `${esc(fd.label)}${esc(e)}`).join('；')}</span>${p.i < op.r.attempts.length - 1 ? (RT ? '<br><span class="sub">带着这条错误信息重试</span>' : '<br><span class="sub">改用下一份预存输出</span>') : (RT ? '<br><b class="nil">重试用完，明确报失败，不写入结果</b>' : '<br><b class="nil">几份都不合格，明确报失败，不写入结果</b>')}` : '<br><span class="ok">合格，写入结果</span>'}</li>`).join('')}</ol>
+            ${op.r.gold ? `<p class="sub">人工核定：<code>${esc(JSON.stringify(op.r.gold))}</code>${op.r.note ? `<br>${esc(op.r.note)}` : ''}${op.out.ok && JSON.stringify(op.out.value) !== JSON.stringify(op.r.gold) ? ' <b class="warn">通过了校验，却和人工核定不一致：校验只管格式与范围，管不了对错。</b>' : ''}</p>` : ''}` : '<p class="sub">点左边表格里的一行。</p>'}
           <h4>四　按字段的正确率 ${tier('实际计算')}</h4><table class="items">${acc.map((a) => `<tr><td>${esc(a.fd.label)}</td><td>${a.c}／${a.n}</td><td>${a.n ? (100 * a.c / a.n).toFixed(0) + '%' : '—'}</td></tr>`).join('')}</table>
           <p class="sub">正确率 ＝ 该字段写入结果且与人工核定一致的条数 ／ 样本条数；失败的记录不算正确。${esc(ex.note || '')}</p></section></div>`;
       }

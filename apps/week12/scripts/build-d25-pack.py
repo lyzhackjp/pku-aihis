@@ -5,7 +5,8 @@
 
 输入（都可省，至少给一个）：
   --through  第九周贯穿页导出的 JSON（format: w09-through/v1），取其中的机制卡
-  --records  抽取记录 JSON：[{id, excerpt, page, attempts: [{字段: 值}…], gold: {字段: 值}}…]
+  --records  抽取记录 JSON：[{id, excerpt, page, attempts: [{字段: 值}…], gold: {字段: 值}, note}…]，
+             或对象 {title, note, retry, attempt_labels, fields, records}（retry=false 表示几份输出是独立运行而非重试）
              attempts 是同一条原文前后几次的模型输出（预存，按调用顺序）；gold 是人工核定值。
              第七周的原文片段与模型输出由教师从第七周材料里挑选整理；本脚本不读第七周材料包。
   --fields   字段定义 JSON（可省；省略时用 姓名 str、生年 int 1868—1912、页码 int ≥1）
@@ -43,8 +44,10 @@ def main():
         if not cards: sys.exit("贯穿记录里没有机制卡")
         pack["mech_cards"] = cards
     if a.records:
-        recs = json.load(open(a.records, encoding="utf8"))
-        fields = json.load(open(a.fields, encoding="utf8")) if a.fields else FIELDS
+        R = json.load(open(a.records, encoding="utf8"))
+        meta = R if isinstance(R, dict) else {}   # 也可是对象：{title, note, retry, attempt_labels, fields, records}
+        recs = meta.get("records", R if isinstance(R, list) else [])
+        fields = json.load(open(a.fields, encoding="utf8")) if a.fields else meta.get("fields", FIELDS)
         names = {f["name"] for f in fields}
         for r in recs:
             for k in ("id", "excerpt", "attempts"):
@@ -52,7 +55,9 @@ def main():
             if not r["attempts"]: sys.exit(f"记录 {r['id']} 没有模型输出")
             extra = {k for at in r["attempts"] for k in at} - names
             if extra: print(f"提示：记录 {r['id']} 的输出里有未定义字段 {sorted(extra)}，页面不校验它们", file=sys.stderr)
-        pack["extraction"] = {"title": "第七周抽取记录（本机）", "note": "模型输出为预存；人工核定值由教师给出。", "fields": fields, "records": recs}
+        pack["extraction"] = {"title": meta.get("title", "第七周抽取记录（本机）"), "note": meta.get("note", "模型输出为预存；人工核定值由教师给出。"), "fields": fields, "records": recs}
+        for k in ("retry", "attempt_labels", "source"):
+            if k in meta: pack["extraction"][k] = meta[k]
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     json.dump(pack, open(a.out, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     print(f"已写 {a.out}：机制卡 {len(pack.get('mech_cards', []))} 张，抽取记录 {len(pack.get('extraction', {}).get('records', []))} 条")
