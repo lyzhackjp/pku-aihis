@@ -341,12 +341,12 @@ page(id="D17", section="4.8", slot="130—135", minutes=5, anchor="代码评审�
   title="代码评审",
   question="别人（或另一个智能体）怎样检查你的改动？",
   transition="测试之外，还要有人看。",
-  steps=["开 PR", "逐行意见", "作者回复", "再次检查"],
-  student_operation="翻看 PR 评审页的截图串。",
-  observable_output="逐行意见、作者回复、修改后的再次检查。",
-  lesson_evidence="讲义 4.8；R-10 ⑥ 附（待录）",
-  layers={"basic": "截图串。", "advanced": "评审会话的完整记录。"},
-  nature=[("静态", "PR 页截图")],
+  steps=["开拉取请求", "三平台检查", "另开会话评审", "意见贴回拉取请求"],
+  student_operation="看检查点⑥：推分支、开拉取请求、三平台检查通过后合并；再看补录的评审：另开一个只读会话，只给它差异，它提出三条意见；对照拉取请求页截图。",
+  observable_output="拉取请求页上三项检查通过；补录的评审会话列出三条意见，贴在拉取请求页上。",
+  lesson_evidence="讲义 4.8；R-10 ⑥ 与补录的评审会话",
+  layers={"basic": "检查点⑥回放与拉取请求页截图。", "advanced": "评审会话的完整回放。"},
+  nature=[("预存回放", "R-10 ⑥ 与补录的评审会话"), ("静态", "拉取请求页截图（2026-12-03）")],
   priority="P1", batch=2, recordings=["R-10 ⑥ 附：另开新会话评审"], missing=["R-10 ⑥ 附"],
   changes=["方案写“它的意见由教师逐条贴到 PR 页面上”；在公开仓库的 PR 页发评论属于对外操作，录制时每次先经教师确认。"],
   term_anchors=[A("拉取请求", "PR 评审页", "R-10 ⑥ 截图")],
@@ -392,7 +392,7 @@ page(id="D20", section="结语", slot="155—160", minutes=5, anchor="结语", l
   observable_output="按讲义结语示例生成的说明草稿；附件一栏默认为空；取消测试后，“以……做测试，全部通过后方才使用”一句消失，并提示“没有测试，这句话就不能写”。",
   lesson_evidence="讲义结语；B 线会话摘要、git log、测试结果（录制后接入）",
   layers={"basic": "declaration-code。", "advanced": "—"},
-  nature=[("实际计算", "草稿生成"), ("教学构造", "录制前的示例输入")],
+  nature=[("实际计算", "草稿生成"), ("预存回放", "输入取自 tiny-tiles-demo 的真实记录（R-10）")],
   priority="P0", batch=1,
   notes={"purpose": "回到第十一周的使用说明。", "guide": "—", "mechanism": "导出中不含 Key（schema 强制）。"})
 
@@ -444,7 +444,7 @@ page(id="D24", section="4.4、4.8（课后）", slot="课后", minutes=0, anchor
   observable_output="三组覆盖率可能都是 100%，变异得分差别很大；补一条测试后某个变异体由白变红。",
   lesson_evidence="扩充部分乙四；甲三进阶层",
   layers={"basic": "三组测试的得分（预存）。", "advanced": "学生新增测试后重算（简化）。"},
-  nature=[("预存回放", "三组测试的变异结果（待课前用 mutmut 跑出）"), ("实际计算", "学生输入部分（简化）")],
+  nature=[("预存回放", "三组测试的变异结果（mutmut 3.9.0 实跑）"), ("实际计算", "补一条测试后的重算")],
   priority="P2", batch=3, extension=["乙四", "甲三"], recordings=["mutmut 结果（待核实丙表 C-06）"], missing=["mutmut 结果"],
   notes={"purpose": "覆盖率不等于测试质量。", "guide": "—", "mechanism": "变异得分＝被杀死的变异体数／变异体总数。"})
 
@@ -542,6 +542,30 @@ OPS = {
 for p in P:
     if p["id"] in STEPS: p["steps"] = STEPS[p["id"]]
     if p["id"] in OPS: p["student_operation"] = OPS[p["id"]]
+
+# 12-03：按已录制的回放更新"看见锚点"与依据里的"（待录）"
+import glob as _g, os as _o, re as _re
+_REC = {}
+for _f in _g.glob(_o.path.join(_o.path.dirname(__file__), '..', 'recordings', '*', 'meta.json')):
+    _m = json.load(open(_f, encoding='utf8')); _REC[_o.path.basename(_o.path.dirname(_f))] = _m
+_CP = '①②③④⑤⑥'
+def _done(src):
+    ids = _re.findall(r'R-\d\d', src or '')
+    if not ids: return '预存数据' in (src or '') or '数据' in (src or '')
+    rid = ids[-1]
+    if rid == 'R-15': rid, src = 'R-10', src + ' ⑥'   # R-15 录在检查点⑥里
+    m = _REC.get(rid)
+    if not m or m.get('status') == 'pending': return False
+    ns = _re.findall(r'[①-⑥]', src)
+    if rid == 'R-10' and ns:
+        return all(_o.path.exists(_o.path.join(_o.path.dirname(__file__), '..', 'recordings', 'R-10', f'R-10_cp{_CP.index(n) + 1}.cast')) for n in ns)
+    if '截图' in src: return bool(m.get('screenshots') or m.get('sources')) and 'macOS' not in src
+    return True
+for p in P:
+    for a in p.get('term_anchors', []):
+        if a['status'] == 'planned' and _done(a['source']): a['status'] = 'ready'
+    ev = p.get('lesson_evidence', '')
+    p['lesson_evidence'] = _re.sub('(R-[0-9][0-9][^；（]*)（待录）', lambda mm: mm.group(1) + ('' if _done(mm.group(1)) else '（待录）'), ev)
 
 ids = [p["id"] for p in P]
 assert len(ids) == len(set(ids))

@@ -45,7 +45,7 @@ const data = {
     cargoLock: T(path.join(fx, 'dezoomify-rs-562e87e/Cargo.lock')),
     files: Object.fromEntries(fs.readdirSync(dz).map((f) => [f, T(path.join(dz, f))])),
   },
-  declaration: J(path.join(docs, 'examples/declaration.example.json')),
+  declaration: J(path.join(docs, 'data/declaration.tiny-tiles.json')),
   cases: J(path.join(docs, 'data/cases.json')),
   mutmut: J(path.join(docs, 'data/mutmut.json')),
   pypi: J(path.join(docs, 'data/pypi-check.json')),

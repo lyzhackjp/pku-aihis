@@ -43,28 +43,28 @@
      "atom": "终端",
      "where": "回放第一屏：打开终端",
      "source": "R-01",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D02",
      "atom": "命令行",
      "where": "输入第一条命令",
      "source": "R-01",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D07",
      "atom": "终端",
      "where": "教师现场打开终端",
      "source": "现场；兜底 R-11",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D07",
      "atom": "命令行",
      "where": "pwd、ls",
      "source": "现场；兜底 R-11",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -113,14 +113,14 @@
      "atom": "路径",
      "where": "提示符里的当前文件夹",
      "source": "R-10 ②",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D07",
      "atom": "路径",
      "where": "pwd 的输出",
      "source": "现场；兜底 R-11",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -154,21 +154,21 @@
      "atom": "隐藏文件",
      "where": "ls 与 ls -a 前后对照",
      "source": "R-10 ②",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D07",
      "atom": "文件后缀",
      "where": "ls -a 列出 .git",
      "source": "现场；兜底 R-11",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D07",
      "atom": "隐藏文件",
      "where": "ls -a 列出 .git",
      "source": "现场；兜底 R-11",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -358,7 +358,7 @@
      "atom": "依赖",
      "where": "uv add 的输出",
      "source": "R-10 ②",
-     "status": "planned",
+     "status": "ready",
      "sense": "库"
     },
     {
@@ -553,7 +553,7 @@
      "atom": "JSON",
      "where": "opencode 会话里工具调用的参数",
      "source": "R-10 ③",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D13",
@@ -655,21 +655,21 @@
      "atom": "可执行文件",
      "where": "Releases 下载的文件",
      "source": "R-01",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D06",
      "atom": "构建",
      "where": "cargo build --locked 报“锁文件需要更新”",
      "source": "R-04",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D09",
      "atom": "编译",
      "where": "cargo check 输出的 Checking 行",
      "source": "R-09",
-     "status": "planned",
+     "status": "ready",
      "sense": "译成可执行文件"
     },
     {
@@ -677,7 +677,7 @@
      "atom": "编译",
      "where": "cargo test 回放里的 Compiling 行",
      "source": "R-12",
-     "status": "planned",
+     "status": "ready",
      "sense": "译成可执行文件"
     },
     {
@@ -685,14 +685,14 @@
      "atom": "构建",
      "where": "cargo test 先构建再运行",
      "source": "R-12",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D18",
      "atom": "可执行文件",
      "where": "dist/ 中出现的那个文件",
      "source": "R-15",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -828,7 +828,7 @@
      "atom": "环境",
      "where": "uv sync 后 ls -a 列出 .venv 的那一行",
      "source": "R-10 ②",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D14",
@@ -1052,7 +1052,7 @@
      "atom": "git",
      "where": "现场 git init",
      "source": "现场；兜底 R-11",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -1101,7 +1101,7 @@
      "atom": "仓库",
      "where": "GitHub 首页",
      "source": "R-01 截图",
-     "status": "planned",
+     "status": "ready",
      "sense": "git"
     },
     {
@@ -1109,7 +1109,7 @@
      "atom": "仓库",
      "where": "PyPI 查询页截图",
      "source": "包名核验预存数据",
-     "status": "planned",
+     "status": "ready",
      "sense": "软件包仓库"
     },
     {
@@ -1117,7 +1117,7 @@
      "atom": "仓库",
      "where": ".git 隐藏文件夹出现",
      "source": "现场；兜底 R-11",
-     "status": "planned",
+     "status": "ready",
      "sense": "git"
     }
    ]
@@ -1152,14 +1152,14 @@
      "atom": "提交",
      "where": "首页“最近一次提交”",
      "source": "R-01 截图",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D07",
      "atom": "提交",
      "where": "git log --oneline 第一列",
      "source": "现场；兜底 R-11",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -1228,7 +1228,7 @@
      "atom": "分支",
      "where": "git switch -c 后编辑器里文件变了",
      "source": "R-10 ⑥",
-     "status": "planned",
+     "status": "ready",
      "sense": "git"
     },
     {
@@ -1236,7 +1236,7 @@
      "atom": "合并",
      "where": "package 分支的 PR 合并",
      "source": "R-10 ⑥",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D13",
@@ -1301,7 +1301,7 @@
      "atom": "推送",
      "where": "git push 后刷新网页，提交列表多一行",
      "source": "R-10 ③",
-     "status": "planned",
+     "status": "ready",
      "sense": "git"
     }
    ]
@@ -1335,14 +1335,14 @@
      "atom": "拉取请求",
      "where": "PR 页",
      "source": "R-10 ⑥ 截图",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D17",
      "atom": "拉取请求",
      "where": "PR 评审页",
      "source": "R-10 ⑥ 截图",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -1407,7 +1407,7 @@
      "atom": "发布",
      "where": "Releases 页",
      "source": "R-01 截图",
-     "status": "planned"
+     "status": "ready"
     },
     {
      "page": "D18",
@@ -1505,7 +1505,7 @@
      "atom": "上线",
      "where": "新版 dezoomify 网页截图",
      "source": "R-03",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -2516,7 +2516,7 @@
      "atom": "类型",
      "where": "cargo check 的报错行",
      "source": "R-09",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },
@@ -2763,7 +2763,7 @@
      "atom": "锁文件",
      "where": "uv.lock 打开的那一刻",
      "source": "R-10 ②",
-     "status": "planned"
+     "status": "ready"
     }
    ]
   },

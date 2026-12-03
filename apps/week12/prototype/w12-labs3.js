@@ -56,7 +56,7 @@
         <h4>A 线对照：${term('锁文件')}挡住"偷偷换版本" ${tier('预存回放')}</h4>
         <w12-cast rec="R-04" track='[{"line_match":"Cargo\\\\.lock","kind":"term","atom":"锁文件"},{"line_match":"cargo build","kind":"term","atom":"构建"}]'></w12-cast>
         <p class="sub">把 Cargo.toml 里 regex 的版本要求改成 =1.13.0，锁文件里记的是 1.13.1；加了 --locked，cargo 拒绝改锁文件，直接报错。实际报错原文见回放。</p>
-        ${srcBox('Cargo.toml（' + term('TOML') + '，562e87e）', D.dezoomify.cargoToml)}${srcBox('Cargo.lock 开头', D.dezoomify.cargoLock.split('\n').slice(0, 30).join('\n'))}</section>
+        ${srcBox('Cargo.toml（TOML 格式，562e87e）', D.dezoomify.cargoToml)}${srcBox('Cargo.lock 开头', D.dezoomify.cargoLock.split('\n').slice(0, 30).join('\n'))}</section>
         <section><h4>包名核验 ${tier('实际计算', '判定')} ${tier('教学构造', '两个编造的名字')}</h4>
         <p>编程智能体推荐了下面五个${term('库')}。哪两个是它编造的？先猜，再看软件包${term('仓库', '仓库', '软件包仓库')} PyPI 的查询结果。</p>
         <table class="items">${P.items.map((it, i) => { const v = s.picks[i]; return `<tr><td><code>${esc(it.name)}</code></td><td><label><input type="radio" name="p${i}" value="real" ${v === 'real' ? 'checked' : ''}> 真的</label> <label><input type="radio" name="p${i}" value="fake" ${v === 'fake' ? 'checked' : ''}> 编造的</label></td><td>${done ? (it.exists ? `存在：${esc(it.version)}（${esc(it.uploaded)}），${esc(it.license)}` : `<span class="nil">查无此包（404）</span>`) + (((v === 'real') === it.exists) ? ' <span class="ok">猜对</span>' : ' <span class="nil">猜错</span>') : ''}</td></tr>`; }).join('')}</table>
@@ -198,7 +198,7 @@
       this.out(`<div class="w12-two"><section><h4>三组测试的变异得分 ${tier('预存回放', 'mutmut 3.9.0 实际运行，2026-12-02')}</h4>
         <table class="items"><tr><th>测试</th><th>杀死／总数</th><th>变异得分</th></tr>${m.groups.map((g) => `<tr><td>${esc(g.label)}</td><td>${g.killed}／${g.total}</td><td>${(100 * g.killed / g.total).toFixed(1)}%</td></tr>`).join('')}</table>
         <p class="w12-formula">变异得分 ＝ 被杀死的变异体数 ／ 变异体总数；例：22／26 ＝ 84.6%</p>
-        <p class="sub">${esc(m.source)}。只有一个固定例子时 4 个变异体存活；补上面积与边缘宽，26 个全部杀死，再加属性测试也是 26 个——这个小函数上，差距在"有没有查面积"，与扩充部分乙四设想的"三组覆盖率都 100%、得分差很多"不完全一样，已列入回改清单。</p>
+        <p class="sub">${esc(m.source)}。只有一个固定例子时 4 个变异体存活；补上面积与边缘宽，26 个全部杀死，再加属性测试也是 26 个——这个小函数上，差距在"有没有查面积"，扩充部分乙四已据此改写。</p>
         ${srcBox('被测函数（扩充部分乙二的 tiles.py）', m.function)}${srcBox('第一组测试', m.groups[0].tests)}</section>
         <section><h4>为存活的变异体补一条测试 ${tier('实际计算', '页面把 4 个存活变异体改写成 JS 重算')}</h4>
         <table class="items">${MUT.map(([l], i) => `<tr class="${killed[i] ? 'badrow' : ''}"><td><code>${esc(l)}</code></td><td>${killed[i] ? '<span class="nil">被杀死</span>' : '存活'}</td></tr>`).join('')}</table>
@@ -230,7 +230,7 @@
       const R = D.resources; const st = this.s.st; const list = R.items.filter((x) => st === '全部' || x.stage === st);
       this.out(`<p>${['全部', '规划', '设计', '开发', '测试', '全讲'].map((x) => `<button class="small ${x === st ? 'on' : ''}" data-st="${x}">${x}</button>`).join(' ')} ${tier('静态')}</p>
         <div class="w12-res">${list.map((x) => `<div class="w12-card2"><img src="${esc(x.qr)}" alt="二维码：${esc(x.url)}" width="84" height="84"><div><b>${esc(x.name)}</b> <span class="sub">${esc(x.license)}</span><br>${esc(x.use)}<br><a href="${esc(x.url)}" target="_blank" rel="noopener" class="sub">${esc(x.url)}</a></div></div>`).join('')}</div>
-        <p class="sub">${esc(R.source)}。可练习的仓库：dezoomify-rs（GPL-3.0）、mini-swe-agent（MIT）；B 线示例仓库 tiny-tiles-demo 录制后加入。</p>`);
+        <p class="sub">${esc(R.source)}。可练习的仓库：dezoomify-rs（GPL-3.0）、mini-swe-agent（MIT）、B 线示例仓库 tiny-tiles-demo（MIT，列在最后，讲义附录尚未收入）。</p>`);
     }
     onClick(e) { const b = e.target.closest('[data-st]'); if (b) this.set({ st: b.dataset.st }); }
   }

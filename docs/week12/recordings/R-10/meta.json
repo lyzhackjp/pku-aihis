@@ -35,7 +35,7 @@
   },
   "R-10_cp4.cast": {
    "name": "④ 测试与持续集成",
-   "observed": "抽出纯函数 compute_tile_grid，用 Hypothesis 写块数与面积的属性测试（3 passed）；按提示故意把边缘宽写成块边长，2 failed，回放里有 Hypothesis 给出的反例；改回后 3 passed；加三平台 GitHub Actions，推送。脚本里等待 Actions 的那条命令出错（推送后 8 秒内还查不到运行编号，gh 只打出用法），三平台的结果见 ⑥ 合并前的 gh pr checks（全部通过）。"
+   "observed": "抽出纯函数 compute_tile_grid，用 Hypothesis 写块数与面积的属性测试（3 passed）；按提示故意把边缘宽写成块边长，2 failed，回放里有 Hypothesis 给出的反例；改回后 3 passed；加三平台 GitHub Actions，推送（1aeca8c）。这次推送后 GitHub 没有为它启动运行（事后在 Actions 页与提交的检查记录里都查不到，原因未查明），脚本里等待结果的那条命令因此只打出用法；三平台第一次运行出现在 ⑥ 推 package 分支时，全部通过（见 Actions 页截图）。"
   },
   "R-10_cp5.cast": {
    "name": "⑤ 模糊测试",
@@ -51,5 +51,9 @@
   }
  },
  "observed": "六段回放对应六个检查点；每段的观察见 checkpoints。",
- "missing": "屏幕视频在课程文件夹 第十二周/demo/录制输出/，含桌面与本机信息，不入库、不公开。"
+ "missing": "屏幕视频在课程文件夹 第十二周/demo/录制输出/，含桌面与本机信息，不入库、不公开。",
+ "screenshots": {
+  "R-10_pr1.png": "拉取请求 #1 页：已合并、三项检查通过，下面是补录的评审意见（2026-12-03 截图，未登录无头浏览器）",
+  "R-10_actions.png": "Actions 页：三次运行全部通过（c0ebc0c、934c4ac、a0b9bb9）"
+ }
 }

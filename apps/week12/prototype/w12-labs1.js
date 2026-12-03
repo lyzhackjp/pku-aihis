@@ -201,7 +201,7 @@
         ${srcBox('一个测试长什么样：tests/live_dezoomers.rs 开头（562e87e）', live)}
         <p class="sub">${term('测试')}就是一小段程序；上面这个联网测试在没有设${term('环境变量')} DEZOOMIFY_LIVE_TESTS 时直接返回（${term('依赖', '外部依赖', '外部依赖')}：网络）。</p></section>
         <section><h4>cargo test 的回放（R-12）</h4><w12-cast rec="R-12" track='[{"line_match":"Compiling","kind":"term","atom":"编译","sense_id":"译成可执行文件"},{"line_match":"Finished","kind":"term","atom":"构建"},{"line_match":"test result: ok","kind":"term","atom":"测试"}]'></w12-cast>
-        <p class="sub">实际结果：314 个通过、0 失败（核心库与命令行外壳都测了）。其中 tests/live_dezoomers.rs 的 34 个在没有打开联网测试时直接返回，也算"通过"——真正做了检查的是 280 个。讲义写"两百七十多个"是按源码中的 #[test] 计数，已列入回改清单。</p></section></div>`);
+        <p class="sub">实际结果：314 个通过、0 失败（核心库与命令行外壳都测了）。其中 tests/live_dezoomers.rs 的 34 个在没有打开联网测试时直接返回，也算"通过"——真正做了检查的是 280 个。讲义已改为"三百多个"，＊注说明了计数口径。</p></section></div>`);
     }
     onChange(e) { const t = e.target; if (t.dataset.key) { const m = { ...this.s[t.dataset.key], [t.dataset.i]: t.value }; this.set({ [t.dataset.key]: m }); } }
   }
