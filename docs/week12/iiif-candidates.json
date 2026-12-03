@@ -1,0 +1,123 @@
+{
+ "_note": "2026-12-02 晚：教师确认京都大学两张可用，《日本国備図》为主图、《二条御城廻図》备用；原三张候选 dezoomify-rs 2.20.0 都下载失败，保留作对照（回改清单 H-09）。",
+ "candidates": [
+  {
+   "id": "jp-kyoto-RB00000128",
+   "field": "日本史（主图）",
+   "institution": "京都大学附属図書館（貴重資料デジタルアーカイブ）",
+   "object": "日本国備図",
+   "object_id": "RB00000128",
+   "image_id": "RB00000128_00001_0",
+   "record_url": "https://rmda.kulib.kyoto-u.ac.jp/item/RB00000128",
+   "manifest": "https://rmda.kulib.kyoto-u.ac.jp/iiif/metadata_manifest/RB00000128/manifest.json",
+   "info_json": "https://rmda.kulib.kyoto-u.ac.jp/iiif/3/RB00000128%2FRB00000128_00001_0.ptif/info.json",
+   "width": 6144,
+   "height": 4096,
+   "preview": "assets/iiif/kyoto-RB00000128-800.jpg",
+   "license": "画像二次利用自由（所蔵表示）",
+   "terms_url": "https://rmda.kulib.kyoto-u.ac.jp/license_icon/free-license",
+   "credit": "京都大学附属図書館所蔵",
+   "viewed": "2026-12-02",
+   "reach": {
+    "cloud": "200；dezoomify-rs 2.20.0 下载成功",
+    "teacher_net": "浏览器可打开（教师 2026-12-02 23:18 确认）"
+   },
+   "iiif": "Image API 3 level2（Cantaloupe 5.0.6）",
+   "tile": 512,
+   "dezoomify_rs": "成功"
+  },
+  {
+   "id": "jp-kyoto-RB00000141",
+   "field": "日本史（备用，较小）",
+   "institution": "京都大学附属図書館（貴重資料デジタルアーカイブ）",
+   "object": "二条御城廻図",
+   "object_id": "RB00000141",
+   "image_id": "RB00000141_00002_0",
+   "record_url": "https://rmda.kulib.kyoto-u.ac.jp/item/RB00000141",
+   "manifest": "https://rmda.kulib.kyoto-u.ac.jp/iiif/metadata_manifest/RB00000141/manifest.json",
+   "info_json": "https://rmda.kulib.kyoto-u.ac.jp/iiif/3/RB00000141%2FRB00000141_00002_0.ptif/info.json",
+   "width": 3072,
+   "height": 2048,
+   "preview": "assets/iiif/kyoto-RB00000141-800.jpg",
+   "license": "画像二次利用自由（所蔵表示）",
+   "terms_url": "https://rmda.kulib.kyoto-u.ac.jp/license_icon/free-license",
+   "credit": "京都大学附属図書館所蔵",
+   "viewed": "2026-12-02",
+   "reach": {
+    "cloud": "200；dezoomify-rs 2.20.0 下载成功",
+    "teacher_net": "浏览器可打开（教师 2026-12-02 23:18 确认）"
+   },
+   "iiif": "Image API 3 level2（Cantaloupe 5.0.6）",
+   "tile": 512,
+   "dezoomify_rs": "成功"
+  },
+  {
+   "id": "cn-si-F1909.208",
+   "field": "中国史",
+   "institution": "Smithsonian National Museum of Asian Art (Freer)",
+   "object": "Portraits and documents of the Gong family",
+   "object_id": "F1909.208",
+   "image_id": "FS-7462_16",
+   "info_json": "https://ids.si.edu/ids/iiif/FS-7462_16/info.json",
+   "width": 4160,
+   "height": 2622,
+   "tile": 512,
+   "iiif": "Image API 2 level2",
+   "license": "CC0 1.0",
+   "terms_url": "https://www.si.edu/termsofuse",
+   "record_url": "https://api.si.edu/openaccess/api/v1.0/content/edanmdm:fsg_F1909.208",
+   "viewed": "2026-12-02",
+   "reach": {
+    "cloud": "未测",
+    "teacher_net": "200"
+   },
+   "dezoomify_rs": "失败：54 块全回 400（R-01、R-14）",
+   "preview": "assets/iiif/si-FS-7462_16-800.jpg",
+   "credit": "Smithsonian National Museum of Asian Art，F1909.208；CC0"
+  },
+  {
+   "id": "world-stanford-pd875sq8724",
+   "field": "世界史",
+   "institution": "Stanford University Libraries, Map Collections",
+   "object": "Tabu. Nova Orbis (Lorenz Fries, 1522; 1541 ed.)",
+   "object_id": "pd875sq8724",
+   "image_id": "pd875sq8724_00_0001",
+   "manifest": "https://purl.stanford.edu/pd875sq8724/iiif/manifest",
+   "info_json": "https://stacks.stanford.edu/image/iiif/pd875sq8724%2Fpd875sq8724_00_0001/info.json",
+   "width": 13475,
+   "height": 9820,
+   "tile": 1024,
+   "iiif": "Image API 2 level2",
+   "license": "Public Domain Mark 1.0",
+   "terms_url": "https://purl.stanford.edu/pd875sq8724",
+   "viewed": "2026-12-02",
+   "reach": {
+    "cloud": "200",
+    "teacher_net": "info.json 5 秒内未连通（两次）"
+   },
+   "dezoomify_rs": "失败：406"
+  },
+  {
+   "id": "jp-ndl-1286654",
+   "field": "日本史",
+   "institution": "国立国会図書館",
+   "object": "[大日本沿海輿地全図] 第107図 駿河・遠江",
+   "object_id": "info:ndljp/pid/1286654（WB39-6）",
+   "image_id": "R0000001",
+   "manifest": "https://dl.ndl.go.jp/api/iiif/1286654/manifest.json",
+   "info_json": "https://dl.ndl.go.jp/api/iiif/1286654/R0000001/info.json",
+   "width": 6140,
+   "height": 10528,
+   "tile": 1024,
+   "iiif": "Image API 2 level1",
+   "license": "pdm",
+   "terms_url": "https://ndl.go.jp/jp/use/reproduction/index.html",
+   "viewed": "2026-12-02",
+   "reach": {
+    "cloud": "200",
+    "teacher_net": "首页 200；IIIF 接口 5 秒内未连通"
+   },
+   "dezoomify_rs": "失败：识别格式一步出错"
+  }
+ ]
+}

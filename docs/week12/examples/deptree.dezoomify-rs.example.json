@@ -1,0 +1,77 @@
+{
+ "_note": "真实数据的节选：据 dezoomify-rs 562e87e 的 Cargo.toml 与 Cargo.lock（未运行 cargo）。完整的树由 dep-tree 读锁文件生成。",
+ "tool": "cargo",
+ "root": "dezoomify-rs",
+ "source": "lovasoa/dezoomify-rs 562e87e：Cargo.toml、Cargo.lock",
+ "nature": "静态",
+ "counts": {
+  "direct": 19,
+  "dev": 3,
+  "lock_packages": 386
+ },
+ "nodes": [
+  {
+   "name": "dezoomify-rs",
+   "version": "2.20.0",
+   "depth": 0,
+   "parent": null,
+   "kind": "normal"
+  },
+  {
+   "name": "reqwest",
+   "version": "0.13.4",
+   "depth": 1,
+   "parent": "dezoomify-rs",
+   "kind": "normal"
+  },
+  {
+   "name": "log",
+   "version": "0.4.34",
+   "depth": 1,
+   "parent": "dezoomify-rs",
+   "kind": "normal"
+  },
+  {
+   "name": "regex",
+   "version": "1.13.1",
+   "depth": 1,
+   "parent": "dezoomify-rs",
+   "kind": "normal"
+  },
+  {
+   "name": "criterion",
+   "version": null,
+   "depth": 1,
+   "parent": "dezoomify-rs",
+   "kind": "dev"
+  },
+  {
+   "name": "base64",
+   "version": "0.22.1",
+   "depth": 2,
+   "parent": "reqwest",
+   "kind": "normal"
+  },
+  {
+   "name": "bytes",
+   "version": "1.12.1",
+   "depth": 2,
+   "parent": "reqwest",
+   "kind": "normal"
+  },
+  {
+   "name": "encoding_rs",
+   "version": "0.8.35",
+   "depth": 2,
+   "parent": "reqwest",
+   "kind": "normal"
+  },
+  {
+   "name": "futures-core",
+   "version": "0.3.34",
+   "depth": 2,
+   "parent": "reqwest",
+   "kind": "normal"
+  }
+ ]
+}

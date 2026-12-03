@@ -1,0 +1,157 @@
+{
+ "source": "讲义附录“工具与资源”（2026-11-29 稿）逐项录入；许可据该表与其＊注；二维码在构建时生成",
+ "items": [
+  {
+   "name": "dezoomify-rs",
+   "use": "分片图像下载器，本讲的贯穿例子（2026-11-02 起归档只读）",
+   "license": "GPL-3.0",
+   "url": "https://github.com/dezoomify/dezoomify-rs",
+   "stage": "规划",
+   "qr": "assets/qr/qr-00.svg"
+  },
+  {
+   "name": "dezoomify（新版）",
+   "use": "在线版与浏览器扩展、桌面应用",
+   "license": "—",
+   "url": "https://dezoomify.ophir.dev",
+   "stage": "设计",
+   "qr": "assets/qr/qr-01.svg"
+  },
+  {
+   "name": "eScriptorium",
+   "use": "手稿识读与转写平台，“系统”的例子（1.2）",
+   "license": "MIT",
+   "url": "https://gitlab.com/scripta/escriptorium",
+   "stage": "规划",
+   "qr": "assets/qr/qr-02.svg"
+  },
+  {
+   "name": "prd-generator",
+   "use": "引导写 PRD 的智能体技能（2.3）",
+   "license": "MIT",
+   "url": "https://github.com/scalershare/prd-generator",
+   "stage": "设计",
+   "qr": "assets/qr/qr-03.svg"
+  },
+  {
+   "name": "Learn Git Branching",
+   "use": "git 分支练习（3.2）",
+   "license": "—",
+   "url": "https://learngitbranching.js.org/?locale=zh_CN",
+   "stage": "开发",
+   "qr": "assets/qr/qr-04.svg"
+  },
+  {
+   "name": "廖雪峰 Git 教程",
+   "use": "版本控制（3.2）",
+   "license": "—",
+   "url": "https://liaoxuefeng.com/books/git/introduction/index.html",
+   "stage": "开发",
+   "qr": "assets/qr/qr-05.svg"
+  },
+  {
+   "name": "uv",
+   "use": "Python 版本、环境与依赖（3.1）",
+   "license": "MIT／Apache-2.0",
+   "url": "https://docs.astral.sh/uv/",
+   "stage": "开发",
+   "qr": "assets/qr/qr-06.svg"
+  },
+  {
+   "name": "opencode",
+   "use": "编程智能体（3.3）",
+   "license": "MIT",
+   "url": "https://opencode.ai",
+   "stage": "开发",
+   "qr": "assets/qr/qr-07.svg"
+  },
+  {
+   "name": "pi",
+   "use": "编程智能体（3.3）",
+   "license": "MIT",
+   "url": "https://github.com/badlogic/pi-mono",
+   "stage": "开发",
+   "qr": "assets/qr/qr-08.svg"
+  },
+  {
+   "name": "Codex",
+   "use": "编程智能体（3.3）",
+   "license": "Apache-2.0",
+   "url": "https://github.com/openai/codex",
+   "stage": "开发",
+   "qr": "assets/qr/qr-09.svg"
+  },
+  {
+   "name": "DeepSeek Harness",
+   "use": "编程智能体（3.3）",
+   "license": "MIT",
+   "url": "https://github.com/deepseek-ai/deepseek-harness",
+   "stage": "开发",
+   "qr": "assets/qr/qr-10.svg"
+  },
+  {
+   "name": "mini-swe-agent",
+   "use": "读懂智能体的循环（3.3）",
+   "license": "MIT",
+   "url": "https://github.com/SWE-agent/mini-swe-agent",
+   "stage": "开发",
+   "qr": "assets/qr/qr-11.svg"
+  },
+  {
+   "name": "Hypothesis",
+   "use": "属性测试（4.4）",
+   "license": "MPL-2.0",
+   "url": "https://hypothesis.readthedocs.io",
+   "stage": "测试",
+   "qr": "assets/qr/qr-12.svg"
+  },
+  {
+   "name": "atheris",
+   "use": "模糊测试（4.4）",
+   "license": "Apache-2.0",
+   "url": "https://github.com/google/atheris",
+   "stage": "测试",
+   "qr": "assets/qr/qr-13.svg"
+  },
+  {
+   "name": "pdb",
+   "use": "Python 调试器（4.6）",
+   "license": "随 Python",
+   "url": "https://docs.python.org/zh-cn/3/library/pdb.html",
+   "stage": "测试",
+   "qr": "assets/qr/qr-14.svg"
+  },
+  {
+   "name": "easy-vibe",
+   "use": "从零到全栈的 vibe coding 学习路线（部分内容已过时，但很全面）",
+   "license": "见站点",
+   "url": "https://datawhalechina.github.io/easy-vibe/",
+   "stage": "全讲",
+   "qr": "assets/qr/qr-15.svg"
+  },
+  {
+   "name": "The Missing Semester",
+   "use": "命令行、git、调试等常识",
+   "license": "CC BY-NC-SA",
+   "url": "https://missing.csail.mit.edu/",
+   "stage": "全讲",
+   "qr": "assets/qr/qr-16.svg"
+  },
+  {
+   "name": "CS 自学指南",
+   "use": "计算机自学路线",
+   "license": "—",
+   "url": "https://csdiy.wiki/",
+   "stage": "全讲",
+   "qr": "assets/qr/qr-17.svg"
+  },
+  {
+   "name": "tiny-tiles-demo",
+   "use": "B 线示例仓库：编程智能体从两句需求做出的小工具，六个检查点的提交都在里面",
+   "license": "MIT",
+   "url": "https://github.com/lyzhackjp/tiny-tiles-demo",
+   "stage": "全讲",
+   "qr": "assets/qr/qr-18.svg"
+  }
+ ]
+}

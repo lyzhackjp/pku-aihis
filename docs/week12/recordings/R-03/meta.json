@@ -1,0 +1,24 @@
+{
+ "recording_id": "R-03",
+ "status": "recorded",
+ "nature": "静态",
+ "title": "新版 dezoomify 首页与 eScriptorium 的 GitLab 首页截图",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（无头 Chrome，未登录，1280×800）",
+ "sources": [
+  {
+   "file": "dezoomify-web.png",
+   "url": "https://dezoomify.ophir.dev/",
+   "viewed": "2026-12-02"
+  },
+  {
+   "file": "escriptorium-gitlab.png",
+   "url": "https://gitlab.com/scripta/escriptorium",
+   "viewed": "2026-12-02"
+  }
+ ],
+ "missing": "eScriptorium 平台界面：没有可匿名登录的公开实例，未截。",
+ "privacy_scan": {
+  "reviewed_by": "Claude 逐张看过：无个人信息（GitLab 页上的提交者为项目公开成员）；待教师复查"
+ }
+}

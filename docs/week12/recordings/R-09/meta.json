@@ -1,0 +1,28 @@
+{
+ "status": "recorded",
+ "nature": "预存回放",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（Claude 云端工作区，Linux 容器；临时提示符 demo@w12）",
+ "os": "Linux x86_64",
+ "shell": "bash（脚本逐条输入命令，见下）",
+ "tool_versions": {
+  "cargo": "1.97.0 (c980f4866 2026-06-30)",
+  "rustc": "1.97.0 (2d8144b78 2026-07-07)",
+  "git": "2.43.0",
+  "asciinema": "2.4.0"
+ },
+ "model": null,
+ "how": "apps/week12 外的录制脚本 run.sh 逐条打印提示符与命令再执行；asciinema rec -i 2 把超过 2 秒的停顿压到 2 秒（编译等待被压缩）。录制后把工作目录 /tmp/rec/… 替换为 ~/…。",
+ "privacy_scan": {
+  "script": "apps/week12/scripts/scan-privacy.mjs",
+  "passed_at": "2026-12-02",
+  "reviewed_by": "Claude（文本逐行看过；待教师复查）"
+ },
+ "recording_id": "R-09",
+ "title": "给 WorkError 加一种情况后，cargo check 报两处没有处理（E0004）",
+ "repo": "A",
+ "commit": "562e87e",
+ "change": "src/download_state.rs 的 enum WorkError 加 Timeout（录后已还原）",
+ "observed": "error[E0004]: non-exhaustive patterns: `Err(WorkError::Timeout)` not covered（第 223、303 行两处）",
+ "note": "方案写 src/errors.rs 的错误枚举；那里的 ZoomError 由宏生成、没有穷尽匹配，加一项不会报错。穷尽匹配在 download_state.rs 的 WorkError 上，改用它。"
+}

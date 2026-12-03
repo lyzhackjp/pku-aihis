@@ -1,0 +1,39 @@
+{
+ "status": "recorded",
+ "nature": "预存回放",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（Claude 云端工作区，Linux 容器；临时提示符 demo@w12）",
+ "os": "Linux x86_64",
+ "tool_versions": {
+  "dezoomify-rs": "2.20.0（由 562e87e 源码编译的调试版，未用发布版）",
+  "asciinema": "2.4.0"
+ },
+ "model": null,
+ "repo": "A",
+ "commit": "562e87e",
+ "privacy_scan": {
+  "script": "apps/week12/scripts/scan-privacy.mjs",
+  "passed_at": "2026-12-02",
+  "reviewed_by": "Claude（待教师复查）"
+ },
+ "recording_id": "R-01",
+ "title": "第一次运行：--version；少写参数的报错；下载京都大学《日本国備図》（成功）；对照：史密森尼候选图（失败）",
+ "how": "脚本逐条输入；asciinema -i 2 压缩停顿；工作文件夹名 r01。交互式选档用 echo 6 管道代替手动输入（如实标明）。",
+ "observed": "`--max-width` 不给值：报 error: a value is required for '--max-width <MAX_WIDTH>' but none was supplied。下载 https://rmda.kulib.kyoto-u.ac.jp/iiif/3/RB00000128%2FRB00000128_00001_0.ptif/info.json：程序先列出 7 档分辨率（96×64 一块，到 6144×4096 共 96 块），问“Which level do you want to download?”；回放里用 echo 6 代替手动输入 6，96 块下载完，存成 6.2M 的 nihon-kokubizu.jpg（图不入库）。加 --largest 则不问，直接下最大的一档。",
+ "missing": "macOS 首次运行被系统拦下的截图（须教师 Mac 上从浏览器下载）。",
+ "files_note": "R-01.cast：京都大学图（2026-12-02 23:19 录）；R-01_si.cast：史密森尼图（2026-12-02 早些时候录）",
+ "observed_si": "下载 https://ids.si.edu/ids/iiif/FS-7462_16/info.json：找到图像（4160×2622），54 块全部失败，ERROR Could not get any tile for the image。原因见 R-14 的 debug 日志：dezoomify-rs 请求 …/512,512/0/default.png，服务器对这种尺寸写法与 PNG 一律回 400。",
+ "image": {
+  "object": "日本国備図",
+  "credit": "京都大学附属図書館所蔵",
+  "record_url": "https://rmda.kulib.kyoto-u.ac.jp/item/RB00000128",
+  "license": "画像二次利用自由（所蔵表示）"
+ },
+ "screenshots": {
+  "R-01_search.png": "GitHub 站内搜索 IIIF downloader（按星标排序），dezoomify/dezoomify-rs 排第一，标\"Public archive\"。必应国内版与 DuckDuckGo 的结果里都没有 dezoomify。",
+  "R-01_github-home.png": "仓库首页：顶部写着 2026-11-02 起由所有者归档、只读；最近提交 562e87e；GPL-3.0；原地址 lovasoa/dezoomify-rs 已转到 dezoomify 组织。",
+  "R-01_issues.png": "Issues 页。",
+  "R-01_releases.png": "v2.20.0 发布页：linux.tgz、macos.tgz、.exe 三个文件。"
+ },
+ "screenshots_how": "无头 Chrome，未登录，1280×860，2026-12-03 02:0x，在教师电脑的 Linux 虚拟机里截。"
+}

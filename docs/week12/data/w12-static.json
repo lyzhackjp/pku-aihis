@@ -1,0 +1,291 @@
+{
+ "_note": "候选，未经教师确认｜2026-12-02 第一批。各表照讲义、扩充部分、案例整理原文录入（逐字），出处见各项 source；页面只读本文件，不另写。",
+ "incidents": {
+  "source": "扩充部分甲一表格（据各公司事后报告与主流报道；环节划分为本课所加）",
+  "stages": [
+   "触发",
+   "潜伏",
+   "放大",
+   "暴露",
+   "缺的那道防线"
+  ],
+  "cols": [
+   {
+    "id": "C-03",
+    "name": "M365，2026-11",
+    "cells": [
+     "一次正常的 Teams 故障切换，叠加北美日间高峰",
+     "7 月网关更新中的缺陷，只在核数多的新型服务器上出现；实验室用旧型号测试，三个多月未暴露",
+     "约 14% 容量因例行维护停用；故障切换把 Teams 流量转到同一组网关，过载扩散",
+     "八成以上网关无响应，近 24 小时",
+     "测试用的机器与真正给用户提供服务的机器（生产环境）型号不同；出故障时自动转移流量的机制（容灾）没有在几种条件叠加时测试过"
+    ]
+   },
+   {
+    "id": "C-04",
+    "name": "Cloudflare，2025-11",
+    "cells": [
+     "一次数据库权限调整",
+     "生成文件的那条数据库查询没有限定“只查哪一个数据库”，权限一变，它看见了另一个数据库里同名的表（数据库里存放记录的表格），于是每条记录多出一份",
+     "特征文件每五分钟推送全球；Rust 代理写死 200 项上限，`unwrap()` 崩溃",
+     "大量网站返回 5xx 错误，包括 ChatGPT、X",
+     "对内部生成的文件也要校验大小与格式，不能假定它总是对的"
+    ]
+   },
+   {
+    "id": "C-05",
+    "name": "CrowdStrike，2024-07",
+    "cells": [
+     "一次内容配置文件更新",
+     "配置给出 21 个字段，读取程序只预备 20 个；测试只用过“第 21 个字段可以是任何值”的配置，从没测过它被指定为具体值的情形",
+     "配置更新不经分批，一次推到全部客户",
+     "约 850 万台 Windows 设备蓝屏",
+     "配置也要像代码一样测试与分批发布"
+    ]
+   },
+   {
+    "id": "C-06",
+    "name": "Cloudflare，2019-07",
+    "cells": [
+     "一条新的防火墙规则上线",
+     "几周前重构时误删了防 CPU 耗尽的保护",
+     "规则按流程可一次推到全球（处于“模拟”模式也照样执行）",
+     "全球 CPU 耗尽，大量网站 502",
+     "性能测试（CPU 占用）与带时间上限的模糊输入"
+    ]
+   }
+  ]
+ },
+ "lifecycle": {
+  "source": "扩充部分乙〇表格（dezoomify-rs 据提交 562e87e；eScriptorium 据 2026-11-23 提交；引文核对器为教学构造）",
+  "stages": [
+   "规划",
+   "设计",
+   "开发",
+   "测试",
+   "部署"
+  ],
+  "cols": [
+   {
+    "id": "C-01",
+    "name": "dezoomify-rs",
+    "nature": "静态",
+    "cells": [
+     "前身为在线版 dezoomify；复用约十九个直接依赖",
+     "命令行，D 端；Rust；核心库与外壳分离；错误分类细",
+     "AGENTS.md；`Cargo.lock`；clippy 警告即错误",
+     "单元＋离线集成（感知哈希比对）＋每周联网＋性能基准＋架构测试",
+     "三平台二进制，GitHub Releases、Homebrew"
+    ]
+   },
+   {
+    "id": "C-07",
+    "name": "引文核对器",
+    "nature": "教学构造",
+    "cells": [
+     "由第十一周 39 行脚本发展而来",
+     "命令行，D 端；Python；只用标准库",
+     "git＋uv 锁文件",
+     "固定用例＋属性测试（起始页）＋回归测试（197／198 页）",
+     "源码＋锁文件；可用 PyInstaller 打包"
+    ]
+   },
+   {
+    "id": "C-02",
+    "name": "eScriptorium",
+    "nature": "静态",
+    "cells": [
+     "机构项目，多年开发",
+     "网页平台，B 端；Django＋Vue；十余个服务",
+     "GitLab；Docker 开发环境",
+     "见仓库测试目录（本轮未细读）",
+     "Docker Compose 部署"
+    ]
+   }
+  ]
+ },
+ "studies": {
+  "source": "案例整理 C-09、C-10、C-11 的“发现”栏（数字已于 11-29 核对）",
+  "items": [
+   {
+    "id": "C-09",
+    "name": "METR：有经验的开发者用 AI 反而更慢",
+    "bars": [
+     {
+      "label": "事前预计",
+      "value": -24,
+      "text": "快 24%"
+     },
+     {
+      "label": "事后自估",
+      "value": -20,
+      "text": "快 20%"
+     },
+     {
+      "label": "实测",
+      "value": 19,
+      "text": "慢 19%（耗时多 19%）"
+     }
+    ],
+    "findings": "事前预计快 24%，事后自估快 20%，实测允许用 AI 时耗时多 19%。METR 2026 年 2 月的更新说明，后续实验因选择效应难以给出可靠估计，并认为 2026 年初的加速可能大于 2025 年的估计。",
+    "conditions": "16 名开发者，246 项真实任务（平均约两小时），在他们贡献多年的大型仓库上；AI 组主要用 Cursor Pro 与 Claude 3.5／3.7 Sonnet。"
+   },
+   {
+    "id": "C-10",
+    "name": "用 AI 学新库与技能形成",
+    "findings": "用 AI 一组完成任务未显著更快，理解测验显著更差；追问、请求解释、提概念问题的使用方式掌握得更好。",
+    "conditions": "52 名（多为初级）开发者，每周用 Python 至少一年、不熟悉 Trio 异步库。"
+   },
+   {
+    "id": "C-11",
+    "name": "用 AI 助手者写出更不安全的代码",
+    "findings": "有 AI 助手的一组写出的代码更不安全，却更相信自己写得安全；更少信任 AI、更多调整提示的人漏洞更少。",
+    "conditions": "用户研究，多种安全相关任务与语言；当时用的是 2022 年的模型。"
+   }
+  ]
+ },
+ "test_grain": {
+  "source": "讲义 4.2 @fig-test-grain（dezoomify-rs 的例子据 2026-11-02 提交）",
+  "bins": [
+   "单元测试",
+   "组件测试",
+   "集成测试",
+   "端到端测试",
+   "验收与手工测试"
+  ],
+  "items": [
+   {
+    "name": "dezoomify-core/src/iiif/mod.rs 里的 20 个测试",
+    "answer": "单元测试",
+    "file": "dezoomify-core/src/iiif/mod.rs"
+   },
+   {
+    "name": "核心库 dezoomify-core 的测试：只给它字节数据，不联网",
+    "answer": "组件测试",
+    "file": "dezoomify-core/tests/dezoomer_coverage.rs"
+   },
+   {
+    "name": "tests/local_dezoomifying.rs：预存小块走完发现—下载—拼接，再与预期图比对",
+    "answer": "集成测试",
+    "file": "tests/local_dezoomifying.rs"
+   },
+   {
+    "name": "tests/live_dezoomers.rs：对真实网站逐个运行",
+    "answer": "端到端测试",
+    "file": "tests/live_dezoomers.rs"
+   },
+   {
+    "name": "新增针对某网站的代码时，附一个经人工核对的联网测试（AGENTS.md）",
+    "answer": "验收与手工测试",
+    "file": "AGENTS.md"
+   }
+  ]
+ },
+ "test_goal": {
+  "source": "讲义 4.2 @fig-test-goal",
+  "bins": [
+   "冒烟测试",
+   "回归测试",
+   "契约测试",
+   "性能、负载、压力",
+   "安全",
+   "兼容性与可用性"
+  ],
+  "items": [
+   {
+    "name": "自动化流程第一步：先确认能编译",
+    "answer": "冒烟测试"
+   },
+   {
+    "name": "每次推送都重跑全部测试",
+    "answer": "回归测试"
+   },
+   {
+    "name": "dependency_architecture.rs：核心库不准用到处理网络、文件的那些库",
+    "answer": "契约测试"
+   },
+   {
+    "name": "benches/ 中用 criterion 做的性能基准",
+    "answer": "性能、负载、压力"
+   },
+   {
+    "name": "三种操作系统的构建矩阵",
+    "answer": "兼容性与可用性"
+   }
+  ]
+ },
+ "dezoomify_tests_count": {
+  "source": "dezoomify-rs 562e87e 源码计数（grep #[test]，2026-12-02 复核）",
+  "src_tests": 246,
+  "core_iiif_mod": 20,
+  "tests_dir": {
+   "tests/live_dezoomers.rs": 1,
+   "tests/local_dezoomifying.rs": 0,
+   "dezoomify-core/tests/dezoomer_coverage.rs": 24,
+   "dezoomify-core/tests/dependency_architecture.rs": 1
+  }
+ },
+ "b_line_requirement": "做一个命令行小工具 tiny-tiles：给它一个 IIIF 图像的 info.json 网址，它把最高分辨率的全部小块下载下来，拼成一张完整的图存到本机。请用 Python 写，出了错要用中文说清楚是哪一步、为什么。",
+ "checkpoints": [
+  {
+   "id": "①",
+   "name": "需求",
+   "pages": [
+    "D05"
+   ],
+   "rec": "R-10 ①",
+   "what": "两句需求；plan 模式下智能体先说打算怎么做"
+  },
+  {
+   "id": "②",
+   "name": "环境",
+   "pages": [
+    "D06",
+    "D07"
+   ],
+   "rec": "R-10 ②",
+   "what": "uv 建项目、装依赖、锁文件、.venv；git init 与第一次提交"
+  },
+  {
+   "id": "③",
+   "name": "第一版",
+   "pages": [
+    "D07",
+    "D08",
+    "D09"
+   ],
+   "rec": "R-10 ③",
+   "what": "build 模式写第一版并运行；ruff；第一次推送到 GitHub"
+  },
+  {
+   "id": "④",
+   "name": "测试与持续集成",
+   "pages": [
+    "D07",
+    "D13"
+   ],
+   "rec": "R-10 ④",
+   "what": "属性测试与最简反例；三系统持续集成由红变绿"
+  },
+  {
+   "id": "⑤",
+   "name": "模糊测试",
+   "pages": [
+    "D13"
+   ],
+   "rec": "R-10 ⑤",
+   "what": "atheris 一分钟；崩溃输入写成回归测试"
+  },
+  {
+   "id": "⑥",
+   "name": "打包与评审",
+   "pages": [
+    "D07",
+    "D17",
+    "D18"
+   ],
+   "rec": "R-10 ⑥、R-15",
+   "what": "package 分支、PyInstaller、PR、另一会话评审、合并"
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+{
+ "_note": "据 eScriptorium docker-compose.yml 与 variables.env_example（gitlab.com/scripta/escriptorium，提交 04e77e5，2026-11-30，MIT）整理。compose 文件里没有 depends_on，依赖一栏据环境变量与命令行参数读出，每条写明依据。role 一栏据扩充部分甲〇七。provides 一栏（每个服务提供什么功能）据队列名与甲〇七概括，属教学概括，待核；mail 的 ALLOWED_HOSTS 列出 web 与 celery-main 等，说明它们向 mail 发信，本例未画成依赖边。",
+ "system": "eScriptorium",
+ "source": "docker-compose.yml、variables.env_example @ 04e77e5",
+ "nature": "静态",
+ "services": [
+  {
+   "name": "nginx",
+   "category": "服务器",
+   "role": "站在最前面，接收外来的网页请求并转给后面的服务",
+   "provides": [
+    "网页入口（端口 8080）"
+   ],
+   "depends_on": [
+    {
+     "service": "web",
+     "basis": "nginx 配置在 ./nginx 目录，本稿未读；按甲〇七的说明",
+     "basis_status": "推断待核"
+    }
+   ]
+  },
+  {
+   "name": "web",
+   "category": "网页程序",
+   "role": "eScriptorium 的网页程序本身",
+   "provides": [
+    "登录、上传、浏览、转写编辑"
+   ],
+   "depends_on": [
+    {
+     "service": "db",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    },
+    {
+     "service": "redis",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    }
+   ]
+  },
+  {
+   "name": "channelserver",
+   "category": "网页程序",
+   "role": "网页上的实时通知（daphne）",
+   "provides": [
+    "任务进度实时显示"
+   ],
+   "depends_on": [
+    {
+     "service": "db",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    },
+    {
+     "service": "redis",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    }
+   ]
+  },
+  {
+   "name": "db",
+   "category": "数据库",
+   "role": "PostgreSQL 数据库",
+   "provides": [
+    "保存文档、转写与用户"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "redis",
+   "category": "缓存与消息",
+   "role": "缓存与消息",
+   "provides": [
+    "任务排队、实时消息"
+   ],
+   "depends_on": []
+  },
+  {
+   "name": "celery-main",
+   "category": "任务队列",
+   "role": "后台任务（default 队列）",
+   "provides": [
+    "导入、导出等后台任务"
+   ],
+   "depends_on": [
+    {
+     "service": "db",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    },
+    {
+     "service": "redis",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    }
+   ]
+  },
+  {
+   "name": "celery-live",
+   "category": "任务队列",
+   "role": "后台任务（live 队列）",
+   "provides": [
+    "需要即时返回的任务"
+   ],
+   "depends_on": [
+    {
+     "service": "db",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    },
+    {
+     "service": "redis",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    }
+   ]
+  },
+  {
+   "name": "celery-low-priority",
+   "category": "任务队列",
+   "role": "后台任务（low-priority 队列）",
+   "provides": [
+    "不急的后台任务"
+   ],
+   "depends_on": [
+    {
+     "service": "db",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    },
+    {
+     "service": "redis",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    }
+   ]
+  },
+  {
+   "name": "celery-gpu",
+   "category": "任务队列",
+   "role": "后台任务（gpu 队列）",
+   "provides": [
+    "模型训练"
+   ],
+   "depends_on": [
+    {
+     "service": "db",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    },
+    {
+     "service": "redis",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    }
+   ]
+  },
+  {
+   "name": "celery-intensive-inference",
+   "category": "任务队列",
+   "role": "后台任务（intensive-inference 队列）",
+   "provides": [
+    "版面分析与文字识别"
+   ],
+   "depends_on": [
+    {
+     "service": "db",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    },
+    {
+     "service": "redis",
+     "basis": "x-app 锚点的 env_file: variables.env；variables.env_example 第 13、15 行 REDIS_HOST=redis、SQL_HOST=db",
+     "basis_status": "据原文"
+    }
+   ]
+  },
+  {
+   "name": "flower",
+   "category": "监控",
+   "role": "查看后台任务的监控页",
+   "provides": [
+    "任务监控（端口 5555）"
+   ],
+   "depends_on": [
+    {
+     "service": "redis",
+     "basis": "command 中 --broker=redis://redis:6379/0",
+     "basis_status": "据原文"
+    }
+   ]
+  },
+  {
+   "name": "mail",
+   "category": "邮件",
+   "role": "发信",
+   "provides": [
+    "注册与通知邮件"
+   ],
+   "depends_on": []
+  }
+ ]
+}

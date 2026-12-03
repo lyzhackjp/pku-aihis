@@ -1,0 +1,34 @@
+diff --git a/src/arguments.rs b/src/arguments.rs
+index b56e7d9..41adeba 100644
+--- a/src/arguments.rs
++++ b/src/arguments.rs
+@@ -325,6 +325,17 @@ fn test_parse_duration() {
+     assert!(parse_duration("").is_err());
+ }
+ 
++#[test]
++fn test_connect_timeout_option() {
++    let args = Arguments::parse_from([
++        "dezoomify-rs",
++        "--connect-timeout",
++        "123ms",
++        "https://example.com/info.json",
++    ]);
++    assert_eq!(args.connect_timeout, Duration::from_millis(123));
++}
++
+ #[test]
+ fn test_bulk_url_reading() {
+     // Test bulk mode detection
+diff --git a/src/network.rs b/src/network.rs
+index 9e6ae3f..0a51911 100644
+--- a/src/network.rs
++++ b/src/network.rs
+@@ -197,6 +197,7 @@ pub fn client<'a, I: Iterator<Item = (&'a String, &'a String)>>(
+         .referer(false)
+         .pool_max_idle_per_host(args.max_idle_per_host)
+         .danger_accept_invalid_certs(args.accept_invalid_certs)
++        .connect_timeout(args.connect_timeout)
+         .timeout(args.timeout)
+         .build()?;
+     Ok(client)

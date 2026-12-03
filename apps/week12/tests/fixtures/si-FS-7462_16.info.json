@@ -1,0 +1,32 @@
+{
+  "@context": "http://iiif.io/api/image/2/context.json",
+  "@id": "https://ids.si.edu/ids/iiif/FS-7462_16",
+  "protocol": "http://iiif.io/api/image",
+  "width": 4160,
+  "height": 2622,
+  "tiles": [
+    {
+      "width": 512,
+      "scaleFactors": [
+        1,
+        2,
+        4,
+        8
+      ]
+    }
+  ],
+  "profile": [
+    "http://iiif.io/api/image/2/level2.json",
+    {
+      "formats": [
+        "jpg"
+      ],
+      "supports": [
+        "sizeByH",
+        "sizeByW",
+        "sizeByForcedWh"
+      ],
+      "maxWidth": 4160
+    }
+  ]
+}

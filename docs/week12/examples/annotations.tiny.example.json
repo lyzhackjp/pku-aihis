@@ -1,0 +1,37 @@
+{
+ "_note": "手写小例子，教学构造，不是任何真实运行的输出；只用来定结构与写测试。",
+ "cast_id": "example-b2",
+ "items": [
+  {
+   "line_match": "pyproject\\.toml",
+   "kind": "term",
+   "atom": "TOML"
+  },
+  {
+   "line_match": "Resolved \\d+ packages",
+   "kind": "term",
+   "atom": "依赖",
+   "sense_id": "库"
+  },
+  {
+   "line_match": "\\.venv",
+   "kind": "term",
+   "atom": "环境"
+  },
+  {
+   "line_match": "uv\\.lock",
+   "kind": "term",
+   "atom": "锁文件"
+  },
+  {
+   "line_match": "\\.venv",
+   "kind": "term",
+   "atom": "隐藏文件"
+  },
+  {
+   "time": 6.5,
+   "kind": "note",
+   "text": "ls 不加 -a 时看不到以点开头的文件。"
+  }
+ ]
+}

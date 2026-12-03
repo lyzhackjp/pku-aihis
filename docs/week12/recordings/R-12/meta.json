@@ -1,0 +1,27 @@
+{
+ "status": "recorded",
+ "nature": "预存回放",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（Claude 云端工作区，Linux 容器；临时提示符 demo@w12）",
+ "os": "Linux x86_64",
+ "shell": "bash（脚本逐条输入命令，见下）",
+ "tool_versions": {
+  "cargo": "1.97.0 (c980f4866 2026-06-30)",
+  "rustc": "1.97.0 (2d8144b78 2026-07-07)",
+  "git": "2.43.0",
+  "asciinema": "2.4.0"
+ },
+ "model": null,
+ "how": "apps/week12 外的录制脚本 run.sh 逐条打印提示符与命令再执行；asciinema rec -i 2 把超过 2 秒的停顿压到 2 秒（编译等待被压缩）。录制后把工作目录 /tmp/rec/… 替换为 ~/…。",
+ "privacy_scan": {
+  "script": "apps/week12/scripts/scan-privacy.mjs",
+  "passed_at": "2026-12-02",
+  "reviewed_by": "Claude（文本逐行看过；待教师复查）"
+ },
+ "recording_id": "R-12",
+ "title": "dezoomify-rs cargo test（与仓库持续集成相同的命令；联网测试未设 DEZOOMIFY_LIVE_TESTS）",
+ "repo": "A",
+ "commit": "562e87e",
+ "observed": "7 个测试程序加 2 组文档测试，共 314 个通过、0 失败、0 忽略（核心库 177＋1＋24，外壳 70＋0，live_dezoomers 34，local_dezoomifying 8）；与 cargo test --workspace 结果相同；编译 2 分 16 秒（回放中已压缩）",
+ "note": "tests/live_dezoomers.rs 的 34 个测试在没有设 DEZOOMIFY_LIVE_TESTS 时直接返回，计为通过而不是跳过；真正跑过检查的是 280 个。讲 D11 时要说明。"
+}

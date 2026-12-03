@@ -1,0 +1,297 @@
+{
+ "_note": "候选，未经教师确认｜Claude（lesson-agent，lesson-demo），2026-12-02，第一步。手工补的条目与分级。释义一律不在这里写：讲义小字与甲〇原文由 build-terms 从 typ 抽取，概念页的词只给链接。",
+ "a_atoms_basis": "A 级＝读者检验第一轮第四部分的 30 个词（review/20261129_读者检验_第一轮.md），加甲〇八同词异义的八组。读者把几个相关词并成一条的（如第 2 条环境／环境变量、第 15 条部署／发布／上线／分发、第 24 条 JSON／YAML／TOML），这里拆成原子，各要一个看见锚点。第 19 条钩子词表里没有（它在概念讲解表），挂概念页。",
+ "a_atoms": [
+  {
+   "atom": "终端",
+   "reader": 1
+  },
+  {
+   "atom": "命令行",
+   "reader": 1
+  },
+  {
+   "atom": "环境",
+   "reader": 2
+  },
+  {
+   "atom": "环境变量",
+   "reader": 2
+  },
+  {
+   "atom": "编译",
+   "reader": 3
+  },
+  {
+   "atom": "库",
+   "reader": 4
+  },
+  {
+   "atom": "依赖",
+   "reader": 5
+  },
+  {
+   "atom": "仓库",
+   "reader": 6
+  },
+  {
+   "atom": "git",
+   "reader": 7
+  },
+  {
+   "atom": "提交",
+   "reader": 8
+  },
+  {
+   "atom": "分支",
+   "reader": 9
+  },
+  {
+   "atom": "推送",
+   "reader": 10
+  },
+  {
+   "atom": "合并",
+   "reader": 10
+  },
+  {
+   "atom": "测试",
+   "reader": 11
+  },
+  {
+   "atom": "持续集成",
+   "reader": 12
+  },
+  {
+   "atom": "拉取请求",
+   "reader": 13
+  },
+  {
+   "atom": "接口",
+   "reader": 14
+  },
+  {
+   "atom": "部署",
+   "reader": 15
+  },
+  {
+   "atom": "发布",
+   "reader": 15
+  },
+  {
+   "atom": "上线",
+   "reader": 15
+  },
+  {
+   "atom": "分发",
+   "reader": 15
+  },
+  {
+   "atom": "运行时",
+   "reader": 16
+  },
+  {
+   "atom": "容器",
+   "reader": 17
+  },
+  {
+   "atom": "沙箱",
+   "reader": 18
+  },
+  {
+   "atom": "钩子",
+   "reader": 19
+  },
+  {
+   "atom": "可执行文件",
+   "reader": 20
+  },
+  {
+   "atom": "构建",
+   "reader": 21
+  },
+  {
+   "atom": "函数",
+   "reader": 22
+  },
+  {
+   "atom": "锁文件",
+   "reader": 23
+  },
+  {
+   "atom": "JSON",
+   "reader": 24
+  },
+  {
+   "atom": "YAML",
+   "reader": 24
+  },
+  {
+   "atom": "TOML",
+   "reader": 24
+  },
+  {
+   "atom": "路径",
+   "reader": 25
+  },
+  {
+   "atom": "文件后缀",
+   "reader": 25
+  },
+  {
+   "atom": "隐藏文件",
+   "reader": 25
+  },
+  {
+   "atom": "正则表达式",
+   "reader": 26
+  },
+  {
+   "atom": "框架",
+   "reader": 27
+  },
+  {
+   "atom": "生态",
+   "reader": 27
+  },
+  {
+   "atom": "技术栈",
+   "reader": 27
+  },
+  {
+   "atom": "类型",
+   "reader": 28
+  },
+  {
+   "atom": "脚本",
+   "reader": 29
+  },
+  {
+   "atom": "服务器",
+   "reader": 30
+  },
+  {
+   "atom": "服务",
+   "reader": 30
+  },
+  {
+   "atom": "覆盖",
+   "reader": "同词异义"
+  }
+ ],
+ "row_atoms": {
+  "文件后缀与隐藏文件": [
+   "文件后缀",
+   "隐藏文件"
+  ]
+ },
+ "concept_atoms": [
+  {
+   "atom": "钩子",
+   "concept": "钩子"
+  }
+ ],
+ "sense_ids": {
+  "仓库": [
+   {
+    "id": "软件包仓库",
+    "used": true
+   },
+   {
+    "id": "git",
+    "used": true
+   }
+  ],
+  "分支": [
+   {
+    "id": "git",
+    "used": true
+   },
+   {
+    "id": "程序",
+    "used": true
+   }
+  ],
+  "推送": [
+   {
+    "id": "下发",
+    "used": true
+   },
+   {
+    "id": "git",
+    "used": true
+   }
+  ],
+  "运行时": [
+   {
+    "id": "运行的时候",
+    "used": true
+   },
+   {
+    "id": "执行字节码的程序",
+    "used": true
+   }
+  ],
+  "依赖": [
+   {
+    "id": "库",
+    "used": true
+   },
+   {
+    "id": "外部依赖",
+    "used": true
+   }
+  ],
+  "覆盖": [
+   {
+    "id": "范围",
+    "used": true
+   },
+   {
+    "id": "替换",
+    "used": true
+   }
+  ],
+  "编译": [
+   {
+    "id": "译成可执行文件",
+    "used": true
+   },
+   {
+    "id": "编辑汇集",
+    "used": false
+   }
+  ],
+  "环境": [
+   {
+    "id": "运行条件",
+    "used": true
+   },
+   {
+    "id": "日常",
+    "used": false
+   }
+  ],
+  "接口": [
+   {
+    "id": "交接方式",
+    "used": true
+   },
+   {
+    "id": "API",
+    "used": true
+   }
+  ]
+ },
+ "product_lecture_words": [
+  "Rust、Linux",
+  "Homebrew",
+  "opencode、pi、Codex、DeepSeek Harness",
+  "React、ESLint、Ruff、clippy",
+  "PyPI、crates.io、npm",
+  "ML 系语言",
+  "产品名"
+ ],
+ "lecture_links": {},
+ "extra_senses": {}
+}

@@ -1,0 +1,36 @@
+{
+ "source": "PyPI JSON 接口（https://pypi.org/pypi/<名>/json），2026-12-02 在干净环境查询并存下结果；两个编造的包名为教学构造",
+ "items": [
+  {
+   "name": "requests",
+   "exists": true,
+   "version": "2.34.2",
+   "uploaded": "2026-05-14",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "pillow",
+   "exists": true,
+   "version": "13.0.0",
+   "uploaded": "2026-10-16",
+   "license": "MIT-CMU"
+  },
+  {
+   "name": "iiif-tile-merger",
+   "exists": false,
+   "note": "教学构造的名字；PyPI 返回 404"
+  },
+  {
+   "name": "hypothesis",
+   "exists": true,
+   "version": "6.170.27",
+   "uploaded": "2026-11-30",
+   "license": "MPL-2.0"
+  },
+  {
+   "name": "pyiiif-dezoom",
+   "exists": false,
+   "note": "教学构造的名字；PyPI 返回 404"
+  }
+ ]
+}

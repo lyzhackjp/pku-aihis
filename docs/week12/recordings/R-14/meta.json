@@ -1,0 +1,24 @@
+{
+ "status": "recorded",
+ "nature": "预存回放",
+ "recorded_at": "2026-12-02",
+ "machine": "干净环境（Claude 云端工作区，Linux 容器；临时提示符 demo@w12）",
+ "os": "Linux x86_64",
+ "tool_versions": {
+  "dezoomify-rs": "2.20.0（由 562e87e 源码编译的调试版，未用发布版）",
+  "asciinema": "2.4.0"
+ },
+ "model": null,
+ "repo": "A",
+ "commit": "562e87e",
+ "privacy_scan": {
+  "script": "apps/week12/scripts/scan-privacy.mjs",
+  "passed_at": "2026-12-02",
+  "reviewed_by": "Claude（待教师复查）"
+ },
+ "recording_id": "R-14",
+ "title": "同一程序、两家服务器的 info 与 debug 日志：京都大学《日本国備図》（成功）与史密森尼候选图（失败）",
+ "how": "两次运行，输出存文件；把响应头整段替换为“响应头已略”，把本机代理地址替换为“本机代理”；进度条只留最后一行。下载的图不入库（实际也没有生成）。",
+ "observed": "京都 info 档只有 2 行（Dezooming…；Image successfully saved）；debug 档 547 行，info.json 与 96 块共 97 次 status=200，请求的小块写法同样是 …/512,512/0/default.png。史密森尼 info 档 56 行：每块的 WARN“HTTP status client error (400 Bad Request) … Retrying”与最后的 ERROR；debug 档 665 行，status=400 共 108 次。",
+ "files_note": "info.log、debug.log：京都（2026-12-02 23:20）；si-info.log、si-debug.log：史密森尼（同日早些时候）"
+}
