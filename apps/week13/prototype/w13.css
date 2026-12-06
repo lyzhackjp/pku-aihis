@@ -1,0 +1,52 @@
+/* 第十三周样式｜候选 2026-12-07。在 deck.css、week09-base.css、w09.css 之后载入。 */
+.w13-lab { --w13-acc: #8a3b12; --w13-ok: #1d6b3a; --w13-bad: #a1261b; --w13-warn: #a26a00; --w13-line: #ddd; --w13-chip: #f1ede4; }
+.w13-lab .good { color: var(--w13-ok); font-weight: 600; } .w13-lab .bad { color: var(--w13-bad); font-weight: 600; } .w13-lab .warn { color: var(--w13-warn); font-weight: 600; }
+.w13-lab .sub { color: #666; font-size: .9em; }
+.w13-top { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; flex-wrap: wrap; }
+.w13-layer { display: inline-flex; border: 1px solid var(--w13-line); border-radius: 6px; overflow: hidden; font-size: 14px; }
+.w13-layer button { border: 0; background: #fff; padding: 2px 12px; cursor: pointer; font: inherit; }
+.w13-layer button.on { background: var(--w13-chip); color: #222; font-weight: 600; }
+.w13-lab .adv, .w13-lab .adv-inline, .w13-lab .adv-cell { display: none; }
+body.w13-advanced .w13-lab .adv { display: block; } body.w13-advanced .w13-lab .adv-inline { display: inline-block; } body.w13-advanced .w13-lab .adv-cell { display: table-cell; }
+.w13-lab details.adv { display: none; } body.w13-advanced .w13-lab details.adv { display: block; }
+.w13-pick button, .w13-controls button { border: 1px solid var(--w13-line); background: #fff; padding: 3px 10px; margin: 2px; border-radius: 4px; cursor: pointer; font: inherit; font-size: 14px; }
+.w13-lab .w13-pick button.on { background: #222; color: #fff; } .w13-pick button.geo { border-color: var(--w13-acc); }
+.w13-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+.w13-controls select { font: inherit; font-size: 14px; }
+.w13-controls button.primary { background: var(--w13-acc); color: #fff; border-color: var(--w13-acc); padding: 4px 16px; }
+.w13-lab .card { background: #fff; border: 1px solid var(--w13-line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+.w13-lab table.items { border-collapse: collapse; width: 100%; font-size: 14.5px; background: #fff; margin: 6px 0; }
+.w13-lab table.items td, .w13-lab table.items th { border: 1px solid var(--w13-line); padding: 4px 8px; text-align: left; vertical-align: top; }
+.w13-lab table.items th { background: var(--w13-chip); font-weight: 600; }
+.w13-lab .num, .w13-lab table.items .num { text-align: right; font-variant-numeric: tabular-nums; }
+.w13-lab tr.w13-hl td { background: #f4fbf6; }
+.w13-lab pre.srcbox { background: #1e1e1e; color: #eee; padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; font-size: 13px; overflow: auto; }
+.w13-lab mark.sub-c { background: #ffd7d2; color: #7a1408; } .w13-lab mark.ins-c { background: #ffe9a8; color: #6b4b00; } .w13-lab mark.del-c { background: #cfe3ff; color: #123; }
+.w13-strip { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+.w13-lineimg { border: 2px solid transparent; padding: 0; background: #fff; cursor: pointer; flex: none; }
+.w13-lineimg img { height: 300px; display: block; } .w13-lineimg.on { border-color: var(--w13-acc); }
+.w13-split { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; } .w13-split > * { min-width: 0; } .w13-split > div:last-child { flex: 1 1 320px; }
+.w13-ocr td { font-size: 18px; letter-spacing: .04em; } .w13-gold { color: #333; }
+.w13-oneline { height: 320px; border: 1px solid var(--w13-line); background: #fff; }
+.w13-bar { display: inline-block; width: 140px; height: 10px; background: #eee; border-radius: 5px; overflow: hidden; vertical-align: middle; }
+.w13-bar i { display: block; height: 100%; background: #888; } .w13-bar.good i { background: var(--w13-ok); } .w13-bar.bad i { background: var(--w13-bad); } .w13-bar.warn i { background: var(--w13-warn); }
+.w13-big { display: flex; gap: 16px; margin: 10px 0; flex-wrap: wrap; }
+.w13-big > div { background: #fff; border: 1px solid var(--w13-line); border-radius: 8px; padding: 10px 18px; min-width: 220px; }
+.w13-big span { display: block; color: #666; font-size: 14px; } .w13-big b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.w13-two { display: flex; gap: 14px; flex-wrap: wrap; } .w13-two > section { flex: 1 1 300px; background: #fff; border: 1px solid var(--w13-line); border-radius: 8px; padding: 8px 14px; }
+.w13-src { background: #fffdf6; border-left: 3px solid var(--w13-acc); margin: 6px 0; padding: 6px 12px; font-size: 15px; line-height: 1.8; }
+.w13-chain { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.w13-chain > i { font-style: normal; font-size: 22px; color: #999; }
+.w13-node { background: #fff; border: 1px solid var(--w13-line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; min-width: 150px; }
+.w13-size { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.w13-netron { max-height: 560px; overflow: auto; border: 1px solid var(--w13-line); background: #fff; flex: 0 1 auto; max-width: 100%; }
+.w13-netron img { display: block; max-width: 100%; }
+.w13-gallery { display: flex; flex-wrap: wrap; gap: 10px; } .w13-gallery figure { margin: 0; max-width: 100%; }
+.w13-tall { height: 300px; border: 1px solid var(--w13-line); background: #fff; } .w13-mid { height: 240px; max-width: 220px; object-fit: contain; border: 1px solid var(--w13-line); background: #fff; }
+.w13-chart { width: 100%; max-width: 620px; height: auto; background: #fff; border: 1px solid var(--w13-line); }
+.w13-chart text { font-size: 11px; fill: #555; } .w13-chart .grid { stroke: #eee; } .w13-chart .mark { stroke: #bbb; stroke-dasharray: 3 3; fill: #888; }
+.w13-chart polyline { fill: none; stroke-width: 2; } .w13-chart circle { stroke: none; }
+.w13-chart .s1 { stroke: #a1261b; fill: #a1261b; } .w13-chart polyline.s1 { fill: none; } .w13-chart .s2 { stroke: #1d6b3a; fill: #1d6b3a; } .w13-chart polyline.s2 { fill: none; } .w13-chart .s3 { stroke: #2b59a8; fill: #2b59a8; } .w13-chart polyline.s3 { fill: none; }
+.w13-legend span { margin-right: 14px; font-size: 13px; } .w13-legend .s1 { color: #a1261b; } .w13-legend .s2 { color: #1d6b3a; } .w13-legend .s3 { color: #2b59a8; }
+.w13-rec { margin-top: 14px; border-top: 1px dashed var(--w13-line); padding-top: 6px; } .w13-rec code { font-size: 12px; }
+@media (max-width: 720px) { .w13-lineimg img { height: 200px; } .w13-tall { height: 260px; } .w13-big b { font-size: 26px; } }

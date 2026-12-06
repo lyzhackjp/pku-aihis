@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十三周 · 定制属于你自己的机器学习模型</title>
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="week09-base.css">
+<link rel="stylesheet" href="w09.css">
+<link rel="stylesheet" href="w13.css">
+<script src="data/data.js"></script>
+<script src="data/w13-data.js"></script>
+<script src="data/w13-ndl.js"></script>
+<script src="data/w13-aug.js"></script>
+<script src="deck-core.js"></script>
+<script src="w13-core.js"></script>
+<script src="w13-labs1.js"></script>
+<script src="w13-labs2.js"></script>
+<script src="w13-labs3.js"></script>
+</head><body><div id="app"></div>
+<!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
+<template id="deck-template"><deck-container>
+<deck-slide slide-id="D00" data-status="prototype" kicker="D00 / 导入" header-title="同一部书，两个分数" transition="先看清分数是怎么量出来的，再谈挑模型、备数据、训练。" theme="light" layout="flow4" mode="保存结果回放（教师 Mac 实跑 B7、B9、B6b）" notes="目的：用一组实测数字引出&quot;验证集怎么分&quot;这个问题。
+范例引导：先问学生哪个分数可信，再揭示两种划分。
+机制背景：随机划分让同书的字同时进训练和验证，量到的是&quot;见过以后&quot;的水平。"><w13-two-scores></w13-two-scores><div slot="footer">D00 · 第十三讲 定制属于你自己的机器学习模型 · 演示④</div></deck-slide>
+<deck-slide slide-id="D01" data-status="planned" kicker="D01 / 教案 1.1" header-title="三条轴：任务、结构、发布形态" transition="位置定了，再看同一个任务的两条技术路线。" theme="light" layout="diagram" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D01"></planned-page><div slot="footer">D01 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 教案 1.2" header-title="同一页，四个模型零样本识读" transition="先零样本试过，才知道要不要训练、训练谁。" theme="light" layout="flow4" mode="保存结果回放（教师 Mac 实跑 B3）" notes="目的：把&quot;看材料&quot;落到一页真实的くずし字上。
+范例引导：让学生先自己读，再看模型错在哪里。
+机制背景：流水线模型只认切好的一行，且专门训练过；视觉语言模型训练材料以今天的文档为主。"><w13-zeroshot></w13-zeroshot><div slot="footer">D02 · 第十三讲 定制属于你自己的机器学习模型 · 演示①</div></deck-slide>
+<deck-slide slide-id="D03" data-status="planned" kicker="D03 / 教案 1.3" header-title="挑选预训练模型" transition="挑好了模型，下一步是备数据。" theme="light" layout="workbench" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D03"></planned-page><div slot="footer">D03 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D04" data-status="planned" kicker="D04 / 教案 2.1" header-title="史料数据的四个特点" transition="特点清楚了，看 NDL 怎样把材料整理成训练数据。" theme="light" layout="diagram" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D04"></planned-page><div slot="footer">D04 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.2" header-title="照着说明书，把 48 行みんなで翻刻变成训练数据" transition="数据装好了，要分出训练、验证、测试。" theme="light" layout="flow4" mode="保存结果回放（agent 云端实跑 D23）" notes="目的：让学生看到&quot;预处理&quot;每一步都是具体的判断。
+范例引导：按五步逐个展开，每步停下来问一句&quot;这一步是研究判断吗&quot;。
+机制背景：转换脚本与 PARSeq 读数据两处都会改动标签；划分按行随机。"><w13-ndl-conv></w13-ndl-conv><div slot="footer">D05 · 第十三讲 定制属于你自己的机器学习模型 · 演示②</div></deck-slide>
+<deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 2.3" header-title="在浏览器里训练：两种划分，两个分数" transition="划分管住了，再看怎样&quot;变出&quot;更多训练样本。" theme="light" layout="workbench" mode="浏览器实时（TF.js WebGL；无 WebGL 时纯 JavaScript）" notes="目的：让学生亲手复现导入页的两个分数。
+范例引导：先猜哪条线在上，再训练。
+机制背景：两种划分的验证集一样大；差别只在验证集里的书有没有进过训练集。"><w13-train mode="split"></w13-train><div slot="footer">D06 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧</div></deck-slide>
+<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.4" header-title="数据增强：同一行字，变出更多样本" transition="数据讲完，进入训练的阶段。" theme="light" layout="flow4" mode="保存结果回放（agent 云端实算 D23）" notes="目的：说明&quot;增强不能改变答案&quot;不是空话。
+范例引导：先让学生找出把字推出画面的那一种操作。
+机制背景：PARSeq 参数按 4:1 的单词图设定；十倍长的行上错切会出界。"><w13-augment></w13-augment><div slot="footer">D07 · 第十三讲 定制属于你自己的机器学习模型 · 演示③</div></deck-slide>
+<deck-slide slide-id="D08" data-status="planned" kicker="D08 / 教案 3.1" header-title="训练的三个层次" transition="三个层次分清了，看最常用的有监督微调。" theme="light" layout="diagram" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D08"></planned-page><div slot="footer">D08 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D09" data-status="planned" kicker="D09 / 教案 3.2" header-title="有监督微调" transition="再看奖励从哪里来的几种后训练。" theme="light" layout="diagram" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D09"></planned-page><div slot="footer">D09 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D10" data-status="planned" kicker="D10 / 教案 3.3" header-title="偏好优化与强化学习" transition="训练会带来遗忘，下一页在浏览器里亲手看。" theme="light" layout="diagram" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D10"></planned-page><div slot="footer">D10 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 3.4、4.1" header-title="在浏览器里训练：四种适配，学新的、忘旧的" transition="浏览器里看清了原理，到 Mac 上训练一个真正的模型。" theme="light" layout="workbench" mode="浏览器实时（TF.js WebGL；无 WebGL 时纯 JavaScript）" notes="目的：亲手看到&quot;改得越多、忘得越多&quot;。
+范例引导：先预测哪种做法忘得最多。
+机制背景：学习率统一为 0.001；LoRA 只训练 A、B 两个小矩阵，原权重不动。"><w13-train mode="adapt"></w13-train><div slot="footer">D11 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧</div></deck-slide>
+<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 4.2" header-title="微调前后：王珪传抽取与くずし字识读" transition="学会读一次微调，再看别的训练工具。" theme="light" layout="flow4" mode="保存结果回放（教师 Mac 实跑 B2、B4、B6）" notes="目的：把六步落到两次真实的微调上。
+范例引导：先看分数，再回到一段原文，让学生判断哪些错改掉了。
+机制背景：验证损失在第 200 步后不降，取那一份适配器；早停。"><w13-finetune></w13-finetune><div slot="footer">D12 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑤</div></deck-slide>
+<deck-slide slide-id="D13" data-status="planned" kicker="D13 / 教案 4.3" header-title="在网页界面上完成一次微调" transition="—" theme="light" layout="workbench" mode="本地方案（教师在场时实测，下一批）" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D13"></planned-page><div slot="footer">D13 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑨</div></deck-slide>
+<deck-slide slide-id="D14" data-status="planned" kicker="D14 / 教案 4.4" header-title="放大到云端：框架、工具与算力" transition="—" theme="light" layout="diagram" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D14"></planned-page><div slot="footer">D14 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D15" data-status="planned" kicker="D15 / 教案 4.5" header-title="让 Codex 代劳一次完整微调" transition="—" theme="light" layout="workbench" mode="保存结果回放（教师在场时录制，下一批）" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D15"></planned-page><div slot="footer">D15 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑥</div></deck-slide>
+<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 5.1—5.3" header-title="从适配器到 Ollama：每一步之后再考一次" transition="部署完了，最后写一份模型卡。" theme="light" layout="flow4" mode="保存结果回放（教师 Mac 实跑 B8）＋浏览器实时（参数数计算）" notes="目的：让学生看到格式转换与量化都要复测。
+范例引导：先猜量化后分数掉多少，再看实际。
+机制背景：量化改的是数字精度；这次出错的方式是系统性地多写一个空字符串。"><w13-deploy></w13-deploy><div slot="footer">D16 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑦</div></deck-slide>
+<deck-slide slide-id="D17" data-status="planned" kicker="D17 / 教案 5.4、结语" header-title="模型卡与使用说明" transition="—" theme="light" layout="workbench" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D17"></planned-page><div slot="footer">D17 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 概念表" header-title="概念表" transition="—" theme="light" layout="concepts" mode="静态内容" notes="目的：供课后查阅。
+范例引导：按类别浏览。
+机制背景：由 typ-concepts-to-md.mjs 从概念讲解表转换。"><concept-table></concept-table><div slot="footer">D18 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D19" data-status="planned" kicker="D19 / 贯穿" header-title="贯穿：我的模型使用说明" transition="—" theme="light" layout="through" mode="静态内容" notes="目的：规划占位，本批未开发
+范例引导：规划占位，本批未开发
+机制背景：规划占位，本批未开发"><planned-page page-id="D19"></planned-page><div slot="footer">D19 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+</deck-container></template>
+</body></html>

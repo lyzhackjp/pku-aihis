@@ -1,0 +1,38 @@
+{
+  "title": "第十三周 · 定制属于你自己的机器学习模型",
+  "pageMap": "../../../docs/week13/page-map.json",
+  "glossary": "../../../docs/week13/glossary.json",
+  "scripts": [
+    "deck-core.js",
+    "w13-core.js",
+    "w13-labs1.js",
+    "w13-labs2.js",
+    "w13-labs3.js"
+  ],
+  "deck": {
+    "name": "第十三周 · 定制属于你自己的机器学习模型",
+    "channel": "pku-aihis-week13-prototype-20261207",
+    "store": "week13-prototype/",
+    "entries": {
+      "concepts": {
+        "label": "概念表",
+        "page": "D18"
+      },
+      "through": {
+        "label": "贯穿",
+        "page": "D19"
+      }
+    }
+  },
+  "bodies": {
+    "D00": "w13-two-scores",
+    "D02": "w13-zeroshot",
+    "D05": "w13-ndl-conv",
+    "D06": "w13-train",
+    "D07": "w13-augment",
+    "D11": "w13-train",
+    "D12": "w13-finetune",
+    "D16": "w13-deploy",
+    "D18": "concept-table"
+  }
+}
