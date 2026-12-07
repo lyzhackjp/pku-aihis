@@ -94,7 +94,8 @@
     return `<svg class="w13-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(ylab)}">${ticks.map((t) => `<line x1="${L}" x2="${w - R}" y1="${sy(t)}" y2="${sy(t)}" class="grid"/><text x="${L - 4}" y="${sy(t) + 4}" text-anchor="end">${+t.toFixed(3)}</text>`).join('')}
       ${marks.map((m) => `<line x1="${sx(m.x)}" x2="${sx(m.x)}" y1="${T}" y2="${h - B}" class="mark"/><text x="${sx(m.x) + 3}" y="${T + 10}" class="mark">${esc(m.label)}</text>`).join('')}
       ${series.map((s) => `<polyline class="${esc(s.cls || '')}" points="${s.pts.map((p) => sx(p[0]) + ',' + sy(p[1])).join(' ')}"/>${s.pts.length < 30 ? s.pts.map((p) => `<circle class="${esc(s.cls || '')}" cx="${sx(p[0])}" cy="${sy(p[1])}" r="2.5"/>`).join('') : ''}`).join('')}
-      <text x="${(L + w - R) / 2}" y="${h - 4}" text-anchor="middle">${esc(xlab)}</text></svg>
+      ${[x0, Math.round((x0 + x1) / 2), x1].filter((v, i, a) => a.indexOf(v) === i).map((t) => `<text x="${sx(t)}" y="${h - 16}" text-anchor="middle">${t}</text>`).join('')}
+      <text x="${(L + w - R) / 2}" y="${h - 3}" text-anchor="middle">${esc(xlab)}</text></svg>
       <p class="w13-legend">${series.map((s) => `<span class="${esc(s.cls || '')}">— ${esc(s.name)}</span>`).join(' ')}</p>`;
   }
   /* 载入一个本地数据脚本（file:// 下可用）；同一文件只载一次 */
