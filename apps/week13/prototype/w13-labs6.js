@@ -55,7 +55,7 @@
     async do_check() {
       const c = document.createElement('canvas'); const gl = c.getContext('webgl2') || c.getContext('webgl');
       const ua = navigator.userAgent; const br = (ua.match(/(Edg|Chrome|Firefox|Version)\/(\d+)/) || [])[0] || '未识别';
-      this.info.env = { gl: gl ? (c.getContext('webgl2') ? 'WebGL 2' : 'WebGL 1') : '没有', cores: navigator.hardwareConcurrency || '—', mem: navigator.deviceMemory ? navigator.deviceMemory + ' GB（浏览器报告，最高 8）' : '浏览器不报告', br: br.replace('Version', 'Safari').replace('/', ' ') };
+      this.info.env = { gl: gl ? (c.getContext('webgl2') ? 'WebGL 2' : 'WebGL 1') : '没有', cores: navigator.hardwareConcurrency || '—', mem: navigator.deviceMemory ? navigator.deviceMemory + ' GB（浏览器报告的约数）' : '浏览器不报告', br: br.replace('Version', 'Safari').replace('/', ' ') };
       this.info.engine = await TR().pickEngine('auto');
       if (this.info.engine.kind === 'webgl' && this.info.env.gl === '没有') this.info.env.gl = '可用（由 TF.js 检出）';
       if (this.info.engine.kind === 'pure' && this.info.env.gl !== '没有') this.info.env.gl += '（TF.js 用不上）';
@@ -99,17 +99,17 @@
         ${I.checkErr ? `<p class="bad">${esc(I.checkErr)}</p>` : ''}`;
       const c2 = `<p>演示⑧用的两份字图，随页面放在本地（不联网）。载入内存后，D07、D12 点"开始训练"不用再等。</p>
         <p><button data-prep="data">载入</button> ${this.badge('data')}</p>
-        ${I.sets ? `<table class="items"><tr><th>数据</th><th class="num">张数</th><th class="num">用时</th></tr>${I.sets.map((x) => `<tr><td>${esc(x.label)}<br><span class="sub">${x.nc} 类，${x.groups} 组；校验 ${esc(x.sha)}</span></td><td class="num">${num(x.n)}</td><td class="num">${x.sec.toFixed(1)} 秒</td></tr>`).join('')}</table>` : ''}
+        ${I.sets ? `<table class="items"><tr><th>数据</th><th class="num">张数</th><th class="num">用时</th></tr>${I.sets.map((x) => `<tr><td>${esc(x.label)}<br><span class="sub">${x.nc} 类，${x.groups} 组；校验 ${esc(x.sha)}</span></td><td class="num">${num(x.n)}</td><td class="num">${x.sec < 0.05 ? '已在内存' : x.sec.toFixed(1) + ' 秒'}</td></tr>`).join('')}</table>` : ''}
         ${I.dataErr ? `<p class="bad">${esc(I.dataErr)}</p>` : ''}`;
       const c3 = `<p>WebGL 第一次计算要先准备 GPU 程序，所以第一轮特别慢（教师 Mac 实测：第一轮 10.5 秒，之后每轮 1.8 秒）。先用一小份数据训练两轮，把这段时间花在课前。</p>
         <p><button data-prep="warm">预热</button> ${this.badge('warm')}</p>
-        ${I.warm ? `<p>第一轮 <b>${I.warm[0].toFixed(1)} 秒</b>，第二轮 <b>${I.warm[1].toFixed(1)} 秒</b>（512 张）。预热只在这个网页打开期间有效，刷新后要再做一次。</p>` : r.warm === 'skip' ? '<p class="sub">纯 JavaScript 不需要预热。</p>' : ''}
+        ${I.warm ? `<p>第一轮 <b>${I.warm[0].toFixed(1)} 秒</b>，第二轮 <b>${I.warm[1].toFixed(1)} 秒</b>（512 张）。${I.warm[0] < 1 ? '第一轮已经很快，说明这次打开后 GPU 程序已经备好。' : ''}预热只在这个网页打开期间有效，刷新后要再做一次。</p>` : r.warm === 'skip' ? '<p class="sub">纯 JavaScript 不需要预热。</p>' : ''}
         ${I.warmErr ? `<p class="bad">${esc(I.warmErr)}</p>` : ''}`;
       const c4 = `<p>按 D07 的设置完整训练一轮，量每轮用时，估算演示⑧两页按默认轮数各要多久。</p>
         <p><button data-prep="bench">测速</button> ${this.badge('bench')}</p>
         ${I.bench ? `<p>一轮 ${num(I.bench.n)} 张，用时 <b>${I.bench.sec.toFixed(1)} 秒</b>。</p>` : ''}
         ${E ? `<table class="items"><tr><th>页</th><th class="num">轮数</th><th class="num">约需</th></tr><tr><td>D07 两种划分</td><td class="num">${E.ep.split} × 2</td><td class="num"><b>${E.d06} 秒</b></td></tr><tr><td>D12 四种适配</td><td class="num">基础 ${E.ep.base}、适配 ${E.ep.adapt}</td><td class="num"><b>${E.d11} 秒</b></td></tr></table>
-          <p class="sub">按每张图的用时粗估，不含评分与画图；教师 Mac 的 Chrome 实测两页约 68 秒、73 秒（B11）。</p>
+          <p class="sub">按每张图的用时粗估，不含评分与画图，实际会稍长；教师 Mac 的 Chrome 估 65、64 秒，实测 68、73 秒（B11）。</p>
           <p><button data-prep="half" class="${this.s.half ? 'on' : ''}">${this.s.half ? '已把轮数减半（再点恢复）' : '这台电脑较慢：本次把轮数减半'}</button></p><p class="sub">减半后分数会低一些，两种划分、四种适配的差别照样看得出来；只对这个网页打开期间有效。</p>` : ''}
         ${I.benchErr ? `<p class="bad">${esc(I.benchErr)}</p>` : ''}`;
       const done = ['check', 'data', 'warm', 'bench'].every((k) => ['ok', 'skip'].includes(r[k]));
