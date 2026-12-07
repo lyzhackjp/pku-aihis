@@ -49,4 +49,7 @@ body.w13-advanced .w13-lab .adv { display: block; } body.w13-advanced .w13-lab .
 .w13-chart .s1 { stroke: #a1261b; fill: #a1261b; } .w13-chart polyline.s1 { fill: none; } .w13-chart .s2 { stroke: #1d6b3a; fill: #1d6b3a; } .w13-chart polyline.s2 { fill: none; } .w13-chart .s3 { stroke: #2b59a8; fill: #2b59a8; } .w13-chart polyline.s3 { fill: none; }
 .w13-legend span { margin-right: 14px; font-size: 13px; } .w13-legend .s1 { color: #a1261b; } .w13-legend .s2 { color: #1d6b3a; } .w13-legend .s3 { color: #2b59a8; }
 .w13-rec { margin-top: 14px; border-top: 1px dashed var(--w13-line); padding-top: 6px; } .w13-rec code { font-size: 12px; }
+.w13-events tr[data-row] { cursor: pointer; } .w13-events tr.w13-ask td { background: #fff7ec; } .w13-events tr.w13-hl td { background: #f4fbf6; }
+.w13-kind { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 13px; background: #eee; white-space: nowrap; } .w13-kind.k-read { background: #e3edf9; } .w13-kind.k-write { background: #e9f4e9; } .w13-kind.k-run { background: #f0e6f7; } .w13-kind.k-ask { background: #ffe4c4; } .w13-kind.k-human, .w13-kind.k-report { background: #222; color: #fff; }
+.w13-cp { display: inline-block; min-width: 1.4em; text-align: center; border: 1px solid var(--w13-line); border-radius: 50%; font-size: 12px; margin: 0 2px; }
 @media (max-width: 720px) { .w13-lineimg img { height: 200px; } .w13-tall { height: 260px; } .w13-big b { font-size: 26px; } }

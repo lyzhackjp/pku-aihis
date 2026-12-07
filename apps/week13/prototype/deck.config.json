@@ -7,7 +7,8 @@
     "w13-core.js",
     "w13-labs1.js",
     "w13-labs2.js",
-    "w13-labs3.js"
+    "w13-labs3.js",
+    "w13-labs4.js"
   ],
   "deck": {
     "name": "第十三周 · 定制属于你自己的机器学习模型",
@@ -32,6 +33,7 @@
     "D07": "w13-augment",
     "D11": "w13-train",
     "D12": "w13-finetune",
+    "D15": "w13-codex",
     "D16": "w13-deploy",
     "D18": "concept-table"
   }

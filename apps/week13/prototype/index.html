@@ -14,6 +14,7 @@
 <script src="w13-labs1.js"></script>
 <script src="w13-labs2.js"></script>
 <script src="w13-labs3.js"></script>
+<script src="w13-labs4.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
@@ -62,9 +63,9 @@
 <deck-slide slide-id="D14" data-status="planned" kicker="D14 / 教案 4.4" header-title="放大到云端：框架、工具与算力" transition="—" theme="light" layout="diagram" mode="静态内容" notes="目的：规划占位，本批未开发
 范例引导：规划占位，本批未开发
 机制背景：规划占位，本批未开发"><planned-page page-id="D14"></planned-page><div slot="footer">D14 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
-<deck-slide slide-id="D15" data-status="planned" kicker="D15 / 教案 4.5" header-title="让 Codex 代劳一次完整微调" transition="—" theme="light" layout="workbench" mode="保存结果回放（教师在场时录制，下一批）" notes="目的：规划占位，本批未开发
-范例引导：规划占位，本批未开发
-机制背景：规划占位，本批未开发"><planned-page page-id="D15"></planned-page><div slot="footer">D15 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑥</div></deck-slide>
+<deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.5" header-title="让 Codex 代劳一次完整微调" transition="智能体守了规矩，但把关的也是模型；接着看训练出来的文件本身。" theme="light" layout="workbench" mode="保存结果回放（教师 Mac 上录制 C-06，2026-12-07；事件表去除个人信息，&quot;做了什么&quot;为人工标注）" notes="目的：把六个检查点落到一次真实的智能体训练上，并看到&quot;谁在把关&quot;本身也要检查。
+范例引导：先让学生猜，再看时间线；第 4 步停下来讨论：自动审查替人批准，算不算把关。
+机制背景：沙箱只限写和联网，不限读；沙箱外运行时限制失效，靠的是智能体自己加的约束。云端模型每一步都收到整段对话。"><w13-codex></w13-codex><div slot="footer">D15 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑥</div></deck-slide>
 <deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 5.1—5.3" header-title="从适配器到 Ollama：每一步之后再考一次" transition="部署完了，最后写一份模型卡。" theme="light" layout="flow4" mode="保存结果回放（教师 Mac 实跑 B8）＋浏览器实时（参数数计算）" notes="目的：让学生看到格式转换与量化都要复测。
 范例引导：先猜量化后分数掉多少，再看实际。
 机制背景：量化改的是数字精度；这次出错的方式是系统性地多写一个空字符串。"><w13-deploy></w13-deploy><div slot="footer">D16 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑦</div></deck-slide>
