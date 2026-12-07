@@ -50,7 +50,7 @@ for key, label, fam, pp, mp, kind in MODELS:
                    'cer': {k: m[k]['cer'] for k in ('content', 'no_punct', 'fold_voicing') if k in m},
                    'ops': {k: m['fold_voicing'][k] for k in ('insertions', 'deletions', 'substitutions', 'chars')},
                    'exact': m['fold_voicing'].get('exact_line_rate'), 'by_book': m['fold_voicing'].get('by_book'),
-                   'by_freq': m.get('by_freq') or m['fold_voicing'].get('by_freq'),
+                   'by_freq': m['fold_voicing'].get('char_error_by_freq'), 'chars_by_freq': m['fold_voicing'].get('chars_by_freq'),
                    'sec_per_line': round(sum(sec) / len(sec), 2) if sec else None, 'rec': rel(mp)})
 # 选一页：200004107（假名多、手写体）里行数最多的一页，最多 8 行
 test = JL(W / 'data/kuzushiji/codh_test/test_vlm.jsonl')
@@ -185,6 +185,58 @@ D['codex'] = {
          'detail': f"commands.log {K6['session']['commands_log_lines']} 行，与会话里运行过的 {K6['session']['commands_run']} 条命令对得上；开头 4 条是补记，它自己注明了。"},
     ]}
 D['sources']['codex'] = D['codex']['rec']
+
+# ---------- D04 长尾：CODH 测试集 1000 行金标准的字频（与 ocr_metrics 同一规范化 fold；频次 ≥ 20 为常用） ----------
+from collections import Counter
+gold_lines = [OM.fold(x['gold']) for x in preds['hk_zs']]
+FQ = Counter(''.join(gold_lines))
+ranked = FQ.most_common()
+D['longtail'] = {
+    'n_lines': len(gold_lines), 'n_chars': sum(FQ.values()), 'n_types': len(FQ),
+    'common_min': 20, 'n_common_types': sum(1 for _, c in ranked if c >= 20), 'n_single': sum(1 for _, c in ranked if c == 1),
+    'chars_in_common': sum(c for _, c in ranked if c >= 20),
+    'top': ranked[:12], 'singles_sample': [ch for ch, c in ranked if c == 1][:40], 'counts': [c for _, c in ranked],
+    'by_model': [{'key': m['key'], 'label': m['label'], 'cer': m['cer']['fold_voicing'], 'by_freq': m['by_freq'], 'chars': m.get('chars_by_freq')}
+                 for m in models if m['key'] in ('hk_zs', 'hk_ft', 'p_18', 'p_18_lv')],
+    'rec': rel(W / 'runs/_lib/ocr_metrics.py')}
+
+# ---------- D09 有监督微调：训练集里的一条数据，与"只在回答部分算损失"的比例 ----------
+SFT = JL(W / 'data/songshi/sft/train.jsonl')
+def roles(r): return {m['role']: m['content'] for m in r['messages']}
+ex = min(SFT, key=lambda r: len(roles(r)['user']) + len(roles(r)['assistant']))
+D['sft'] = {'n': len(SFT), 'user_chars': sum(len(roles(r)['user']) for r in SFT), 'asst_chars': sum(len(roles(r)['assistant']) for r in SFT),
+            'example': {'user': roles(ex)['user'], 'assistant': roles(ex)['assistant'], 'meta': ex.get('meta')},
+            'src': rel(W / 'data/songshi/sft/train.jsonl'), 'sha256': hashlib.sha256((W / 'data/songshi/sft/train.jsonl').read_bytes()).hexdigest()[:16]}
+
+# ---------- D13 演示⑨：三种网页界面的实测记录（配置与日志；路径去掉用户名） ----------
+def scrub(x):
+    if isinstance(x, str): return re.sub(r'/Users/[^/\s]+', '~', x)
+    if isinstance(x, list): return [scrub(v) for v in x]
+    if isinstance(x, dict): return {k: scrub(v) for k, v in x.items()}
+    return x
+import yaml
+LF = rec('C07_lf_20261207-1328'); SW = rec('C07_swift_20261207-1929'); US = rec('C07_unsloth_')
+lfd = next((LF / 'saved/saves').glob('*/lora/train_2026-12-07-13-29-17'))
+lf_args = yaml.safe_load((lfd / 'training_args.yaml').read_text()); lf_ui = yaml.safe_load((lfd / 'llamaboard_config.yaml').read_text())
+lf_log = JL(lfd / 'trainer_log.jsonl'); lf_tr = J(lfd / 'train_results.json'); lf_ev = [r for r in J(lfd / 'trainer_state.json')['log_history'] if 'eval_loss' in r]
+swd = next((SW / 'saved/output/Qwen3-0.6B').glob('v0-*'))
+sw_args = J(swd / 'args.json'); sw_log = JL(swd / 'logging.jsonl')
+us_txt = (US / 'summary.txt').read_text(encoding='utf-8')
+us_ev = [float(x) for x in re.findall(r'eval loss：([0-9.]+)（第 25 步），([0-9.]+)（第 50 步）', us_txt)[0]]
+us_sec = re.search(r'用时 (\d+) 分 (\d+) 秒', us_txt); us_sec = int(us_sec.group(1)) * 60 + int(us_sec.group(2))
+PICKLF = ['model_name_or_path', 'template', 'enable_thinking', 'finetuning_type', 'lora_rank', 'lora_alpha', 'lora_dropout', 'lora_target', 'learning_rate', 'per_device_train_batch_size', 'gradient_accumulation_steps', 'cutoff_len', 'max_steps', 'lr_scheduler_type', 'dataset', 'eval_dataset', 'eval_steps', 'output_dir']
+PICKSW = ['model', 'template', 'train_type', 'lora_rank', 'lora_alpha', 'lora_dropout', 'target_modules', 'learning_rate', 'per_device_train_batch_size', 'gradient_accumulation_steps', 'max_length', 'max_steps', 'lr_scheduler_type', 'dataset', 'val_dataset', 'eval_steps', 'torch_dtype', 'weight_decay']
+D['gui'] = {
+    'lf': {'args': scrub({k: lf_args.get(k) for k in PICKLF}), 'extra_args': scrub(lf_ui.get('train.extra_args')), 'compute_type': lf_ui.get('train.compute_type'),
+           'train': [[r['current_steps'], r['loss']] for r in lf_log if 'loss' in r], 'eval': [[r['step'], r['eval_loss']] for r in lf_ev],
+           'seconds': lf_tr.get('train_runtime'), 'version': '0.9.5'},
+    'swift': {'args': scrub({k: sw_args.get(k) for k in PICKSW}),
+              'train': [[int(r['global_step/max_steps'].split('/')[0]), r['loss']] for r in sw_log if 'loss' in r and 'global_step/max_steps' in r],
+              'eval': [[int(r['global_step/max_steps'].split('/')[0]), r['eval_loss']] for r in sw_log if 'eval_loss' in r],
+              'seconds': next(r['train_runtime'] for r in sw_log if 'train_runtime' in r), 'version': '4.6.1'},
+    'unsloth': {'eval': [[25, us_ev[0]], [50, us_ev[1]]], 'seconds': us_sec, 'final_loss': float(re.search(r'最终训练 loss ([0-9.]+)', us_txt).group(1))},
+    'rec': [rel(LF), rel(SW), rel(US), 'runs/C07_gui/README.md', 'review/已并入/讲义_修订候选_C-07_20261207.md']}
+D['sources']['gui'] = D['gui']['rec']
 
 (OUT / 'w13-data.js').write_text('// 由 apps/week13/scripts/build-data.py 生成；请改脚本或记录后重新生成\nwindow.W13_DATA = ' + json.dumps(D, ensure_ascii=False) + ';\n', encoding='utf-8')
 

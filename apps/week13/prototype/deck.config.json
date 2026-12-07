@@ -8,7 +8,8 @@
     "w13-labs1.js",
     "w13-labs2.js",
     "w13-labs3.js",
-    "w13-labs4.js"
+    "w13-labs4.js",
+    "w13-labs5.js"
   ],
   "deck": {
     "name": "第十三周 · 定制属于你自己的机器学习模型",
@@ -27,14 +28,24 @@
   },
   "bodies": {
     "D00": "w13-two-scores",
+    "D01": "w13-axes",
     "D02": "w13-zeroshot",
+    "D03": "w13-choose",
+    "D04": "w13-traits",
     "D05": "w13-ndl-conv",
     "D06": "w13-train",
     "D07": "w13-augment",
+    "D08": "w13-layers",
+    "D09": "w13-sft",
+    "D10": "w13-reward",
     "D11": "w13-train",
     "D12": "w13-finetune",
+    "D13": "w13-gui",
+    "D14": "w13-cloud",
     "D15": "w13-codex",
     "D16": "w13-deploy",
-    "D18": "concept-table"
+    "D17": "w13-card",
+    "D18": "concept-table",
+    "D19": "w13-through"
   }
 }

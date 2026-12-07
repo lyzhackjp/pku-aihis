@@ -41,12 +41,12 @@
   "layout": "diagram",
   "title": "三条轴：任务、结构、发布形态",
   "question": "本课见过的模型，各自落在哪个位置？",
-  "transition": "位置定了，再看同一个任务的两条技术路线。",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "定了任务和结构，接着挑具体的模型。",
+  "student_operation": "拆一个模型名；点表格里的格子看同一条轴上还有谁；最后把自己那件事的输入、输出选出来，看建议的任务与结构。",
+  "observable_output": "名字拆成家族、规模、阶段、格式、压缩；同一结构在表里做不同任务；输入输出一选就给出任务名与常见结构。",
   "lesson_evidence": "讲义 1.1；图 @fig-axes",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "静态（表格据讲义 1.1）＋教学构造（名字拆解与任务建议的规则）",
+  "status": "prototype",
   "concepts": [
    "只编码器",
    "只解码器",
@@ -57,11 +57,19 @@
    "开放权重"
   ],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "让学生能把任何一个模型和自己的任务放到同一组坐标上。",
+   "guide": "先拆名字逗一下，再停在\"结构不等于任务\"，最后每人选一次输入输出。",
+   "mechanism": "三条轴互不决定；只有开放权重的模型才能拿来本机训练。"
   },
-  "footer": "D01 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D01 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-axes",
+  "through": "任务与候选",
+  "steps": [
+   "一个模型名里有什么",
+   "三条轴定位",
+   "结构不等于任务",
+   "把你的事放上去"
+  ]
  },
  {
   "id": "D02",
@@ -105,22 +113,30 @@
   "layout": "workbench",
   "title": "挑选预训练模型",
   "question": "六个问题，帮你为自己的任务挑出两三个候选。",
-  "transition": "挑好了模型，下一步是备数据。",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "模型挑好了，训练能学到什么取决于数据。",
+  "student_operation": "换模型、换每个参数的字节数、换\"运行／LoRA／全参数\"，看 M≈N×b 和几台电脑放不放得下；再看本讲两组零样本成绩，写下自己的候选。",
+  "observable_output": "Qwen3-4B 半精度约 8 GB、全参数训练约 32 GB；王珪传零样本 1.7B 53%、4B 79%；くずし字零样本 honkoku-ocr 5.9%、PaddleOCR-VL 104%。",
   "lesson_evidence": "讲义 1.3",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "实际计算（内存估算）＋保存结果回放（零样本，B2、B3）",
+  "status": "prototype",
   "concepts": [
    "预训练模型",
    "模型卡"
   ],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "把\"挑模型\"落到能算、能试的两件事上。",
+   "guide": "先让学生估自己电脑能跑多大，再用零样本表说明\"先试再训练\"。",
+   "mechanism": "M≈N×b 只是放得下的门槛；训练要多出数倍，LoRA 绕过这道门槛。"
   },
-  "footer": "D03 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D03 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-choose",
+  "through": "任务与候选",
+  "steps": [
+   "六个问题",
+   "内存算一算",
+   "零样本先试",
+   "候选清单"
+  ]
  },
  {
   "id": "D04",
@@ -130,23 +146,31 @@
   "layout": "diagram",
   "title": "史料数据的四个特点",
   "question": "史料数据和一般的机器学习数据有什么不同？",
-  "transition": "特点清楚了，看 NDL 怎样把材料整理成训练数据。",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "知道了数据的脾气，下一步把它整理成模型能吃的样子。",
+  "student_operation": "看同一份输出换三种比较规范后的字错误率；看测试集的字频曲线与常用字、罕见字的错误率；写下自己材料的规范与长尾。",
+  "observable_output": "换规范后 12.3%→5.9%；1,322 种字里 546 种只出现一次；honkoku-ocr 罕见字错误率约为常用字的两倍，微调后更差。",
   "lesson_evidence": "讲义 2.1",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "实际计算（字频，build-data.py）＋保存结果回放（错误率，B3、B6）",
+  "status": "prototype",
   "concepts": [
    "标签",
    "长尾",
    "标注噪声"
   ],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "用本讲自己的数据讲四个特点，不靠举例。",
+   "guide": "长尾一步停下来问：你的人名地名在哪一边？",
+   "mechanism": "平均分由常用字主导；罕见字往往是人名、地名、术语。"
   },
-  "footer": "D04 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D04 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-traits",
+  "through": "标签与长尾",
+  "steps": [
+   "标签就是录文规范",
+   "长尾",
+   "成批相关",
+   "标注噪声"
+  ]
  },
  {
   "id": "D05",
@@ -263,12 +287,12 @@
   "layout": "diagram",
   "title": "训练的三个层次",
   "question": "从零预训练、继续预训练、微调，各改动什么？",
-  "transition": "三个层次分清了，看最常用的有监督微调。",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "研究者能做的多在最下一层；先看最常用的有监督微调。",
+  "student_operation": "点表里的一层看例子；看三层的数据量相差几个数量级；最后选自己要动的一层。",
+  "observable_output": "从零 12.8 亿字、继续预训练约 40 亿字、本讲微调约 21 万字；LoRA 只训练约 0.3% 的参数。",
   "lesson_evidence": "讲义 3、3.1",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "静态（三层表与例子据讲义第三节）＋保存结果回放（本讲训练集字数与可训练参数）",
+  "status": "prototype",
   "concepts": [
    "从零预训练",
    "后训练",
@@ -276,11 +300,19 @@
    "继续预训练"
   ],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "分清三层各改动什么、需要什么。",
+   "guide": "Lüshi-1840 一步多停：断代是史学问题。",
+   "mechanism": "越往下数据与算力越少，研究者越能动手。"
   },
-  "footer": "D08 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D08 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-layers",
+  "through": "训练哪一层",
+  "steps": [
+   "三个层次",
+   "数据量与改动量",
+   "断代就是史学问题",
+   "你动哪一层"
+  ]
  },
  {
   "id": "D09",
@@ -290,21 +322,29 @@
   "layout": "diagram",
   "title": "有监督微调",
   "question": "\"输入＋期望输出\"的对子，能教会模型什么？",
-  "transition": "再看奖励从哪里来的几种后训练。",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "写不出标准答案时，还有另一类后训练。",
+  "student_operation": "读训练集里的一条真实数据；切换\"只算回答／全算\"，看被考的字占多少；判断四件事适不适合有监督微调。",
+  "observable_output": "训练集 120 段里回答只占约 37% 的字；四件事里两件适合；微调后 1.7B 由 53% 升至 92%。",
   "lesson_evidence": "讲义 3.2",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "静态（训练集原样）＋实际计算（字数）＋教学构造（四个判断例）",
+  "status": "prototype",
   "concepts": [
    "有监督微调"
   ],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "让学生看清\"输入＋期望输出\"的真实样子。",
+   "guide": "提醒：教会的是格式与口径，不是新知识。",
+   "mechanism": "--mask-prompt 只在回答部分算损失。"
   },
-  "footer": "D09 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D09 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-sft",
+  "through": "训练哪一层",
+  "steps": [
+   "一条数据长什么样",
+   "损失只算回答",
+   "适合教什么",
+   "学会了什么"
+  ]
  },
  {
   "id": "D10",
@@ -314,12 +354,12 @@
   "layout": "diagram",
   "title": "偏好优化与强化学习",
   "question": "几种后训练方法，分别在哪里？",
-  "transition": "训练会带来遗忘，下一页在浏览器里亲手看。",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "讲完训练的层次，下一节在浏览器与 Mac 上动手。",
+  "student_operation": "换一行识读结果、换奖励的算法，看四个模型的奖励；点一组回答的对错，看组内平均、标准差与优势；判断自己的任务能否程序判对错。",
+  "observable_output": "识读的奖励可以写成程序；全对或全错时优势全为 0；解释与动机一类任务没有可靠的奖励。",
   "lesson_evidence": "讲义 3.3",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "实际计算（奖励与优势）＋保存结果回放（识读输出，B3、B6）＋教学构造（把四个模型当作一组）",
+  "status": "prototype",
   "concepts": [
    "偏好优化",
    "基于人类反馈的强化学习",
@@ -331,17 +371,25 @@
    "组相对策略优化"
   ],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "把三种方法归到\"奖励从哪里来\"一个问题上。",
+   "guide": "只讲到能判断自己任务有没有可验证奖励为止，不做强化学习实操。",
+   "mechanism": "A_i=(r_i−mean)/std；GRPO 不需要价值模型。"
   },
-  "footer": "D10 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D10 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-reward",
+  "through": "训练哪一层",
+  "steps": [
+   "奖励从哪里来",
+   "可验证奖励",
+   "GRPO：组内比一比",
+   "你的任务能验证吗"
+  ]
  },
  {
   "id": "D11",
   "section": "3.4、4.1",
   "minutes": 14,
-  "anchor": "3.4 遗忘；4.1 LoRA；@fig-lora",
+  "anchor": "3.4 遗忘；4.1 LoRA；@fig-lora；@fig-four-adapt",
   "layout": "workbench",
   "title": "在浏览器里训练：四种适配，学新的、忘旧的",
   "question": "给\"新书\"每字 15 张图，全参数、只训最后一层、LoRA，各学到多少、忘了多少？",
@@ -379,7 +427,7 @@
   "id": "D12",
   "section": "4.2",
   "minutes": 9,
-  "anchor": "4.2 一次微调的六步；@fig-six-steps",
+  "anchor": "4.2 一次微调的六步；@fig-six-steps；@fig-c04；@fig-c05",
   "layout": "flow4",
   "title": "微调前后：王珪传抽取与くずし字识读",
   "question": "训练一次 LoRA，同一个测试集上前后差多少？",
@@ -407,7 +455,7 @@
    "训练花了多少"
   ],
   "component": "w13-finetune",
-  "through": "训练",
+  "through": "测试与部署",
   "demo": "⑤"
  },
  {
@@ -418,20 +466,29 @@
   "layout": "workbench",
   "title": "在网页界面上完成一次微调",
   "question": "LlamaFactory、ms-swift、Unsloth：点哪里、填什么？",
-  "transition": "—",
-  "student_operation": "—",
-  "observable_output": "—",
-  "lesson_evidence": "讲义 4.3；C-07",
-  "mode": "本地方案（教师在场时实测，下一批）",
-  "status": "planned",
+  "transition": "界面替你点了很多格子；放大到更大的模型，还要换硬件。",
+  "student_operation": "对照三种工具的用时与验证损失；看界面格子与保存下来的配置逐行对应；找出默认值里不适合王珪传的一项；现场看教师点 LlamaFactory。",
+  "observable_output": "50 步：LlamaFactory 6 分、ms-swift 12 分、Unsloth 2 分半；验证集默认随机抽；training_args.yaml 与界面逐项对得上。",
+  "lesson_evidence": "讲义 4.3；C-07（runs/records/C07_*）",
+  "mode": "保存结果回放（C-07 三种工具的配置与日志）＋实际运行（课上现场点 LlamaFactory）",
+  "status": "prototype",
   "concepts": [],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "图形界面省掉敲命令，但没有省掉判断。",
+   "guide": "现场点到 Extra arguments 时停下：为什么验证集要自己指定？",
+   "mechanism": "每个格子落成配置文件的一行；保存配置是写模型卡的前提。"
   },
   "footer": "D13 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑨",
-  "demo": "⑨"
+  "demo": "⑨",
+  "component": "w13-gui",
+  "through": "工具与地点",
+  "steps": [
+   "三种界面，同一次训练",
+   "格子与配置",
+   "默认值替你做的决定",
+   "损失与用时",
+   "现场怎样点"
+  ]
  },
  {
   "id": "D14",
@@ -441,19 +498,21 @@
   "layout": "diagram",
   "title": "放大到云端：框架、工具与算力",
   "question": "什么时候需要租算力？",
-  "transition": "—",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "放大的六步，也可以交给编程智能体去做。",
+  "student_operation": "按四个问题各点一项，看合适的工具；选自己的材料是否含未刊部分与训练地点。",
+  "observable_output": "四个回答合成一份工具建议；含未刊材料又选\"能离开本机\"时出现提醒。",
   "lesson_evidence": "讲义 4.4",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "静态内容（四个问题与工具据讲义 4.4）",
+  "status": "prototype",
   "concepts": [],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "工具决定硬件，硬件限定工具。",
+   "guide": "强调最后一问；联系演示⑥里 Codex 也把材料发往云端。",
+   "mechanism": "上传到云端训练，就是把材料交给第三方。"
   },
-  "footer": "D14 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D14 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-cloud",
+  "through": "工具与地点"
  },
  {
   "id": "D15",
@@ -485,7 +544,7 @@
    "成绩：它报的和人算的"
   ],
   "component": "w13-codex",
-  "through": "训练"
+  "through": "工具与地点"
  },
  {
   "id": "D16",
@@ -520,7 +579,7 @@
    "用 Netron 打开"
   ],
   "component": "w13-deploy",
-  "through": "部署",
+  "through": "测试与部署",
   "demo": "⑦"
  },
  {
@@ -531,19 +590,26 @@
   "layout": "workbench",
   "title": "模型卡与使用说明",
   "question": "你训练的模型，要写下哪些话给用的人看？",
-  "transition": "—",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "把这一讲做过的判断，收进贯穿记录。",
+  "student_operation": "读王珪传模型的七项示例卡；看从贯穿记录自动填出的自己的草稿与缺项提醒；读使用说明的示例写法。",
+  "observable_output": "示例卡七项齐全（零样本 79%→94%）；草稿缺项、随机划分、成绩没分类别时出现提醒；两份卡都能下载。",
   "lesson_evidence": "讲义 5.4；结语（T-02）",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "保存结果回放（示例卡数字取自 C-04）＋教学构造（检查规则）",
+  "status": "prototype",
   "concepts": [],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "写模型卡就是把这一讲的判断记下来。",
+   "guide": "请同学只看卡，说说能不能用在自己的材料上。",
+   "mechanism": "七项与第二节一一对应：规范 2.1、划分 2.3、分类别成绩 2.1 长尾。"
   },
-  "footer": "D17 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D17 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-card",
+  "through": "有限论断",
+  "steps": [
+   "七项示例",
+   "我的模型卡",
+   "使用说明怎样写"
+  ]
  },
  {
   "id": "D18",
@@ -576,18 +642,28 @@
   "layout": "through",
   "title": "贯穿：我的模型使用说明",
   "question": "把本讲各步的决定，记成一份模型说明。",
-  "transition": "—",
-  "student_operation": "—",
-  "observable_output": "—",
+  "transition": "带着这份记录去下一讲的工作坊。",
+  "student_operation": "从自己的那件事出发，按七步填完记录；划分选\"随机\"时对照待检查的回答；最后写有限论断并自查，导出 .md。",
+  "observable_output": "七个阶段逐步打勾；随机划分与未刊上云会出现提醒；导出的 .md 可再导入恢复，坏文件不覆盖原记录。",
   "lesson_evidence": "结语",
-  "mode": "静态内容",
-  "status": "planned",
+  "mode": "浏览器实时（学生自己的记录，存本浏览器，可导出导入；不调用模型）",
+  "status": "prototype",
   "concepts": [],
   "notes": {
-   "purpose": "规划占位，本批未开发",
-   "guide": "规划占位，本批未开发",
-   "mechanism": "规划占位，本批未开发"
+   "purpose": "把开头的问题收成一份可带走的模型说明。",
+   "guide": "待检查的回答就是导入那个 92 分；第三步回到 D00。",
+   "mechanism": "与 D01、D03、D04、D08、D10、D14、D17 共用同一份记录。"
   },
-  "footer": "D19 · 第十三讲 定制属于你自己的机器学习模型"
+  "footer": "D19 · 第十三讲 定制属于你自己的机器学习模型",
+  "component": "w13-through",
+  "steps": [
+   "任务与候选",
+   "标签与长尾",
+   "划分",
+   "训练哪一层",
+   "工具与地点",
+   "测试与部署",
+   "有限论断"
+  ]
  }
 ]
