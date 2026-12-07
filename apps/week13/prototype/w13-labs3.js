@@ -1,4 +1,4 @@
-/* 第十三周 ⑧：浏览器里训练小卷积网络——两种划分（D06）、四种适配（D11）｜候选，未经教师确认｜2026-12-07
+/* 第十三周 ⑧：浏览器里训练小卷积网络——两种划分（D07）、四种适配（D12）｜候选，未经教师确认｜2026-12-07
    教师 2026-12-07 定：主用 TF.js WebGL（4.22.0，vendor/ 内，不联网）；没有 WebGL 时改用纯 JavaScript，放在后台线程里算。
    网络与 runs/_lib/codh_small_cnn.py 相同（39,370 个参数）；划分、轮数、学习率照 B7、B7b、B9 的做法。B10 实测：Mac Chrome 上 WebGL 每轮 1.84 秒、纯 JS 7.2 秒。 */
 (() => {
@@ -342,5 +342,5 @@
     }
   }
   reg('w13-train', Train);
-  window.W13.train = { getData, splitByGroup, splitAdapt, TF, makeWorker, EP };  // EP 供测试时把轮数调小
+  window.W13.train = { getData, splitByGroup, splitAdapt, TF, makeWorker, EP, pickEngine, SETS };  // EP 供测试时把轮数调小
 })();

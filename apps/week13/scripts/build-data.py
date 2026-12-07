@@ -186,7 +186,7 @@ D['codex'] = {
     ]}
 D['sources']['codex'] = D['codex']['rec']
 
-# ---------- D04 长尾：CODH 测试集 1000 行金标准的字频（与 ocr_metrics 同一规范化 fold；频次 ≥ 20 为常用） ----------
+# ---------- D05 长尾：CODH 测试集 1000 行金标准的字频（与 ocr_metrics 同一规范化 fold；频次 ≥ 20 为常用） ----------
 from collections import Counter
 gold_lines = [OM.fold(x['gold']) for x in preds['hk_zs']]
 FQ = Counter(''.join(gold_lines))
@@ -200,7 +200,7 @@ D['longtail'] = {
                  for m in models if m['key'] in ('hk_zs', 'hk_ft', 'p_18', 'p_18_lv')],
     'rec': rel(W / 'runs/_lib/ocr_metrics.py')}
 
-# ---------- D09 有监督微调：训练集里的一条数据，与"只在回答部分算损失"的比例 ----------
+# ---------- D10 有监督微调：训练集里的一条数据，与"只在回答部分算损失"的比例 ----------
 SFT = JL(W / 'data/songshi/sft/train.jsonl')
 def roles(r): return {m['role']: m['content'] for m in r['messages']}
 ex = min(SFT, key=lambda r: len(roles(r)['user']) + len(roles(r)['assistant']))
@@ -208,7 +208,7 @@ D['sft'] = {'n': len(SFT), 'user_chars': sum(len(roles(r)['user']) for r in SFT)
             'example': {'user': roles(ex)['user'], 'assistant': roles(ex)['assistant'], 'meta': ex.get('meta')},
             'src': rel(W / 'data/songshi/sft/train.jsonl'), 'sha256': hashlib.sha256((W / 'data/songshi/sft/train.jsonl').read_bytes()).hexdigest()[:16]}
 
-# ---------- D13 演示⑨：三种网页界面的实测记录（配置与日志；路径去掉用户名） ----------
+# ---------- D14 演示⑨：三种网页界面的实测记录（配置与日志；路径去掉用户名） ----------
 def scrub(x):
     if isinstance(x, str): return re.sub(r'/Users/[^/\s]+', '~', x)
     if isinstance(x, list): return [scrub(v) for v in x]

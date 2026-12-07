@@ -82,3 +82,9 @@ body.w13-advanced .w13-lab .adv { display: block; } body.w13-advanced .w13-lab .
 .w13-flow .flow-col .w13-bar { width: 90px; } .w13-flow .flow-col .w13-chart { max-width: 100%; }
 .w13-flow .w13-rec { margin: 6px 0 0; padding-top: 4px; }
 @media (max-width: 760px) { .w13-flow .flow-grid { grid-template-columns: 1fr !important; } }
+/* 封面（D00）与课前准备（D21） */
+.w13-hero { align-items: center; } .w13-hero-k { color: #8db4ff; letter-spacing: .2em; font-size: 15px; margin: 0 0 10px; }
+.w13-hero .hero-path { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .w13-hero .hero-path a { display: block; } .w13-hero .hero-path a small { color: #aab6c6; margin-left: 6px; }
+.w13-hero .hero-claim p.w13-hero-line { margin-top: 14px; font-size: 15px; line-height: 1.9; font-weight: 400; color: #c6d0df; } .w13-hero-line .good { color: #8fd19e; } .w13-hero-prep { color: #8db4ff; font-weight: 600; margin-right: 8px; }
+.w13-st { font-size: 12px; padding: 1px 6px; border-radius: 4px; background: #eee; color: #555; } .w13-st.run { background: #fff1d6; color: #8a5a00; } .w13-st.ok, .w13-st.skip { background: #e3f3e8; color: #1d6b3a; } .w13-st.bad { background: #fbe0dc; color: #a1261b; }
+.w13-lab button[data-prep] { border: 1px solid var(--w13-line); background: #fff; padding: 3px 12px; border-radius: 4px; cursor: pointer; font: inherit; font-size: 14px; } .w13-lab button[data-prep].primary { background: var(--w13-acc); color: #fff; border-color: var(--w13-acc); padding: 6px 18px; font-size: 16px; } .w13-lab button[data-prep].on { background: #222; color: #fff; }

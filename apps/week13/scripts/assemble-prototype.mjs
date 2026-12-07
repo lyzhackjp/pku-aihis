@@ -17,13 +17,13 @@ fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n');
 // 概念讲解表 → glossary.json（首次出现页取自页表 concepts）
 execFileSync(process.execPath, [path.join(skillDir, 'typ-concepts-to-md.mjs'), path.join(weekDir, '概念讲解表.typ'), path.join(docs, 'page-map.json'), docs], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(skillDir, 'assemble-prototype.mjs'), proto], { stdio: 'inherit' });
-// 同一组件用在两页（D06、D11）：按页给 mode
+// 同一组件用在两页（D07、D12）：按页给 mode
 const f = path.join(proto, 'index.html');
 let html = fs.readFileSync(f, 'utf8');
 html = html
   .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w13.css">')
   .replace('<script src="data/data.js"></script>', '<script src="data/data.js"></script>\n<script src="data/w13-data.js"></script>\n<script src="data/w13-ndl.js"></script>\n<script src="data/w13-aug.js"></script>')
-  .replace(/(<deck-slide slide-id="D06"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="split"></w13-train>')
-  .replace(/(<deck-slide slide-id="D11"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="adapt"></w13-train>');
+  .replace(/(<deck-slide slide-id="D07"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="split"></w13-train>')
+  .replace(/(<deck-slide slide-id="D12"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="adapt"></w13-train>');
 fs.writeFileSync(f, html);
 console.log('已补入第十三周样式与数据。打开 apps/week13/prototype/index.html 即可（file:// 可用，不联网）。');

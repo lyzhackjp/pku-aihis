@@ -8,7 +8,7 @@
 
 ### 训练集 | training set
 
-页面：D00
+页面：D01
 
 原文与别称：training set；训练数据
 
@@ -26,7 +26,7 @@
 
 ### 验证集 | validation set
 
-页面：D00
+页面：D01
 
 原文与别称：validation set；开发集（development set）
 
@@ -46,7 +46,7 @@
 
 ### 只编码器 | encoder-only
 
-页面：D01
+页面：D02
 
 原文与别称：encoder-only；编码器模型；BERT 一类
 
@@ -64,7 +64,7 @@
 
 ### 只解码器 | decoder-only
 
-页面：D01
+页面：D02
 
 原文与别称：decoder-only；生成式模型；GPT 一类
 
@@ -82,7 +82,7 @@
 
 ### 编码器—解码器 | encoder-decoder
 
-页面：D01
+页面：D02
 
 原文与别称：encoder-decoder；序列到序列模型
 
@@ -100,19 +100,19 @@ honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的�
 
 ### 视觉语言模型 | 
 
-页面：D01
+页面：D02
 
 见第六周概念讲解表。本讲补充：它把一个视觉编码器接到一个语言模型上，因此训练时要准备"图像＋提示＋答案"的数据；本讲第四节微调的 PaddleOCR-VL-0.9B 约有九亿参数，是专为文档识读训练的小型视觉语言模型。
 
 ### 基座模型 | 
 
-页面：D01
+页面：D02
 
 见第九周概念讲解表。本讲补充：基座模型只做过预训练，会续写、不会按指令对话；做研究用的微调，有时从基座模型开始，有时从指令模型开始，要看任务。
 
 ### 指令模型 | instruct model、chat model
 
-页面：D01
+页面：D02
 
 原文与别称：instruct model、chat model；名称里常带 Instruct、Chat、-it
 
@@ -130,7 +130,7 @@ honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的�
 
 ### 开放权重 | open weights
 
-页面：D01
+页面：D02
 
 原文与别称：open weights；开源模型（不严格的说法）
 
@@ -148,7 +148,7 @@ honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的�
 
 ### 流水线 | 
 
-页面：D02
+页面：D03
 
 见第六周概念讲解表。本讲补充：流水线的每一步可以各自训练，检测和识读的训练数据也分开准备。
 
@@ -156,7 +156,7 @@ honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的�
 
 ### 预训练模型 | pretrained model
 
-页面：D03
+页面：D04
 
 原文与别称：pretrained model；底座、起点模型
 
@@ -174,7 +174,7 @@ honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的�
 
 ### 模型卡 | model card
 
-页面：D03
+页面：D04
 
 原文与别称：model card
 
@@ -192,7 +192,7 @@ honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的�
 
 ### 零样本 | zero-shot
 
-页面：D02
+页面：D03
 
 原文与别称：zero-shot；不经训练直接用
 
@@ -212,7 +212,7 @@ honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的�
 
 ### 标签 | label
 
-页面：D04
+页面：D05
 
 原文与别称：label；标注、答案、金标准
 
@@ -230,7 +230,7 @@ honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的�
 
 ### 长尾 | long tail
 
-页面：D04
+页面：D05
 
 原文与别称：long tail；长尾分布、类别不平衡
 
@@ -248,7 +248,7 @@ Kuzushiji-Kanji 里，样本最多的字有一千七百多张图，最少的只�
 
 ### 标注噪声 | label noise
 
-页面：D04
+页面：D05
 
 原文与别称：label noise；错标
 
@@ -266,7 +266,7 @@ Kuzushiji-Kanji 里，样本最多的字有一千七百多张图，最少的只�
 
 ### 特征 | feature
 
-页面：D05
+页面：D06
 
 原文与别称：feature；变量、属性
 
@@ -284,7 +284,7 @@ Kuzushiji-Kanji 里，样本最多的字有一千七百多张图，最少的只�
 
 ### 特征工程 | feature engineering
 
-页面：D05
+页面：D06
 
 原文与别称：feature engineering
 
@@ -302,7 +302,7 @@ Kuzushiji-Kanji 里，样本最多的字有一千七百多张图，最少的只�
 
 ### 表示学习 | representation learning
 
-页面：D05
+页面：D06
 
 原文与别称：representation learning
 
@@ -320,7 +320,7 @@ Kuzushiji-Kanji 里，样本最多的字有一千七百多张图，最少的只�
 
 ### 预处理 | preprocessing
 
-页面：D05
+页面：D06
 
 原文与别称：preprocessing
 
@@ -338,7 +338,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 对话模板 | chat template
 
-页面：D05
+页面：D06
 
 原文与别称：chat template
 
@@ -356,7 +356,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 测试集 | test set
 
-页面：D06
+页面：D07
 
 原文与别称：test set；留出集（held-out set）
 
@@ -374,7 +374,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 过拟合 | overfitting
 
-页面：D06
+页面：D07
 
 原文与别称：overfitting；背题
 
@@ -392,7 +392,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 早停 | early stopping
 
-页面：D06
+页面：D07
 
 原文与别称：early stopping
 
@@ -410,7 +410,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 分组划分 | group split
 
-页面：D06
+页面：D07
 
 原文与别称：group split；按书、按书写者、按卷宗划分
 
@@ -428,7 +428,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 数据泄漏 | data leakage
 
-页面：D06
+页面：D07
 
 原文与别称：data leakage；泄题
 
@@ -446,7 +446,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 数据增强 | data augmentation
 
-页面：D07
+页面：D08
 
 原文与别称：data augmentation
 
@@ -464,7 +464,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 合成数据 | synthetic data
 
-页面：D07
+页面：D08
 
 原文与别称：synthetic data；人造数据
 
@@ -484,7 +484,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 从零预训练 | pretraining from scratch
 
-页面：D08
+页面：D09
 
 原文与别称：pretraining from scratch
 
@@ -502,7 +502,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 继续预训练 | continued pretraining
 
-页面：D08
+页面：D09
 
 原文与别称：continued pretraining；领域自适应预训练（DAPT）
 
@@ -520,7 +520,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 后训练 | post-training
 
-页面：D08
+页面：D09
 
 原文与别称：post-training
 
@@ -538,13 +538,13 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 微调 | 
 
-页面：D08
+页面：D09
 
 见第九周概念讲解表。本讲补充：微调可以改动全部参数（全参数微调），也可以只训练一小部分（参数高效微调，如 LoRA）。
 
 ### 有监督微调 | supervised fine-tuning，SFT
 
-页面：D09
+页面：D10
 
 原文与别称：supervised fine-tuning，SFT；指令微调
 
@@ -562,7 +562,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 偏好优化 | preference optimization
 
-页面：D10
+页面：D11
 
 原文与别称：preference optimization；对齐训练
 
@@ -580,7 +580,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 基于人类反馈的强化学习 | reinforcement learning from human feedback，RLHF
 
-页面：D10
+页面：D11
 
 原文与别称：reinforcement learning from human feedback，RLHF
 
@@ -598,7 +598,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 奖励模型 | reward model
 
-页面：D10
+页面：D11
 
 原文与别称：reward model
 
@@ -616,7 +616,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 直接偏好优化 | direct preference optimization，DPO
 
-页面：D10
+页面：D11
 
 原文与别称：direct preference optimization，DPO
 
@@ -634,7 +634,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 可验证奖励 | verifiable reward
 
-页面：D10
+页面：D11
 
 原文与别称：verifiable reward；RLVR（可验证奖励的强化学习）
 
@@ -652,7 +652,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 近端策略优化 | Proximal Policy Optimization，PPO
 
-页面：D10
+页面：D11
 
 原文与别称：Proximal Policy Optimization，PPO
 
@@ -670,7 +670,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 价值模型 | value model
 
-页面：D10
+页面：D11
 
 原文与别称：value model；critic，评论者模型
 
@@ -688,7 +688,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 组相对策略优化 | Group Relative Policy Optimization，GRPO
 
-页面：D10
+页面：D11
 
 原文与别称：Group Relative Policy Optimization，GRPO
 
@@ -706,7 +706,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 灾难性遗忘 | catastrophic forgetting
 
-页面：D11
+页面：D12
 
 原文与别称：catastrophic forgetting；遗忘
 
@@ -726,7 +726,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 全参数微调 | full fine-tuning
 
-页面：D11
+页面：D12
 
 原文与别称：full fine-tuning
 
@@ -744,7 +744,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 参数高效微调 | parameter-efficient fine-tuning，PEFT
 
-页面：D11
+页面：D12
 
 原文与别称：parameter-efficient fine-tuning，PEFT
 
@@ -762,7 +762,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### LoRA | Low-Rank Adaptation，低秩适配 ⚠
 
-页面：D11
+页面：D12
 
 原文与别称：Low-Rank Adaptation，低秩适配
 
@@ -780,7 +780,7 @@ NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字�
 
 ### 秩 | rank，记作 $r$ ⚠
 
-页面：D11
+页面：D12
 
 原文与别称：rank，记作 r
 
@@ -798,7 +798,7 @@ B 是 d times r，A 是 r times k；r 越大，可训练的数越多，能表达
 
 ### 适配器 | adapter ⚠
 
-页面：D11
+页面：D12
 
 原文与别称：adapter；LoRA 权重
 
@@ -816,7 +816,7 @@ LoRA 训练完得到的 A、B 文件，几十兆。使用时必须与训练时�
 
 ### 合并 | merge、fuse ⚠
 
-页面：D11
+页面：D12
 
 原文与别称：merge、fuse
 
@@ -834,7 +834,7 @@ LoRA 训练完得到的 A、B 文件，几十兆。使用时必须与训练时�
 
 ### 超参数 | hyperparameter
 
-页面：D12
+页面：D13
 
 原文与别称：hyperparameter
 
@@ -852,7 +852,7 @@ LoRA 训练完得到的 A、B 文件，几十兆。使用时必须与训练时�
 
 ### 损失曲线 | loss curve
 
-页面：D12
+页面：D13
 
 原文与别称：loss curve；训练曲线
 
@@ -872,7 +872,7 @@ LoRA 训练完得到的 A、B 文件，几十兆。使用时必须与训练时�
 
 ### pickle | Python 的对象保存格式
 
-页面：D16
+页面：D17
 
 原文与别称：Python 的对象保存格式
 
@@ -890,7 +890,7 @@ PyTorch 的 `.pt`、`.bin` 文件常用它。它的问题是读回来时可以�
 
 ### safetensors | safetensors
 
-页面：D16
+页面：D17
 
 原文与别称：safetensors
 
@@ -908,7 +908,7 @@ Hugging Face 设计，现为其默认格式；kraken 的新模型也用它。
 
 ### GGUF | llama.cpp 的模型文件格式
 
-页面：D16
+页面：D17
 
 原文与别称：llama.cpp 的模型文件格式
 
@@ -926,7 +926,7 @@ Hugging Face 设计，现为其默认格式；kraken 的新模型也用它。
 
 ### ONNX | Open Neural Network Exchange，开放神经网络交换格式
 
-页面：D16
+页面：D17
 
 原文与别称：Open Neural Network Exchange，开放神经网络交换格式
 
