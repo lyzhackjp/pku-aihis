@@ -9,6 +9,7 @@
   /* ================= ① 同一页，零样本识读 ================= */
   const ZS = ['hk_zs', 'p_v1', 'p_16', 'p_18'];
   class ZeroShot extends Lab {
+    get tpl() { return 'minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.9fr)'; }
     defaults() { return { step: 0, page: 0, line: 0, show: 'hk_zs,p_18' }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -30,7 +31,7 @@
           <p class="sub">${esc(O.test)}</p>`;
       } else if (s.step === 1) {
         const on = s.show.split(',').filter(Boolean); const l = P.lines[s.line];
-        body = `${pagePick}<p class="w13-pick">比较：${ZS.map((k) => `<button class="${on.includes(k) ? 'on' : ''}" data-mdl="${k}">${esc(M[k].label)}</button>`).join('')}</p>
+        body = `<p class="w13-pick">比较：${ZS.map((k) => `<button class="${on.includes(k) ? 'on' : ''}" data-mdl="${k}">${esc(M[k].label)}</button>`).join('')}</p>
           <div class="w13-split"><div>${strip(true)}</div><div>
           <table class="items w13-ocr"><tr><th>金标准</th><td class="w13-gold">${esc(l.gold)}</td></tr>
           ${on.map((k) => `<tr><th>${esc(M[k].label)}<br><span class="sub">${esc(M[k].family)}</span></th><td>${l.preds[k] ? diffMark(l.gold, l.preds[k]) : '<span class="sub">（空）</span>'}</td></tr>`).join('')}</table>
@@ -61,6 +62,7 @@
   /* ================= ④ 两个分数 ================= */
   const meanBy = (arr, key) => { const g = {}; for (const r of arr) (g[r[key]] ||= []).push(r.val_acc); return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length])); };
   class TwoScores extends Lab {
+    get tpl() { return 'minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr)'; }
     defaults() { return { step: 0 }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -105,6 +107,7 @@
   /* ================= ⑤ 微调前后 ================= */
   const FIELDS = ['字', '初名', '籍貫', '徙居', '出身', '初任', '封爵', '卒年', '享年', '贈官', '諡號'];
   class Finetune extends Lab {
+    get tpl() { return 'minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr)'; }
     defaults() { return { step: 0, ocrLine: 0 }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -115,7 +118,7 @@
       const zz = (r) => r.zaizhi?.zaizhi_lenient?.f1;
       if (this.s.step === 0 || this.s.step === 1) {
         const rows = this.s.step === 0 ? R.filter((r) => r.label.includes('零样本')) : R;
-        body = `<p>任务：从《宋史》列传里抽出 12 项（字、籍贯、出身、宰执任命……），每项写出原文依据。${esc(C.data)}。</p>
+        body = `${this.s.step === 0 ? `<p>任务：从《宋史》列传里抽出 12 项（字、籍贯、出身、宰执任命……），每项写出原文依据。${esc(C.data)}。</p>` : ''}
           <table class="items"><tr><th>模型</th><th class="num">输出是合法 JSON</th><th class="num">11 个单值字段（严格）</th><th></th><th class="num">宰执任命 F1（宽松）</th></tr>
           ${rows.map((r) => `<tr class="${r.label.includes('LoRA') ? 'w13-hl' : ''}"><td>${esc(r.label)}</td><td class="num">${pct(r.format_valid)}</td><td class="num"><b>${pct(r.macro_strict)}</b></td><td>${bar(r.macro_strict, r.label.includes('LoRA') ? 'good' : '')}</td><td class="num">${zz(r) != null ? zz(r).toFixed(2) : '—'}</td></tr>`).join('')}</table>
           ${this.s.step === 0 ? '<p>不训练，模型越大越好：0.6B 连格式都常出错。</p>' : `<p>只用 120 段训练 LoRA，1.7B 就超过了不训练的 4B；4B 的宰执任命（一段里可能有好几次）从 ${zz(R[2]).toFixed(2)} 升到 ${zz(R[4]).toFixed(2)}。</p>`}
@@ -164,6 +167,7 @@
   /* Qwen3-4B 每层的矩阵形状（据 Netron 截图与模型配置）；用于当场算适配器的参数数 */
   const MATS = [['q_proj', 2560, 4096], ['k_proj', 2560, 1024], ['v_proj', 2560, 1024], ['o_proj', 4096, 2560], ['gate_proj', 2560, 9728], ['up_proj', 2560, 9728], ['down_proj', 9728, 2560]];
   class Deploy extends Lab {
+    get tpl() { return 'minmax(0,.9fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)'; }
     defaults() { return { step: 0, r: 8, layers: 16, shot: 0 }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }

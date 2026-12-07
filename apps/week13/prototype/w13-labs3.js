@@ -223,6 +223,7 @@
 
   class Train extends Lab {
     get mode() { return this.getAttribute('mode') || 'split'; }
+    get tpl() { return this.mode === 'split' ? 'minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)'; }
     defaults() { return { set: 'codh', group: this.mode === 'split' ? 1 : SETS.codh.newDefault, engine: 'auto', seed: 0, shots: 15 }; }
     get activeStep() { return this.run?.phase === 'done' ? 2 : this.run ? 1 : 0; }
     onStep() {}
@@ -295,20 +296,27 @@
     renderSplit() {
       const r = this.run; const s = this.s; const ref = (s.set === 'codh' ? D.split.codh : D.split.glyph);
       const refBook = ref.by_book.filter((x) => x.val_book === ref.books[s.group]).map((x) => x.val_acc); const refRand = ref.random.filter((x) => x.fold === s.group).map((x) => x.val_acc); const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-      let h = `<p>同一个小网络，同一份数据，两种划分各训练一次：<b>留出一整${SETS[s.set].unit}</b>做验证，或者<b>随机抽同样多</b>的图做验证。</p>${this.controls()}${this.status()}`;
+      const c1 = `<p>同一个小网络，同一份数据，两种划分各训练一次：<b>留出一整${SETS[s.set].unit}</b>做验证，或者<b>随机抽同样多</b>的图做验证。</p>${this.controls()}${this.status()}`;
+      let h = '';
+      if (!(r && r.curves)) h = `<div class="card"><p>点左栏"开始训练"。这里会逐轮画出两条验证准确率曲线：一条留出一整${SETS[s.set].unit}，一条随机划分。</p><p class="sub">默认 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），教师 Mac 的 Chrome 上约 70 秒。</p></div>`;
       if (r && r.curves) {
         const last = (a) => a.length ? a[a.length - 1].val : null; const ep = r.ep?.split || 0;
         h += `<div class="w13-big"><div><span>留出一整${SETS[s.set].unit}（${r.curves.book.length}/${ep} 轮）</span><b>${pct(last(r.curves.book))}</b></div><div><span>随机划分（${r.curves.random.length}/${ep} 轮）</span><b>${pct(last(r.curves.random))}</b></div></div>
           ${lineChart([{ name: '留出一整' + SETS[s.set].unit, pts: r.curves.book.map((x) => [x.e, x.val]), cls: 's1' }, { name: '随机划分', pts: r.curves.random.map((x) => [x.e, x.val]), cls: 's2' }].filter((x) => x.pts.length), { ylab: '验证准确率', xlab: '轮', ymin: 0, ymax: 1 })}`;
         if (r.sizes) h += `<p class="sub">训练 ${num(r.sizes.tr)} 张，验证 ${num(r.sizes.va)} 张；每轮约 ${(avg([...r.curves.book, ...r.curves.random].slice(1).map((x) => x.sec)) || 0).toFixed(2)} 秒。</p>`;
       }
-      h += `<p class="sub">对照：教师 Mac 上 PyTorch 训练 25 轮（3 个种子平均），留出"${esc((SETS[s.set].names || ref.books)[s.group])}"：按${SETS[s.set].unit} ${pct(avg(refBook))}，随机 ${pct(avg(refRand))}（${esc(D.sources.split[s.set === 'codh' ? 0 : 1])}）。</p>
-        <div class="adv card"><p>浏览器里默认训练 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），比 Mac 上的 25 轮少，所以分数会低一些；两种划分的差别照样看得出来。B10 实测（Mac Chrome）：WebGL 每轮 ${D.browser_ref.find((x) => x.impl === 'tfjs-webgl')?.steady_mean.toFixed(2)} 秒，纯 JS ${D.browser_ref.filter((x) => x.impl === 'pure').at(-1)?.steady_mean.toFixed(1)} 秒，Mac 上 PyTorch ${ref.sec_per_epoch.toFixed(2)} 秒。</p></div>`;
-      this.out(h);
+      const lastv = (a) => (a && a.length ? a[a.length - 1].val : null); const bb = lastv(r?.curves?.book), rr = lastv(r?.curves?.random);
+      let c3 = `<table class="items"><tr><th></th><th class="num">留出一整${SETS[s.set].unit}</th><th class="num">随机</th><th class="num">差</th></tr>
+        <tr><td>这台电脑，刚才</td><td class="num">${pct(bb)}</td><td class="num">${pct(rr)}</td><td class="num">${bb != null && rr != null ? ((rr - bb) * 100).toFixed(1) + ' 点' : '—'}</td></tr>
+        <tr><td>教师 Mac，PyTorch 25 轮（3 个种子平均）</td><td class="num">${pct(avg(refBook))}</td><td class="num">${pct(avg(refRand))}</td><td class="num">${((avg(refRand) - avg(refBook)) * 100).toFixed(1)} 点</td></tr></table>
+        <p>哪一个才是这个模型的真实水平？要看拿它做什么：拿去读一部<b>没见过的${SETS[s.set].unit}</b>，该信留出的那个。</p><p class="sub">留出"${esc((SETS[s.set].names || ref.books)[s.group])}"；对照记录 ${esc(D.sources.split[s.set === 'codh' ? 0 : 1])}。</p>`;
+      c3 += `<div class="adv card"><p>浏览器里默认训练 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），比 Mac 上的 25 轮少，所以分数会低一些；两种划分的差别照样看得出来。B10 实测（Mac Chrome）：WebGL 每轮 ${D.browser_ref.find((x) => x.impl === 'tfjs-webgl')?.steady_mean.toFixed(2)} 秒，纯 JS ${D.browser_ref.filter((x) => x.impl === 'pure').at(-1)?.steady_mean.toFixed(1)} 秒，Mac 上 PyTorch ${ref.sec_per_epoch.toFixed(2)} 秒。</p></div>`;
+      this.outCols([c1, h, c3]);
     }
     renderAdapt() {
       const r = this.run; const s = this.s; const ref = D.adapt_ref[s.set]; const S = SETS[s.set];
-      let h = `<p>先用其余${S.unit}训练一个"基础模型"，再拿"新"${S.unit}每个字 ${s.shots} 张图去适配，比较四种做法：<b>不训练、全参数微调、只训最后一层、加 LoRA</b>。看两个数：新${S.unit}认得多好，旧${S.unit}还认得多少（忘了多少）。</p>${this.controls()}${this.status()}`;
+      const c1 = `<p>先用其余${S.unit}训练一个"基础模型"，再拿"新"${S.unit}每个字 ${s.shots} 张图去适配，比较四种做法：<b>不训练、全参数微调、只训最后一层、加 LoRA</b>。看两个数：新${S.unit}认得多好，旧${S.unit}还认得多少（忘了多少）。</p>${this.controls()}${this.status()}`;
+      let h = r ? '' : `<div class="card"><p>点左栏"开始训练"。先训练基础模型，再依次用四种做法适配；每做完一种，表里添一行。</p><p class="sub">默认基础 ${EP.webgl.base} 轮、适配 ${EP.webgl.adapt} 轮（WebGL），教师 Mac 的 Chrome 上约 70 秒。</p></div>`;
       if (r) {
         if (r.curves?.base?.length && !r.base) h += `<p>基础模型训练中：第 ${r.curves.base.length}/${r.ep?.base} 轮，损失 ${r.curves.base.at(-1).loss.toFixed(3)}</p>`;
         if (r.base) {
@@ -320,8 +328,17 @@
             <p class="sub">适配 ${r.ep?.adapt} 轮，学习率都是 0.001（与 B7b 相同，否则比的是学习率而不是方法）。用 ${num(r.sizes.adapt)} 张适配，新${S.unit}另 ${num(r.sizes.newTest)} 张、旧${S.unit} ${num(r.sizes.oldTest)} 张评分。</p>`;
         }
       }
-      h += `<div class="adv card"><p>Mac 上 PyTorch 的结果是 3 个种子的平均（${esc(D.sources.adapt[s.set === 'codh' ? 0 : 1])}，新${S.unit}＝${esc(ref.new_book)}，每字 ${ref.shots} 张）。浏览器里只跑一个种子，基础模型轮数也可能更少，数字不会逐位相同；要看的是排序：改的参数越多，新的学得越快，旧的也忘得越多；LoRA 只改两个小矩阵，忘得少。</p></div>`;
-      this.out(h);
+      let c3 = '';
+      const ms = r?.methods || []; const get = (k) => ms.find((x) => x.meth === k);
+      if (r?.base && ms.length) {
+        const fg = (m) => ((r.base.old - m.old) * 100);
+        const best = [...ms].sort((a, b) => b.new - a.new)[0]; const least = [...ms].filter((m) => m.meth !== 'none').sort((a, b) => fg(a) - fg(b))[0];
+        c3 += `<p>新${S.unit}学得最好：<b>${esc(METHODS.find((x) => x[0] === best.meth)?.[1])}</b>（${pct(best.new)}）</p>${least ? `<p>旧${S.unit}忘得最少：<b>${esc(METHODS.find((x) => x[0] === least.meth)?.[1])}</b>（${fg(least).toFixed(1)} 点）</p>` : ''}
+          ${get('full') ? `<p>全参数改了 ${num(get('full').trainable)} 个参数，忘了 ${fg(get('full')).toFixed(1)} 点${ms.filter((m) => m.meth.startsWith('lora')).length ? `；LoRA 只改 ${ms.filter((m) => m.meth.startsWith('lora')).map((m) => num(m.trainable)).join('、')} 个` : ''}。</p>` : ''}`;
+      } else c3 += '<p class="sub">训练完以后，这里比出"新的学得最好"与"旧的忘得最少"各是哪一种。</p>';
+      const P = ref.summary; c3 += `<p>教师 Mac 上 PyTorch（${esc(ref.new_book)}，每字 ${ref.shots} 张）：全参数忘 ${(P.full.forget * 100).toFixed(1)} 点，只训最后一层 ${(P.last.forget * 100).toFixed(1)} 点，LoRA ${(Math.min(P.lora_fc1_r2.forget, P.lora_fc1_r4.forget) * 100).toFixed(1)}—${(Math.max(P.lora_fc1_r2.forget, P.lora_fc1_r4.forget) * 100).toFixed(1)} 点。改的参数越多，新的学得越快，旧的也忘得越多。</p>`;
+      c3 += `<div class="adv card"><p>Mac 上 PyTorch 的结果是 3 个种子的平均（${esc(D.sources.adapt[s.set === 'codh' ? 0 : 1])}，新${S.unit}＝${esc(ref.new_book)}，每字 ${ref.shots} 张）。浏览器里只跑一个种子，基础模型轮数也可能更少，数字不会逐位相同；要看的是排序：改的参数越多，新的学得越快，旧的也忘得越多；LoRA 只改两个小矩阵，忘得少。</p></div>`;
+      this.outCols([c1, h, c3]);
     }
   }
   reg('w13-train', Train);

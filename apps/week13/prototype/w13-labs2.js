@@ -50,6 +50,7 @@
   const ZH = { AutoContrast: '自动对比度', Equalize: '直方图均衡', Invert: '黑白反转', Rotate: '旋转', PosterizeIncreasing: '减少色阶', SolarizeIncreasing: '亮部反转', SolarizeAdd: '加亮后反转', ColorIncreasing: '饱和度', ContrastIncreasing: '对比度', BrightnessIncreasing: '亮度', ShearX: '水平错切', ShearY: '垂直错切', TranslateXRel: '左右平移', TranslateYRel: '上下平移', GaussianBlur: '模糊', PoissonNoise: '噪点' };
   const GEO = ['Rotate', 'ShearX', 'ShearY', 'TranslateXRel', 'TranslateYRel'];
   class Augment extends Lab {
+    get tpl() { return 'minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr)'; }
     defaults() { return { step: 0, im: 0, op: 10 }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -57,7 +58,7 @@
     onClick(e) { const t = e.target.closest('[data-im],[data-op]'); if (!t) return; if (t.dataset.im) this.set({ im: +t.dataset.im }); if (t.dataset.op) this.set({ op: +t.dataset.op }); }
     render() {
       const D = window.W13_AUG; if (!D) return this.out('<p class="bad">没有载入 data/w13-aug.js。</p>');
-      const s = this.s; const I = D.images[s.im] || D.images[0]; let h = `<p class="w13-pick">行图：${D.images.map((x, i) => `<button class="${i === s.im ? 'on' : ''}" data-im="${i}">${esc(x.text)}</button>`).join('')}</p>`;
+      const s = this.s; const I = D.images[s.im] || D.images[0]; let h = s.step === 0 ? `<p class="w13-pick">行图：${D.images.map((x, i) => `<button class="${i === s.im ? 'on' : ''}" data-im="${i}">${esc(x.text)}</button>`).join('')}</p>` : `<p class="sub">行图：${esc(I.text)}（在第 1 栏换）</p>`;
       if (s.step === 0) {
         const o = I.single[s.op] || I.single[0]; const a = o.args && o.args.length ? `（参数 ${o.args.join('，')}）` : '';
         const k = GEO.includes(o.op) ? Object.entries(I.ink.single).filter(([n]) => n.startsWith(o.op + '(') && n.endsWith('|A')) : [];

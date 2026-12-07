@@ -51,6 +51,7 @@
     '表格|标签': ['传统机器学习的分类与预测', '梯度提升树；小表格可试 TabPFN（讲义 1.3 小字注）'],
   };
   class Axes extends Lab {
+    get tpl() { return 'minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)'; }
     defaults() { return { step: 0, name: 0, custom: '', axis: '' }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -100,6 +101,7 @@
     ['我的电脑跑得动吗', 'M ≈ N × b；训练比运行多出数倍。'], ['模型卡写了什么', '用途、训练数据、评测、已知弱点；一片空白本身就是信号。'],
     ['榜单能信到什么程度', '通用榜单不考くずし字与竖排古籍。'], ['先拿自己的材料试一试', '五十到一百条、写好正确答案，零样本比一比。']];
   class Choose extends Lab {
+    get tpl() { return 'minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr)'; }
     defaults() { return { step: 0, n: 17, b: 2, mode: 'run' }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -122,7 +124,12 @@
         body = `<p class="w13-pick">模型：${MEM.map(([n, v]) => `<button class="${s.n === v ? 'on' : ''}" data-mm="${v}">${esc(n)}</button>`).join('')}　或参数量 <input data-nn type="number" min="0.1" step="0.1" value="${s.n}" style="width:6em"> 亿</p>
           <p class="w13-pick">每个参数：${[[4, '单精度 4 字节'], [2, '半精度 2 字节'], [1, '8 位 1 字节'], [0.5, '4 位约 0.5 字节']].map(([v, l]) => `<button class="${s.b === v ? 'on' : ''}" data-bb="${v}">${l}</button>`).join('')}</p>
           <p class="w13-pick">用来：${[['run', '运行'], ['lora', 'LoRA 训练'], ['full', '全参数训练']].map(([v, l]) => `<button class="${s.mode === v ? 'on' : ''}" data-md="${v}">${l}</button>`).join('')}</p>
-          <div class="w13-memout">${this.mem()}</div>`;
+          <div class="w13-memout">${this.mem()}</div>
+          <div class="adv card"><h4>训练时内存里放着什么（扩充甲一）</h4>
+          <p class="w13-formula">M<sub>全参数</sub> ≈ N ×（2 参数 + 2 梯度 + 12 参数副本与两个优化器记录）= 16N ＋ 中间结果</p>
+          <p class="w13-formula">M<sub>LoRA</sub> ≈ 2N ＋ 16N<sub>LoRA</sub> ＋ 中间结果</p>
+          <table class="items"><tr><th>做法（${num(s.n)} 亿参数）</th><th class="num">每参数</th><th class="num">按公式</th></tr>${[['推理，半精度', 2], ['推理，4 位', 0.5], ['全参数训练，混合精度', 16], ['全参数训练，纯半精度', 8], ['LoRA（原参数冻结，半精度）', 2], ['QLoRA（原参数 4 位）', 0.5]].map(([n, b]) => `<tr><td>${n}</td><td class="num">${b} 字节</td><td class="num">${(s.n * 1e8 * b / 1e9).toFixed(1)} GB ＋</td></tr>`).join('')}</table>
+          <p class="sub">"＋"是中间结果：随每批条数、每条长度、层数增长，唯一能靠设置压下去的部分（少放几条、截短、只训部分层、梯度检查点）。70 亿参数时 LlamaFactory 开发者的估计：全参数 120 GB、纯半精度 60 GB、LoRA 16 GB、QLoRA 6 GB。</p></div>`;
       } else if (s.step === 2) {
         const zs = (D.c04?.runs || []).filter((r) => r.label.includes('零样本')); const O = D.ocr; const M = Object.fromEntries(O.models.map((m) => [m.key, m]));
         body = `<p>最可靠的选型证据，是用自己的材料不经训练试一遍。本讲课前就这样试过两件事：</p>
@@ -142,6 +149,7 @@
 
   /* ================= D04 史料数据的四个特点 ================= */
   class Traits extends Lab {
+    get tpl() { return 'minmax(0,1fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr)'; }
     defaults() { return { step: 0 }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -189,6 +197,7 @@
     { k: 'sft', name: '后训练：有监督微调', data: '成千上万对"输入＋期望输出"', change: '全部参数，或只改一小部分（LoRA）', who: '个人研究者用 LoRA 即可', ex: '本讲：王珪传 120 段', chars: null, params: null },
     { k: 'pref', name: '后训练：偏好与强化学习', data: '人的排序，或能自动判对错的题目', change: '同上', who: '主要是模型发布方', ex: 'DeepSeek-R1、Tülu 3（下一页）', chars: null, params: null }];
   class Layers extends Lab {
+    get tpl() { return 'minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr)'; }
     defaults() { return { step: 0, sel: 'sft' }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -206,7 +215,8 @@
         const mx = Math.log10(4e9);
         body = `<p>同是"训练"，数据量相差五个数量级（按字数，取对数画）：</p><table class="items">${rows.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="num">${c >= 1e8 ? (c / 1e8).toFixed(1) + ' 亿字' : num(c) + ' 字'}</td><td>${bar(Math.log10(c) / mx, 'good')}</td></tr>`).join('')}</table>
           <p>改动的参数也一样：从零与继续预训练动全部参数；本讲在 Mac 上做 LoRA，只训练 ${codexPct != null ? codexPct + '%' : '约 0.3%'} 的参数（Codex 那次的日志），其余全部冻住。</p>
-          <p class="sub">前两行数字据讲义所引的论文与报道；第三行是本讲训练集 ${D.sft.n} 段的实际字数（提示与回答合计）。</p>`;
+          <p class="sub">前两行数字据讲义所引的论文与报道；第三行是本讲训练集 ${D.sft.n} 段的实际字数（提示与回答合计）。</p>
+          ${(() => { const A = D.adapt_ref?.codh?.summary; if (!A) return ''; const rows = [['full', '全参数'], ['last', '只训最后一层'], ['lora_fc1_r4', 'LoRA（秩 4）'], ['lora_fc1_r2', 'LoRA（秩 2）']]; return `<div class="adv card"><h4>改得越多，忘得越多（甲七）</h4><p>本讲的小网络在一部新书上用四种做法各训一次（教师 Mac，B7b）：</p><table class="items"><tr><th>做法</th><th class="num">可训练参数</th><th class="num">新书</th><th class="num">旧书掉了</th></tr>${rows.map(([k, l]) => `<tr><td>${l}</td><td class="num">${num(A[k].trainable)}</td><td class="num">${pct(A[k].new_acc)}</td><td class="num bad">${(A[k].forget * 100).toFixed(1)} 点</td></tr>`).join('')}</table><p class="sub">Biderman 等 2024 在 70 亿参数的模型上看到同样的方向："LoRA 学得少，也忘得少"。演示⑧现场再跑一次（${go('D11', 'D11')}）。</p></div>`; })()}`;
       } else if (s.step === 2) {
         body = `<div class="card"><h4>Lüshi-1840 的教训</h4><p>作者想让模型只知道 1840 年以前的事。最初按一种常用办法给书断代，筛出的语料实际止于 1644 年，却仍混进 20 世纪的材料；重建流程以后，用另一套标记审计，仍能找到后世的材料，而他设计的几种探针都没测出这些污染。</p></div>
           <p>"只用某年以前的材料"落到实处就是断代：哪部书成于何时，后人的增补与注疏怎样处理，后世刻本里有没有混入晚出的文字。这正是史学研究者比工程师更擅长判断的地方。</p>`;
@@ -224,6 +234,7 @@
     ['按固定格式抽出传记里的字、籍贯、出身', '适合', '这正是"格式与口径"'], ['让模型知道某部未刊日记里写了什么', '不适合', '新知识要靠检索（第五周），几百条问答灌不进去'],
     ['照自己的录文规范录くずし字行图', '适合', '图像进、文字出，也是"输入＋期望输出"'], ['让模型对一段史料的解释"更深刻"', '不适合', '写不出标准答案，也没法判对错']];
   class Sft extends Lab {
+    get tpl() { return 'minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)'; }
     defaults() { return { step: 0, mask: true, ans: '' }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -235,7 +246,8 @@
       if (s.step === 0) {
         body = `<p>训练集里最短的一条（${esc(E.meta ? '传文 ' + E.meta.id + ' 第 ' + E.meta.chunk + ' 段' : '')}）。一条数据就是一对：</p>
           <div class="w13-two"><section><h4>输入（user）</h4><pre class="srcbox w13-wrap">${esc(E.user)}</pre></section><section><h4>期望输出（assistant）</h4><pre class="srcbox w13-wrap">${esc(pretty)}</pre></section></div>
-          <p class="sub">${esc(S.src)}（sha256 ${esc(S.sha256)}…）；共 ${S.n} 段。</p>`;
+          <p class="sub">${esc(S.src)}（sha256 ${esc(S.sha256)}…）；共 ${S.n} 段。</p>
+          <div class="adv card"><h4>数据写成什么样（扩充乙三、丙三）</h4><p>MLX-LM 读一个目录：<code>train.jsonl</code>、<code>valid.jsonl</code>、<code>test.jsonl</code>，每行一条对话（<code>messages</code>）。长传要切段，一段对应一次抽取；本讲按自然段切，切点不穿过标注依据，每行另记 <code>meta.id</code> 与 <code>meta.chunk</code>，划分检查与评分都要用。切段的单位也是一项要写进数据卡的决定。</p></div>`;
       } else if (s.step === 1) {
         const tot = S.user_chars + S.asst_chars; const frac = s.mask ? S.asst_chars / tot : 1;
         body = `<p class="w13-controls"><button class="${s.mask ? 'primary' : ''}" data-mask="1">${s.mask ? '只在回答部分算损失（--mask-prompt）' : '提示与回答都算损失'}</button></p>
@@ -250,7 +262,8 @@
       } else {
         body = `<p>本讲 4.2 用这些数据训练以后，测试集上 12 项严格正确率的变化（${go('D12', '演示⑤')}）：</p>
           <table class="items">${(D.c04?.runs || []).map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.macro_strict)}</td><td>${bar(r.macro_strict, r.label.includes('LoRA') ? 'good' : '')}</td></tr>`).join('')}</table>
-          <p>一百多对"输入＋期望输出"，教会的是抽取的格式与口径；模型并没有因此多知道宋史的什么事。</p>`;
+          <p>一百多对"输入＋期望输出"，教会的是抽取的格式与口径；模型并没有因此多知道宋史的什么事。</p>
+          <div class="adv card"><h4>分开看两件事（扩充乙三第 5 步、甲三）</h4><table class="items"><tr><th>模型</th><th class="num">合法 JSON</th><th class="num">金标准有值的项</th><th class="num">金标准为空的项</th></tr>${(D.c04?.runs || []).map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.format_valid)}</td><td class="num">${pct(r.by_gold_value?.has?.strict)}</td><td class="num">${pct(r.by_gold_value?.none?.strict)}</td></tr>`).join('')}</table><p class="sub">一半以上的格子金标准是空的（原文未见）；空项答对很容易，只看总分会把"有值的项"答得怎样掩盖掉。基线也不该只是原模型：要和第七周的提示与约束解码做法在同一份测试集上比。</p></div>`;
       }
       this.out(body + recNote([S.src, '讲义 3.2']));
     }
@@ -265,7 +278,17 @@
     ['组相对策略优化（GRPO）', '同一道题答一组，以组内平均分为基准；奖励可来自规则或奖励模型', 'DeepSeekMath 提出，DeepSeek-R1 采用', 'algo']];
   const VERIF = [['识读：录文与标准答案逐字比较', '能'], ['日期换算：干支与历表核对', '能'], ['引文核对：引文与原文是否逐字相同', '能'], ['这段解释是否合理', '不能'], ['这个人物的动机是什么', '不能']];
   class Reward extends Lab {
-    defaults() { return { step: 0, line: 0, mode: 'exact', r: '1,0,0,1,0,1,1,0' }; }
+    get tpl() { return 'minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr)'; }
+    defaults() { return { step: 0, line: 0, mode: 'exact', r: '1,0,0,1,0,1,1,0', rho: 1.5, eps: 0.2, A: 1, dw: 0.5, dl: -0.5, beta: 0.1 }; }
+    onInput(e) { const t = e.target.closest('[data-rr]'); if (!t) return; this.s[t.dataset.rr] = +t.value; store.set('page:' + this.pid, this.s); const box = this.querySelector('.w13-ppo'); if (box) box.innerHTML = this.ppo(); }
+    ppo() {
+      const { rho, eps, A, dw, dl, beta } = this.s; const clip = Math.min(Math.max(rho, 1 - eps), 1 + eps);
+      const obj = Math.min(rho * A, clip * A); const z = beta * (dw - dl); const loss = -Math.log(1 / (1 + Math.exp(-z)));
+      return `<p class="w13-formula">min(ρA, clip(ρ, 1−ε, 1+ε)·A) = min(${(rho * A).toFixed(2)}, ${(clip * A).toFixed(2)}) = <b>${obj.toFixed(2)}</b></p>
+        <p class="sub">${rho * A !== obj ? '被裁剪了：这一步不许迈得比 1±ε 更远。' : '没有被裁剪。'}</p>
+        <p class="w13-formula">L<sub>DPO</sub> = −log σ(β·(${dw.toFixed(2)} − (${dl.toFixed(2)}))) = <b>${loss.toFixed(3)}</b></p>
+        <p class="sub">括号里是"新模型比参照模型更偏向选中回答的程度"减去"更偏向被拒回答的程度"（对数概率之比）；差越大，损失越小。</p>`;
+    }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
     connectedCallback() { super.connectedCallback(); bindThrough(this); }
@@ -297,7 +320,15 @@
           <tr><td>奖励 r</td>${r.map((x, i) => `<td class="num"><button data-ri="${i}" class="${x ? 'good' : 'bad'}">${x}</button></td>`).join('')}</tr>
           <tr><td>优势 A</td>${A.map((a) => `<td class="num ${a > 0 ? 'good' : a < 0 ? 'bad' : ''}">${a.toFixed(2)}</td>`).join('')}</tr></table>
           <p>组内平均 ${m.toFixed(3)}，标准差 ${sd.toFixed(3)}。高于平均的回答 A 为正，以后多往这个方向走；低于的少走。全对或全错时 A 都是 0：这道题没有可学的差别。</p>
-          <p class="adv sub">GRPO 用组内平均作基准，就不必像 PPO 那样另训一个和大模型一样大的价值模型。公式为教学简化，省去裁剪与 KL 约束项（扩充甲六）。</p>`;
+          <p class="adv sub">GRPO 用组内平均作基准，就不必像 PPO 那样另训一个和大模型一样大的价值模型。正文公式为教学简化，省去了裁剪与 KL 约束项。</p>
+          <div class="adv card"><h4>裁剪与 DPO（扩充甲六）</h4>
+            <label>ρ <input type="range" min="0.2" max="2.5" step="0.05" value="${this.s.rho}" data-rr="rho"><span>${this.s.rho}</span></label>
+            <label>ε <input type="range" min="0.05" max="0.5" step="0.05" value="${this.s.eps}" data-rr="eps"><span>${this.s.eps}</span></label>
+            <label>A <input type="range" min="-2" max="2" step="0.1" value="${this.s.A}" data-rr="A"><span>${this.s.A}</span></label>
+            <label>选中 <input type="range" min="-2" max="2" step="0.1" value="${this.s.dw}" data-rr="dw"><span>${this.s.dw}</span></label>
+            <label>被拒 <input type="range" min="-2" max="2" step="0.1" value="${this.s.dl}" data-rr="dl"><span>${this.s.dl}</span></label>
+            <label>β <input type="range" min="0.05" max="1" step="0.05" value="${this.s.beta}" data-rr="beta"><span>${this.s.beta}</span></label>
+            <div class="w13-ppo">${this.ppo()}</div><p class="sub">ρ 是新旧两版模型给同一个词元的概率之比；拖动后数值即时重算（数值旁的读数在松手后更新）。</p></div>`;
       } else {
         body = `<p>哪些任务能让程序判对错？</p><table class="items">${VERIF.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="${v === '能' ? 'good' : 'bad'}">${v}</td></tr>`).join('')}</table>
           <p class="sub">据讲义 3.3。交给另一个模型打分，又会带进那个模型的偏好。</p>
@@ -324,6 +355,7 @@
     ['ms-swift', '默认模型 Qwen2.5-7B-Instruct（不改就下载十几 GB）；学习率 1e-4、梯度累积 16、weight_decay 0.1、dropout 0.05；设备下拉只列 cpu'],
     ['Unsloth', 'rank 16、alpha 16、学习率 5e-5、最长 1,024、30 步、预热 5 步；选定模型后自动改为 16 位 LoRA']];
   class Gui extends Lab {
+    get tpl() { return 'minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr)'; }
     defaults() { return { step: 0 }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -342,12 +374,14 @@
           <p>演示⑨现场点 LlamaFactory（约 6 分钟）；Unsloth 作对照回放。验证损失不宜直接比高低：Unsloth 换了计算库和精度，还有 5 步预热。</p>`;
       } else if (s.step === 1) {
         const v = (o, k) => { const x = o[k]; return x == null ? '—' : Array.isArray(x) ? x.join(', ') : String(x); };
+        const short = (x) => x.replace(/~\/\.cache\/huggingface\/hub\/models--Qwen--([^/]+)\/snapshots\/(\w{7})\w*/, '本机缓存 Qwen/$1（$2）');
         body = `<p>界面上每个格子，最后都落成配置文件里的一行。LlamaFactory 每次训练自动存下 <code>training_args.yaml</code>，ms-swift 存 <code>args.json</code>：</p>
-          <table class="items w13-guimap"><tr><th>决定</th><th>LlamaFactory 界面</th><th>配置里</th><th>ms-swift 界面</th><th>配置里</th><th>Unsloth 界面</th></tr>
-          ${GUI_MAP.map(([d, lu, lk, su, sk, uu]) => `<tr><td><b>${esc(d)}</b></td><td>${esc(lu)}</td><td><code>${esc(lk)}: ${esc(v(G.lf.args, lk))}</code></td><td>${esc(su)}</td><td><code>${esc(sk)}: ${esc(v(G.swift.args, sk))}</code></td><td>${esc(uu)}</td></tr>`).join('')}</table>
+          <table class="items w13-guimap"><tr><th>决定</th><th>LlamaFactory<br><span class="sub">界面 → training_args.yaml</span></th><th>ms-swift<br><span class="sub">界面 → args.json</span></th><th>Unsloth<br><span class="sub">界面</span></th></tr>
+          ${GUI_MAP.map(([d, lu, lk, su, sk, uu]) => `<tr><td><b>${esc(d)}</b></td><td>${esc(lu)}<br><code>${esc(lk)}: ${esc(short(v(G.lf.args, lk)))}</code></td><td>${esc(su)}<br><code>${esc(sk)}: ${esc(short(v(G.swift.args, sk)))}</code></td><td>${esc(uu)}</td></tr>`).join('')}</table>
           <p class="sub">LlamaFactory 的 Extra arguments 原文：<code>${esc(G.lf.extra_args || '')}</code>。路径里的用户名已换成 ~。</p>`;
       } else if (s.step === 2) {
         body = `<p>不改就开始，界面替你做了这些决定（实测时看到的默认值）：</p><table class="items">${GUI_DEF.map(([t, d]) => `<tr><td><b>${esc(t)}</b></td><td>${esc(d)}</td></tr>`).join('')}</table>
+          <div class="adv card"><h4>三种工具还差在哪里（扩充丙一、丙二）</h4><table class="items"><tr><th></th><th>许可证</th><th>训练方式</th></tr><tr><td>LlamaFactory</td><td>Apache-2.0</td><td>继续预训练、有监督微调、奖励模型、PPO、DPO 等；全参数、冻结、LoRA、QLoRA</td></tr><tr><td>ms-swift</td><td>Apache-2.0</td><td>模型覆盖最广；GRPO 一族；PPO 不能在网页界面中做</td></tr><tr><td>Unsloth</td><td>核心 Apache-2.0，界面 AGPL-3.0</td><td>LoRA、QLoRA、全参数、GRPO、DPO；苹果电脑上用 MLX</td></tr></table><p class="sub">AGPL：只在自己电脑上用不受影响；若改造成服务对外提供，须公开源码。ms-swift 关掉界面不会停止后台训练（nohup）；Unsloth 首次打开要再下载运行环境，并在本机 8888 端口开网页、设密码。</p></div>
           <p>最要紧的是第一行：<b>验证集默认是随机抽的</b>。王珪传要按卷分（${go('D06', '演示⑧')}），就得自己分好、再想办法指定。默认值是开发者替一般情况定的，不一定适合我们的材料。</p>`;
       } else if (s.step === 3) {
         body = `<div class="w13-split"><div>${lineChart([{ name: 'LlamaFactory 训练损失', cls: 's1', pts: G.lf.train }, { name: 'ms-swift 训练损失', cls: 's3', pts: G.swift.train }], { ylab: '训练损失', xlab: '步', ymin: 0 })}</div>
@@ -368,21 +402,32 @@
     ['hw', '有什么硬件？', [['NVIDIA 显卡', '上面各工具都可以'], ['苹果电脑', 'MLX-LM、MLX-VLM（苹果专用），以及实测能用的 LlamaFactory、ms-swift、Unsloth'], ['都没有', '租用云端算力']]],
     ['task', '做什么任务？', [['文本或视觉语言模型', '上面各工具'], ['历史手稿识读', 'kraken、honkoku-ocr 的微调程序、NDLOCR-Lite 的训练说明、PaddleOCR 官方工具']]],
     ['out', '材料能不能离开本机？', [['不能', '只用本机（苹果电脑或自有显卡）'], ['能', 'Kaggle、Colab 免费额度；优云智算、AutoDL 等租用平台；Hugging Face 付费训练服务；魔搭免费"训练即服务"']]]];
+  const PRICE = [ // 扩充丙五（2026-12-04 核查；价格随时变化）
+    ['Hugging Face Jobs，T4 小型', 0.40, '美元'], ['Hugging Face Jobs，L4', 0.80, '美元'], ['Hugging Face Jobs，A10G 小型', 1.00, '美元'], ['Hugging Face Jobs，A100 大型', 2.50, '美元'],
+    ['优云智算，RTX 4090（24 GB）', 1.92, '元'], ['优云智算，A800（80 GB）', 7.36, '元'], ['优云智算，A100（80 GB）', 10.75, '元']];
   class Cloud extends Lab {
-    defaults() { return { code: '', hw: '', task: '', out: '' }; }
+    get tpl() { return 'repeat(4, minmax(0,1fr))'; }
+    defaults() { return { step: 0, code: '', hw: '', task: '', out: '', plat: 2, hours: 2, retry: false }; }
     connectedCallback() { super.connectedCallback(); bindThrough(this); }
-    badges() { return tier('静态', '四个问题与工具据讲义 4.4（2026-12-03 核对；苹果电脑一行据 C-07 实测补）'); }
-    onClick(e) { const t = e.target.closest('[data-cq]'); if (t) this.set({ [t.dataset.cq]: this.s[t.dataset.cq] === t.dataset.cv ? '' : t.dataset.cv }); }
+    badges() { return tier('静态', '四个问题与工具据讲义 4.4（2026-12-03 核对；苹果电脑一行据 C-07 实测补）') + ' ' + tier('实际计算', '进阶层的费用在页面里算'); }
+    onClick(e) { const t = e.target.closest('[data-cq],[data-pl],[data-rt]'); if (!t) return; if (t.dataset.cq) this.set({ [t.dataset.cq]: this.s[t.dataset.cq] === t.dataset.cv ? '' : t.dataset.cv }); if (t.dataset.pl) this.set({ plat: +t.dataset.pl }); if (t.dataset.rt) this.set({ retry: !this.s.retry }); }
+    onInput(e) { const t = e.target.closest('[data-hr]'); if (!t) return; const v = +t.value; if (v >= 0) { this.s.hours = v; store.set('page:' + this.pid, this.s); const b = this.querySelector('.w13-cost'); if (b) b.innerHTML = this.cost(); } }
+    cost() { const [n, p, u] = PRICE[this.s.plat]; const h = this.s.hours * (this.s.retry ? 2 : 1); return `费用 ≈ ${h} 小时 × ${p} ${u}／小时 = <b>${(h * p).toFixed(2)} ${u}</b>${this.s.retry ? '（失败重来一次，费用照算）' : ''}`; }
     render() {
-      const s = this.s; const R = T.get();
-      const res = CQ.filter(([k]) => s[k]).map(([k, q, opts]) => `<li><b>${esc(q)}</b> ${esc(s[k])} → ${esc(opts.find(([o]) => o === s[k])[1])}</li>`);
-      const warn = s.out === '能' && R.unpublished === '是' ? '<p class="bad">贯穿记录里写着材料含未刊部分：未刊的档案、日记、录文，只能在自己的电脑上训练。</p>' : '';
-      this.out(`<p>同样的六步，放大到更大的模型和更多的数据，就要换硬件、换工具。按四个问题挑：</p>
-        ${CQ.map(([k, q, opts]) => `<p><b>${esc(q)}</b> <span class="w13-pick">${opts.map(([o]) => `<button class="${s[k] === o ? 'on' : ''}" data-cq="${k}" data-cv="${esc(o)}">${esc(o)}</button>`).join('')}</span></p>`).join('')}
-        ${res.length ? `<div class="card"><ul>${res.join('')}</ul></div>` : ''}${warn}
-        <p>最后一个问题最重要：把材料上传到云端训练，就是把它交给了第三方。演示⑥里，连 Codex 都把读到的每一段传文发给了云端模型（${go('D15', 'D15')}）。</p>
-        <p>你的材料含未刊部分吗？${pick('unpublished', R.unpublished, ['是', '否'])}　打算在哪里训练：${pick('where', R.where, ['本机', '学校或实验室服务器', '云端租用'])}</p>
-        <p class="sub">各平台的额度与价格随时变，见扩充丙五；Kaggle 免费额度每周 GPU 30 小时（教师账户页，2026-12-05）。</p>` + recNote(['讲义 4.4', 'runs/records/C07_*']));
+      const s = this.s; const R = T.get(); const [k, q, opts] = CQ[s.step];
+      let h = `<p><b>${esc(q)}</b></p><p class="w13-pick">${opts.map(([o]) => `<button class="${s[k] === o ? 'on' : ''}" data-cq="${k}" data-cv="${esc(o)}">${esc(o)}</button>`).join('')}</p>
+        <table class="items">${opts.map(([o, t]) => `<tr class="${s[k] === o ? 'w13-hl' : ''}"><td><b>${esc(o)}</b></td><td>${esc(t)}</td></tr>`).join('')}</table>`;
+      if (s.step === 0) h = `<p>同样的六步，放大到更大的模型和更多的数据，就要换硬件、换工具。按四个问题各点一项：</p>` + h;
+      if (s.step === 1) h += `<p class="sub">工具决定硬件：PaddleOCR-VL 的官方微调工具只能在 NVIDIA 显卡上运行，本讲在苹果电脑上换了工具才走通。</p>`;
+      if (s.step === 3) {
+        const warn = s.out === '能' && R.unpublished === '是' ? '<p class="bad">贯穿记录里写着材料含未刊部分：未刊的档案、日记、录文，只能在自己的电脑上训练。</p>' : '';
+        h += `${warn}<p>这一问最重要：把材料上传到云端训练，就是把它交给了第三方。演示⑥里，连 Codex 都把读到的每一段传文发给了云端模型（${go('D15', 'D15')}）。</p>
+          <p>你的材料含未刊部分吗？${pick('unpublished', R.unpublished, ['是', '否'])}</p><p>打算在哪里训练：${pick('where', R.where, ['本机', '学校或实验室服务器', '云端租用'])}</p>
+          <div class="adv card"><h4>上云要花多少（扩充丙五，2026-12-04 核查）</h4><p class="w13-pick">${PRICE.map(([n], i) => `<button class="${i === s.plat ? 'on' : ''}" data-pl="${i}">${esc(n)}</button>`).join('')}</p>
+            <p>预计小时数 <input data-hr type="number" min="0" step="0.5" value="${s.hours}" style="width:5em"> <button class="${s.retry ? 'on' : ''}" data-rt="1">失败重来一次</button></p><p class="w13-cost">${this.cost()}</p>
+            <p class="sub">Kaggle 免费额度每周 GPU 30 小时（教师账户页，2026-12-05）；Colab 免费层额度不公布、在中国大陆通常无法直接访问；魔搭 Twinkle 免费但材料要上传。先在本机或免费平台用一小部分数据跑通流程，再上付费平台。</p></div>`;
+      }
+      this.out(h + recNote(['讲义 4.4', '扩充丙五']));
     }
   }
   reg('w13-cloud', Cloud);
@@ -407,6 +452,7 @@
   }
   const cardMd = (c, title) => `# ${title}\n\n` + CARD7.map(([k, l]) => `- **${l}**：${c[k] || '（未填）'}`).join('\n') + '\n';
   class Card extends Lab {
+    get tpl() { return 'minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr)'; }
     defaults() { return { step: 0 }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -421,7 +467,9 @@
         const c = exampleCard();
         body = `<p>模型卡最低限度的七项，用本讲的王珪传模型填一遍：</p><table class="items">${CARD7.map(([k, l]) => `<tr><th>${esc(l)}</th><td>${esc(c[k])}</td></tr>`).join('')}</table>
           <p class="w13-controls"><button data-dl="ex">下载示例卡（.md）</button></p>
-          <p class="sub">七项据讲义 5.4（Mitchell 等 2019 的精简版）。这七项与第二节一一对应：录文规范是 2.1，划分是 2.3，分类别的成绩是 2.1 的长尾。</p>`;
+          <p class="sub">七项据讲义 5.4（Mitchell 等 2019 的精简版）。这七项与第二节一一对应：录文规范是 2.1，划分是 2.3，分类别的成绩是 2.1 的长尾。</p>
+          <div class="adv card"><h4>还要一张数据卡（扩充乙七）</h4><p>数据卡记"给模型学的是什么"，模型卡记"学出来的是什么、能用到哪里"。</p><table class="items">${[['来源与版本', '维基文库《宋史》列传，下载日期与页面版本号'], ['许可', '各来源的许可；由此决定模型能否公开'], ['规模', '篇数、条数、平均长度；各时代的分布'], ['标签规范', '抽哪几项；原值还是规范值；"无法判断"怎样记'], ['标注者与抽查', '谁核定的；抽查多少条，发现多少错'], ['分组与划分', '分组单位；比例；随机种子；划分检查结果'], ['去重', '是否查过跨份的近似重复（不同版本、转引）'], ['已知偏差', '如：列传以高官为主；某些时代、地区的人物很少'], ['不应用于', '如：不能据此推断未入传者的情况']].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>
+          <p class="sub">模型卡另可加两项：遗忘（若有旧任务测试集，写出遗忘量，甲七）；文件与复现（适配器的格式、哈希值）。研究者训练模型来支持史学结论时，还要写 Kapoor 与 Narayanan 的"模型信息表"，交代结论有没有被泄漏污染（甲四）。</p></div>`;
       } else if (s.step === 1) {
         const c = cardFrom(R);
         body = `<p>你的模型卡草稿，从贯穿记录自动填（${go('D19', '去贯穿页改')}）：</p><table class="items">${CARD7.map(([k, l]) => `<tr><th>${esc(l)}</th><td>${esc(c[k] || '（未填）')}</td></tr>`).join('')}</table>

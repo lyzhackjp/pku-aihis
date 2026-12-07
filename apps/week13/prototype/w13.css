@@ -64,7 +64,7 @@ body.w13-advanced .w13-lab .adv { display: block; } body.w13-advanced .w13-lab .
 .w13-six li { margin: 4px 0; } .w13-lab pre.w13-wrap { white-space: pre-wrap; max-height: 360px; }
 .w13-sftbar { display: flex; height: 34px; border-radius: 6px; overflow: hidden; margin: 8px 0; font-size: 13px; } .w13-sftbar span { display: flex; align-items: center; justify-content: center; color: #fff; }
 .w13-sftbar .u { background: #2b59a8; } .w13-sftbar .u.off { background: #c9c9c9; color: #333; } .w13-sftbar .a { background: #1d6b3a; }
-.w13-src-people { border-bottom: 2px solid #2b59a8; } .w13-src-program { border-bottom: 2px solid #1d6b3a; } .w13-src-algo { border-bottom: 2px dashed #888; }
+.w13-src-people, .w13-src-program, .w13-src-algo { display: block; padding-left: 6px; border-left: 3px solid #2b59a8; } .w13-src-program { border-left-color: #1d6b3a; } .w13-src-algo { border-left: 3px dashed #888; }
 .w13-guimap code { font-size: 12px; word-break: break-all; }
 .w13-through { display: grid; grid-template-columns: 250px 1fr; gap: 14px; align-items: start; }
 .w13-through aside { background: #fff; border: 1px solid var(--w13-line); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
@@ -74,3 +74,11 @@ body.w13-advanced .w13-lab .adv { display: block; } body.w13-advanced .w13-lab .
 .w13-imp { border: 1px solid var(--w13-line); border-radius: 4px; padding: 3px 10px; font-size: 14px; cursor: pointer; } .w13-imp input { display: none; }
 .w13-checks { list-style: none; padding-left: 0; }
 @media (max-width: 760px) { .w13-through { grid-template-columns: 1fr; } }
+/* 分栏（w13-core flowCols） */
+.w13-flow .flow-col.on > header { color: var(--color-accent, #8a3b12); border-bottom-color: var(--color-accent, #8a3b12); }
+.w13-flow .flow-col { background: transparent; }
+.w13-flow .flow-col .w13-two { flex-direction: column; } .w13-flow .flow-col .w13-two > section { flex: none; }
+.w13-flow .flow-col table.items { font-size: 13.5px; } .w13-flow .flow-col .w13-big > div { min-width: 0; flex: 1 1 140px; padding: 8px 12px; } .w13-flow .flow-col .w13-big b { font-size: 28px; }
+.w13-flow .flow-col .w13-bar { width: 90px; } .w13-flow .flow-col .w13-chart { max-width: 100%; }
+.w13-flow .w13-rec { margin: 6px 0 0; padding-top: 4px; }
+@media (max-width: 760px) { .w13-flow .flow-grid { grid-template-columns: 1fr !important; } }

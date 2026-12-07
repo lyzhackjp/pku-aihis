@@ -10,6 +10,7 @@
   const VERDICT = { ok: ['通过', 'good'], warn: ['要留意', 'warn'] };
 
   class Codex extends Lab {
+    get tpl() { return 'minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1.2fr)'; }
     defaults() { return { step: 0, kind: '', cp: 0, row: -1, guess: '' }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i, row: -1 }); }

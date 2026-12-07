@@ -35,6 +35,16 @@
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-layer]'); if (b) layer.set(b.dataset.layer); });
   document.addEventListener('DOMContentLoaded', () => layer.set(layer.get()));
 
+  /* 本页有没有进阶内容：有 .adv 或 .adv-inline／.adv-cell 才显示"基本／进阶"开关 */
+  const hasAdv = (h) => /class="[^"]*\badv(-inline|-cell)?\b/.test(h || '');
+  /* 分栏外壳：本页问题＋步骤条（点步骤高亮对应一栏）、并排的栏、运行记录、动手观察 */
+  function flowCols(page, cols, { active, tpl, top = '', foot = '' } = {}) {
+    const rail = cols.map((c, i) => `<span data-step="${i}" class="${active === i ? 'active' : ''}" role="button" tabindex="0">${String(i + 1).padStart(2, '0')} · ${esc(c.title)}</span>${i < cols.length - 1 ? '<b aria-hidden="true">→</b>' : ''}`).join('');
+    return `<div class="flow-shell w9-shell w13-flow"><div class="flow-head"><p class="flow-question">${esc(page.question || '')}</p><div class="flow-rail" aria-label="教学步骤">${rail}</div></div>${top}
+      <div class="flow-grid" style="grid-template-columns:${tpl || `repeat(${cols.length}, minmax(0, 1fr))`}">${cols.map((c, i) => `<section class="flow-col${active === i ? ' on' : ''}" data-col="${i}"><header><b>${String(i + 1).padStart(2, '0')}</b>${esc(c.title)}</header>${c.why ? `<p class="flow-why">${esc(c.why)}</p>` : ''}${c.body}</section>`).join('')}</div>
+      ${foot}${page.student_operation ? `<p class="flow-try">动手观察：${esc(page.student_operation)}</p>` : ''}</div>`;
+  }
+
   /* ---------- 组件基类：页内状态存在本浏览器（键：页号）；坏数据回到默认 ---------- */
   class Lab extends HTMLElement {
     connectedCallback() {
@@ -45,6 +55,9 @@
       this.addEventListener('keydown', (e) => { const st = e.target.closest('[data-step]'); if (st && e.key === 'Enter' && this.onStep) this.onStep(+st.dataset.step); });
       this.addEventListener('change', (e) => this.onChange && this.onChange(e));
       this.addEventListener('input', (e) => this.onInput && this.onInput(e));
+      /* 分栏：页表有 steps、组件按 s.step 分段写的，各段并排成栏（照第三、九周的四栏流程版式） */
+      const p = this.page();
+      if (!this.noFlow && p && (p.steps || []).length > 1 && 'step' in this.defaults()) { const r0 = this.render.bind(this); this.render = () => this.flowRender(r0); }
       this.render();
     }
     get s() {
@@ -57,9 +70,29 @@
     set(patch, { redraw = true, persist = true } = {}) { Object.assign(this.s, patch); if (persist) store.set('page:' + this.pid, this.s); if (redraw) this.render(); }
     page() { return pageById(this.pid); }
     out(html) {
+      if (this._cap) { this._html = html; this._badge = this.badges ? this.badges() : ''; return; }
       const open = [...this.querySelectorAll('details')].map((d) => d.open);
-      const p = this.page();
-      window.Deck.rerender(this, p ? shell(p, `<div class="w13-top">${layerSwitch()}${this.badges ? this.badges() : ''}</div>` + html, { active: this.activeStep }) : html);
+      const p = this.page(); const adv = hasAdv(html);
+      window.Deck.rerender(this, p ? shell(p, `<div class="w13-top">${adv ? layerSwitch() : ''}${this.badges ? this.badges() : ''}</div>` + html, { active: this.activeStep }) : html);
+      const now = this.querySelectorAll('details'); if (now.length === open.length) now.forEach((d, i) => { if (open[i]) d.open = true; });
+    }
+    /* 不按 s.step 分段的组件（如浏览器训练）直接交出各栏内容 */
+    outCols(bodies, { foot = '' } = {}) {
+      const p = this.page(); const adv = bodies.some(hasAdv);
+      window.Deck.rerender(this, flowCols(p, bodies.map((b, i) => ({ title: (p.steps || [])[i] || '', body: b })), { active: this.activeStep, tpl: this.tpl, top: `<div class="w13-top">${adv ? layerSwitch() : ''}${this.badges ? this.badges() : ''}</div>`, foot }));
+    }
+    /* 逐段渲染，收集每段的 HTML，排成并排的栏；运行记录说明只留一份，放在栏下 */
+    flowRender(r0) {
+      const p = this.page(); const steps = p.steps; const st = this.s; const keep = st.step; const caps = [];
+      this._cap = true;
+      try { for (let k = 0; k < steps.length; k++) { st.step = k; this._html = ''; this._badge = ''; try { r0(); } catch (err) { this._html = `<p class="bad">这一栏出错：${esc(err.message)}</p>`; } caps.push({ h: this._html, b: this._badge }); } }
+      finally { st.step = keep; this._cap = false; }
+      const recs = new Set(); let recHead = ''; const RE = /<p class="sub w13-rec">([^<：]*：)?([\s\S]*?)<\/p>/g;
+      const bodies = caps.map((c) => c.h.replace(RE, (m, h, body) => { recHead = recHead || h || ''; (body.match(/<code>[\s\S]*?<\/code>/g) || [body]).forEach((x) => recs.add(x)); return ''; }));
+      const badges = [...new Set(caps.flatMap((c) => (c.b || '').split(/(?=<span class="w9-badge)/)).filter(Boolean))].join(' ');
+      const adv = bodies.some(hasAdv);
+      const open = [...this.querySelectorAll('details')].map((d) => d.open);
+      window.Deck.rerender(this, flowCols(p, bodies.map((b, i) => ({ title: steps[i], why: (this.whys || [])[i], body: b })), { active: keep, tpl: this.tpl, top: `<div class="w13-top">${adv ? layerSwitch() : ''}${badges}</div>`, foot: recs.size ? `<p class="sub w13-rec">${recHead || '依据：'}${[...recs].join('、')}</p>` : '' }));
       const now = this.querySelectorAll('details'); if (now.length === open.length) now.forEach((d, i) => { if (open[i]) d.open = true; });
     }
   }
