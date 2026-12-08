@@ -87,7 +87,7 @@
       } else if (this.s.step === 1) {
         body = `<p>七部书轮流留出，各做一次。</p>${this.foldTable(C, '书')}<p class="sub">每轮约 ${C.sec_per_epoch.toFixed(2)} 秒（PyTorch ${esc(C.torch)}，${esc(C.device)}）。范围：按书 ${pct(C.mean.by_book_min)}—${pct(C.mean.by_book_max)}，随机 ${pct(C.mean.random_min)}—${pct(C.mean.random_max)}。</p>`;
       } else if (this.s.step === 2) {
-        body = `<p>换一份数据：同样 11 个容易混的中文字（${esc(G.chars)}），用四种字体印出来。"留出一种字体"相当于"留出一部书"。</p>
+        body = `<p>换一份数据：换一组：11 个容易混的中文字（${esc(G.chars)}），用四种字体印出来。"留出一种字体"相当于"留出一部书"。</p>
           <div class="w13-big"><div><span>留出一种字体</span><b>${pct(G.mean.by_book_mean)}</b></div><div><span>随机划分</span><b>${pct(G.mean.random_mean)}</b></div></div>
           ${this.foldTable({ ...G, books: S.glyph_fonts }, '字体')}<p class="sub">字形是程序合成的（教学构造的数据）；训练与评分是实际运行。</p>`;
       } else {
@@ -118,15 +118,15 @@
       const zz = (r) => r.zaizhi?.zaizhi_lenient?.f1;
       if (this.s.step === 0 || this.s.step === 1) {
         const rows = this.s.step === 0 ? R.filter((r) => r.label.includes('零样本')) : R;
-        body = `${this.s.step === 0 ? `<p>任务：从《宋史》列传里抽出 12 项（字、籍贯、出身、宰执任命……），每项写出原文依据。${esc(C.data)}。</p>` : ''}
-          <table class="items"><tr><th>模型</th><th class="num">输出是合法 JSON</th><th class="num">11 个单值字段（严格）</th><th></th><th class="num">宰执任命 F1（宽松）</th></tr>
-          ${rows.map((r) => `<tr class="${r.label.includes('LoRA') ? 'w13-hl' : ''}"><td>${esc(r.label)}</td><td class="num">${pct(r.format_valid)}</td><td class="num"><b>${pct(r.macro_strict)}</b></td><td>${bar(r.macro_strict, r.label.includes('LoRA') ? 'good' : '')}</td><td class="num">${zz(r) != null ? zz(r).toFixed(2) : '—'}</td></tr>`).join('')}</table>
+        body = `${this.s.step === 0 ? `<p>任务：从《宋史》列传里按规范 v0.2 抽 13 个字段（字、籍贯、出身、宰执任命……），每项写出原文依据；评分看其中 12 项：11 个单值字段逐项严格比对，宰执任命另算 F1。${esc(C.data)}。</p>` : ''}
+          ${this.s.step === 0 ? `<p>先不训练，直接让模型做：${rows.map((r) => `${esc(r.label.replace('零样本', '').trim())} <b>${pct(r.macro_strict)}</b>`).join('、')}（11 个单值字段，严格）。逐项数字见右栏。</p>` : `<table class="items"><tr><th>模型</th><th class="num adv-cell">输出是合法 JSON</th><th class="num">11 个单值字段（严格）</th><th class="num">宰执任命 F1（宽松）</th></tr>
+          ${rows.map((r) => `<tr class="${r.label.includes('LoRA') ? 'w13-hl' : ''}"><td>${esc(r.label)}</td><td class="num adv-cell">${pct(r.format_valid)}</td><td class="num"><b>${pct(r.macro_strict)}</b></td><td class="num">${zz(r) != null ? zz(r).toFixed(2) : '—'}</td></tr>`).join('')}</table>`}
           ${this.s.step === 0 ? '<p>不训练，模型越大越好：0.6B 连格式都常出错。</p>' : `<p>只用 120 段训练 LoRA，1.7B 就超过了不训练的 4B；4B 的宰执任命（一段里可能有好几次）从 ${zz(R[2]).toFixed(2)} 升到 ${zz(R[4]).toFixed(2)}。</p>`}
           <details class="adv"><summary>逐个字段</summary><table class="items"><tr><th>字段</th>${rows.map((r) => `<th class="num">${esc(r.label)}</th>`).join('')}</tr>${FIELDS.map((f) => `<tr><td>${f}</td>${rows.map((r) => `<td class="num">${pct(r.field_acc?.[f]?.strict, 0)}</td>`).join('')}</tr>`).join('')}</table><p class="sub">"严格"要求与标注一字不差；"宽松"允许多写或少写修饰语。</p></details>`;
       } else if (this.s.step === 2) {
         const E = C.example;
         const cell = (f, side) => { const x = E[side][f]; if (!x) return '—'; const v = x.pred == null ? '<span class="sub">（空）</span>' : esc(x.pred); return `<span class="${x.strict ? 'good' : x.lenient ? 'warn' : 'bad'}">${v}</span>`; };
-        body = `<p>${esc(E.id)} 第 ${E.chunk} 段的原文（节录）：</p><blockquote class="w13-src">${esc(E.passage.slice(0, 260))}……</blockquote>
+        body = `<p>${esc(E.id)} 第 ${E.chunk} 段，逐项对照：</p><details><summary>原文（节录）</summary><blockquote class="w13-src">${esc(E.passage.slice(0, 260))}……</blockquote></details>
           <table class="items"><tr><th>字段</th><th>标注</th><th>4B 零样本</th><th>4B＋LoRA</th></tr>
           ${FIELDS.map((f) => `<tr><td>${f}</td><td>${E.zs[f]?.gold == null ? '<span class="sub">（原文未见）</span>' : esc(E.zs[f].gold)}</td><td>${cell(f, 'zs')}</td><td>${cell(f, 'ft')}</td></tr>`).join('')}</table>
           <p class="sub"><span class="good">绿</span>：严格对　<span class="warn">黄</span>：宽松对　<span class="bad">红</span>：错</p>
@@ -136,27 +136,27 @@
         const M = Object.fromEntries(D.ocr.models.map((m) => [m.key, m])); const pairs = [['hk_zs', 'hk_ft'], ['p_18', 'p_18_lang', 'p_18_lv']];
         const P = D.ocr.pages[0]; const l = P.lines[this.s.ocrLine] || P.lines[0];
         body = `<p>同一个 CODH 测试集（${num(M.hk_zs.n)} 行），微调前后的字错误率：</p>
-          <table class="items"><tr><th>路线</th><th class="num">零样本</th><th class="num">微调后</th><th>做法</th></tr>
-          <tr><td>honkoku-ocr（流水线）</td><td class="num">${pct(M.hk_zs.cer.fold_voicing)}</td><td class="num"><b>${pct(M.hk_ft.cer.fold_voicing)}</b></td><td>全参数，みんなで翻刻约 4,000 行（按书留出 2 部验证），3 轮</td></tr>
-          <tr><td>PaddleOCR-VL 1.8（视觉语言模型）</td><td class="num">${pct(M.p_18.cer.fold_voicing)}</td><td class="num">${pct(M.p_18_lang.cer.fold_voicing)} → <b>${pct(M.p_18_lv.cer.fold_voicing)}</b></td><td>LoRA：只调语言部分 → 语言＋视觉</td></tr></table>
+          <table class="items"><tr><th>路线</th><th class="num">零样本</th><th class="num">微调后</th><th class="adv-cell">做法</th></tr>
+          <tr><td>honkoku-ocr（流水线）</td><td class="num">${pct(M.hk_zs.cer.fold_voicing)}</td><td class="num"><b>${pct(M.hk_ft.cer.fold_voicing)}</b></td><td class="adv-cell">全参数，みんなで翻刻约 4,000 行（按书留出 2 部验证），3 轮</td></tr>
+          <tr><td>PaddleOCR-VL 1.8（视觉语言模型）</td><td class="num">${pct(M.p_18.cer.fold_voicing)}</td><td class="num"><span class="adv-inline">${pct(M.p_18_lang.cer.fold_voicing)} → </span><b>${pct(M.p_18_lv.cer.fold_voicing)}</b></td><td class="adv-cell">LoRA：只调语言部分 → 语言＋视觉</td></tr></table>
           <p>已经很好的模型，微调只提高一点；原本不会的模型，微调提高很多，但仍远不如专门的模型。</p>
           <p class="w13-pick">看一行：${P.lines.map((x, i) => `<button class="${i === this.s.ocrLine ? 'on' : ''}" data-ol="${i}">${i + 1}</button>`).join('')}</p>
-          <div class="w13-split"><img class="w13-oneline" src="${l.img}" alt=""><table class="items w13-ocr"><tr><th>金标准</th><td class="w13-gold">${esc(l.gold)}</td></tr>
-          ${['hk_zs', 'hk_ft', 'p_18', 'p_18_lv'].map((k) => `<tr><th>${esc(M[k].label)}</th><td>${l.preds[k] ? diffMark(l.gold, l.preds[k]) : '<span class="sub">（空）</span>'}</td></tr>`).join('')}</table></div>
+          <div><img class="w13-oneline" src="${l.img}" alt=""><table class="items w13-ocr"><tr><th>金标准</th><td class="w13-gold">${esc(l.gold)}</td></tr>
+          ${['hk_zs', 'hk_ft', 'p_18', 'p_18_lv'].map((k) => `<tr class="${k.endsWith('_zs') || k === 'p_18' ? 'adv' : ''}"><th>${esc(M[k].label)}</th><td>${l.preds[k] ? diffMark(l.gold, l.preds[k]) : '<span class="sub">（空）</span>'}</td></tr>`).join('')}</table></div>
           <div class="adv card"><h4>两处要照实说</h4><ul>
           <li>honkoku-ocr 微调后，常见字更准，<b>罕见字反而变差</b>${M.hk_zs.by_freq && M.hk_ft.by_freq ? `（${pct(M.hk_zs.by_freq.rare)} → ${pct(M.hk_ft.by_freq.rare)}）` : ''}：几千行新数据里罕见字太少，模型往常见字上靠。</li>
           <li>第一次"连视觉一起调"其实没生效：训练工具的固定名单里没有视觉模块，结果与只调语言<b>一字不差</b>（${pct(M.p_18_vis0.cer.fold_voicing)}）。改为逐个指定模块重训，才降到 ${pct(M.p_18_lv.cer.fold_voicing)}。分数完全相同，往往说明设置没起作用。</li></ul></div>`;
       } else {
         const T = C.train; const c17 = T['1.7B'].curve, c4 = T['4B'].curve; const O = D.ocr.train;
         body = `<p>王珪传抽取的 LoRA 训练（MLX，教师 Mac）：</p>
-          <table class="items"><tr><th>模型</th><th class="num">训练用时</th><th class="num">内存峰值</th><th class="num">最好的一步</th></tr>
-          ${['1.7B', '4B'].map((k) => `<tr><td>Qwen3-${k}</td><td class="num">${Math.round(T[k].seconds / 60)} 分 ${T[k].seconds % 60} 秒</td><td class="num">${gb(T[k].peak_bytes)}</td><td class="num">${T[k].best.best_iter} / ${T[k].best.last_iter}</td></tr>`).join('')}</table>
+          <table class="items"><tr><th>模型</th><th class="num">训练用时</th><th class="num">内存峰值</th><th class="num adv-cell">最好的一步</th></tr>
+          ${['1.7B', '4B'].map((k) => `<tr><td>Qwen3-${k}</td><td class="num">${Math.round(T[k].seconds / 60)} 分 ${T[k].seconds % 60} 秒</td><td class="num">${gb(T[k].peak_bytes)}</td><td class="num adv-cell">${T[k].best.best_iter} / ${T[k].best.last_iter}</td></tr>`).join('')}</table>
           ${lineChart([{ name: '4B 训练损失', pts: c4.train, cls: 's1' }, { name: '4B 验证损失', pts: c4.val, cls: 's2' }, { name: '1.7B 验证损失', pts: c17.val, cls: 's3' }], { ylab: '损失', xlab: '步数', marks: [{ x: T['4B'].best.best_iter, label: '4B 最好' }] })}
           <p>验证损失在第 ${T['4B'].best.best_iter} 步后不再下降，训练损失还在降：再练下去只是在背训练集。工具每隔 40 步存一次，我们取验证损失最低的那一份。</p>
           <div class="adv"><h4>识读模型的训练</h4><table class="items"><tr><th>训练</th><th class="num">用时</th><th>备注</th></tr>
           <tr><td>honkoku-ocr 全参数 3 轮</td><td class="num">${(O.hk_ft.seconds / 3600).toFixed(1)} 小时</td><td>第 2 轮验证损失最低（${Math.min(...O.hk_ft.epochs.map((x) => x.val))}）</td></tr>
           <tr><td>PaddleOCR-VL 1.8，LoRA 只调语言</td><td class="num">${Math.round(O.p_18_lang.seconds / 60)} 分钟</td><td></td></tr>
-          <tr><td>PaddleOCR-VL 1.8，LoRA 语言＋视觉</td><td class="num">${Math.round(O.p_18_lv.seconds / 60)} 分钟</td><td>到 75 分钟上限截停（约 1.9 轮），验证损失仍在降</td></tr></table></div>`;
+          <tr><td>PaddleOCR-VL 1.8，LoRA 语言＋视觉</td><td class="num">约 ${Math.floor(O.p_18_lv.seconds / 60)} 分钟</td><td>到 75 分钟上限截停（约 1.9 轮），验证损失仍在降</td></tr></table></div>`;
       }
       this.out(body + recNote(this.s.step === 3 ? D.sources.ocr : D.sources.c04));
     }
@@ -183,9 +183,9 @@
           <p class="sub">转换 ${P.convert_seconds} 秒，量化 ${P.quantize_seconds} 秒。llama.cpp：${esc(P.llamacpp)}</p>`;
       } else if (this.s.step === 1) {
         body = `<p>每走一步，都拿同样的 ${P.segments} 段测试重新考一次：</p>
-          <table class="items"><tr><th>文件</th><th class="num">大小</th><th class="num">合法 JSON</th><th class="num">11 个单值字段（严格）</th><th></th><th class="num">考完用时</th></tr>
-          ${S.map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${x.bytes > 1e9 ? gb(x.bytes) : (x.bytes / 1e6).toFixed(1) + ' MB'}</td><td class="num ${x.format_valid < 1 ? 'bad' : ''}">${pct(x.format_valid)}</td><td class="num"><b>${pct(x.score)}</b></td><td>${bar(x.score, x.score < 0.9 ? 'bad' : 'good')}</td><td class="num">${x.seconds ? x.seconds + ' 秒' : '—'}</td></tr>`).join('')}</table>
-          <p>合并、转 f16，分数不变；量化到 4 位，快了一倍、小了三分之二，可是<b>格式坏了</b>：${P.segments} 段里有 ${Math.round((1 - S[3].format_valid) * P.segments)} 段不是合法 JSON。</p>`;
+          <table class="items"><tr><th>文件</th><th class="num">大小</th><th class="num">合法 JSON</th><th class="num">11 个单值字段（严格）</th><th class="adv-cell"></th><th class="num">考完用时</th></tr>
+          ${S.map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${x.bytes > 1e9 ? gb(x.bytes) : (x.bytes / 1e6).toFixed(1) + ' MB'}</td><td class="num ${x.format_valid < 1 ? 'bad' : ''}">${pct(x.format_valid)}</td><td class="num"><b>${pct(x.score)}</b></td><td class="adv-cell">${bar(x.score, x.score < 0.9 ? 'bad' : 'good')}</td><td class="num">${x.seconds ? x.seconds + ' 秒' : '—'}</td></tr>`).join('')}</table>
+          <p>合并后分数不变，转 f16 只差 ${((S[1].score - S[2].score) * 100).toFixed(1)} 个百分点；量化到 4 位，快了一倍、小了三分之二，可是<b>格式坏了</b>：${P.segments} 段里有 ${Math.round((1 - S[3].format_valid) * P.segments)} 段不是合法 JSON。</p>`;
       } else if (this.s.step === 2) {
         const b = P.q4bad; const sn = esc(b.snippet).replace('&quot;&quot;, ', '<mark class="ins-c">&quot;&quot;, </mark>');
         body = `<p>${esc(b.id)} 第 ${b.chunk} 段，量化后的输出（节录）：</p><pre class="srcbox">${sn}</pre>
@@ -195,7 +195,7 @@
         const N = P.netron; const x = N[this.s.shot] || N[0]; const r = this.s.r, L = this.s.layers;
         const per = MATS.map(([n, d, k]) => ({ n, d, k, p: r * (d + k) })); const tot = per.reduce((a, b) => a + b.p, 0) * L;
         body = `<p class="w13-pick">用 Netron 打开：${N.map((n, i) => `<button class="${i === this.s.shot ? 'on' : ''}" data-shot="${i}">${esc(n.cap)}</button>`).join('')}</p>
-          <div class="w13-split"><div class="w13-netron"><img src="${esc(x.src)}" alt="${esc(x.cap)}" loading="lazy"><p class="sub">原图顶部 ${x.shown[1]} 像素（全长 ${num(x.full[1])}）；完整原图：<code>${esc(x.orig)}</code></p></div>
+          <div><div class="w13-netron"><img src="${esc(x.src)}" alt="${esc(x.cap)}" loading="lazy"><p class="sub">原图顶部 ${x.shown[1]} 像素（全长 ${num(x.full[1])}）；完整原图：<code>${esc(x.orig)}</code></p></div>
           <div><ul><li><b>safetensors</b> 只存数字表：一块块矩阵，彼此没有连线。</li><li><b>GGUF</b> 还记着架构，Netron 能画出结构图；维度顺序与 safetensors 相反（2560×151936 对 151936×2560）。</li><li><b>ONNX</b> 存整张计算图；int8 版本能看到量化算子 DynamicQuantizeLinear、ConvInteger。</li></ul>
           <div class="card"><h4>当场算：适配器有多少个数</h4><p>秩 r <input type="number" data-k="r" value="${r}" min="1" max="64" style="width:4em">，层数 <input type="number" data-k="layers" value="${L}" min="1" max="64" style="width:4em"></p>
           <table class="items">${per.map((m) => `<tr><td>${m.n}</td><td class="num">${r}×(${m.d}+${m.k})</td><td class="num">${num(m.p)}</td></tr>`).join('')}</table>

@@ -21,7 +21,7 @@
           ${D.steps.slice(0, s.run + 1).map((x) => `<div class="card"><b>${esc(x.t)}</b><pre class="srcbox">$ ${esc(x.cmd).replace(/\n/g, '\n$ ')}\n${esc(x.out)}</pre><p>${esc(x.note)}</p></div>`).join('')}
           <div class="adv card"><p>说明书与代码分开维护，代码改了名、挪了位置，说明书没跟上；训练一节还提到仓库里没有的 main_tiny256.yaml。四处出入都不难修，但都要读报错、读代码才找得到。拿别人的训练流程来用，第一步是把它真跑一遍。</p></div>`;
       } else if (s.step === 1) {
-        h = `<p>${esc(D.image.rule)}</p><div class="w13-gallery">${D.image.examples.map((e) => `<figure class="card"><div class="w13-split"><img src="${e.img_before}" style="height:200px" alt=""><div><img src="${e.img_after}" style="max-width:100%" alt=""><figcaption class="sub">${e.before.join('×')} → ${e.after.join('×')}</figcaption><p>${esc(e.text)}</p></div></div></figure>`).join('')}</div>
+        h = `<p>${esc(D.image.rule)}</p><div class="w13-gallery">${D.image.examples.map((e, i) => `<figure class="card${i ? ' adv' : ''}"><div class="w13-split"><img src="${e.img_before}" style="height:200px" alt=""><div><img src="${e.img_after}" style="max-width:100%" alt=""><figcaption class="sub">${e.before.join('×')} → ${e.after.join('×')}</figcaption><p>${esc(e.text)}</p></div></div></figure>`).join('')}</div>${D.image.examples.length > 1 ? `<p class="sub">另 ${D.image.examples.length - 1} 个例子在进阶层。</p>` : ''}
           <div class="adv card"><p>缩小后高只有三四十到五十几像素；训练配置再拉成高 16、宽 384／512／768（分别读 50、75、100 字）。一行竖排文字最后成了一条细长的横带，这正是下一页（③）那组增强参数出问题的原因。</p></div>`;
       } else if (s.step === 2) {
         const c = D.charset;
@@ -68,7 +68,7 @@
           <div class="card"><b>标签仍是：</b>${esc(I.text)}${k.length ? `<p>字迹还剩：${k.map(([, v]) => `<b class="${v < 0.8 ? 'bad' : ''}">${pct(v)}</b>`).join('、')}<span class="sub">（正、反两个方向）</span></p>` : ''}${o.op === 'ShearX' ? '<p class="bad">这一行几乎整个被推出了画面，标签却还是一整行字。</p>' : ''}</div></div>`;
       } else if (s.step === 1) {
         h += `<p>训练时每取一次图，就随机抽 3 种操作，各以一半的概率生效。同一行图抽 8 次（种子 0—7）；灰色是抽到了没生效。</p>
-          <div class="w13-gallery">${I.combo.map((c) => `<figure class="card"><img class="w13-mid" src="${c.img}" alt=""><figcaption class="sub">${c.steps.map((x) => x.skipped ? `<span style="color:#aaa">${ZH[x.op]}</span>` : `<b>${ZH[x.op]}</b>${x.args && x.args.length ? '（' + x.args.join('，') + '）' : ''}`).join(' → ')}</figcaption></figure>`).join('')}</div>`;
+          <div class="w13-gallery">${I.combo.map((c, i) => `<figure class="card${i > 1 ? ' adv' : ''}"><img class="w13-mid" src="${c.img}" alt=""><figcaption class="sub">${c.steps.map((x) => x.skipped ? `<span style="color:#aaa">${ZH[x.op]}</span>` : `<b>${ZH[x.op]}</b>${x.args && x.args.length ? '（' + x.args.join('，') + '）' : ''}`).join(' → ')}</figcaption></figure>`).join('')}</div>${I.combo.length > 2 ? `<p class="sub">另 ${I.combo.length - 2} 次在进阶层。</p>` : ''}`;
       } else {
         const A = I.ink.A, B = I.ink.B, M = D.minhon;
         h += `<p>只看改变形状、位置的五种操作，按 PARSeq 的抽法各抽 500 次，量字迹还剩多少（把字迹单独做成一张图，用同样的操作变换，比较前后总量）。A：竖排原样；B：先转成横排——NDLOCR-Lite 的做法（②第 2 步）。</p>

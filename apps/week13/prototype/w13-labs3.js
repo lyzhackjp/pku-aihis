@@ -120,8 +120,8 @@
 }
 
   /* ---------- 数据 ---------- */
-  const SETS = { codh: { file: 'data/w13-codh10.js', v: 'W13_CODH10', label: 'CODH 字图（7 部书 × 10 字）', unit: '书', newDefault: 6 },
-                 glyph: { file: 'data/w13-glyph11.js', v: 'W13_GLYPH11', label: '中文合成字形（4 种字体 × 11 字）', unit: '字体', newDefault: 2, names: ['思源宋体', '思源黑体', '霞鹜文楷', '朱雀仿宋'] } };
+  const SETS = { codh: { file: 'data/w13-codh10.js', v: 'W13_CODH10', label: 'CODH 字图（7 部书 × 10 字）', unit: '书', whole: '一整部书', unseen: '读一部没见过的书', newDefault: 6 },
+                 glyph: { file: 'data/w13-glyph11.js', v: 'W13_GLYPH11', label: '中文合成字形（4 种字体 × 11 字）', unit: '字体', whole: '一种字体', unseen: '认一种没见过的字体', newDefault: 2, names: ['思源宋体', '思源黑体', '霞鹜文楷', '朱雀仿宋'] } };
   const cache = {};
   async function getData(key) {
     if (cache[key]) return cache[key];
@@ -230,6 +230,7 @@
     badges() { return tier('实际计算', '在这台电脑的浏览器里当场训练、当场评分') + (this.run?.engine ? ` <span class="sub">${esc(this.run.engine.label)}</span>` : ''); }
     onChange(e) { const k = e.target.dataset.k; if (!k || this.run?.phase === 'running') return; const v = e.target.value; this.set({ [k]: ['group', 'seed', 'shots'].includes(k) ? +v : v, ...(k === 'set' ? { group: this.mode === 'split' ? 1 : SETS[v].newDefault } : {}) }); }
     onClick(e) { const b = e.target.closest('[data-train]'); if (!b) return; e.stopPropagation(); if (b.dataset.train === 'go') this.go(); if (b.dataset.train === 'stop') this.stop(); }
+    connectedCallback() { super.connectedCallback(); if (!this._hc) { this._hc = () => { if (location.hash === '#' + this.pid && this.run?.phase !== 'running') this.render(); }; window.addEventListener('hashchange', this._hc); } }
     disconnectedCallback() { this.stop(); }
     stop() { const r = this.run; if (r && !r.stopped && (r.phase === 'running' || r.phase === 'loading')) { r.stopped = true; if (r.worker) { r.worker.terminate(); r.resolve?.(); } } }
     async go() {
@@ -296,21 +297,21 @@
     renderSplit() {
       const r = this.run; const s = this.s; const ref = (s.set === 'codh' ? D.split.codh : D.split.glyph);
       const refBook = ref.by_book.filter((x) => x.val_book === ref.books[s.group]).map((x) => x.val_acc); const refRand = ref.random.filter((x) => x.fold === s.group).map((x) => x.val_acc); const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-      const c1 = `<p>同一个小网络，同一份数据，两种划分各训练一次：<b>留出一整${SETS[s.set].unit}</b>做验证，或者<b>随机抽同样多</b>的图做验证。</p>${this.controls()}${this.status()}`;
+      const c1 = `<p>同一个小网络，同一份数据，两种划分各训练一次：<b>留出${SETS[s.set].whole}</b>做验证，或者<b>随机抽同样多</b>的图做验证。</p>${this.controls()}${this.status()}`;
       let h = '';
-      if (!(r && r.curves)) h = `<div class="card"><p>点左栏"开始训练"。这里会逐轮画出两条验证准确率曲线：一条留出一整${SETS[s.set].unit}，一条随机划分。</p><p class="sub">默认 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），教师 Mac 的 Chrome 上约 70 秒。</p></div>`;
+      if (!(r && r.curves)) h = `<div class="card"><p>点左栏"开始训练"。这里会逐轮画出两条验证准确率曲线：一条留出${SETS[s.set].whole}，一条随机划分。</p><p class="sub">默认 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），教师 Mac 的 Chrome 上约 70 秒。</p></div>`;
       if (r && r.curves) {
         const last = (a) => a.length ? a[a.length - 1].val : null; const ep = r.ep?.split || 0;
-        h += `<div class="w13-big"><div><span>留出一整${SETS[s.set].unit}（${r.curves.book.length}/${ep} 轮）</span><b>${pct(last(r.curves.book))}</b></div><div><span>随机划分（${r.curves.random.length}/${ep} 轮）</span><b>${pct(last(r.curves.random))}</b></div></div>
-          ${lineChart([{ name: '留出一整' + SETS[s.set].unit, pts: r.curves.book.map((x) => [x.e, x.val]), cls: 's1' }, { name: '随机划分', pts: r.curves.random.map((x) => [x.e, x.val]), cls: 's2' }].filter((x) => x.pts.length), { ylab: '验证准确率', xlab: '轮', ymin: 0, ymax: 1 })}`;
+        h += `<div class="w13-big"><div><span>留出${SETS[s.set].whole}（${r.curves.book.length}/${ep} 轮）</span><b>${pct(last(r.curves.book))}</b></div><div><span>随机划分（${r.curves.random.length}/${ep} 轮）</span><b>${pct(last(r.curves.random))}</b></div></div>
+          ${lineChart([{ name: '留出' + SETS[s.set].whole, pts: r.curves.book.map((x) => [x.e, x.val]), cls: 's1' }, { name: '随机划分', pts: r.curves.random.map((x) => [x.e, x.val]), cls: 's2' }].filter((x) => x.pts.length), { ylab: '验证准确率', xlab: '轮', ymin: 0, ymax: 1 })}`;
         if (r.sizes) h += `<p class="sub">训练 ${num(r.sizes.tr)} 张，验证 ${num(r.sizes.va)} 张；每轮约 ${(avg([...r.curves.book, ...r.curves.random].slice(1).map((x) => x.sec)) || 0).toFixed(2)} 秒。</p>`;
       }
       const lastv = (a) => (a && a.length ? a[a.length - 1].val : null); const bb = lastv(r?.curves?.book), rr = lastv(r?.curves?.random);
-      let c3 = `<table class="items"><tr><th></th><th class="num">留出一整${SETS[s.set].unit}</th><th class="num">随机</th><th class="num">差</th></tr>
+      let c3 = `<table class="items"><tr><th></th><th class="num">留出${SETS[s.set].whole}</th><th class="num">随机</th><th class="num">差</th></tr>
         <tr><td>这台电脑，刚才</td><td class="num">${pct(bb)}</td><td class="num">${pct(rr)}</td><td class="num">${bb != null && rr != null ? ((rr - bb) * 100).toFixed(1) + ' 点' : '—'}</td></tr>
         <tr><td>教师 Mac，PyTorch 25 轮（3 个种子平均）</td><td class="num">${pct(avg(refBook))}</td><td class="num">${pct(avg(refRand))}</td><td class="num">${((avg(refRand) - avg(refBook)) * 100).toFixed(1)} 点</td></tr></table>
-        <p>哪一个才是这个模型的真实水平？要看拿它做什么：拿去读一部<b>没见过的${SETS[s.set].unit}</b>，该信留出的那个。</p><p class="sub">留出"${esc((SETS[s.set].names || ref.books)[s.group])}"；对照记录 ${esc(D.sources.split[s.set === 'codh' ? 0 : 1])}。</p>`;
-      c3 += `<div class="adv card"><p>浏览器里默认训练 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），比 Mac 上的 25 轮少，所以分数会低一些；两种划分的差别照样看得出来。B10 实测（Mac Chrome）：WebGL 每轮 ${D.browser_ref.find((x) => x.impl === 'tfjs-webgl')?.steady_mean.toFixed(2)} 秒，纯 JS ${D.browser_ref.filter((x) => x.impl === 'pure').at(-1)?.steady_mean.toFixed(1)} 秒，Mac 上 PyTorch ${ref.sec_per_epoch.toFixed(2)} 秒。</p></div>`;
+        <p>哪一个才是这个模型的真实水平？要看拿它做什么：拿去<b>${SETS[s.set].unseen}</b>，该信留出的那个。</p><p class="sub">留出"${esc((SETS[s.set].names || ref.books)[s.group])}"；对照记录 ${esc(D.sources.split[s.set === 'codh' ? 0 : 1])}。</p>`;
+      c3 += `<div class="adv card"><p>浏览器里默认训练 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），比 Mac 上的 25 轮少，所以分数会低一些；两种划分的差别照样看得出来。B10 实测（Mac Chrome）：WebGL 每轮 ${D.browser_ref.filter((x) => x.impl === 'tfjs-webgl').at(-1)?.steady_mean.toFixed(2)} 秒，纯 JS ${D.browser_ref.filter((x) => x.impl === 'pure').at(-1)?.steady_mean.toFixed(1)} 秒，Mac 上 PyTorch ${ref.sec_per_epoch.toFixed(2)} 秒。</p></div>`;
       this.outCols([c1, h, c3]);
     }
     renderAdapt() {

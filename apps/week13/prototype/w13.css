@@ -79,7 +79,7 @@ body.w13-advanced .w13-lab .adv { display: block; } body.w13-advanced .w13-lab .
 .w13-flow .flow-col { background: transparent; }
 .w13-flow .flow-col .w13-two { flex-direction: column; } .w13-flow .flow-col .w13-two > section { flex: none; }
 .w13-flow .flow-col table.items { font-size: 13.5px; } .w13-flow .flow-col .w13-big > div { min-width: 0; flex: 1 1 140px; padding: 8px 12px; } .w13-flow .flow-col .w13-big b { font-size: 28px; }
-.w13-flow .flow-col .w13-bar { width: 90px; } .w13-flow .flow-col .w13-chart { max-width: 100%; }
+.w13-flow .flow-col .w13-bar { width: 56px; } .w13-flow .flow-col .w13-chart { max-width: 100%; }
 .w13-flow .w13-rec { margin: 6px 0 0; padding-top: 4px; }
 @media (max-width: 760px) { .w13-flow .flow-grid { grid-template-columns: 1fr !important; } }
 /* 封面（D00）与课前准备（D21） */
@@ -88,3 +88,16 @@ body.w13-advanced .w13-lab .adv { display: block; } body.w13-advanced .w13-lab .
 .w13-hero .hero-claim p.w13-hero-line { margin-top: 14px; font-size: 15px; line-height: 1.9; font-weight: 400; color: #c6d0df; } .w13-hero-line .good { color: #8fd19e; } .w13-hero-prep { color: #8db4ff; font-weight: 600; margin-right: 8px; }
 .w13-st { font-size: 12px; padding: 1px 6px; border-radius: 4px; background: #eee; color: #555; } .w13-st.run { background: #fff1d6; color: #8a5a00; } .w13-st.ok, .w13-st.skip { background: #e3f3e8; color: #1d6b3a; } .w13-st.bad { background: #fbe0dc; color: #a1261b; }
 .w13-lab button[data-prep] { border: 1px solid var(--w13-line); background: #fff; padding: 3px 12px; border-radius: 4px; cursor: pointer; font: inherit; font-size: 14px; } .w13-lab button[data-prep].primary { background: var(--w13-acc); color: #fff; border-color: var(--w13-acc); padding: 6px 18px; font-size: 16px; } .w13-lab button[data-prep].on { background: #222; color: #fff; }
+/* 窄栏里的表格与长路径：不越栏，必要时栏内横向滚动 */
+body.w13-advanced .w13-lab tr.adv { display: table-row; }
+.w13-flow .flow-col { min-width: 0; overflow-x: auto; }
+.w13-flow .flow-col table.items th, .w13-flow .flow-col table.items td { padding: 4px 6px; }
+.w13-flow .flow-col table.items th { word-break: keep-all; }
+.w13-flow .flow-col code, .w13-flow .flow-col .card { overflow-wrap: anywhere; }
+.w13-flow .flow-col img { max-width: 100%; }
+.w13-flow .flow-col td.num { white-space: nowrap; }
+.w13-flow .w13-oneline { height: 220px; float: left; margin: 0 10px 6px 0; }
+.w13-flow .w13-netron { max-height: 260px; }
+.w13-flow .w13-lineimg img { height: 220px; }
+.w13-flow .w13-tall { height: 260px; }
+.w13-flow pre.srcbox { max-height: 220px; overflow: auto; }

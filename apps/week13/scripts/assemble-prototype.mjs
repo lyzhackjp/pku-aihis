@@ -25,5 +25,11 @@ html = html
   .replace('<script src="data/data.js"></script>', '<script src="data/data.js"></script>\n<script src="data/w13-data.js"></script>\n<script src="data/w13-ndl.js"></script>\n<script src="data/w13-aug.js"></script>')
   .replace(/(<deck-slide slide-id="D07"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="split"></w13-train>')
   .replace(/(<deck-slide slide-id="D12"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="adapt"></w13-train>');
+// 右上角与备注里显示五档运行性质（页表 tier）；页表 mode 仍按课程技能的检查词表写，只供 check-page-map
+const tierOf = Object.fromEntries(pages.filter((p) => p.tier).map((p) => [p.id, p.tier]));
+const escA = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+html = html.replace(/(<deck-slide slide-id="(D\d+)"[^>]*? mode=")[^"]*"/g, (m, a, id) => (tierOf[id] ? a + escA(tierOf[id]) + '"' : m));
 fs.writeFileSync(f, html);
+const dj = path.join(proto, 'data/data.js'); const src = fs.readFileSync(dj, 'utf8'); const mm = src.match(/^([\s\S]*?window\.DECK_DATA = )([\s\S]*?);?\s*$/);
+if (mm) { const D = JSON.parse(mm[2]); for (const p of D.pages || []) if (tierOf[p.id]) p.mode = tierOf[p.id]; fs.writeFileSync(dj, mm[1] + JSON.stringify(D) + ';\n'); } else console.error('data.js 格式不认得，备注里的运行性质未换');
 console.log('已补入第十三周样式与数据。打开 apps/week13/prototype/index.html 即可（file:// 可用，不联网）。');

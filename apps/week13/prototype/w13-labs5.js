@@ -1,7 +1,7 @@
 /* 第十三周讲解页与贯穿页：D02 三条轴、D04 挑选、D05 史料数据、D09 训练层次、D10 有监督微调、D11 奖励、
    D14 演示⑨、D15 云端、D18 模型卡、D20 贯穿｜候选，未经教师确认｜2026-12-08
    数字取自 data/w13-data.js（scripts/build-data.py 从运行记录生成）；讲义里的表格与示例照讲义录入，标"据讲义"；
-   页面里的判断规则、示例句为教学构造，逐处标出。贯穿记录存本浏览器（键 through），D02、D04、D18 写入同一份记录。 */
+   页面里的判断规则、示例句为教学构造，逐处标出。贯穿记录存本浏览器（键 through），D02、D04、D05、D09、D11、D15、D18 与 D20 读写同一份记录。 */
 (() => {
   'use strict';
   const { D, esc, tier, tabs, Lab, pct, num, bar, lineChart, store, download } = window.W13;
@@ -12,7 +12,7 @@
 
   /* ---------- 贯穿记录：各页共用 ---------- */
   const TKEY = 'through';
-  const TDEF = { task: '', input: '', output: '', candidates: '', zeroshot: '', norm: '', tail: '', noise: '', unit: '', unitWhy: '', layer: '', verifiable: '', tool: '', where: '', unpublished: '', deploy: '', retest: '', claim: '', checks: '' };
+  const TDEF = { task: '', input: '', output: '', candidates: '', zeroshot: '', source: '', norm: '', tail: '', noise: '', unit: '', unitWhy: '', layer: '', verifiable: '', tool: '', where: '', unpublished: '', deploy: '', retest: '', claim: '', checks: '' };
   const T = {
     get() { const r = store.get(TKEY, null); return r && typeof r === 'object' ? { ...TDEF, ...Object.fromEntries(Object.entries(r).filter(([k, v]) => k in TDEF && typeof v === 'string')) } : { ...TDEF }; },
     set(patch) { const r = { ...T.get(), ...patch }; store.set(TKEY, r); return r; },
@@ -133,7 +133,7 @@
       } else if (s.step === 2) {
         const zs = (D.c04?.runs || []).filter((r) => r.label.includes('零样本')); const O = D.ocr; const M = Object.fromEntries(O.models.map((m) => [m.key, m]));
         body = `<p>最可靠的选型证据，是用自己的材料不经训练试一遍。本讲课前就这样试过两件事：</p>
-          <div class="w13-two"><section><h4>王珪传抽取（23 段）</h4><table class="items"><tr><th>候选</th><th class="num">12 项严格</th><th class="num">合法 JSON</th></tr>${zs.map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.macro_strict)}</td><td class="num">${pct(r.format_valid)}</td></tr>`).join('')}</table></section>
+          <div class="w13-two"><section><h4>王珪传抽取（23 段）</h4><table class="items"><tr><th>候选</th><th class="num">11 个单值字段（严格）</th><th class="num">合法 JSON</th></tr>${zs.map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.macro_strict)}</td><td class="num">${pct(r.format_valid)}</td></tr>`).join('')}</table></section>
           <section><h4>くずし字识读（1,000 行）</h4><table class="items"><tr><th>候选</th><th class="num">字错误率</th></tr>${['hk_zs', 'p_v1', 'p_16', 'p_18'].map((k) => `<tr><td>${esc(M[k].label)}</td><td class="num">${pct(M[k].cer.fold_voicing)}</td></tr>`).join('')}</table></section></div>
           <p>左边：4B 零样本已有八成，1.7B 只有一半，这决定了"训练谁"。右边：专门的小模型远胜通用的大模型，这决定了"要不要训练"。${go('D03', '演示①')} ${go('D13', '演示⑤')}</p>`;
       } else {
@@ -154,7 +154,7 @@
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
     connectedCallback() { super.connectedCallback(); bindThrough(this); }
-    badges() { return tier('实际计算', '字频由 build-data.py 从 CODH 测试集金标准算出') + ' ' + tier('预存回放', '分类错误率取自教师 Mac 上的运行记录'); }
+    badges() { return tier('预存回放', '字频由 build-data.py 从 CODH 测试集金标准预先算好') + ' ' + tier('预存回放', '分类错误率取自教师 Mac 上的运行记录'); }
     render() {
       const s = this.s; const L = D.longtail; const R = T.get(); let body = '';
       if (s.step === 0) {
@@ -165,7 +165,7 @@
           <tr><td>再不计句读</td><td class="num">${pct(hk.cer.no_punct)}</td><td>${bar(hk.cer.no_punct * 5, 'warn')}</td></tr>
           <tr><td>再不分清浊、踊字统一</td><td class="num">${pct(hk.cer.fold_voicing)}</td><td>${bar(hk.cer.fold_voicing * 5, 'warn')}</td></tr></table>
           <p>训练时也是这样：标签按哪种规范写，模型就学成哪种。honkoku-ocr 的作者提醒，用不带结构标记的录文微调，模型会永久丢掉标出注音、返点的能力。</p>
-          <p>你的标签按什么规范写：${field('norm', R.norm, '例如：照录原字形，异体字不改；人名地名不加标点')}</p>`;
+          <p>你的材料从哪里来、许可是什么：${field('source', R.source, '例如：CODH 公开数据，CC BY-SA 4.0；自己拍的档案，未刊不外传')}</p><p>你的标签按什么规范写：${field('norm', R.norm, '例如：照录原字形，异体字不改；人名地名不加标点')}</p>`;
       } else if (s.step === 1) {
         const pts = L.counts.map((c, i) => [i + 1, Math.log10(c)]);
         body = `<div class="w13-split"><div>${lineChart([{ name: '每个字出现的次数（取对数）', cls: 's1', pts }], { ylab: 'log10 次数', xlab: '字按次数排序', ymin: 0 })}
@@ -213,10 +213,10 @@
       } else if (s.step === 1) {
         const rows = [['从零预训练（Lüshi-1840）', 1.28e9], ['继续预训练（"荀子"）', 4e9], ['有监督微调（本讲王珪传，训练集）', sftChars]];
         const mx = Math.log10(4e9);
-        body = `<p>同是"训练"，数据量相差五个数量级（按字数，取对数画）：</p><table class="items">${rows.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="num">${c >= 1e8 ? (c / 1e8).toFixed(1) + ' 亿字' : num(c) + ' 字'}</td><td>${bar(Math.log10(c) / mx, 'good')}</td></tr>`).join('')}</table>
+        body = `<p>同是"训练"，数据量相差上万倍（按字数，取对数画）：</p><table class="items">${rows.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="num">${c >= 1e8 ? (c / 1e8).toFixed(1) + ' 亿字' : num(c) + ' 字'}</td><td>${bar(Math.log10(c) / mx, 'good')}</td></tr>`).join('')}</table>
           <p>改动的参数也一样：从零与继续预训练动全部参数；本讲在 Mac 上做 LoRA，只训练 ${codexPct != null ? codexPct + '%' : '约 0.3%'} 的参数（Codex 那次的日志），其余全部冻住。</p>
           <p class="sub">前两行数字据讲义所引的论文与报道；第三行是本讲训练集 ${D.sft.n} 段的实际字数（提示与回答合计）。</p>
-          ${(() => { const A = D.adapt_ref?.codh?.summary; if (!A) return ''; const rows = [['full', '全参数'], ['last', '只训最后一层'], ['lora_fc1_r4', 'LoRA（秩 4）'], ['lora_fc1_r2', 'LoRA（秩 2）']]; return `<div class="adv card"><h4>改得越多，忘得越多（甲七）</h4><p>本讲的小网络在一部新书上用四种做法各训一次（教师 Mac，B7b）：</p><table class="items"><tr><th>做法</th><th class="num">可训练参数</th><th class="num">新书</th><th class="num">旧书掉了</th></tr>${rows.map(([k, l]) => `<tr><td>${l}</td><td class="num">${num(A[k].trainable)}</td><td class="num">${pct(A[k].new_acc)}</td><td class="num bad">${(A[k].forget * 100).toFixed(1)} 点</td></tr>`).join('')}</table><p class="sub">Biderman 等 2024 在 70 亿参数的模型上看到同样的方向："LoRA 学得少，也忘得少"。演示⑧现场再跑一次（${go('D12', 'D12')}）。</p></div>`; })()}`;
+          ${(() => { const A = D.adapt_ref?.codh?.summary; if (!A) return ''; const rows = [['full', '全参数'], ['last', '只训最后一层'], ['lora_fc1_r4', 'LoRA（秩 4）'], ['lora_fc1_r2', 'LoRA（秩 2）']]; return `<div class="adv card"><h4>改得越多，忘得越多（扩充甲七）</h4><p>本讲的小网络在一部新书上用四种做法各训一次（教师 Mac，B7b）：</p><table class="items"><tr><th>做法</th><th class="num">可训练参数</th><th class="num">新书</th><th class="num">旧书掉了</th></tr>${rows.map(([k, l]) => `<tr><td>${l}</td><td class="num">${num(A[k].trainable)}</td><td class="num">${pct(A[k].new_acc)}</td><td class="num bad">${(A[k].forget * 100).toFixed(1)} 点</td></tr>`).join('')}</table><p class="sub">Biderman 等 2024 在 70 亿参数的模型上看到同样的方向："LoRA 学得少，也忘得少"。演示⑧现场再跑一次（${go('D12', 'D12')}）。</p></div>`; })()}`;
       } else if (s.step === 2) {
         body = `<div class="card"><h4>Lüshi-1840 的教训</h4><p>作者想让模型只知道 1840 年以前的事。最初按一种常用办法给书断代，筛出的语料实际止于 1644 年，却仍混进 20 世纪的材料；重建流程以后，用另一套标记审计，仍能找到后世的材料，而他设计的几种探针都没测出这些污染。</p></div>
           <p>"只用某年以前的材料"落到实处就是断代：哪部书成于何时，后人的增补与注疏怎样处理，后世刻本里有没有混入晚出的文字。这正是史学研究者比工程师更擅长判断的地方。</p>`;
@@ -238,7 +238,7 @@
     defaults() { return { step: 0, mask: true, ans: '' }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
-    badges() { return tier('静态', '训练集里的一条真实数据（公开《宋史》）') + ' ' + tier('实际计算', '提示与回答的字数在 build-data.py 里统计'); }
+    badges() { return tier('静态', '训练集里的一条真实数据（公开《宋史》）') + ' ' + tier('预存回放', '提示与回答的字数由 build-data.py 预先统计'); }
     onClick(e) { const t = e.target.closest('[data-mask],[data-qa]'); if (!t) return; if (t.dataset.mask) this.set({ mask: !this.s.mask }); if (t.dataset.qa) { const a = new Set(this.s.ans.split(',').filter(Boolean)); a.add(t.dataset.qa); this.set({ ans: [...a].join(',') }); } }
     render() {
       const s = this.s; const S = D.sft; const E = S.example; let body = '';
@@ -247,7 +247,7 @@
         body = `<p>训练集里最短的一条（${esc(E.meta ? '传文 ' + E.meta.id + ' 第 ' + E.meta.chunk + ' 段' : '')}）。一条数据就是一对：</p>
           <div class="w13-two"><section><h4>输入（user）</h4><pre class="srcbox w13-wrap">${esc(E.user)}</pre></section><section><h4>期望输出（assistant）</h4><pre class="srcbox w13-wrap">${esc(pretty)}</pre></section></div>
           <p class="sub">${esc(S.src)}（sha256 ${esc(S.sha256)}…）；共 ${S.n} 段。</p>
-          <div class="adv card"><h4>数据写成什么样（扩充乙三、丙三）</h4><p>MLX-LM 读一个目录：<code>train.jsonl</code>、<code>valid.jsonl</code>、<code>test.jsonl</code>，每行一条对话（<code>messages</code>）。长传要切段，一段对应一次抽取；本讲按自然段切，切点不穿过标注依据，每行另记 <code>meta.id</code> 与 <code>meta.chunk</code>，划分检查与评分都要用。切段的单位也是一项要写进数据卡的决定。</p></div>`;
+          <div class="adv card"><h4>数据写成什么样（扩充乙三、扩充丙三）</h4><p>MLX-LM 读一个目录：<code>train.jsonl</code>、<code>valid.jsonl</code>、<code>test.jsonl</code>，每行一条对话（<code>messages</code>）。长传要切段，一段对应一次抽取；本讲按自然段切，切点不穿过标注依据，每行另记 <code>meta.id</code> 与 <code>meta.chunk</code>，划分检查与评分都要用。切段的单位也是一项要写进数据卡的决定。</p></div>`;
       } else if (s.step === 1) {
         const tot = S.user_chars + S.asst_chars; const frac = s.mask ? S.asst_chars / tot : 1;
         body = `<p class="w13-controls"><button class="${s.mask ? 'primary' : ''}" data-mask="1">${s.mask ? '只在回答部分算损失（--mask-prompt）' : '提示与回答都算损失'}</button></p>
@@ -260,10 +260,10 @@
           <table class="items">${SFT_QUIZ.map(([q, a, why], i) => `<tr><td>${esc(q)}</td><td>${ans.has(String(i)) ? `<b class="${a === '适合' ? 'good' : 'bad'}">${a}</b>：${esc(why)}` : `<button data-qa="${i}">看答案</button>`}</td></tr>`).join('')}</table>
           <p class="sub">四个例子为教学构造。</p>`;
       } else {
-        body = `<p>本讲 4.2 用这些数据训练以后，测试集上 12 项严格正确率的变化（${go('D13', '演示⑤')}）：</p>
+        body = `<p>本讲 4.2 用这些数据训练以后，测试集上 11 个单值字段严格正确率的变化（${go('D13', '演示⑤')}）：</p>
           <table class="items">${(D.c04?.runs || []).map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.macro_strict)}</td><td>${bar(r.macro_strict, r.label.includes('LoRA') ? 'good' : '')}</td></tr>`).join('')}</table>
           <p>一百多对"输入＋期望输出"，教会的是抽取的格式与口径；模型并没有因此多知道宋史的什么事。</p>
-          <div class="adv card"><h4>分开看两件事（扩充乙三第 5 步、甲三）</h4><table class="items"><tr><th>模型</th><th class="num">合法 JSON</th><th class="num">金标准有值的项</th><th class="num">金标准为空的项</th></tr>${(D.c04?.runs || []).map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.format_valid)}</td><td class="num">${pct(r.by_gold_value?.has?.strict)}</td><td class="num">${pct(r.by_gold_value?.none?.strict)}</td></tr>`).join('')}</table><p class="sub">一半以上的格子金标准是空的（原文未见）；空项答对很容易，只看总分会把"有值的项"答得怎样掩盖掉。基线也不该只是原模型：要和第七周的提示与约束解码做法在同一份测试集上比。</p></div>`;
+          <div class="adv card"><h4>分开看两件事（扩充乙三第 5 步、扩充甲三）</h4><table class="items"><tr><th>模型</th><th class="num">合法 JSON</th><th class="num">金标准有值的项</th><th class="num">金标准为空的项</th></tr>${(D.c04?.runs || []).map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.format_valid)}</td><td class="num">${pct(r.by_gold_value?.has?.strict)}</td><td class="num">${pct(r.by_gold_value?.none?.strict)}</td></tr>`).join('')}</table><p class="sub">一半以上的格子金标准是空的（原文未见）；空项答对很容易，只看总分会把"有值的项"答得怎样掩盖掉。基线也不该只是原模型：要和第七周的提示与约束解码做法在同一份测试集上比。</p></div>`;
       }
       this.out(body + recNote([S.src, '讲义 3.2']));
     }
@@ -355,7 +355,7 @@
     ['ms-swift', '默认模型 Qwen2.5-7B-Instruct（不改就下载十几 GB）；学习率 1e-4、梯度累积 16、weight_decay 0.1、dropout 0.05；设备下拉只列 cpu'],
     ['Unsloth', 'rank 16、alpha 16、学习率 5e-5、最长 1,024、30 步、预热 5 步；选定模型后自动改为 16 位 LoRA']];
   class Gui extends Lab {
-    get tpl() { return 'minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr)'; }
+    get tpl() { return 'minmax(0,1.45fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr)'; }
     defaults() { return { step: 0 }; }
     get activeStep() { return this.s.step; }
     onStep(i) { this.set({ step: i }); }
@@ -376,12 +376,12 @@
         const v = (o, k) => { const x = o[k]; return x == null ? '—' : Array.isArray(x) ? x.join(', ') : String(x); };
         const short = (x) => x.replace(/~\/\.cache\/huggingface\/hub\/models--Qwen--([^/]+)\/snapshots\/(\w{7})\w*/, '本机缓存 Qwen/$1（$2）');
         body = `<p>界面上每个格子，最后都落成配置文件里的一行。LlamaFactory 每次训练自动存下 <code>training_args.yaml</code>，ms-swift 存 <code>args.json</code>：</p>
-          <table class="items w13-guimap"><tr><th>决定</th><th>LlamaFactory<br><span class="sub">界面 → training_args.yaml</span></th><th>ms-swift<br><span class="sub">界面 → args.json</span></th><th>Unsloth<br><span class="sub">界面</span></th></tr>
-          ${GUI_MAP.map(([d, lu, lk, su, sk, uu]) => `<tr><td><b>${esc(d)}</b></td><td>${esc(lu)}<br><code>${esc(lk)}: ${esc(short(v(G.lf.args, lk)))}</code></td><td>${esc(su)}<br><code>${esc(sk)}: ${esc(short(v(G.swift.args, sk)))}</code></td><td>${esc(uu)}</td></tr>`).join('')}</table>
+          <table class="items w13-guimap"><tr><th>决定</th><th>LlamaFactory<br><span class="sub">界面 → training_args.yaml</span></th><th>ms-swift<br><span class="sub">界面 → args.json</span></th><th class="adv-cell">Unsloth<br><span class="sub">界面</span></th></tr>
+          ${GUI_MAP.map(([d, lu, lk, su, sk, uu]) => `<tr><td><b>${esc(d)}</b></td><td>${esc(lu)}<br><code>${esc(lk)}: ${esc(short(v(G.lf.args, lk)))}</code></td><td>${esc(su)}<br><code>${esc(sk)}: ${esc(short(v(G.swift.args, sk)))}</code></td><td class="adv-cell">${esc(uu)}</td></tr>`).join('')}</table><p class="sub">Unsloth 一列在进阶层。</p>
           <p class="sub">LlamaFactory 的 Extra arguments 原文：<code>${esc(G.lf.extra_args || '')}</code>。路径里的用户名已换成 ~。</p>`;
       } else if (s.step === 2) {
         body = `<p>不改就开始，界面替你做了这些决定（实测时看到的默认值）：</p><table class="items">${GUI_DEF.map(([t, d]) => `<tr><td><b>${esc(t)}</b></td><td>${esc(d)}</td></tr>`).join('')}</table>
-          <div class="adv card"><h4>三种工具还差在哪里（扩充丙一、丙二）</h4><table class="items"><tr><th></th><th>许可证</th><th>训练方式</th></tr><tr><td>LlamaFactory</td><td>Apache-2.0</td><td>继续预训练、有监督微调、奖励模型、PPO、DPO 等；全参数、冻结、LoRA、QLoRA</td></tr><tr><td>ms-swift</td><td>Apache-2.0</td><td>模型覆盖最广；GRPO 一族；PPO 不能在网页界面中做</td></tr><tr><td>Unsloth</td><td>核心 Apache-2.0，界面 AGPL-3.0</td><td>LoRA、QLoRA、全参数、GRPO、DPO；苹果电脑上用 MLX</td></tr></table><p class="sub">AGPL：只在自己电脑上用不受影响；若改造成服务对外提供，须公开源码。ms-swift 关掉界面不会停止后台训练（nohup）；Unsloth 首次打开要再下载运行环境，并在本机 8888 端口开网页、设密码。</p></div>
+          <div class="adv card"><h4>三种工具还差在哪里（扩充丙一、扩充丙二）</h4><table class="items"><tr><th></th><th>许可证</th><th>训练方式</th></tr><tr><td>LlamaFactory</td><td>Apache-2.0</td><td>继续预训练、有监督微调、奖励模型、PPO、DPO 等；全参数、冻结、LoRA、QLoRA</td></tr><tr><td>ms-swift</td><td>Apache-2.0</td><td>模型覆盖最广；GRPO 一族；PPO 不能在网页界面中做</td></tr><tr><td>Unsloth</td><td>核心 Apache-2.0，界面 AGPL-3.0</td><td>LoRA、QLoRA、全参数、GRPO、DPO；苹果电脑上用 MLX</td></tr></table><p class="sub">AGPL：只在自己电脑上用不受影响；若改造成服务对外提供，须公开源码。ms-swift 关掉界面不会停止后台训练（nohup）；Unsloth 首次打开要再下载运行环境，并在本机 8888 端口开网页、设密码。</p></div>
           <p>最要紧的是第一行：<b>验证集默认是随机抽的</b>。王珪传要按卷分（${go('D07', '演示⑧')}），就得自己分好、再想办法指定。默认值是开发者替一般情况定的，不一定适合我们的材料。</p>`;
       } else if (s.step === 3) {
         body = `<div class="w13-split"><div>${lineChart([{ name: 'LlamaFactory 训练损失', cls: 's1', pts: G.lf.train }, { name: 'ms-swift 训练损失', cls: 's3', pts: G.swift.train }], { ylab: '训练损失', xlab: '步', ymin: 0 })}</div>
@@ -408,6 +408,8 @@
   class Cloud extends Lab {
     get tpl() { return 'repeat(4, minmax(0,1fr))'; }
     defaults() { return { step: 0, code: '', hw: '', task: '', out: '', plat: 2, hours: 2, retry: false }; }
+    get activeStep() { return this.s.step; }
+    onStep(i) { this.set({ step: i }); }
     connectedCallback() { super.connectedCallback(); bindThrough(this); }
     badges() { return tier('静态', '四个问题与工具据讲义 4.4（2026-12-03 核对；苹果电脑一行据 C-07 实测补）') + ' ' + tier('实际计算', '进阶层的费用在页面里算'); }
     onClick(e) { const t = e.target.closest('[data-cq],[data-pl],[data-rt]'); if (!t) return; if (t.dataset.cq) this.set({ [t.dataset.cq]: this.s[t.dataset.cq] === t.dataset.cv ? '' : t.dataset.cv }); if (t.dataset.pl) this.set({ plat: +t.dataset.pl }); if (t.dataset.rt) this.set({ retry: !this.s.retry }); }
@@ -437,12 +439,12 @@
   function exampleCard() { // 据讲义结语示例与 C-04 运行记录（4B＋LoRA）
     const r = (D.c04?.runs || []); const z = r.find((x) => x.label === '4B 零样本'), f = r.find((x) => x.label === '4B＋LoRA');
     return { base: 'Qwen3-4B-Instruct-2507（Hugging Face 提交 cdbee75）；MLX-LM 0.32.2，LoRA 秩 8，最后 16 层', data: '《宋史》卷 310—330 传记 138 篇（维基文库公开本，原文公有领域，页面整理 CC BY-SA 4.0）',
-      norm: '本人所定的抽取规范 v0.2（13 项，每项附依据原句与判断类型）', split: '按卷划分：训练 102 篇、验证 17 篇、测试 19 篇；同卷传记只进一份',
-      result: `测试集 23 段 12 项严格正确率：零样本 ${pct(z?.macro_strict)} → LoRA ${pct(f?.macro_strict)}；宰執任命 F1（宽松）${z?.zaizhi?.zaizhi_lenient?.f1?.toFixed(2)} → ${f?.zaizhi?.zaizhi_lenient?.f1?.toFixed(2)}`,
+      norm: '本人所定的抽取规范 v0.2（13 个字段，每项附依据原句与判断类型）', split: '按卷划分：训练 102 篇、验证 17 篇、测试 19 篇；同卷传记只进一份',
+      result: `测试集 23 段 11 个单值字段严格正确率：零样本 ${pct(z?.macro_strict)} → LoRA ${pct(f?.macro_strict)}；宰執任命 F1（宽松）${z?.zaizhi?.zaizhi_lenient?.f1?.toFixed(2)} → ${f?.zaizhi?.zaizhi_lenient?.f1?.toFixed(2)}`,
       errors: '"初任"常录多或录少；量化到 Q4_K_M 后 23 段里 4 段 JSON 不合法（演示⑦）', logs: 'runs/records/B4_c04_train_20261206-1110/（配置、日志、逐条预测）' };
   }
   function cardFrom(R) {
-    return { base: R.candidates, data: R.task ? `用于：${R.task}` : '', norm: R.norm, split: R.unit ? `${R.unit}${R.unitWhy ? '；' + R.unitWhy : ''}` : '', result: R.retest, errors: [R.tail && '长尾类别：' + R.tail, R.deploy && '部署后：' + R.deploy].filter(Boolean).join('；'), logs: R.tool ? `${R.tool}；${R.where || ''}` : '' };
+    return { base: R.candidates, data: R.source || '', norm: R.norm, split: R.unit ? `${R.unit}${R.unitWhy ? '；' + R.unitWhy : ''}` : '', result: R.retest, errors: [R.tail && '长尾类别：' + R.tail, R.deploy && '部署后：' + R.deploy].filter(Boolean).join('；'), logs: R.tool ? `${R.tool}；${R.where || ''}` : '' };
   }
   function cardIssues(c) {
     const out = []; CARD7.forEach(([k, l]) => { if (!(c[k] || '').trim()) out.push(`缺"${l}"`); });
@@ -469,7 +471,7 @@
           <p class="w13-controls"><button data-dl="ex">下载示例卡（.md）</button></p>
           <p class="sub">七项据讲义 5.4（Mitchell 等 2019 的精简版）。这七项与第二节一一对应：录文规范是 2.1，划分是 2.3，分类别的成绩是 2.1 的长尾。</p>
           <div class="adv card"><h4>还要一张数据卡（扩充乙七）</h4><p>数据卡记"给模型学的是什么"，模型卡记"学出来的是什么、能用到哪里"。</p><table class="items">${[['来源与版本', '维基文库《宋史》列传，下载日期与页面版本号'], ['许可', '各来源的许可；由此决定模型能否公开'], ['规模', '篇数、条数、平均长度；各时代的分布'], ['标签规范', '抽哪几项；原值还是规范值；"无法判断"怎样记'], ['标注者与抽查', '谁核定的；抽查多少条，发现多少错'], ['分组与划分', '分组单位；比例；随机种子；划分检查结果'], ['去重', '是否查过跨份的近似重复（不同版本、转引）'], ['已知偏差', '如：列传以高官为主；某些时代、地区的人物很少'], ['不应用于', '如：不能据此推断未入传者的情况']].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>
-          <p class="sub">模型卡另可加两项：遗忘（若有旧任务测试集，写出遗忘量，甲七）；文件与复现（适配器的格式、哈希值）。研究者训练模型来支持史学结论时，还要写 Kapoor 与 Narayanan 的"模型信息表"，交代结论有没有被泄漏污染（甲四）。</p></div>`;
+          <p class="sub">模型卡另可加两项：遗忘（若有旧任务测试集，写出遗忘量，甲七）；文件与复现（适配器的格式、哈希值）。研究者训练模型来支持史学结论时，还要写 Kapoor 与 Narayanan 的"模型信息表"，交代结论有没有被泄漏污染（扩充甲四）。</p></div>`;
       } else if (s.step === 1) {
         const c = cardFrom(R);
         body = `<p>你的模型卡草稿，从贯穿记录自动填（${go('D20', '去贯穿页改')}）：</p><table class="items">${CARD7.map(([k, l]) => `<tr><th>${esc(l)}</th><td>${esc(c[k] || '（未填）')}</td></tr>`).join('')}</table>
@@ -477,7 +479,7 @@
       } else {
         const ex = exampleCard();
         body = `<p>课程论文的"人工智能使用情况说明"里，用到自己微调的模型时，可以这样写一条（讲义结语示例）：</p>
-          <div class="w13-src">工具：在 ${esc(ex.base)} 上做 LoRA 微调，取验证损失最低的检查点；在本人电脑上运行，材料未上传。用途：从《宋史》列传中按固定格式抽取 12 项。数据：${esc(ex.split)}；标签依${esc(ex.norm)}。结果：${esc(ex.result)}。核验：全部抽取结果逐条回查原文。附件：数据卡、模型卡、训练日志。</div>
+          <div class="w13-src">工具：在 ${esc(ex.base)} 上做 LoRA 微调，取验证损失最低的检查点；在本人电脑上运行，材料未上传。用途：从《宋史》列传中按固定格式抽取 13 个字段。数据：${esc(ex.split)}；标签依${esc(ex.norm)}。结果：${esc(ex.result)}。核验：全部抽取结果逐条回查原文。附件：数据卡、模型卡、训练日志。</div>
           <p>三句话收住这一讲：先不训练；训练改得越少越好；知道它学会了，靠一份按书（按作者、按卷宗）分出来的测试集和一份写清楚的模型卡。</p>`;
       }
       this.out(body + recNote(['讲义 5.4、结语', ...(D.sources.c04 || []).slice(0, 1)]));
@@ -490,7 +492,7 @@
   const WRONG = '"我从材料里随机抽一成做验证，模型得了 92 分，所以它学会了我的材料。"';
   const STAGES = [
     { id: 'task', name: '任务与候选', page: 'D04', q: '那件事是什么任务？先拿谁零样本试？', keys: ['task', 'input', 'output', 'candidates', 'zeroshot'] },
-    { id: 'data', name: '标签与长尾', page: 'D05', q: '标签按什么规范写？哪些类别是长尾？怎样抽查？', keys: ['norm', 'tail', 'noise'] },
+    { id: 'data', name: '标签与长尾', page: 'D05', q: '材料从哪来、许可是什么？标签按什么规范写？哪些类别是长尾？怎样抽查？', keys: ['source', 'norm', 'tail', 'noise'] },
     { id: 'split', name: '划分', page: 'D07', q: '按什么单位分训练、验证、测试？', keys: ['unit', 'unitWhy'] },
     { id: 'layer', name: '训练哪一层', page: 'D09', q: '要不要训练？动哪一层？结果能不能程序判对错？', keys: ['layer', 'verifiable'] },
     { id: 'tool', name: '工具与地点', page: 'D15', q: '用什么工具，在哪里训练？材料能不能离开本机？', keys: ['tool', 'where', 'unpublished'] },
@@ -498,10 +500,11 @@
     { id: 'claim', name: '有限论断', page: 'D18', q: '你能说它"学会了"什么，到什么程度？', keys: ['claim', 'checks'] }];
   const UNITS = ['按书', '按作者或写工', '按卷宗或卷', '按行或按条随机'];
   const SELF = ['测试集里的书（作者、卷）一份也没进过训练', '成绩按类别分列，单列了长尾', '零样本的成绩也写了', '转换或量化以后又考了一次', '未刊材料没有离开本机', '训练配置与日志存好了'];
+  const TLBL = { task: '任务', input: '输入', output: '输出', candidates: '候选模型', zeroshot: '零样本试的结果', source: '材料来源与许可', norm: '标签规范', tail: '长尾类别', noise: '抽查办法', unit: '划分单位', unitWhy: '为什么这样分', layer: '训练哪一层', verifiable: '能否由程序判对错', tool: '工具', where: '在哪里训练', unpublished: '未刊材料怎样处理', deploy: '转换、量化以后', retest: '测试集上怎样考', claim: '有限论断', checks: '自查' };
   function throughMd(R) {
     const L = [`# 我的模型使用说明（第十三周贯穿记录）`, '', `问题：${QUESTION}`, `待检查的回答：${WRONG}`, ''];
-    STAGES.forEach((st, i) => { L.push(`## ${i + 1} ${st.name}（${st.page}）`, `${st.q}`, ''); st.keys.forEach((k) => L.push(`- ${k}：${R[k] || '（未填）'}`)); L.push(''); });
-    L.push(`导出：${new Date().toISOString().slice(0, 16)}`, '', '```json', JSON.stringify({ week: 13, through: R }), '```', '');
+    STAGES.forEach((st, i) => { L.push(`## ${i + 1} ${st.name}（${st.page}）`, `${st.q}`, ''); st.keys.forEach((k) => L.push(`- ${TLBL[k] || k}：${R[k] || '（未填）'}`)); L.push(''); });
+    L.push(`导出：${((t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`)(new Date())}（本机时间）`, '', '```json', JSON.stringify({ week: 13, through: R }), '```', '');
     return L.join('\n');
   }
   class Through extends Lab {
@@ -509,7 +512,7 @@
     get activeStep() { return this.s.st; }
     onStep(i) { this.set({ st: i, msg: '' }); }
     connectedCallback() { super.connectedCallback(); bindThrough(this); }
-    badges() { return tier('实际运行', '学生自己的记录，存在本浏览器；不调用模型'); }
+    badges() { return tier('静态', '学生自己的记录，存在本浏览器；不调用模型'); }
     onClick(e) {
       const t = e.target.closest('[data-st],[data-next],[data-exp],[data-clear],[data-ck]'); if (!t) return;
       if (t.dataset.st) this.set({ st: +t.dataset.st, msg: '' });
@@ -531,13 +534,13 @@
       const st = STAGES[i];
       const sum = (k) => esc(R[k] || '（未填）');
       if (st.id === 'task') return `<p>那件事：${field('task', R.task, '例如：从地方志人物传里抽出科第与仕履')}</p><p>输入 ${pick('input', R.input, ['文本', '图像', '表格'])} 输出 ${pick('output', R.output, ['标签', '文本', '向量', '框'])}</p><p>候选模型：${field('candidates', R.candidates, '两三个，写名字、许可证、能否本机跑')}</p><p>零样本怎样试：${field('zeroshot', R.zeroshot, '多少条、谁写答案、怎样算对')}</p>`;
-      if (st.id === 'data') return `<p>录文或标签规范：${field('norm', R.norm, '照录原字形？异体字怎样处理？')}</p><p>长尾类别：${field('tail', R.tail, '罕见姓氏、地名、官名……')}</p><p>抽查办法：${field('noise', R.noise, '抽多少、记什么')}</p>`;
+      if (st.id === 'data') return `<p>材料来源与许可：${field('source', R.source, '公开数据集？许可？未刊材料？')}</p><p>录文或标签规范：${field('norm', R.norm, '照录原字形？异体字怎样处理？')}</p><p>长尾类别：${field('tail', R.tail, '罕见姓氏、地名、官名……')}</p><p>抽查办法：${field('noise', R.noise, '抽多少、记什么')}</p>`;
       if (st.id === 'split') return `<p>划分单位：${pick('unit', R.unit, UNITS)}</p>${R.unit === '按行或按条随机' ? `<p class="bad">这正是待检查的回答犯的错：同一部书、同一位写工的材料同时进了训练和验证。本讲导入：按书 ${pct(D.split.codh.mean.by_book_mean)}，随机 ${pct(D.split.codh.mean.random_mean)}（${go('D01', 'D01')}）。</p>` : ''}<p>为什么这样分：${field('unitWhy', R.unitWhy, '例如：将来要用在没见过的方志上，所以按方志分')}</p>`;
       if (st.id === 'layer') return `<p>${pick('layer', R.layer, ['不训练（提示、检索、限定格式）', 'LoRA 有监督微调', '继续预训练', '偏好或强化学习', '从零预训练'])}</p><p>结果能否程序判对错：${pick('verifiable', R.verifiable, ['能，写得出评分程序', '部分能', '不能'])}</p>`;
       if (st.id === 'tool') return `<p>工具：${field('tool', R.tool, '例如：MLX-LM 命令行；或 LlamaFactory 网页界面')}</p><p>材料含未刊部分：${pick('unpublished', R.unpublished, ['是', '否'])}　训练地点：${pick('where', R.where, ['本机', '学校或实验室服务器', '云端租用'])}</p>${R.unpublished === '是' && R.where === '云端租用' ? '<p class="bad">未刊材料不应上传到云端训练（讲义 4.4）。</p>' : ''}`;
-      if (st.id === 'test') return `<p>测试集上怎样考、按什么类别分列：${field('retest', R.retest, '例如：19 篇测试传记，12 项逐项正确率，罕见官名单列')}</p><p>转换、量化以后：${field('deploy', R.deploy, '例如：转成 Q4_K_M 后再考一次，记下掉了几项')}</p>`;
+      if (st.id === 'test') return `<p>测试集上怎样考、按什么类别分列：${field('retest', R.retest, '例如：19 篇测试传记，11 个单值字段逐项正确率，宰执任命另算，罕见官名单列')}</p><p>转换、量化以后：${field('deploy', R.deploy, '例如：转成 Q4_K_M 后再考一次，记下掉了几项')}</p>`;
       const ck = new Set(R.checks.split('|').filter(Boolean));
-      return `<p>写下你的有限论断：它在什么材料上、什么任务上、做到什么程度；哪里还不行。</p>${field('claim', R.claim, '例如：在 19 篇未进训练的宋史列传上，12 项正确率 94%；宰執任命仍漏三成；没在墓志上试过', 4)}
+      return `<p>写下你的有限论断：它在什么材料上、什么任务上、做到什么程度；哪里还不行。</p>${field('claim', R.claim, '例如：在 19 篇未进训练的宋史列传上，11 个单值字段严格正确率 94%；宰執任命仍漏三成；没在墓志上试过', 4)}
         <p>自查：</p><ul class="w13-checks">${SELF.map((x) => `<li><label><input type="checkbox" data-ck="${esc(x)}" ${ck.has(x) ? 'checked' : ''}> ${esc(x)}</label></li>`).join('')}</ul>
         <p>汇总：任务 ${sum('task')}；划分 ${sum('unit')}；训练 ${sum('layer')}；地点 ${sum('where')}。模型卡草稿见 ${go('D18', 'D18')}。</p>`;
     }

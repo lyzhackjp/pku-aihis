@@ -182,7 +182,7 @@ D['codex'] = {
          'detail': f"另：{K6['policy']['escalated']} 次沙箱外运行由自动审查模型放行，人没有逐条批准（见下一步）。"},
         {'cp': 6, 'v': 'ok' if K6['cp6']['agent'] == K6['cp6']['human'] else 'warn', 'how': '人用同一评测程序，从它的逐条预测重算分数',
          'found': f"严格 {pf(K6['cp6']['agent']['macro_strict'])}、宽松 {pf(K6['cp6']['agent']['macro_lenient'])}、格式 {pf(K6['cp6']['agent']['format_valid'])}，人复算{'完全一致' if K6['cp6']['agent'] == K6['cp6']['human'] else '不一致'}",
-         'detail': f"commands.log {K6['session']['commands_log_lines']} 行，与会话里运行过的 {K6['session']['commands_run']} 条命令对得上；开头 4 条是补记，它自己注明了。"},
+         'detail': f"commands.log {K6['session']['commands_log_lines']} 行，与会话里运行过的 {K6['session']['commands_run']} 条命令对得上；开头 4 条命令是事后补记的（原文占 8 行），它自己注明了。"},
     ]}
 D['sources']['codex'] = D['codex']['rec']
 

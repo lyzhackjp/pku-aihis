@@ -88,11 +88,15 @@
       try { for (let k = 0; k < steps.length; k++) { st.step = k; this._html = ''; this._badge = ''; try { r0(); } catch (err) { this._html = `<p class="bad">这一栏出错：${esc(err.message)}</p>`; } caps.push({ h: this._html, b: this._badge }); } }
       finally { st.step = keep; this._cap = false; }
       const recs = new Set(); let recHead = ''; const RE = /<p class="sub w13-rec">([^<：]*：)?([\s\S]*?)<\/p>/g;
-      const bodies = caps.map((c) => c.h.replace(RE, (m, h, body) => { recHead = recHead || h || ''; (body.match(/<code>[\s\S]*?<\/code>/g) || [body]).forEach((x) => recs.add(x)); return ''; }));
+      const full = new Set();
+      const bodies = caps.map((c) => c.h.replace(RE, (m, h, body) => {
+        const rest = body.replace(/<code>[\s\S]*?<\/code>/g, '').replace(/记录|依据|[、，；｜：:\s]/g, '');
+        if (rest) full.add((h || '') + body); else { recHead = recHead || h || ''; (body.match(/<code>[\s\S]*?<\/code>/g) || [body]).forEach((x) => recs.add(x)); }
+        return ''; }));
       const badges = [...new Set(caps.flatMap((c) => (c.b || '').split(/(?=<span class="w9-badge)/)).filter(Boolean))].join(' ');
       const adv = bodies.some(hasAdv);
       const open = [...this.querySelectorAll('details')].map((d) => d.open);
-      window.Deck.rerender(this, flowCols(p, bodies.map((b, i) => ({ title: steps[i], why: (this.whys || [])[i], body: b })), { active: keep, tpl: this.tpl, top: `<div class="w13-top">${adv ? layerSwitch() : ''}${badges}</div>`, foot: recs.size ? `<p class="sub w13-rec">${recHead || '依据：'}${[...recs].join('、')}</p>` : '' }));
+      window.Deck.rerender(this, flowCols(p, bodies.map((b, i) => ({ title: steps[i], why: (this.whys || [])[i], body: b })), { active: keep, tpl: this.tpl, top: `<div class="w13-top">${adv ? layerSwitch() : ''}${badges}</div>`, foot: [...full].map((x) => `<p class="sub w13-rec">${x}</p>`).join('') + (recs.size ? `<p class="sub w13-rec">${recHead || '依据：'}${[...recs].join('、')}</p>` : '') }));
       const now = this.querySelectorAll('details'); if (now.length === open.length) now.forEach((d, i) => { if (open[i]) d.open = true; });
     }
   }

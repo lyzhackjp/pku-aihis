@@ -34,7 +34,7 @@
     defaults() { return { half: false }; }
     get tpl() { return 'repeat(5, minmax(0, 1fr))'; }
     get activeStep() { return this.cur ?? 0; }
-    badges() { return tier('实际运行', '在这台电脑的浏览器里检查、载入、预热和测速；不联网'); }
+    badges() { return tier('实际计算', '在这台电脑的浏览器里当场检查、载入、预热和测速；不联网'); }
     connectedCallback() { this.r = { check: 'idle', data: 'idle', warm: 'idle', bench: 'idle' }; this.info = {}; super.connectedCallback(); }
     onClick(e) {
       const b = e.target.closest('[data-prep]'); if (!b || this.busy) return; const k = b.dataset.prep;
@@ -82,12 +82,12 @@
     estimate() {
       const B = this.info.bench; if (!B) return; const { EP, splitAdapt } = TR(); const e = EP[this.info.engine.kind]; const d = B.d;
       const sp = splitAdapt(d, 6, 15, 0); const g = (f) => Math.round(f * B.perImg);
-      this.info.est = { d06: g(2 * e.split * B.n), d11: g(e.base * sp.oldTrain.length + 5 * e.adapt * sp.adapt.length), ep: { ...e } };
+      this.info.est = { d07: g(2 * e.split * B.n), d12: g(e.base * sp.oldTrain.length + 5 * e.adapt * sp.adapt.length), ep: { ...e } };
       this.save();
     }
     save() {
       const I = this.info; if (!I.engine) return; const E = I.est;
-      const summary = `${I.engine.kind === 'webgl' ? 'WebGL' : '纯 JavaScript'}${E ? `，演示⑧两页约 ${E.d06} 秒、${E.d11} 秒` : ''}${this.r.data === 'ok' ? '，数据已载入' : ''}${this.s.half ? '（轮数减半）' : ''}`;
+      const summary = `${I.engine.kind === 'webgl' ? 'WebGL' : '纯 JavaScript'}${E ? `，演示⑧两页约 ${E.d07} 秒、${E.d12} 秒` : ''}${this.r.data === 'ok' ? '，数据已载入' : ''}`;
       store.set(PKEY, { summary, at: ((t) => `${t.getMonth() + 1}月${t.getDate()}日 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`)(new Date()) });
     }
     badge(k) { const v = this.r[k]; return `<span class="w13-st ${v}">${ST[v]}</span>`; }
@@ -108,13 +108,13 @@
       const c4 = `<p>按 D07 的设置完整训练一轮，量每轮用时，估算演示⑧两页按默认轮数各要多久。</p>
         <p><button data-prep="bench">测速</button> ${this.badge('bench')}</p>
         ${I.bench ? `<p>一轮 ${num(I.bench.n)} 张，用时 <b>${I.bench.sec.toFixed(1)} 秒</b>。</p>` : ''}
-        ${E ? `<table class="items"><tr><th>页</th><th class="num">轮数</th><th class="num">约需</th></tr><tr><td>D07 两种划分</td><td class="num">${E.ep.split} × 2</td><td class="num"><b>${E.d06} 秒</b></td></tr><tr><td>D12 四种适配</td><td class="num">基础 ${E.ep.base}、适配 ${E.ep.adapt}</td><td class="num"><b>${E.d11} 秒</b></td></tr></table>
+        ${E ? `<table class="items"><tr><th>页</th><th class="num">轮数</th><th class="num">约需</th></tr><tr><td>D07 两种划分</td><td class="num">${E.ep.split} × 2</td><td class="num"><b>${E.d07} 秒</b></td></tr><tr><td>D12 四种适配</td><td class="num">基础 ${E.ep.base}、适配 ${E.ep.adapt}</td><td class="num"><b>${E.d12} 秒</b></td></tr></table>
           <p class="sub">按每张图的用时粗估，不含评分与画图，实际会稍长；教师 Mac 的 Chrome 估 65、64 秒，实测 68、73 秒（B11）。</p>
           <p><button data-prep="half" class="${this.s.half ? 'on' : ''}">${this.s.half ? '已把轮数减半（再点恢复）' : '这台电脑较慢：本次把轮数减半'}</button></p><p class="sub">减半后分数会低一些，两种划分、四种适配的差别照样看得出来；只对这个网页打开期间有效。</p>` : ''}
         ${I.benchErr ? `<p class="bad">${esc(I.benchErr)}</p>` : ''}`;
       const done = ['check', 'data', 'warm', 'bench'].every((k) => ['ok', 'skip'].includes(r[k]));
       const c5 = `<p><button class="primary" data-prep="all" ${this.busy ? 'disabled' : ''}>${this.busy ? '准备中……' : '一键准备'}</button></p>
-        ${done ? `<div class="card"><p class="good"><b>已就绪</b></p><p>${esc(store.get(PKEY, {}).summary || '')}</p><p class="sub">可以截图发给助教。上课时不要刷新本页，否则要重新预热。</p></div>` : P?.summary ? `<p class="sub">上次准备：${esc(P.summary)}（${esc(P.at)}）。预热不跨刷新保留，课前再点一次。</p>` : '<p class="sub">依次做左边四步，约半分钟到一分钟。</p>'}
+        ${done ? `<div class="card"><p class="good"><b>已就绪</b></p><p>${esc(store.get(PKEY, {}).summary || '')}</p>${E && Math.max(E.d07, E.d12) > 180 ? `<p class="bad">两页各要 ${Math.round(Math.max(E.d07, E.d12) / 60)} 分钟左右，课上等不起：建议在第 4 栏把轮数减半，或者这两页改看教师机演示。</p>` : ''}${this.s.half ? '<p class="sub">本次已把轮数减半（刷新后恢复默认）。</p>' : ''}<p class="sub">可以截图发给助教。上课时不要刷新本页，否则要重新预热。</p></div>` : P?.summary ? `<p class="sub">上次准备：${esc(P.summary)}（${esc(P.at)}）。预热不跨刷新保留，课前再点一次。</p>` : '<p class="sub">依次做左边四步，约半分钟到一分钟。</p>'}
         <p>准备好以后：${['D07', 'D12'].map((p) => `<a href="#${p}" class="w13-go">${p} →</a>`).join(' ')}</p>
         <p class="sub">本页不联网、不下载；用到的 TF.js 4.22.0 与两份数据都随页面放在本地。其余各页是回放与页面内计算，不需要准备。</p>`;
       this.outCols([c1, c2, c3, c4, c5]);
