@@ -1,0 +1,14 @@
+{
+  "name": "pku-aihis-week13",
+  "version": "1.0.0",
+  "private": true,
+  "description": "第十三周 定制属于你自己的机器学习模型：课堂演示（教师 2026-12-09 授权发布）",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build-public.mjs"
+  },
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=22"
+  }
+}
