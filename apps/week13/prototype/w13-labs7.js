@@ -246,7 +246,7 @@
     viewArch() {
       const R = this.R, d = R.d; const ex = R.ex?.[this.mid + ':' + R.S.probes[this.pi || 0]]; const l = this.lay ?? 1; const ch = [...d.chars];
       const B = [['输入', '32×32×1', 0, '一张字图'], ['卷积 1', '8 个 3×3 核', 80, '32×32×8 → 池化 16×16×8'], ['卷积 2', '16 个 3×3 核', 1168, '16×16×16 → 池化 8×8×16'], ['卷积 3', '32 个 3×3 核', 4640, '8×8×32 → 池化 4×4×32＝512'], ['全连接 1', '512 → 64', 32832, '64 个特征（ReLU）'], ['全连接 2', '64 → 11', 715, '11 个分数 → 概率']];
-      const diag = `<div class="w13-arch">${B.map(([n, k, pn, o], i) => `<button data-p="lay" data-l="${i}" class="${l === i ? 'on' : ''}"><b>${n}</b><span>${k}</span><span class="sub">${o}</span><span class="w13-pn">${pn ? num(pn) + ' 个参数' : ''}</span></button>${i < B.length - 1 ? '<i>→</i>' : ''}`).join('')}</div><p class="sub">合计 39,435 个参数。点一层，看下面这张字图走到这一层时的样子。</p>`;
+      const diag = `<div class="w13-arch">${B.map(([n, k, pn, o], i) => `<button data-p="lay" data-l="${i}" class="${l === i ? 'on' : ''}"><b>${n}</b><span>${k}</span><span class="sub">${o}</span><span class="w13-pn">${pn ? num(pn) + ' 个参数' : ''}</span></button>${i < B.length - 1 ? '<i>→</i>' : ''}`).join('')}</div><p class="sub">合计 39,435 个参数。点一层，看下面这张字图走到这一层时的样子。彩色图片、更大网络的卷积细节，见补充页 <a href="#D23">D23 CNN Explainer</a>。</p>`;
       if (!ex) return diag + this.probePick() + `<div class="card"><p>${this.busy ? '训练进行中，结束后再看；' : ''}点上面一张字图载入。</p></div>`;
       const i = R.S.probes[this.pi || 0]; let body = '';
       if (l === 0) body = `<img class="w13-map" src="${glyph(d, i)}" style="width:128px;height:128px" alt=""><p class="sub">1,024 个 0—1 之间的数（黑＝1）。标签：${d.chars[ex.y]}。</p>`;
@@ -431,4 +431,20 @@
     }
   }
   reg('w13-pipe', Pipe);
+
+  /* ---------- D23 补充页：CNN Explainer 本地副本（MIT，Polo Club of Data Science） ---------- */
+  class Cnnx extends Lab {
+    badges() { return tier('实际计算', '在本浏览器里用 CNN Explainer 自带的已训练小网络当场做前向计算；网络与示例图由原作者提供') + ' <span class="sub">本地副本，不联网</span>'; }
+    render() {
+      const http = /^https?:$/.test(location.protocol);
+      const L = `<p><b>CNN Explainer</b> 是佐治亚理工学院 Polo Club 做的卷积网络讲解工具（Wang 等，IEEE TVCG 2020）。它用一个已训练好的小网络（TinyVGG：4 层卷积、2 层池化，认 10 类彩色照片），把每一层的激活图、每一次卷积的乘加都画出来。</p>
+        <p><b>怎么用</b>：上方换一张图；点任一层的小方块，看这一格是怎么从上一层算出来的；"Show detail" 显示每层的形状。</p>
+        <table class="items"><tr><th></th><th>D22 我们的网络</th><th>CNN Explainer</th></tr><tr><td>输入</td><td>32×32 灰度，1 个通道</td><td>64×64 彩色，3 个通道</td></tr><tr><td>卷积</td><td>3 层，8、16、32 个核</td><td>4 层，各 10 个核</td></tr><tr><td>类别</td><td>11 个形近字</td><td>10 类物体</td></tr><tr><td>训练</td><td>页面里当场训练</td><td>原作者事先训练好，这里只看前向</td></tr></table>
+        <p class="sub">本地副本：原页从网上加载的统计、视频、字体、公式等全部去掉，d3 5.16.0、Bulma 0.8.0 放在本地，TensorFlow.js 用课件自带的 4.22.0。MIT 许可，© 2020 Polo Club of Data Science；改动见 <code>cnn-explainer/README.md</code>。</p>`;
+      const R = http ? `<p><a class="w13-go" href="cnn-explainer/index.html" target="_blank" rel="noopener">在新标签页打开（更大） ↗</a></p><iframe class="w13-cnnx" src="cnn-explainer/index.html" loading="lazy" title="CNN Explainer"></iframe>`
+        : `<div class="card"><p><b>这一页要用本机服务打开。</b>它要读模型文件、取图片像素，浏览器不许 file:// 页面这样做。</p><p>在课件文件夹 <code>apps/week13/prototype/</code> 里运行：</p><pre class="srcbox">python3 -m http.server 8013</pre><p>再打开 <code>http://127.0.0.1:8013/#D23</code>。</p></div>`;
+      this.out(`<div class="w13-pipe"><section class="w13-pipe-l">${L}</section><section class="w13-pipe-r">${R}</section></div>`);
+    }
+  }
+  reg('w13-cnnx', Cnnx);
 })();

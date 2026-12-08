@@ -781,5 +781,29 @@
   },
   "footer": "D22 · 第十三讲 定制属于你自己的机器学习模型 · 动手全流程",
   "component": "w13-pipe"
+ },
+ {
+  "id": "D23",
+  "section": "补充",
+  "minutes": 0,
+  "anchor": "2.1；4.1 演示⑧；D22 第 4 站",
+  "layout": "workbench",
+  "title": "补充：CNN Explainer",
+  "question": "换一个更大的网络、彩色照片，卷积和池化每一步又是怎么算的？",
+  "transition": "回到 D22，看我们自己训练的那个网络。",
+  "student_operation": "换一张示例图；点任一层的小方块，看这一格怎样由上一层算出；与 D22 第 4 站的\"结构与激活\"对照。",
+  "observable_output": "TinyVGG 各层激活图；单个卷积格的乘加细节；10 类的输出概率。",
+  "lesson_evidence": "讲义 2.1、4.1；CNN Explainer（Wang 等，IEEE TVCG 2020，MIT 许可）",
+  "mode": "浏览器实时（CNN Explainer 本地副本，用其自带的已训练网络做前向；需本机服务打开）",
+  "tier": "实际计算（在本浏览器里用 CNN Explainer 自带的已训练网络当场前向；本地副本，不联网；需本机服务打开）",
+  "status": "prototype",
+  "concepts": [],
+  "notes": {
+   "purpose": "补充 D22：用一个成熟的公开工具，把卷积、ReLU、池化逐格画出来。",
+   "guide": "可选，5—10 分钟。先点一张图，再点 conv_1_1 的一个方块，看 3×3×3 的乘加；对照 D22 我们网络的第一层。",
+   "mechanism": "CNN Explainer gh-pages 提交 76879ce，MIT；d3 5.16.0、Bulma 0.8.0 本地化；TensorFlow.js 用 4.22.0；去掉一切外网请求。file:// 下不能运行，需本机服务。"
+  },
+  "footer": "D23 · 第十三讲 定制属于你自己的机器学习模型 · 补充：CNN Explainer",
+  "component": "w13-cnnx"
  }
 ]

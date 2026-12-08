@@ -90,5 +90,8 @@
 <deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 工作坊" header-title="动手全流程：从一份数据到一张模型卡" transition="走完一遍；换成你自己的材料，步骤相同。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练、评估、适配、导出；纯 JavaScript，种子固定，同一种浏览器结果相同；不联网、不上传）" notes="目的：不回放，当场把一次训练从头到尾做一遍：定任务、看数据、划分、训练、评估、适配、导出再考、写模型卡。
 范例引导：约 57 分钟：①定任务 4 分（载入数据）②看数据 6 分（标签规范、抽查 24 张）③划分 5 分（为什么按字体分）④训练 9 分（教师 Mac 约半分钟；边训边讲验证曲线、存哪一轮）⑤评估 10 分（三份成绩为什么不同、混淆表、错例）⑥适配 9 分（三种做法、遗忘）⑦导出再考 8 分（合并 LoRA、重新载入、8 位量化，再考）⑧模型卡 6 分（有限论断）。学生跟做：先在 D21 做课前准备。
 机制背景：计算用 D07、D12 后备引擎同一份纯 JavaScript 代码，放在后台线程；种子固定，用 Chrome 的电脑之间结果相同（Safari、Firefox 可能差几张）。数据为四种 OFL 字体合成的 11 个形近字（3,520 张）。划分：宋、黑训练，仿宋验证，文楷当新字体（每字 15 张适配，其余测试）。"><w13-pipe></w13-pipe><div slot="footer">D22 · 第十三讲 定制属于你自己的机器学习模型 · 动手全流程</div></deck-slide>
+<deck-slide slide-id="D23" data-status="prototype" kicker="D23 / 补充" header-title="补充：CNN Explainer" transition="回到 D22，看我们自己训练的那个网络。" theme="light" layout="workbench" mode="实际计算（在本浏览器里用 CNN Explainer 自带的已训练网络当场前向；本地副本，不联网；需本机服务打开）" notes="目的：补充 D22：用一个成熟的公开工具，把卷积、ReLU、池化逐格画出来。
+范例引导：可选，5—10 分钟。先点一张图，再点 conv_1_1 的一个方块，看 3×3×3 的乘加；对照 D22 我们网络的第一层。
+机制背景：CNN Explainer gh-pages 提交 76879ce，MIT；d3 5.16.0、Bulma 0.8.0 本地化；TensorFlow.js 用 4.22.0；去掉一切外网请求。file:// 下不能运行，需本机服务。"><w13-cnnx></w13-cnnx><div slot="footer">D23 · 第十三讲 定制属于你自己的机器学习模型 · 补充：CNN Explainer</div></deck-slide>
 </deck-container></template>
 </body></html>
