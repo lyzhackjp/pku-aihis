@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十三周 · 定制属于你自己的机器学习模型</title>
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="week09-base.css">
+<link rel="stylesheet" href="w09.css">
+<link rel="stylesheet" href="w13.css">
+<script src="data/data.js"></script>
+<script src="data/w13-data.js"></script>
+<script src="data/w13-ndl.js"></script>
+<script src="data/w13-aug.js"></script>
+<script src="deck-core.js"></script>
+<script src="w13-core.js"></script>
+<script src="w13-labs1.js"></script>
+<script src="w13-labs2.js"></script>
+<script src="w13-labs3.js"></script>
+<script src="w13-labs4.js"></script>
+<script src="w13-labs5.js"></script>
+<script src="w13-labs6.js"></script>
+<script src="w13-labs7.js"></script>
+<script src="w13-labs8.js"></script>
+</head><body><div id="app"></div>
+<!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
+<template id="deck-template"><deck-container>
+<deck-slide slide-id="D00" data-status="prototype" kicker="D00 / 全讲" header-title="第十三讲　定制属于你自己的机器学习模型" transition="先看清分数是怎么量出来的。" theme="dark" layout="hero" mode="静态（封面与图例）" notes="目的：开场点明本讲题目与一句话的任务。
+范例引导：念中心问题；指一下五节的落点和右上角的运行性质标签；提醒学生先做课前准备。
+机制背景：运行性质五档与各页右上角标签同一套。"><w13-cover></w13-cover><div slot="footer">D00 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D01" data-status="prototype" kicker="D01 / 导入" header-title="同一部书，两个分数" transition="先看清分数是怎么量出来的，再谈挑模型、备数据、训练。" theme="light" layout="flow4" mode="预存回放（教师 Mac 实跑 B7、B9、B6b）" notes="目的：用一组实测数字引出&quot;验证集怎么分&quot;这个问题。
+范例引导：先问学生哪个分数可信，再揭示两种划分。
+机制背景：随机划分让同书的字同时进训练和验证，量到的是&quot;见过以后&quot;的水平。"><w13-two-scores></w13-two-scores><div slot="footer">D01 · 第十三讲 定制属于你自己的机器学习模型 · 演示④</div></deck-slide>
+<deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 教案 1.1" header-title="三条轴：任务、结构、发布形态" transition="定了任务和结构，接着挑具体的模型。" theme="light" layout="diagram" mode="静态（表格据讲义 1.1）＋教学构造（名字拆解与任务建议的规则）" notes="目的：让学生能把任何一个模型和自己的任务放到同一组坐标上。
+范例引导：先拆名字逗一下，再停在&quot;结构不等于任务&quot;，最后每人选一次输入输出。
+机制背景：三条轴互不决定；只有开放权重的模型才能拿来本机训练。"><w13-axes></w13-axes><div slot="footer">D02 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 教案 1.2" header-title="同一页，四个模型零样本识读" transition="先零样本试过，才知道要不要训练、训练谁。" theme="light" layout="flow4" mode="预存回放（教师 Mac 实跑 B3）" notes="目的：把&quot;看材料&quot;落到一页真实的くずし字上。
+范例引导：让学生先自己读，再看模型错在哪里。
+机制背景：流水线模型只认切好的一行，且专门训练过；视觉语言模型训练材料以今天的文档为主。"><w13-zeroshot></w13-zeroshot><div slot="footer">D03 · 第十三讲 定制属于你自己的机器学习模型 · 演示①</div></deck-slide>
+<deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 教案 1.3" header-title="挑选预训练模型" transition="模型挑好了，训练能学到什么取决于数据。" theme="light" layout="workbench" mode="实际计算（内存估算）＋预存回放（零样本，B2、B3）" notes="目的：把&quot;挑模型&quot;落到能算、能试的两件事上。
+范例引导：先让学生估自己电脑能跑多大，再用零样本表说明&quot;先试再训练&quot;。
+机制背景：M≈N×b 只是放得下的门槛；训练要多出数倍，LoRA 绕过这道门槛。"><w13-choose></w13-choose><div slot="footer">D04 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="史料数据的四个特点" transition="知道了数据的脾气，下一步把它整理成模型能吃的样子。" theme="light" layout="diagram" mode="预存回放（字频由 build-data.py 预先算好；错误率 B3、B6）" notes="目的：用本讲自己的数据讲四个特点，不靠举例。
+范例引导：长尾一步停下来问：你的人名地名在哪一边？
+机制背景：平均分由常用字主导；罕见字往往是人名、地名、术语。"><w13-traits></w13-traits><div slot="footer">D05 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 2.2" header-title="照着说明书，把 48 行みんなで翻刻变成训练数据" transition="数据装好了，要分出训练、验证、测试。" theme="light" layout="flow4" mode="预存回放（agent 云端实跑，运行记录 D23_cloud）" notes="目的：让学生看到&quot;预处理&quot;每一步都是具体的判断。
+范例引导：按五步逐个展开，每步停下来问一句&quot;这一步是研究判断吗&quot;。
+机制背景：转换脚本与 PARSeq 读数据两处都会改动标签；划分按行随机。"><w13-ndl-conv></w13-ndl-conv><div slot="footer">D06 · 第十三讲 定制属于你自己的机器学习模型 · 演示②</div></deck-slide>
+<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.3" header-title="在浏览器里训练：两种划分，两个分数" transition="划分管住了，再看怎样&quot;变出&quot;更多训练样本。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练：TF.js WebGL；无 WebGL 时纯 JavaScript）" notes="目的：让学生亲手复现导入页的两个分数。
+范例引导：先猜哪条线在上，再训练。
+机制背景：两种划分的验证集一样大；差别只在验证集里的书有没有进过训练集。"><w13-train mode="split"></w13-train><div slot="footer">D07 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧</div></deck-slide>
+<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 2.4" header-title="数据增强：同一行字，变出更多样本" transition="数据讲完，进入训练的阶段。" theme="light" layout="flow4" mode="预存回放（agent 云端实算，运行记录 D23_cloud）" notes="目的：说明&quot;增强不能改变答案&quot;不是空话。
+范例引导：先让学生找出把字推出画面的那一种操作。
+机制背景：PARSeq 参数按 4:1 的单词图设定；十倍长的行上错切会出界。"><w13-augment></w13-augment><div slot="footer">D08 · 第十三讲 定制属于你自己的机器学习模型 · 演示③</div></deck-slide>
+<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 3.1" header-title="训练的三个层次" transition="研究者能做的多在最下一层；先看最常用的有监督微调。" theme="light" layout="diagram" mode="静态（三层表与例子据讲义第三节）＋预存回放（本讲训练集字数与可训练参数）" notes="目的：分清三层各改动什么、需要什么。
+范例引导：Lüshi-1840 一步多停：断代是史学问题。
+机制背景：越往下数据与算力越少，研究者越能动手。"><w13-layers></w13-layers><div slot="footer">D09 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 3.2" header-title="有监督微调" transition="写不出标准答案时，还有另一类后训练。" theme="light" layout="diagram" mode="静态（训练集原样）＋预存回放（字数预先统计）＋教学构造（四个判断例）" notes="目的：让学生看清&quot;输入＋期望输出&quot;的真实样子。
+范例引导：提醒：教会的是格式与口径，不是新知识。
+机制背景：--mask-prompt 只在回答部分算损失。"><w13-sft></w13-sft><div slot="footer">D10 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 3.3" header-title="偏好优化与强化学习" transition="讲完训练的层次，下一节在浏览器与 Mac 上动手。" theme="light" layout="diagram" mode="实际计算（奖励与优势）＋预存回放（识读输出，B3、B6）＋教学构造（把四个模型当作一组）" notes="目的：把三种方法归到&quot;奖励从哪里来&quot;一个问题上。
+范例引导：只讲到能判断自己任务有没有可验证奖励为止，不做强化学习实操。
+机制背景：A_i=(r_i−mean)/std；GRPO 不需要价值模型。"><w13-reward></w13-reward><div slot="footer">D11 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 3.4、4.1" header-title="在浏览器里训练：四种适配，学新的、忘旧的" transition="浏览器里看清了原理，到 Mac 上训练一个真正的模型。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练：TF.js WebGL；无 WebGL 时纯 JavaScript）" notes="目的：亲手看到&quot;改得越多、忘得越多&quot;。
+范例引导：先预测哪种做法忘得最多。
+机制背景：学习率统一为 0.001；LoRA 只训练 A、B 两个小矩阵，原权重不动。"><w13-train mode="adapt"></w13-train><div slot="footer">D12 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧</div></deck-slide>
+<deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 教案 4.2" header-title="微调前后：王珪传抽取与くずし字识读" transition="学会读一次微调，再看别的训练工具。" theme="light" layout="flow4" mode="预存回放（教师 Mac 实跑 B2、B4、B6）" notes="目的：把六步落到两次真实的微调上。
+范例引导：先看分数，再回到一段原文，让学生判断哪些错改掉了。
+机制背景：验证损失在第 200 步后不降，取那一份适配器；早停。"><w13-finetune></w13-finetune><div slot="footer">D13 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑤</div></deck-slide>
+<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 4.3" header-title="在网页界面上完成一次微调" transition="界面替你点了很多格子；放大到更大的模型，还要换硬件。" theme="light" layout="workbench" mode="预存回放（C-07 三种工具的配置与日志）＋实际运行（课上另在教师 Mac 上现场点 LlamaFactory，不在本页）" notes="目的：图形界面省掉敲命令，但没有省掉判断。
+范例引导：现场点到 Extra arguments 时停下：为什么验证集要自己指定？
+机制背景：每个格子落成配置文件的一行；保存配置是写模型卡的前提。"><w13-gui></w13-gui><div slot="footer">D14 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑨</div></deck-slide>
+<deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.4" header-title="放大到云端：框架、工具与算力" transition="放大的六步，也可以交给编程智能体去做。" theme="light" layout="diagram" mode="静态（四个问题与工具据讲义 4.4）＋实际计算（进阶层费用）" notes="目的：工具决定硬件，硬件限定工具。
+范例引导：强调最后一问；联系演示⑥里 Codex 也把材料发往云端。
+机制背景：上传到云端训练，就是把材料交给第三方。"><w13-cloud></w13-cloud><div slot="footer">D15 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 4.5" header-title="让 Codex 代劳一次完整微调" transition="智能体守了规矩，但把关的也是模型；接着看训练出来的文件本身。" theme="light" layout="workbench" mode="预存回放（教师 Mac 上录制 C-06，2026-12-07；事件表去除个人信息，&quot;做了什么&quot;为人工标注）" notes="目的：把六个检查点落到一次真实的智能体训练上，并看到&quot;谁在把关&quot;本身也要检查。
+范例引导：先让学生猜，再看时间线；第 4 步停下来讨论：自动审查替人批准，算不算把关。
+机制背景：沙箱只限写和联网，不限读；沙箱外运行时限制失效，靠的是智能体自己加的约束。云端模型每一步都收到整段对话。"><w13-codex></w13-codex><div slot="footer">D16 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑥</div></deck-slide>
+<deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 5.1—5.3" header-title="从适配器到 Ollama：每一步之后再考一次" transition="部署完了，最后写一份模型卡。" theme="light" layout="flow4" mode="预存回放（教师 Mac 实跑 B8）＋实际计算（参数数）" notes="目的：让学生看到格式转换与量化都要复测。
+范例引导：先猜量化后分数掉多少，再看实际。
+机制背景：量化改的是数字精度；这次出错的方式是系统性地多写一个空字符串。"><w13-deploy></w13-deploy><div slot="footer">D17 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑦</div></deck-slide>
+<deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 5.4、结语" header-title="模型卡与使用说明" transition="把这一讲做过的判断，收进贯穿记录。" theme="light" layout="workbench" mode="预存回放（示例卡数字取自 C-04）＋教学构造（检查规则）" notes="目的：写模型卡就是把这一讲的判断记下来。
+范例引导：请同学只看卡，说说能不能用在自己的材料上。
+机制背景：七项与第二节一一对应：规范 2.1、划分 2.3、分类别成绩 2.1 长尾。"><w13-card></w13-card><div slot="footer">D18 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 概念表" header-title="概念表" transition="上课时随时从顶栏&quot;概念表&quot;进来查，查完点&quot;返回原页&quot;。" theme="light" layout="concepts" mode="静态" notes="目的：供课后查阅。
+范例引导：按类别浏览。
+机制背景：由 typ-concepts-to-md.mjs 从概念讲解表转换。"><concept-table></concept-table><div slot="footer">D19 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 贯穿" header-title="贯穿：我的模型使用说明" transition="带着这份记录去下一讲的工作坊。" theme="light" layout="through" mode="静态（学生自己的记录，存本浏览器，可导出导入；不调用模型）" notes="目的：把开头的问题收成一份可带走的模型说明。
+范例引导：待检查的回答就是导入那个 92 分；第三步回到 D01。
+机制背景：与 D02、D04、D05、D09、D11、D15、D18 共用同一份记录。"><w13-through></w13-through><div slot="footer">D20 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 课前" header-title="课前准备：在这台电脑上准备演示⑧" transition="准备好了，回到封面或直接去演示⑧。" theme="light" layout="workbench" mode="实际计算（检查、载入、预热、测速；不联网、不下载）" notes="目的：把演示⑧要用的东西在课前备好，课上不必等。
+范例引导：课前请学生打开本页点一次；慢的电脑把轮数减半。
+机制背景：WebGL 第一次计算要准备 GPU 程序，第一轮特别慢；预热只在网页打开期间有效。"><w13-prep></w13-prep><div slot="footer">D21 · 第十三讲 定制属于你自己的机器学习模型 · 课前准备</div></deck-slide>
+<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 工作坊" header-title="动手全流程：从一份数据到一张模型卡" transition="走完一遍；换成你自己的材料，步骤相同。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练、评估、适配、导出；纯 JavaScript，种子固定，同一种浏览器结果相同；不联网、不上传）" notes="目的：不回放，当场把一次训练从头到尾做一遍：定任务、看数据、划分、训练、评估、适配、导出再考、写模型卡。
+范例引导：约 57 分钟：①定任务 4 分（载入数据）②看数据 6 分（标签规范、抽查 24 张）③划分 5 分（为什么按字体分）④训练 9 分（教师 Mac 约半分钟；边训边讲验证曲线、存哪一轮）⑤评估 10 分（三份成绩为什么不同、混淆表、错例）⑥适配 9 分（三种做法、遗忘）⑦导出再考 8 分（合并 LoRA、重新载入、8 位量化，再考）⑧模型卡 6 分（有限论断）。学生跟做：先在 D21 做课前准备。
+机制背景：计算用 D07、D12 后备引擎同一份纯 JavaScript 代码，放在后台线程；种子固定，用 Chrome 的电脑之间结果相同（Safari、Firefox 可能差几张）。数据为四种 OFL 字体合成的 11 个形近字（3,520 张）。划分：宋、黑训练，仿宋验证，文楷当新字体（每字 15 张适配，其余测试）。"><w13-pipe></w13-pipe><div slot="footer">D22 · 第十三讲 定制属于你自己的机器学习模型 · 动手全流程</div></deck-slide>
+<deck-slide slide-id="D23" data-status="prototype" kicker="D23 / 补充" header-title="补充：CNN Explainer" transition="回到 D22，看我们自己训练的那个网络。" theme="light" layout="workbench" mode="实际计算（在本浏览器里用 CNN Explainer 自带的已训练网络当场前向；本地副本，不联网；需本机服务打开）" notes="目的：补充 D22：用一个成熟的公开工具，把卷积、ReLU、池化逐格画出来。
+范例引导：可选，5—10 分钟。先点一张图，再点 conv_1_1 的一个方块，看 3×3×3 的乘加；对照 D22 我们网络的第一层。
+机制背景：CNN Explainer gh-pages 提交 76879ce，MIT；d3 5.16.0、Bulma 0.8.0 本地化；TensorFlow.js 用 4.22.0；去掉一切外网请求。file:// 下不能运行，需本机服务。"><w13-cnnx></w13-cnnx><div slot="footer">D23 · 第十三讲 定制属于你自己的机器学习模型 · 补充：CNN Explainer</div></deck-slide>
+</deck-container></template>
+</body></html>

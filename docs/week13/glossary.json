@@ -1,0 +1,931 @@
+{
+ "intro": "这张表收讲义的 54 个概念，分七组：导入（训练集、验证集），模型的种类（只编码器至流水线），挑选模型（预训练模型、模型卡、零样本），数据（标签至合成数据），训练的阶段（从零预训练至灾难性遗忘，含 PPO 与 GRPO），动手微调（全参数微调至损失曲线），权重与部署（pickle 至 ONNX）。先读第一组，再读\"测试集\"\"过拟合\"\"分组划分\"，三者连起来就是第二节的核心。\"特征工程\"与\"表示学习\"、\"数据增强\"与\"合成数据\"要对照着读。视觉语言模型、流水线见第六周，基座模型、微调见第九周。第五组先读\"后训练\"，再读\"有监督微调\"与\"偏好优化\"；第六组先读\"参数高效微调\"，再读\"LoRA\"。",
+ "categories": [
+  {
+   "label": "第一组：导入",
+   "terms": [
+    {
+     "term": "训练集",
+     "en": "training set",
+     "fields": {
+      "alias": "training set；训练数据",
+      "where": "讲义导入；2.3",
+      "problem": "给模型\"做题、对答案\"用的材料，训练就是在它上面调整参数。",
+      "classroom": "NDL 程序里分出的那 95%。",
+      "confusion": "训练集不是\"全部数据\"，而是分出来专门用于训练的一份。",
+      "history": "训练集里有什么，模型就学什么；它的来源、录文规范与偏向都要写进说明。"
+     },
+     "paragraphs": [
+      "要训练一个认くずし字的模型，先准备几万张字图或行图，每张配上正确的录文。模型看一张图，猜一个答案，与正确答案比较，差得越多，参数就调得越多（第二周讲的损失与梯度）。用来做这件事的那部分材料，就是训练集。模型在训练集上的成绩只说明它记住了多少，不说明它学会了多少。"
+     ],
+     "formula": false,
+     "first_slide": "D01"
+    },
+    {
+     "term": "验证集",
+     "en": "validation set",
+     "fields": {
+      "alias": "validation set；开发集（development set）",
+      "where": "讲义导入；2.3",
+      "problem": "在训练过程中检查效果，帮我们决定训练几轮、哪一版最好。",
+      "classroom": "导入里的两个分数；kraken 每轮训练后报告的验证准确率。",
+      "confusion": "验证集不等于测试集，见\"测试集\"。",
+      "history": "验证集怎样从全部材料中分出来，决定了分数有多可信（见\"分组划分\"）。"
+     },
+     "paragraphs": [
+      "训练进行时，每隔一段就让模型去做一份它没用来训练的题，看成绩是升是降。这份题就是验证集。我们根据它决定什么时候停下、学习率取多大，所以它被\"用过\"了：在它上面挑出来的最好成绩，会比真实水平略高。最终的成绩应当在另一份从没用过的测试集上报告。"
+     ],
+     "formula": false,
+     "first_slide": "D01"
+    }
+   ]
+  },
+  {
+   "label": "第二组：模型的种类",
+   "terms": [
+    {
+     "term": "只编码器",
+     "en": "encoder-only",
+     "fields": {
+      "alias": "encoder-only；编码器模型；BERT 一类",
+      "where": "讲义 1.1",
+      "problem": "把整段文字读进来，为每个字或整段算出一个表示，用于分类、标注。",
+      "classroom": "图 1 中的 SikuRoBERTa、第三周的嵌入模型。",
+      "confusion": "与只解码器不同，它读的时候前后文同时可见，但不生成。",
+      "history": "古籍断句、实体识别这类\"给每个字打标签\"的任务，用它往往比用大语言模型便宜、稳定。"
+     },
+     "paragraphs": [
+      "给 SikuRoBERTa 一句未断句的古文，它同时看到全句每个字及其前后文，为每个字算出一串数字；再在上面加一个很小的分类层，就可以判断每个字后面该不该断句、是不是人名的一部分。它不会\"写\"新的文字，只会\"读\"和\"判断\"。"
+     ],
+     "formula": false,
+     "first_slide": "D02"
+    },
+    {
+     "term": "只解码器",
+     "en": "decoder-only",
+     "fields": {
+      "alias": "decoder-only；生成式模型；GPT 一类",
+      "where": "讲义 1.1",
+      "problem": "一个词元接一个词元地往下写，用于生成文字。",
+      "classroom": "第四节在 Mac 上微调的小语言模型。",
+      "confusion": "它也能做分类（让它回答\"是\"或\"否\"），但往往比只编码器的模型更贵。",
+      "history": "生成能力强，也就会\"编\"：输出要回到原文核对（第二周的幻觉）。"
+     },
+     "paragraphs": [
+      "第二周讲过的\"逐步生成\"：给它一段开头，它预测下一个词元，接上去，再预测下一个。我们日常对话用的 DeepSeek、Kimi、Qwen 都是这种结构。它写的时候只能看到已经写出的部分。"
+     ],
+     "formula": false,
+     "first_slide": "D02"
+    },
+    {
+     "term": "编码器—解码器",
+     "en": "encoder-decoder",
+     "fields": {
+      "alias": "encoder-decoder；序列到序列模型",
+      "where": "讲义 1.1",
+      "problem": "先完整地\"读\"一份输入，再据此\"写\"出另一份输出。",
+      "classroom": "图 1 中的 honkoku-ocr。",
+      "confusion": "视觉语言模型也是\"先看后写\"，可以看作编码器—解码器的一种，只是解码器换成了完整的大语言模型。",
+      "history": "输入与输出形式不同（图像到文字、古文到今译）的任务，常用这种结构。"
+     },
+     "paragraphs": [
+      "honkoku-ocr 就是这样：编码器是一个图像网络，把一张竖长的行图读成一串数字；解码器是一个小型语言模型，看着这串数字一个字一个字地写出录文。早期的机器翻译也是这种结构：编码器读原文，解码器写译文。"
+     ],
+     "formula": false,
+     "first_slide": "D02"
+    },
+    {
+     "term": "视觉语言模型",
+     "en": "",
+     "fields": {},
+     "paragraphs": [
+      "见第六周概念讲解表。本讲补充：它把一个视觉编码器接到一个语言模型上，因此训练时要准备\"图像＋提示＋答案\"的数据；本讲第四节微调的 PaddleOCR-VL-0.9B 约有九亿参数，是专为文档识读训练的小型视觉语言模型。"
+     ],
+     "formula": false,
+     "first_slide": "D02"
+    },
+    {
+     "term": "基座模型",
+     "en": "",
+     "fields": {},
+     "paragraphs": [
+      "见第九周概念讲解表。本讲补充：基座模型只做过预训练，会续写、不会按指令对话；做研究用的微调，有时从基座模型开始，有时从指令模型开始，要看任务。"
+     ],
+     "formula": false,
+     "first_slide": "D02"
+    },
+    {
+     "term": "指令模型",
+     "en": "instruct model、chat model",
+     "fields": {
+      "alias": "instruct model、chat model；名称里常带 Instruct、Chat、-it",
+      "where": "讲义 1.1",
+      "problem": "让模型能听懂\"请把下面这段话译成白话\"一类的指令并回答。",
+      "classroom": "模型网站上同名的两个版本。",
+      "confusion": "\"指令模型\"说的是训练阶段，不是模型大小或结构。",
+      "history": "要它按固定格式抽取信息，从指令模型开始微调通常更省数据。"
+     },
+     "paragraphs": [
+      "在基座模型上，再用大量\"指令＋理想回答\"训练一遍（第三节的有监督微调），模型就从\"续写文章\"变成\"回答问题\"。同一家族常同时发布两种，如 Qwen3-4B-Base 与 Qwen3-4B（后者即指令版）。"
+     ],
+     "formula": false,
+     "first_slide": "D02"
+    },
+    {
+     "term": "开放权重",
+     "en": "open weights",
+     "fields": {
+      "alias": "open weights；开源模型（不严格的说法）",
+      "where": "讲义 1.1",
+      "problem": "把模型的参数文件公开，任何人都可以下载、在自己的电脑上运行和继续训练。",
+      "classroom": "Hugging Face、魔搭上可下载的模型文件。",
+      "confusion": "开放权重不等于开源：后者通常还包括训练代码与数据。",
+      "history": "未刊材料不宜上传，只有开放权重的模型能在本机处理并训练。"
+     },
+     "paragraphs": [
+      "只能通过网页或接口调用的模型，我们看不到也改不了它的参数；开放权重的模型则可以下载下来，离线使用，也可以在自己的材料上再训练。注意\"开放权重\"不一定公开训练数据和训练代码，也不一定允许任意用途，要看它的许可证。"
+     ],
+     "formula": false,
+     "first_slide": "D02"
+    },
+    {
+     "term": "流水线",
+     "en": "",
+     "fields": {},
+     "paragraphs": [
+      "见第六周概念讲解表。本讲补充：流水线的每一步可以各自训练，检测和识读的训练数据也分开准备。"
+     ],
+     "formula": false,
+     "first_slide": "D03"
+    }
+   ]
+  },
+  {
+   "label": "第三组：挑选模型",
+   "terms": [
+    {
+     "term": "预训练模型",
+     "en": "pretrained model",
+     "fields": {
+      "alias": "pretrained model；底座、起点模型",
+      "where": "讲义 1.3",
+      "problem": "省去从零训练的巨大代价：别人已经在大量数据上训练好，我们只在它基础上再训练一小段。",
+      "classroom": "第四节在浏览器里\"课前预训练好\"的那个小模型。",
+      "confusion": "\"预训练模型\"指起点；第三节的\"预训练\"指训练的一个阶段。",
+      "history": "它读过什么材料、没读过什么，决定了它在我们的材料上会犯什么错。"
+     },
+     "paragraphs": [
+      "从零训练一个能读字的模型，要几十万行标注和许多天的显卡时间；拿一个已经读过大量文字的模型，再用自己的几百行材料调一调，往往就能读好一类新材料。这个现成的起点就是预训练模型。"
+     ],
+     "formula": false,
+     "first_slide": "D04"
+    },
+    {
+     "term": "模型卡",
+     "en": "model card",
+     "fields": {
+      "alias": "model card",
+      "where": "讲义 1.3；第五节",
+      "problem": "让使用者知道一个模型从哪里来、能做什么、不能做什么。",
+      "classroom": "模型网站上每个模型首页的说明。",
+      "confusion": "模型卡是发布者写的，不是第三方评测；它的数字也要回查。",
+      "history": "引用、使用一个模型时，模型卡相当于它的版本说明与凡例。"
+     },
+     "paragraphs": [
+      "一份说明文档，写明模型的用途、训练数据、评测结果、已知弱点、许可证。honkoku-ocr 的模型卡写出了自己读表格和割書较差；这样的自述比任何排行榜都更有用。第五节会请大家为自己的模型写一份。"
+     ],
+     "formula": false,
+     "first_slide": "D04"
+    },
+    {
+     "term": "零样本",
+     "en": "zero-shot",
+     "fields": {
+      "alias": "zero-shot；不经训练直接用",
+      "where": "讲义 1.3",
+      "problem": "在决定训练之前，先看现成的模型在我们的材料上能做到什么程度。",
+      "classroom": "第四节\"六步\"的第二步。",
+      "confusion": "在提示里给几个例子叫\"少样本\"，仍不改变参数，与微调不同。",
+      "history": "零样本已经够用时，就不必训练。"
+     },
+     "paragraphs": [
+      "不给模型任何专门的训练，也不在提示里给例子，直接让它做我们的任务，记下成绩。这既是选型的依据，也是训练之后比较进步的基线。"
+     ],
+     "formula": false,
+     "first_slide": "D03"
+    }
+   ]
+  },
+  {
+   "label": "第四组：数据",
+   "terms": [
+    {
+     "term": "标签",
+     "en": "label",
+     "fields": {
+      "alias": "label；标注、答案、金标准",
+      "where": "讲义 2.1",
+      "problem": "告诉模型每一道题的正确答案。",
+      "classroom": "NDL 程序里的字形对照表。",
+      "confusion": "标签不一定\"客观\"，它反映了录文规范与标注者的判断（第七周的金标准）。",
+      "history": "录文规范要先定好、写清楚，再开始标注。"
+     },
+     "paragraphs": [
+      "一张行图的标签是它的录文；一个字的标签是\"这是哪个字\"；一个人名的标签是\"人名\"。标签怎么写，就是模型学成什么样：照录原字形还是改为通行字体，录不录注音与返点，都在写标签时决定。"
+     ],
+     "formula": false,
+     "first_slide": "D05"
+    },
+    {
+     "term": "长尾",
+     "en": "long tail",
+     "fields": {
+      "alias": "long tail；长尾分布、类别不平衡",
+      "where": "讲义 2.1",
+      "problem": "提醒我们：少数类别样本极多，大多数类别样本极少。",
+      "classroom": "数据分布的柱状图。",
+      "confusion": "长尾不是数据\"错了\"，而是材料本来的样子。",
+      "history": "人名、地名、术语多在长尾里，要单独检查。"
+     },
+     "paragraphs": [
+      "Kuzushiji-Kanji 里，样本最多的字有一千七百多张图，最少的只有一张。模型对常见字学得好，对罕见字学得差；如果只看平均准确率，罕见字的错误几乎看不出来。"
+     ],
+     "formula": false,
+     "first_slide": "D05"
+    },
+    {
+     "term": "标注噪声",
+     "en": "label noise",
+     "fields": {
+      "alias": "label noise；错标",
+      "where": "讲义 2.1",
+      "problem": "提醒我们：训练数据里的答案本身也会错。",
+      "classroom": "抽查标签的记录。",
+      "confusion": "与录文规范不同的写法不一定是\"噪声\"，可能只是规范不一致。",
+      "history": "抽查并记录抽查结果，与校勘中记录底本问题同理。"
+     },
+     "paragraphs": [
+      "众包录文有误读，专家录文也有分歧。大数据里的少量错误影响有限；只有几百行时，几个错标就可能把模型带偏。"
+     ],
+     "formula": false,
+     "first_slide": "D05"
+    },
+    {
+     "term": "特征",
+     "en": "feature",
+     "fields": {
+      "alias": "feature；变量、属性",
+      "where": "讲义 2.2",
+      "problem": "把一条材料变成模型能计算的若干个数字。",
+      "classroom": "CBDB 人物表的例子。",
+      "confusion": "深度学习里网络自己学出的中间数字，有时也叫特征，但不是人选的。",
+      "history": "选什么特征，就是认为什么因素重要。"
+     },
+     "paragraphs": [
+      "为 CBDB 里的每位官员算出\"首次任官年龄\"\"任官次数\"\"是否进士\"，这几列数字就是他的特征。传统机器学习只在这些数字上学习。"
+     ],
+     "formula": false,
+     "first_slide": "D06"
+    },
+    {
+     "term": "特征工程",
+     "en": "feature engineering",
+     "fields": {
+      "alias": "feature engineering",
+      "where": "讲义 2.2",
+      "problem": "由人决定把原始材料变成哪些数字，让简单的模型也能学好。",
+      "classroom": "讲义 2.2 的 CBDB 例子。",
+      "confusion": "与\"表示学习\"相对：后者让网络自己学。",
+      "history": "特征的选择是研究判断，要在说明里写出理由。"
+     },
+     "paragraphs": [
+      "在深度学习以前，这是机器学习最主要的功夫。今天处理表格数据（如 CBDB）时仍然常用。"
+     ],
+     "formula": false,
+     "first_slide": "D06"
+    },
+    {
+     "term": "表示学习",
+     "en": "representation learning",
+     "fields": {
+      "alias": "representation learning",
+      "where": "讲义 2.2",
+      "problem": "不必由人设计特征，网络在训练中自己学出有用的中间表示。",
+      "classroom": "CNN Explainer 一类的可视化。",
+      "confusion": "学出来的表示不一定能用人的概念解释。",
+      "history": "省去了设计特征，但也更难说清模型\"依据什么\"作判断。"
+     },
+     "paragraphs": [
+      "给识读模型的是原始像素，它在训练中自己学会关注笔画、偏旁、字的整体形状。第二周讲的隐藏层，就是这些学出来的表示。"
+     ],
+     "formula": false,
+     "first_slide": "D06"
+    },
+    {
+     "term": "预处理",
+     "en": "preprocessing",
+     "fields": {
+      "alias": "preprocessing",
+      "where": "讲义 2.2",
+      "problem": "把材料整理成模型训练时约定好的样子。",
+      "classroom": "讲义图 4 的五个步骤。",
+      "confusion": "预处理不是\"清洗错误\"，其中有的步骤（如换字形）本身就是规范决定。",
+      "history": "预处理写成程序并保存，说明里写清楚，才能复现。"
+     },
+     "paragraphs": [
+      "NDL 的程序把竖排行图转成横的、缩放到约定大小、把异体字换成规定字形、丢掉超长的行。训练时怎样处理，使用时也必须同样处理，否则精度下降且难以察觉。"
+     ],
+     "formula": false,
+     "first_slide": "D06"
+    },
+    {
+     "term": "对话模板",
+     "en": "chat template",
+     "fields": {
+      "alias": "chat template",
+      "where": "讲义 2.2",
+      "problem": "让一段问答按模型训练时约定的格式排好，模型才能正确理解谁在说话。",
+      "classroom": "第四节 Mac 上微调时的训练数据。",
+      "confusion": "不是提示词的内容，而是包在内容外面的格式。",
+      "history": "自己再套一遍模板会出错；交给工具处理即可。"
+     },
+     "paragraphs": [
+      "同一句\"请抽取王珪的任官\"，送进不同模型前要加上不同的特殊标记，标出哪里是用户、哪里是模型的回答。训练工具通常会自动加上。"
+     ],
+     "formula": false,
+     "first_slide": "D06"
+    },
+    {
+     "term": "测试集",
+     "en": "test set",
+     "fields": {
+      "alias": "test set；留出集（held-out set）",
+      "where": "讲义 2.3",
+      "problem": "在一切选择都做完之后，给模型一次真正的\"没见过的考试\"。",
+      "classroom": "第四节\"六步\"中最后的比较。",
+      "confusion": "反复看测试集成绩来调整，它就变成了验证集。",
+      "history": "论文里报告模型效果，应报告测试集成绩，并说明它是怎样分出来的。"
+     },
+     "paragraphs": [
+      "训练集用来调参数，验证集用来做选择，测试集只在最后用一次，报告成绩。它应当尽量像模型将来要处理的材料：将来读新书，测试集就是没见过的书。"
+     ],
+     "formula": false,
+     "first_slide": "D07"
+    },
+    {
+     "term": "过拟合",
+     "en": "overfitting",
+     "fields": {
+      "alias": "overfitting；背题",
+      "where": "讲义 2.3",
+      "problem": "提醒我们：训练成绩越来越好，不等于模型越来越会。",
+      "classroom": "TensorFlow Playground 与第四节的训练曲线。",
+      "confusion": "过拟合不是程序出错，而是训练过头。",
+      "history": "只在自己的几百条材料上训练，尤其要防过拟合。"
+     },
+     "paragraphs": [
+      "训练久了，模型开始记住训练集的细节而不是一般规律：训练集上的成绩还在升，验证集上的成绩却开始降。数据越少、模型越大，越容易过拟合。"
+     ],
+     "formula": false,
+     "first_slide": "D07"
+    },
+    {
+     "term": "早停",
+     "en": "early stopping",
+     "fields": {
+      "alias": "early stopping",
+      "where": "讲义 2.3",
+      "problem": "在过拟合开始之前停下训练。",
+      "classroom": "训练曲线上标出的停止点。",
+      "confusion": "用测试集来决定何时停，就是把测试集用成了验证集。",
+      "history": "记录在哪一轮停下、依据什么，是训练记录的一部分。"
+     },
+     "paragraphs": [
+      "每轮训练后看验证集成绩，连续几轮不再上升就停下，取成绩最好的那一版。kraken 默认就这样做。"
+     ],
+     "formula": false,
+     "first_slide": "D07"
+    },
+    {
+     "term": "分组划分",
+     "en": "group split",
+     "fields": {
+      "alias": "group split；按书、按书写者、按卷宗划分",
+      "where": "讲义 2.3",
+      "problem": "防止彼此相似的材料同时进入训练集和测试集，让成绩更接近真实。",
+      "classroom": "讲义图 5 的三种做法对照。",
+      "confusion": "分组划分会让分数变低，这不是模型变差，而是分数变真。",
+      "history": "与\"用没见过的书考人\"是同一个道理。"
+     },
+     "paragraphs": [
+      "同一部书的行很像，如果按行随机分，模型考的多半是\"读过的书\"；按书分，一部书只能在一边。分组的单位要按材料的性质选：书、书写者、档案卷宗、年代都可能。"
+     ],
+     "formula": false,
+     "first_slide": "D07"
+    },
+    {
+     "term": "数据泄漏",
+     "en": "data leakage",
+     "fields": {
+      "alias": "data leakage；泄题",
+      "where": "讲义 2.3",
+      "problem": "提醒我们：测试材料以任何方式提前进入训练，成绩就不可信。",
+      "classroom": "讲义 2.3 的引文。",
+      "confusion": "泄漏不一定是有意作弊，大多是不经意。",
+      "history": "引用别人用机器学习得出的结论时，先看他们怎样分数据。"
+     },
+     "paragraphs": [
+      "常见形式有：同一部书的行跨进两份；用全部数据算预处理的统计量；大模型预训练时已读过测试题。Kapoor 与 Narayanan 统计，至少 17 个学科的 294 篇论文受泄漏影响。"
+     ],
+     "formula": false,
+     "first_slide": "D07"
+    },
+    {
+     "term": "数据增强",
+     "en": "data augmentation",
+     "fields": {
+      "alias": "data augmentation",
+      "where": "讲义 2.4",
+      "problem": "在数据不够时，把已有样本稍作变动，当作新样本。",
+      "classroom": "增强前后的字图对照。",
+      "confusion": "增强是变一变旧样本，合成是造新样本。",
+      "history": "增强的种类应当对应自己材料的真实状况（虫蛀、褪色、扫描歪斜）。"
+     },
+     "paragraphs": [
+      "给行图加一点模糊、噪点、倾斜，模型就见识了更多\"不完美\"的图。原则是只模拟真实会出现的变化，并且不能改变答案：左右翻转一行字就不行。"
+     ],
+     "formula": false,
+     "first_slide": "D08"
+    },
+    {
+     "term": "合成数据",
+     "en": "synthetic data",
+     "fields": {
+      "alias": "synthetic data；人造数据",
+      "where": "讲义 2.4",
+      "problem": "在真实标注太少时，用程序直接造出带答案的样本。",
+      "classroom": "用公开字体印出的形近字字图。",
+      "confusion": "大模型生成的训练文本也是合成数据，会带进生成它的模型的偏见。",
+      "history": "合成数据只进训练集，测试必须用真材料。"
+     },
+     "paragraphs": [
+      "用字体把文字印成图片，再加上变形，就得到\"已知答案\"的字图；满文研究就完全用这种图训练。本讲浏览器页面中文一侧也用这个办法。合成数据要像真材料，否则模型学到的是合成图的特点。"
+     ],
+     "formula": false,
+     "first_slide": "D08"
+    }
+   ]
+  },
+  {
+   "label": "第五组：训练的阶段",
+   "terms": [
+    {
+     "term": "从零预训练",
+     "en": "pretraining from scratch",
+     "fields": {
+      "alias": "pretraining from scratch",
+      "where": "讲义第三节、3.1",
+      "problem": "让一个参数全是随机数的模型，从海量文字中学会语言本身。",
+      "classroom": "讲义图 6 的第一行；3.1 的 Lüshi-1840。",
+      "confusion": "与继续预训练不同：后者从一个已训练好的模型出发。",
+      "history": "想要\"只知道某年以前之事\"的模型，只能从零预训练；它的前提是断代可靠。"
+     },
+     "paragraphs": [
+      "给模型看大量文字，让它猜下一个词元或被遮住的字，答案就是文字本身，不需要人写。需要的数据与算力极大。Lüshi-1840 只用 1840 年以前成书的约 12.8 亿字从零训练，目的就是让模型不知道此后的事。"
+     ],
+     "formula": false,
+     "first_slide": "D09"
+    },
+    {
+     "term": "继续预训练",
+     "en": "continued pretraining",
+     "fields": {
+      "alias": "continued pretraining；领域自适应预训练（DAPT）",
+      "where": "讲义第三节、3.1",
+      "problem": "让一个通用模型熟悉某一领域的语言，如古汉语、江户文献。",
+      "classroom": "讲义 3.1。",
+      "confusion": "继续预训练用无标注的文字；微调用成对的\"输入＋答案\"。",
+      "history": "适合有大量同类文本、却缺少标注的领域；它不能删去模型原有的后世知识。"
+     },
+     "paragraphs": [
+      "在现成的模型上，用某一领域的大量无标注文字接着预训练。SikuRoBERTa 用《四库全书》，\"荀子\"古籍大模型用约二十亿字古代汉语。比从零便宜得多，但仍需不少算力。"
+     ],
+     "formula": false,
+     "first_slide": "D09"
+    },
+    {
+     "term": "后训练",
+     "en": "post-training",
+     "fields": {
+      "alias": "post-training",
+      "where": "讲义第三节",
+      "problem": "让一个只会续写的预训练模型学会按指令回答、按人的偏好说话。",
+      "classroom": "讲义图 6 的后两行。",
+      "confusion": "研究者说的\"微调\"多指后训练里的一小段。",
+      "history": "了解一个模型经过了哪些后训练，有助于理解它为什么爱讨好用户（第二周的谄媚）。"
+     },
+     "paragraphs": [
+      "预训练以后的各种训练的总称，主要包括有监督微调与偏好优化、强化学习。指令模型就是后训练的产物。"
+     ],
+     "formula": false,
+     "first_slide": "D09"
+    },
+    {
+     "term": "微调",
+     "en": "",
+     "fields": {},
+     "paragraphs": [
+      "见第九周概念讲解表。本讲补充：微调可以改动全部参数（全参数微调），也可以只训练一小部分（参数高效微调，如 LoRA）。"
+     ],
+     "formula": false,
+     "first_slide": "D09"
+    },
+    {
+     "term": "有监督微调",
+     "en": "supervised fine-tuning，SFT",
+     "fields": {
+      "alias": "supervised fine-tuning，SFT；指令微调",
+      "where": "讲义 3.2",
+      "problem": "用成对的\"输入＋期望输出\"教模型一种固定的做法。",
+      "classroom": "讲义 3.2 的 JSON 示例；4.2 的王珪传抽取。",
+      "confusion": "识读模型用\"行图＋录文\"再训练，也是有监督微调。",
+      "history": "训练数据的口径就是模型的口径，写数据就是在定凡例。"
+     },
+     "paragraphs": [
+      "准备几百到几千条，如\"一段传记＋抽好的 JSON\"，让模型照着学，只在回答部分计算损失。最适合教格式与口径，不适合补充模型没读过的知识。"
+     ],
+     "formula": false,
+     "first_slide": "D10"
+    },
+    {
+     "term": "偏好优化",
+     "en": "preference optimization",
+     "fields": {
+      "alias": "preference optimization；对齐训练",
+      "where": "讲义 3.3",
+      "problem": "在写不出标准答案、却比较得出好坏时，用比较结果训练模型。",
+      "classroom": "讲义图 7。",
+      "confusion": "\"偏好\"是标注者的偏好，不等于正确。",
+      "history": "模型\"爱说什么样的话\"，部分来自这一步。"
+     },
+     "paragraphs": [
+      "给同一问题的两个回答，告诉模型哪个更好，让它以后多给好的那种。可以先训练奖励模型再强化学习（RLHF），也可以直接用成对数据训练（DPO）。"
+     ],
+     "formula": false,
+     "first_slide": "D11"
+    },
+    {
+     "term": "基于人类反馈的强化学习",
+     "en": "reinforcement learning from human feedback，RLHF",
+     "fields": {
+      "alias": "reinforcement learning from human feedback，RLHF",
+      "where": "讲义 3.3",
+      "problem": "把人对回答的排序变成可以训练的信号。",
+      "classroom": "讲义图 7 第一行。",
+      "confusion": "与可验证奖励不同：这里的分数来自学了人的偏好的模型。",
+      "history": "第二周讲的谄媚，有研究认为与这一步有关。"
+     },
+     "paragraphs": [
+      "先请人比较许多对回答，训练一个奖励模型学会打分，再让大模型反复生成、由奖励模型打分、朝高分方向调整。早期的对话模型多用这种做法。"
+     ],
+     "formula": false,
+     "first_slide": "D11"
+    },
+    {
+     "term": "奖励模型",
+     "en": "reward model",
+     "fields": {
+      "alias": "reward model",
+      "where": "讲义 3.3",
+      "problem": "代替人给模型的回答打分。",
+      "classroom": "讲义图 7。",
+      "confusion": "奖励模型不是\"裁判真理\"，只是另一个模型。",
+      "history": "用一个模型去评价另一个模型的史学解释，同样有这个问题。"
+     },
+     "paragraphs": [
+      "用人的排序训练出来的一个打分模型。它学到的是标注者的偏好，也会被大模型钻空子（专门讨好打分模型）。"
+     ],
+     "formula": false,
+     "first_slide": "D11"
+    },
+    {
+     "term": "直接偏好优化",
+     "en": "direct preference optimization，DPO",
+     "fields": {
+      "alias": "direct preference optimization，DPO",
+      "where": "讲义 3.3",
+      "problem": "省去单独训练奖励模型，直接用\"选中／拒绝\"的成对数据调整模型。",
+      "classroom": "讲义图 7 第二行。",
+      "confusion": "仍是偏好，不是对错。",
+      "history": "了解即可，本课不做。"
+     },
+     "paragraphs": [
+      "数据形如\"同一问题，人选中的回答，人拒绝的回答\"。比 RLHF 简单稳定，Tülu 3 等公开配方都采用。"
+     ],
+     "formula": false,
+     "first_slide": "D11"
+    },
+    {
+     "term": "可验证奖励",
+     "en": "verifiable reward",
+     "fields": {
+      "alias": "verifiable reward；RLVR（可验证奖励的强化学习）",
+      "where": "讲义 3.3",
+      "problem": "对有标准答案、程序能判对错的任务，直接用对错作奖励。",
+      "classroom": "讲义 3.3 的公式。",
+      "confusion": "\"可验证\"只指结果能被程序判定，不指推理过程可靠。",
+      "history": "解释、评价类的任务没有可验证奖励，这是强化学习在史学中用途有限的原因。"
+     },
+     "paragraphs": [
+      "答对得 1 分，答错得 0 分。DeepSeek-R1 用这种奖励在数学、编程上训练出长篇推理。识读的字符错误率、日期换算、引文是否逐字相同，都是史学中可验证的例子。"
+     ],
+     "formula": false,
+     "first_slide": "D11"
+    },
+    {
+     "term": "近端策略优化",
+     "en": "Proximal Policy Optimization，PPO",
+     "fields": {
+      "alias": "Proximal Policy Optimization，PPO",
+      "where": "讲义 3.3",
+      "problem": "在强化学习中，按奖励一点点调整模型，又不让它一步改得太猛。",
+      "classroom": "讲义图 7。",
+      "confusion": "PPO 是调整模型的算法；RLHF、RLVR 说的是奖励从哪里来。",
+      "history": "了解即可，本课不做。"
+     },
+     "paragraphs": [
+      "2017 年提出，长期是大模型强化学习一步的标准算法，RLHF 多用它。它除了要训练的大模型，还要训练一个价值模型来估计\"这道题大概能得几分\"，作为判断好坏的基准，因此很占内存。"
+     ],
+     "formula": false,
+     "first_slide": "D11"
+    },
+    {
+     "term": "价值模型",
+     "en": "value model",
+     "fields": {
+      "alias": "value model；critic，评论者模型",
+      "where": "讲义 3.3",
+      "problem": "在 PPO 中估计一次回答\"本来应该得几分\"，好判断实际得分是高是低。",
+      "classroom": "讲义 3.3。",
+      "confusion": "与奖励模型不同：奖励模型给回答打分，价值模型估计基准。",
+      "history": "了解即可。"
+     },
+     "paragraphs": [
+      "通常和被训练的大模型一样大，内存与计算因此翻倍。GRPO 的出发点就是去掉它。"
+     ],
+     "formula": false,
+     "first_slide": "D11"
+    },
+    {
+     "term": "组相对策略优化",
+     "en": "Group Relative Policy Optimization，GRPO",
+     "fields": {
+      "alias": "Group Relative Policy Optimization，GRPO",
+      "where": "讲义 3.3",
+      "problem": "不训练价值模型，用同一道题的一组回答互相比较，作为调整模型的依据。",
+      "classroom": "讲义 3.3 的公式。",
+      "confusion": "GRPO 是算法；可验证奖励是奖励的来源；两者常一起用，但不是一回事。",
+      "history": "它要求每道题能打分；史学任务中能自动打分的不多（见讲义 3.3）。"
+     },
+     "paragraphs": [
+      "同一道题让模型答出一组（如八个），各自打分，以组内平均分为基准：高于平均的多学，低于的少学，公式见讲义 3.3。DeepSeekMath 2024 年提出，DeepSeek-R1 采用；TRL、ms-swift、Unsloth、MLX-VLM 等开源工具都内置了它。"
+     ],
+     "formula": false,
+     "first_slide": "D11"
+    },
+    {
+     "term": "灾难性遗忘",
+     "en": "catastrophic forgetting",
+     "fields": {
+      "alias": "catastrophic forgetting；遗忘",
+      "where": "讲义 3.4",
+      "problem": "提醒我们：在新任务上学得多，原有能力可能退步。",
+      "classroom": "4.1 浏览器页面上\"旧书准确率\"的变化。",
+      "confusion": "遗忘不是程序出错，是训练的副作用。",
+      "history": "微调后的模型要同时在新旧材料上测一测。"
+     },
+     "paragraphs": [
+      "用一部书的数据把识读模型微调得很好，它读其他书、其他文字可能反而变差。LoRA 一般忘得少；小数据微调时先冻结大部分参数也有帮助。"
+     ],
+     "formula": false,
+     "first_slide": "D12"
+    }
+   ]
+  },
+  {
+   "label": "第六组：动手微调",
+   "terms": [
+    {
+     "term": "全参数微调",
+     "en": "full fine-tuning",
+     "fields": {
+      "alias": "full fine-tuning",
+      "where": "讲义 4.1",
+      "problem": "让模型的所有参数都参与训练，学得最充分。",
+      "classroom": "4.1 四种做法之一。",
+      "confusion": "与参数高效微调相对。",
+      "history": "个人电脑上通常做不了大模型的全参数微调。"
+     },
+     "paragraphs": [
+      "每个参数都要保存梯度和优化器记录，内存需要量是运行时的数倍；数据少时容易过拟合、容易遗忘。"
+     ],
+     "formula": false,
+     "first_slide": "D12"
+    },
+    {
+     "term": "参数高效微调",
+     "en": "parameter-efficient fine-tuning，PEFT",
+     "fields": {
+      "alias": "parameter-efficient fine-tuning，PEFT",
+      "where": "讲义 4.1",
+      "problem": "只训练很少一部分参数，在普通电脑上也能微调。",
+      "classroom": "LoRA 的算例。",
+      "confusion": "PEFT 既是方法的总称，也是一个工具库的名字。",
+      "history": "让个人研究者能在自己的电脑上、用自己的材料定制模型。"
+     },
+     "paragraphs": [
+      "冻结原模型，只训练新加的少量参数或其中一小部分。LoRA 是最常用的一种；Hugging Face 的 PEFT 库收了许多种。"
+     ],
+     "formula": false,
+     "first_slide": "D12"
+    },
+    {
+     "term": "LoRA",
+     "en": "Low-Rank Adaptation，低秩适配",
+     "fields": {
+      "alias": "Low-Rank Adaptation，低秩适配",
+      "where": "讲义 4.1",
+      "problem": "只训练两个小矩阵，就能改变一个大模型的行为。",
+      "classroom": "讲义图 8；浏览器页面里展开的两个小矩阵。",
+      "confusion": "LoRA 不是一种模型，而是一种微调方式；同一个基座可以配许多个 LoRA。",
+      "history": "可以为不同材料各训一个适配器，换着用，原模型不受影响。"
+     },
+     "paragraphs": [
+      "把原权重 W 冻住，旁边加 B A：W' = W + B A。一个 4096×4096 的层有约一千六百万个数，秩取 16 时只训练约十三万个。训练完只保存 A、B，几十兆大小。"
+     ],
+     "formula": true,
+     "first_slide": "D12"
+    },
+    {
+     "term": "秩",
+     "en": "rank，记作 $r$",
+     "fields": {
+      "alias": "rank，记作 r",
+      "where": "讲义 4.1",
+      "problem": "决定 LoRA 的两个小矩阵有多大，也就是能学多少。",
+      "classroom": "浏览器页面里秩取 2 或 4。",
+      "confusion": "线性代数里\"秩\"有严格定义；这里只需理解为中间那条边的宽度。",
+      "history": "数据少时秩不必大。"
+     },
+     "paragraphs": [
+      "B 是 d times r，A 是 r times k；r 越大，可训练的数越多，能表达的变化越复杂，也越占内存。常用 4 到 64。"
+     ],
+     "formula": true,
+     "first_slide": "D12"
+    },
+    {
+     "term": "适配器",
+     "en": "adapter",
+     "fields": {
+      "alias": "adapter；LoRA 权重",
+      "where": "讲义 4.1、5.2",
+      "problem": "只保存微调学到的那一小部分，便于分享与切换。",
+      "classroom": "训练输出的 `adapters` 文件夹。",
+      "confusion": "适配器本身不是完整模型，单独打不开。",
+      "history": "发布时要注明它对应哪个基座的哪个版本。"
+     },
+     "paragraphs": [
+      "LoRA 训练完得到的 A、B 文件，几十兆。使用时必须与训练时的同一个基座模型搭配。"
+     ],
+     "formula": true,
+     "first_slide": "D12"
+    },
+    {
+     "term": "合并",
+     "en": "merge、fuse",
+     "fields": {
+      "alias": "merge、fuse",
+      "where": "讲义 4.1、4.2",
+      "problem": "把适配器加回原权重，得到一个独立的新模型。",
+      "classroom": "4.2 六步的第 6 步。",
+      "confusion": "合并后就不能再\"拆回\"适配器，原文件要另存。",
+      "history": "记录合并时所用的基座版本。"
+     },
+     "paragraphs": [
+      "计算 W' = W + B A，存成新的权重文件。MLX-LM 用 `mlx_lm.fuse` 完成。合并后就可以转成 GGUF 等格式部署。"
+     ],
+     "formula": true,
+     "first_slide": "D12"
+    },
+    {
+     "term": "超参数",
+     "en": "hyperparameter",
+     "fields": {
+      "alias": "hyperparameter",
+      "where": "讲义 4.2",
+      "problem": "训练前由人定下的设置，决定训练怎么进行。",
+      "classroom": "训练命令后面的那些数字。",
+      "confusion": "参数是模型学出来的，超参数是人定的。",
+      "history": "超参数要写进记录，否则别人无法复现。"
+     },
+     "paragraphs": [
+      "学习率、迭代次数、每批几条数据、LoRA 的秩都是超参数。它们不在训练中被调整，而是由人根据验证集的成绩选择。"
+     ],
+     "formula": false,
+     "first_slide": "D13"
+    },
+    {
+     "term": "损失曲线",
+     "en": "loss curve",
+     "fields": {
+      "alias": "loss curve；训练曲线",
+      "where": "讲义 4.2",
+      "problem": "把训练过程画出来，看模型是在学习还是在背题。",
+      "classroom": "TensorFlow Playground 与 MLX-LM 的输出。",
+      "confusion": "损失低不等于任务做得好，最终要看测试集上的逐项成绩。",
+      "history": "保存曲线，是训练记录的一部分。"
+     },
+     "paragraphs": [
+      "横轴是迭代次数，纵轴是损失。训练损失与验证损失一起下降，说明在学；训练损失还在降、验证损失开始升，就是过拟合，该停了。"
+     ],
+     "formula": false,
+     "first_slide": "D13"
+    }
+   ]
+  },
+  {
+   "label": "第七组：权重与部署",
+   "terms": [
+    {
+     "term": "pickle",
+     "en": "Python 的对象保存格式",
+     "fields": {
+      "alias": "Python 的对象保存格式",
+      "where": "讲义 5.2",
+      "problem": "把 Python 里的对象原样存进文件、再读回来。",
+      "classroom": "讲义图 13 第一行。",
+      "confusion": "文件后缀不一定写明是 pickle，`.bin` 就常是。",
+      "history": "不要加载来路不明的权重文件。"
+     },
+     "paragraphs": [
+      "PyTorch 的 `.pt`、`.bin` 文件常用它。它的问题是读回来时可以执行文件里的代码，恶意文件因此能在打开时运行任意程序。"
+     ],
+     "formula": false,
+     "first_slide": "D17"
+    },
+    {
+     "term": "safetensors",
+     "en": "safetensors",
+     "fields": {
+      "alias": "safetensors",
+      "where": "讲义 5.2",
+      "problem": "只存数字、不执行代码的安全权重格式。",
+      "classroom": "模型文件夹里的 `model.safetensors`。",
+      "confusion": "安全只指加载时不执行代码，不保证模型本身没有问题。",
+      "history": "能选它就选它。"
+     },
+     "paragraphs": [
+      "Hugging Face 设计，现为其默认格式；kraken 的新模型也用它。"
+     ],
+     "formula": false,
+     "first_slide": "D17"
+    },
+    {
+     "term": "GGUF",
+     "en": "llama.cpp 的模型文件格式",
+     "fields": {
+      "alias": "llama.cpp 的模型文件格式",
+      "where": "讲义 5.2",
+      "problem": "把一个模型装进一个文件，方便在本机运行。",
+      "classroom": "Hugging Face 上带 GGUF 字样的模型。",
+      "confusion": "同一模型的不同 GGUF 文件，精度可能不同。",
+      "history": "在本机离线使用模型，最常用的就是它。"
+     },
+     "paragraphs": [
+      "一个文件里有权重、分词器与说明，常提供多种量化等级（如 Q4_K_M）。Ollama、LM Studio 都能直接用。"
+     ],
+     "formula": false,
+     "first_slide": "D17"
+    },
+    {
+     "term": "ONNX",
+     "en": "Open Neural Network Exchange，开放神经网络交换格式",
+     "fields": {
+      "alias": "Open Neural Network Exchange，开放神经网络交换格式",
+      "where": "讲义 5.2、5.3",
+      "problem": "让模型脱离训练时的框架，在各种程序乃至浏览器里运行。",
+      "classroom": "第六周课件在浏览器里运行的识读模型。",
+      "confusion": "ONNX 通常只用于运行，不用于继续训练。",
+      "history": "适合把训练好的识读模型交给不懂编程的同行使用。"
+     },
+     "paragraphs": [
+      "NDLOCR-Lite 的全部模型都是 ONNX，所以才能做出不需要安装的桌面版和浏览器版。"
+     ],
+     "formula": false,
+     "first_slide": "D17"
+    }
+   ]
+  }
+ ],
+ "previous": []
+}

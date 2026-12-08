@@ -1,0 +1,66 @@
+{
+  "title": "第十三周 · 定制属于你自己的机器学习模型",
+  "pageMap": "../../../docs/week13/page-map.json",
+  "glossary": "../../../docs/week13/glossary.json",
+  "scripts": [
+    "deck-core.js",
+    "w13-core.js",
+    "w13-labs1.js",
+    "w13-labs2.js",
+    "w13-labs3.js",
+    "w13-labs4.js",
+    "w13-labs5.js",
+    "w13-labs6.js",
+    "w13-labs7.js",
+    "w13-labs8.js"
+  ],
+  "deck": {
+    "name": "第十三周 · 定制属于你自己的机器学习模型",
+    "channel": "pku-aihis-week13-prototype-20261207",
+    "store": "week13-prototype/",
+    "entries": {
+      "prep": {
+        "label": "课前准备",
+        "page": "D21"
+      },
+      "pipe": {
+        "label": "动手全流程",
+        "page": "D22"
+      },
+      "concepts": {
+        "label": "概念表",
+        "page": "D19"
+      },
+      "through": {
+        "label": "贯穿",
+        "page": "D20"
+      }
+    }
+  },
+  "bodies": {
+    "D00": "w13-cover",
+    "D01": "w13-two-scores",
+    "D02": "w13-axes",
+    "D03": "w13-zeroshot",
+    "D04": "w13-choose",
+    "D05": "w13-traits",
+    "D06": "w13-ndl-conv",
+    "D07": "w13-train",
+    "D08": "w13-augment",
+    "D09": "w13-layers",
+    "D10": "w13-sft",
+    "D11": "w13-reward",
+    "D12": "w13-train",
+    "D13": "w13-finetune",
+    "D14": "w13-gui",
+    "D15": "w13-cloud",
+    "D16": "w13-codex",
+    "D17": "w13-deploy",
+    "D18": "w13-card",
+    "D19": "concept-table",
+    "D20": "w13-through",
+    "D21": "w13-prep",
+    "D22": "w13-pipe",
+    "D23": "w13-cnnx"
+  }
+}

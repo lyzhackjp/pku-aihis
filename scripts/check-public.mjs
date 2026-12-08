@@ -274,3 +274,16 @@ if (manifest4.weeks?.includes('week12')) {
   assert(home.includes('href="week12/"') && home.includes('第十二周 · 从研究痛点到工具'));
   console.log('Week12: 28 pages; recordings privacy-scanned; D25 public build has the constructed sample only (no week07/09 material pack)');
 }
+if (manifest4.weeks?.includes('week13')) {
+  const html13 = await fs.readFile(path.join(site, 'week13/index.html'), 'utf8');
+  const map13 = JSON.parse(await fs.readFile(path.join(root, 'docs/week13/page-map.json'), 'utf8'));
+  assert.equal(map13.length, 24);
+  assert.deepEqual([...html13.matchAll(/<deck-slide\b[^>]*slide-id="([^"]+)"/g)].map(m => m[1]), map13.map(p => p.id));
+  const files13 = manifest4.files.filter(f => f.path.startsWith('week13/'));
+  assert(!files13.some(f => /\.(pdf|zip|tgz|npz|sqlite|db|onnx|safetensors|gguf|pt|pth|ckpt|typ|py|env|mov|mp4)$/i.test(f.path) || /local-only|keys\.env/.test(f.path)), 'week13: 讲义源文件、脚本、压缩包或模型权重进入站点');
+  assert.deepEqual(files13.filter(f => f.path.endsWith('.bin')).map(f => f.path), ['week13/cnn-explainer/assets/data/group1-shard1of1.bin'], 'week13: 只许 CNN Explainer 自带的小网络');
+  for (const f of ['week13/vendor/tf-4.22.0.min.js', 'week13/cnn-explainer/LICENSE-cnn-explainer.txt', 'week13/cnn-explainer/lib/LICENSE-d3.txt', 'week13/cnn-explainer/lib/LICENSE-bulma.txt']) assert(files13.some(x => x.path === f), 'week13: 缺 ' + f);
+  const home = await fs.readFile(path.join(site, 'index.html'), 'utf8');
+  assert(home.includes('href="week13/"') && home.includes('第十三周 · 定制属于你自己的机器学习模型'));
+  console.log('Week13: 24 pages; public data only; CNN Explainer local copy with licences; no weights except its bundled TinyVGG');
+}

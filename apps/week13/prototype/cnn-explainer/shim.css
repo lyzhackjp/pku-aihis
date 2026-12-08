@@ -1,0 +1,6 @@
+/* 第十三周本地化补丁：原页的 Font Awesome 图标换成本地符号；装饰字体改用系统字体 */
+.fas, .fa { font-style: normal; display: inline-block; line-height: 1; }
+.fa-play-circle::before { content: "▶"; } .fa-pause-circle::before { content: "❚❚"; } .fa-info-circle::before { content: "ⓘ"; }
+.fa-link::before { content: "🔗"; } .fa-pen::before { content: "✎"; } .fa-upload::before { content: "⤒"; } .fa-eye::before { content: "◉"; }
+.fa-crosshairs::before { content: "⊕"; } .fa-palette::before { content: "◐"; } .fa-circle::before { content: "●"; }
+.w13-cnnx-note { position: fixed; right: 8px; bottom: 6px; z-index: 9999; font: 12px/1.4 -apple-system, "PingFang SC", sans-serif; color: #666; background: rgba(255,255,255,.92); padding: 3px 8px; border: 1px solid #ddd; border-radius: 4px; }
