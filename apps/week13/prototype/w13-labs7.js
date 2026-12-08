@@ -160,6 +160,7 @@
     onClick(e) {
       const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; const k = b.dataset.p;
       if (k === 'next') return this.set({ step: Math.min(7, this.s.step + 1) });
+      if (k === 'playcalc') { const i = this.R.S.probes[this.pi || 0]; const ex = this.R.ex?.[this.mid + ':' + i]; if (!ex) return; return window.W13.calcPlay({ X: this.R.d.X, i, ex, chars: [...this.R.d.chars], lr: PLAN.lr, model: this.mid === 'base' ? `训练好的基础模型，第 ${this.R.T.best} 轮` : '随机初始的网络，还没训练' }); }
       if (k === 'pick') { this.R.pick = b.dataset.m; return this.render(); }
       if (k === 'v4' || k === 'probe' || k === 'lay') {
         if (k === 'v4') this.v4 = b.dataset.v; if (k === 'probe') this.pi = +b.dataset.i; if (k === 'lay') this.lay = +b.dataset.l;
@@ -168,7 +169,26 @@
       }
       const f = this['do_' + k]; if (f) this.act(k, () => f.call(this, b));
     }
-    onChange(e) { const t = e.target.closest('[data-pfile]'); if (t && t.files[0]) { const fr = new FileReader(); fr.onload = () => this.act('reload', () => this.reloadText(fr.result, '从你选的文件载入')); fr.readAsText(t.files[0]); } }
+    onInput(e) {
+      if (e.target.dataset.temp == null) return; const T = +e.target.value; const i = this.R.S.probes[this.pi || 0]; const ex = this.R.ex?.[this.mid + ':' + i]; if (!ex) return;
+      const m = Math.max(...ex.z.map((v) => v / T)); const ee = ex.z.map((v) => Math.exp(v / T - m)); const t = ee.reduce((a, b) => a + b, 0); const p = ee.map((v) => v / t); const ch = [...this.R.d.chars];
+      this.querySelector('[data-tempv]').textContent = T.toFixed(1); this.querySelector('[data-tempout]').innerHTML = this.tempOut(p, ex.y, ch);
+    }
+    tempOut(p, y, ch) { const top = p.indexOf(Math.max(...p)); return probeBars(p, y, ch) + `<p class="sub">最高："${ch[top]}" ${(p[top] * 100).toFixed(1)}%；正确答案"${ch[y]}" ${(p[y] * 100).toFixed(1)}%。</p>`; }
+    async qtest(bits) {
+      this.R.QB = this.R.QB || {}; if (this.R.QB[bits]) return; const X = this.R.X, S = this.R.S, d = this.R.d; const f = fromFile(X.text); const P = {}; let nw = 0, nb = 0, nt = 0;
+      const L = 2 ** (bits - 1) - 1;
+      for (const [k, a] of Object.entries(f.P)) {
+        if (k.endsWith('.w')) { let mx = 0; for (const v of a) mx = Math.max(mx, Math.abs(v)); const sc = mx / L || 1; P[k] = Float32Array.from(a, (v) => Math.max(-L, Math.min(L, Math.round(v / sc))) * sc); nw += a.length; nt++; }
+        else { P[k] = a; nb += a.length; }
+      }
+      await this.call('put', { id: 'qb', nc: f.nc, P }); const ref = this.R.A.rows.find((x) => x.m === X.id).E; const out = { bits, size: Math.ceil(nw * bits / 8) + 4 * nb + 4 * nt, diff: 0 };
+      for (const k of ['oldTest', 'newTest']) { const r = await this.call('predict', { id: 'qb', idx: S[k] }); out[k] = accOf(r.pred, S[k], d); out.diff += r.pred.reduce((a, v, j) => a + (v !== ref[k].pred[j]), 0); }
+      out.f32 = 4 * (nw + nb); this.R.QB[bits] = out; this.note(`位数实验：${bits} 位，新字体 ${pct(out.newTest)}、旧字体 ${pct(out.oldTest)}，与训练后不同 ${out.diff} 张`);
+    }
+    onChange(e) {
+      if (e.target.dataset.qbits != null) { const b = +e.target.value; this.qb = b; return this.act('qb', () => this.qtest(b)); }
+      const t = e.target.closest('[data-pfile]'); if (t && t.files[0]) { const fr = new FileReader(); fr.onload = () => this.act('reload', () => this.reloadText(fr.result, '从你选的文件载入')); fr.readAsText(t.files[0]); } }
 
     /* ---- 各站动作 ---- */
     async do_load() {
@@ -266,7 +286,7 @@
       const y = ex.y; const dz = ex.p.map((v, k) => v - (k === y ? 1 : 0));
       const row = [...Array(64).keys()].map((j) => [j, ex.gfc2[y * 64 + j]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
       const lr = PLAN.lr; const gnL = LNAME.map(([k, n]) => [n, ex.gn[k + '.w']]); const gmx = Math.max(...gnL.map((x) => x[1]));
-      return this.probePick() + `<p class="sub">现在用的是：${this.mid === 'base' ? `训练好的基础模型（第 ${R.T.best} 轮）` : '随机初始的网络（还没训练）'}；下面每个数都是当场算的。</p>
+      return this.probePick() + `<p><button data-p="playcalc" class="primary">▶ 动画播放这一步</button> <span class="sub">在大面板里一步步走：卷积窗口滑过字图、池化、两层卷积、全连接、概率、损失、反向、更新。</span></p><p class="sub">现在用的是：${this.mid === 'base' ? `训练好的基础模型（第 ${R.T.best} 轮）` : '随机初始的网络（还没训练）'}；下面每个数都是当场算的。</p>
         <ol class="w13-calc">
         <li><b>输入</b>：这张"${ch[y]}"是 32×32＝1,024 个数。</li>
         <li><b>卷积</b>：第 ${bo + 1} 个核在第 ${yy + 1} 行、第 ${xx + 1} 列响应最强。3×3 的一小块，逐格相乘再相加：
@@ -274,7 +294,8 @@
           合计 ${(sum - bb).toFixed(3)}，加偏置 ${bb.toFixed(3)} ＝ <b>${sum.toFixed(3)}</b>；ReLU 把负数变 0 → ${Math.max(0, sum).toFixed(3)}。整层 8 个核 × 1,024 个位置，这样算 8,192 次。</li>
         <li><b>池化、再卷积两层</b>：16×16×8 → 8×8×16 → 4×4×32，摊平成 512 个数；全连接 1 → 64 个数。</li>
         <li><b>输出</b>：64 个数各乘权重再相加，得到 11 个分数，softmax 变成概率：
-          <table class="w13-conv"><tr><th></th>${ch.map((c, k) => `<th class="${k === y ? 'good' : ''}">${c}</th>`).join('')}</tr><tr><th>分数</th>${ex.z.map((v) => `<td>${v.toFixed(2)}</td>`).join('')}</tr><tr><th>概率</th>${ex.p.map((v, k) => `<td class="${k === y ? 'good' : ''}">${(v * 100).toFixed(0)}%</td>`).join('')}</tr></table></li>
+          <table class="w13-conv"><tr><th></th>${ch.map((c, k) => `<th class="${k === y ? 'good' : ''}">${c}</th>`).join('')}</tr><tr><th>分数</th>${ex.z.map((v) => `<td>${v.toFixed(2)}</td>`).join('')}</tr><tr><th>概率</th>${ex.p.map((v, k) => `<td class="${k === y ? 'good' : ''}">${(v * 100).toFixed(0)}%</td>`).join('')}</tr></table>
+          <div class="w13-temp"><p>拖一拖<b>温度</b> T：概率＝softmax(分数 ÷ T)。<input type="range" data-temp min="0.2" max="3" step="0.1" value="1"> T＝<b data-tempv>1.0</b></p><div data-tempout>${this.tempOut(ex.p, y, ch)}</div><p class="sub">T 小，最高的那个更突出；T 大，分布变平。排名不变，变的只是看上去的"把握"——所以概率高不等于一定对。</p></div></li>
         <li><b>损失</b>：−ln（正确答案的概率）＝ −ln ${ex.p[y].toFixed(3)} ＝ <b>${ex.loss.toFixed(3)}</b>。猜得越准，损失越接近 0。</li>
         <li><b>反向传播</b>：损失对 11 个分数的导数＝概率 − 正确答案（正确的那个减 1）：
           <table class="w13-conv"><tr>${ch.map((c, k) => `<th class="${k === y ? 'good' : ''}">${c}</th>`).join('')}</tr><tr>${dz.map((v) => `<td class="${v < 0 ? 'good' : ''}">${v.toFixed(2)}</td>`).join('')}</tr></table>
@@ -297,6 +318,16 @@
         <p class="w13-eq">输出 ＝ W·x ＋ B·(A·x)</p><p class="sub">x 是 512 个数；先压到 ${r} 个（A·x），再放回 64 个（B·…）。导出时把 B·A 直接加进 W，文件里就只剩一个 W（第 7 站）。</p>
         <table class="w13-conv"><tr><th>第几个输出</th><th>W·x</th><th>B·A·x</th><th>合计</th></tr>${rows.map(([k, a, b]) => `<tr><td>${k + 1}</td><td>${a.toFixed(3)}</td><td>${b >= 0 ? '+' : ''}${b.toFixed(3)}</td><td>${(a + b).toFixed(3)}</td></tr>`).join('')}</table>
         ${rows.some((x) => x[2] === 0) ? '<p class="sub">B·A·x 正好是 0 的几行：这个特征在适配用的图上总是负数，被 ReLU 截成 0，梯度传不回来，B 的这一行就一直停在初始的 0。</p>' : ''}<p class="sub">前 6 个（共 64 个），输入是探针图"${this.R.d.chars[L.ex.y]}"。‖W‖＝${Wn.toFixed(2)}。</p></div>`;
+    }
+
+    quantBlock() {
+      const X = this.R.X; if (!X) return ''; const QB = this.R.QB || {}; const b = this.qb || 8; const rows = Object.values(QB).sort((a, c) => c.bits - a.bits); const r0 = X.rows[0];
+      return `<div class="card w13-qb"><h4>位数实验：每个权重存成几位？</h4><p><input type="range" data-qbits min="2" max="8" step="1" value="${b}" ${this.busy ? 'disabled' : ''}> <b>${b} 位</b>${this.busy === 'qb' ? '　重新量化、重考中……' : '　松手即当场量化、重考'}</p>
+        <table class="items"><tr><th class="num">位数</th><th class="num">数据大小</th><th class="num">新字体</th><th class="num">旧字体</th><th class="num">与训练后不同</th></tr>
+        <tr><td class="num">32（原样）</td><td class="num">${rows[0] ? kb(rows[0].f32) : '—'}</td><td class="num">${pct(r0.nw)}</td><td class="num">${pct(r0.old)}</td><td class="num">—</td></tr>
+        ${rows.map((x) => `<tr class="${x.bits === b ? 'w13-hl' : ''}"><td class="num">${x.bits}</td><td class="num">${kb(x.size)}</td><td class="num">${pct(x.newTest)}</td><td class="num">${pct(x.oldTest)}</td><td class="num ${x.diff > 20 ? 'bad' : x.diff ? 'warn' : ''}">${x.diff} 张</td></tr>`).join('')}</table>
+        ${rows.length > 1 ? lineChart([{ name: '新字体（文楷）', cls: 's1', pts: rows.map((x) => [x.bits, x.newTest]).sort((a, c) => a[0] - c[0]) }, { name: '旧字体', cls: 's3', pts: rows.map((x) => [x.bits, x.oldTest]).sort((a, c) => a[0] - c[0]) }], { h: 150, xlab: '位数', ylab: '正确率', ymin: 0, ymax: 1 }) : ''}
+        <p class="sub">每层的权重按最大绝对值等分成 2^(位数−1)−1 级再取整；偏置不动。"数据大小"按位数折算，不含文件格式的开销。试 8、4、3、2 位，看从哪一档开始认错一大片。</p></div>`;
     }
 
     /* ---- 模型卡 ---- */
@@ -416,7 +447,7 @@
           <li class="adv">或者选一个模型文件载入再考：<input type="file" accept=".json" data-pfile ${X ? '' : 'disabled'}></li></ol>`;
         Rt = X ? `<table class="items"><tr><th>形态</th><th class="num">大小</th><th class="num">新字体</th><th class="num">旧字体</th><th class="num">与训练后预测不同</th></tr>${X.rows.map((x) => `<tr><td>${esc(x.name)}</td><td class="num">${x.size ? kb(x.size) : '—'}</td><td class="num">${pct(x.nw)}</td><td class="num">${pct(x.old)}</td><td class="num ${x.diff ? 'warn' : ''}">${x.diff == null ? '—' : x.diff + ' 张'}</td></tr>`).join('')}</table>
           <p>${X.rows.length > 2 ? `8 位文件小了约四分之三；${X.rows[2].diff ? `有 ${X.rows[2].diff} 张认得和原来不一样` : '这次每一张都认得一样'}。D17 的王珪传模型量化后格式坏了，这里是分数变化——<b>每一步之后都要再考一次</b>。` : '合并、存盘、再载入，预测应当一张不差；差了就说明导出出了问题。'}</p>
-          <p class="sub">文件里存的是每一层的数字（base64）和 11 个类别；不含训练数据。</p>` : '<div class="card"><p>导出、量化各一步，这里逐行比较大小与成绩。</p></div>';
+          <p class="sub">文件里存的是每一层的数字（base64）和 11 个类别；不含训练数据。</p>${this.quantBlock()}` : '<div class="card"><p>导出、量化各一步，这里逐行比较大小与成绩。</p></div>';
         ok = !!X?.q;
       } else {
         L = need(R.X, '导出再考') + `<p>前七站的结果，自动填进一张模型卡（讲义结语的七项）。最后一句"有限论断"要自己写准：在什么材料上、做到什么程度、哪里没测过。</p>

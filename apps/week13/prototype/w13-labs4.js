@@ -16,6 +16,7 @@
     onStep(i) { this.set({ step: i, row: -1 }); }
     badges() { return tier('预存回放', '教师 Mac 上录制（C-06，2026-12-07），页面回放整理后的会话事件') + ' ' + tier('教学构造', '事件的"做了什么"一栏为人工标注'); }
     onClick(e) {
+      if (e.target.closest('[data-replay]')) return window.W13.replay(D.codex);
       const t = e.target.closest('[data-kind],[data-cp],[data-row],[data-guess]'); if (!t) return;
       if (t.dataset.kind != null) this.set({ kind: t.dataset.kind === this.s.kind ? '' : t.dataset.kind, row: -1 });
       else if (t.dataset.cp != null) this.set({ cp: +t.dataset.cp === this.s.cp ? 0 : +t.dataset.cp, row: -1 });
@@ -37,7 +38,7 @@
         const ev = X.events.map((e, i) => ({ ...e, i })).filter((e) => (!s.kind || e.kind === s.kind) && (!s.cp || e.cp.includes(s.cp)));
         const kinds = [...new Set(X.events.map((e) => e.kind))];
         body = `<p>${esc(C.session.start)}—${esc(C.session.end)}，共 <b>${C.session.minutes} 分钟</b>：工具调用 ${C.session.tool_calls} 次，运行命令 ${C.session.commands_run} 条，其中 <b>${C.policy.escalated} 次</b>请求到沙箱外运行。点一行看细节。</p>
-          <p class="w13-pick">类：${kinds.map((k) => `<button class="${s.kind === k ? 'on' : ''}" data-kind="${esc(k)}">${esc(k)}</button>`).join('')}　检查点：${CP.slice(1).map((c, i) => `<button class="${s.cp === i + 1 ? 'on' : ''}" data-cp="${i + 1}">${i + 1} ${esc(c)}</button>`).join('')}</p>
+          <p><button class="w13-replay-btn" data-replay>▶ 回放这次会话（动画）</button></p><p class="w13-pick">类：${kinds.map((k) => `<button class="${s.kind === k ? 'on' : ''}" data-kind="${esc(k)}">${esc(k)}</button>`).join('')}　检查点：${CP.slice(1).map((c, i) => `<button class="${s.cp === i + 1 ? 'on' : ''}" data-cp="${i + 1}">${i + 1} ${esc(c)}</button>`).join('')}</p>
           <table class="items w13-events"><tr><th>时间</th><th>类</th><th>做了什么</th><th>检查点</th></tr>
           ${ev.map((e) => `<tr class="${e.i === s.row ? 'w13-hl' : ''} ${e.review ? 'w13-ask' : ''} ${!s.kind && !s.cp && !e.review && e.sandbox !== '沙箱外' ? 'adv' : ''}" data-row="${e.i}"><td class="num">${esc(e.t)}${e.t_end ? '<br>—' + esc(e.t_end) : ''}</td><td><span class="w13-kind ${KIND[e.kind] || ''}">${esc(e.kind)}</span>${e.sandbox === '沙箱外' ? '<br><span class="bad">沙箱外</span>' : ''}</td><td>${esc(e.what)}${e.i === s.row && e.review ? `<div class="card"><b>${esc(e.review.by)}</b>（${esc(e.review.t)}）：风险${esc(e.review.risk)}，<b>${esc(e.review.outcome)}</b>。理由："${esc(e.review.rationale)}"</div>` : ''}</td><td>${e.cp.map((c) => `<span class="w13-cp">${c}</span>`).join('')}</td></tr>`).join('')}</table>
           <p class="sub">基本层只列出到沙箱外运行、经过审批的步骤；全部 ${X.events.length} 步在进阶层，或点上面的类与检查点筛选。</p><p class="sub adv">"做了什么"一栏是人工标注，时间、沙箱、审批结果取自会话记录。commands.log 共 ${C.session.commands_log_lines} 行：${C.session.commands_run} 条命令逐条记下，另有 ${C.session.commands_log_backfilled} 行是开头 4 条命令的事后补记（它自己注明了"补记时间不是执行时间"）；与会话记录对得上。</p>`;

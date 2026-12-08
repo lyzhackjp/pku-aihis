@@ -52,7 +52,7 @@ node apps/week12/scripts/scan-privacy.mjs apps/week13 docs/week13 --deny <名单
 - 页面上的数字都取自 `data/w13-data.js`。这份文件由 `build-data.py` 从 `第十三周/runs/records/` 读出，页面代码里不手写结果。
 - `deck-core.js`、`deck.css`、`week09-base.css`、`w09.css` 照第十二周原样复制。
 - `vendor/tf-4.22.0.min.js` 是 TensorFlow.js 4.22.0（Apache-2.0），只在 D07、D12、D21 页按需载入。
-- 组件分在 `w13-labs1.js`—`w13-labs6.js`；`w13-labs6.js` 是封面（D00）与课前准备（D21）。
+- 组件分在 `w13-labs1.js`—`w13-labs8.js`：`w13-labs6.js` 是封面（D00）与课前准备（D21）；`w13-labs7.js` 是动手全流程（D22）与 CNN Explainer 补充页（D23）；`w13-labs8.js` 是 D16 会话回放与 D22"一步怎么算"的动画面板（设计借鉴第二周助教样例 slides-src，代码重写）。
 
 ## ⑧ 的实现（D07、D12）
 
