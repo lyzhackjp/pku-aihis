@@ -17,6 +17,7 @@
 <script src="w13-labs4.js"></script>
 <script src="w13-labs5.js"></script>
 <script src="w13-labs6.js"></script>
+<script src="w13-labs7.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
@@ -86,5 +87,8 @@
 <deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 课前" header-title="课前准备：在这台电脑上准备演示⑧" transition="准备好了，回到封面或直接去演示⑧。" theme="light" layout="workbench" mode="实际计算（检查、载入、预热、测速；不联网、不下载）" notes="目的：把演示⑧要用的东西在课前备好，课上不必等。
 范例引导：课前请学生打开本页点一次；慢的电脑把轮数减半。
 机制背景：WebGL 第一次计算要准备 GPU 程序，第一轮特别慢；预热只在网页打开期间有效。"><w13-prep></w13-prep><div slot="footer">D21 · 第十三讲 定制属于你自己的机器学习模型 · 课前准备</div></deck-slide>
+<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 工作坊" header-title="动手全流程：从一份数据到一张模型卡" transition="走完一遍；换成你自己的材料，步骤相同。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练、评估、适配、导出；纯 JavaScript，种子固定，同一种浏览器结果相同；不联网、不上传）" notes="目的：不回放，当场把一次训练从头到尾做一遍：定任务、看数据、划分、训练、评估、适配、导出再考、写模型卡。
+范例引导：约 57 分钟：①定任务 4 分（载入数据）②看数据 6 分（标签规范、抽查 24 张）③划分 5 分（为什么按字体分）④训练 9 分（教师 Mac 约半分钟；边训边讲验证曲线、存哪一轮）⑤评估 10 分（三份成绩为什么不同、混淆表、错例）⑥适配 9 分（三种做法、遗忘）⑦导出再考 8 分（合并 LoRA、重新载入、8 位量化，再考）⑧模型卡 6 分（有限论断）。学生跟做：先在 D21 做课前准备。
+机制背景：计算用 D07、D12 后备引擎同一份纯 JavaScript 代码，放在后台线程；种子固定，用 Chrome 的电脑之间结果相同（Safari、Firefox 可能差几张）。数据为四种 OFL 字体合成的 11 个形近字（3,520 张）。划分：宋、黑训练，仿宋验证，文楷当新字体（每字 15 张适配，其余测试）。"><w13-pipe></w13-pipe><div slot="footer">D22 · 第十三讲 定制属于你自己的机器学习模型 · 动手全流程</div></deck-slide>
 </deck-container></template>
 </body></html>

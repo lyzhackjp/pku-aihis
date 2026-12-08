@@ -10,7 +10,8 @@
     "w13-labs3.js",
     "w13-labs4.js",
     "w13-labs5.js",
-    "w13-labs6.js"
+    "w13-labs6.js",
+    "w13-labs7.js"
   ],
   "deck": {
     "name": "第十三周 · 定制属于你自己的机器学习模型",
@@ -20,6 +21,10 @@
       "prep": {
         "label": "课前准备",
         "page": "D21"
+      },
+      "pipe": {
+        "label": "动手全流程",
+        "page": "D22"
       },
       "concepts": {
         "label": "概念表",
@@ -53,6 +58,7 @@
     "D18": "w13-card",
     "D19": "concept-table",
     "D20": "w13-through",
-    "D21": "w13-prep"
+    "D21": "w13-prep",
+    "D22": "w13-pipe"
   }
 }

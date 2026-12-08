@@ -23,7 +23,8 @@
         <div class="hero-claim"><small>五节，一条贯穿（点进对应页）</small>
           <div class="hero-path">${PARTS.map(([a, p, t]) => `<a href="#${p}"><b>${esc(a)}</b> <small>${p}｜${esc(t)}</small></a>`).join('')}</div>
           <p class="w13-hero-line">页面上每一处结果都标明来历：${['实际计算', '实际运行', '预存回放', '教学构造', '静态'].map((t) => tier(t, '')).join(' ')}</p>
-          <p class="w13-hero-line">浏览器里训练的两页（演示⑧）要先准备：<a href="#D21" class="w13-hero-prep">课前准备 →</a> ${prep}</p></div></div>`);
+          <p class="w13-hero-line">浏览器里训练的两页（演示⑧）要先准备：<a href="#D21" class="w13-hero-prep">课前准备 →</a> ${prep}</p>
+          <p class="w13-hero-line">从数据到模型卡，在浏览器里动手走一遍：<a href="#D22" class="w13-hero-prep">动手全流程 →</a></p></div></div>`);
     }
   }
   reg('w13-cover', Cover);

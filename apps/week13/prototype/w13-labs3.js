@@ -343,5 +343,5 @@
     }
   }
   reg('w13-train', Train);
-  window.W13.train = { getData, splitByGroup, splitAdapt, TF, makeWorker, EP, pickEngine, SETS };  // EP 供测试时把轮数调小
+  window.W13.train = { getData, splitByGroup, splitAdapt, TF, makeWorker, EP, pickEngine, SETS, pureSrc: pureFactory.toString() };  // EP 供测试时把轮数调小
 })();

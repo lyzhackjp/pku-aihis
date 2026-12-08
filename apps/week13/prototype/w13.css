@@ -101,3 +101,20 @@ body.w13-advanced .w13-lab tr.adv { display: table-row; }
 .w13-flow .w13-lineimg img { height: 220px; }
 .w13-flow .w13-tall { height: 260px; }
 .w13-flow pre.srcbox { max-height: 220px; overflow: auto; }
+/* D22 动手全流程 */
+.w13-pipe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 28px; align-items: start; }
+.w13-pipe-l h3 { margin: 0 0 10px; font-size: 20px; } .w13-pipe-l h3 .sub { font-size: 13px; font-weight: 400; margin-left: 6px; }
+.w13-pipe-l, .w13-pipe-r { max-height: 430px; overflow: auto; min-width: 0; }
+.w13-pipe button[data-p] { border: 1px solid var(--w13-line); background: #fff; padding: 4px 14px; border-radius: 4px; cursor: pointer; font: inherit; font-size: 14px; }
+.w13-pipe button[data-p].primary { background: var(--w13-acc); color: #fff; border-color: var(--w13-acc); }
+.w13-pipe button[data-p]:disabled { opacity: .45; cursor: default; }
+.w13-pnext { margin-top: 14px; } .w13-big1 { font-size: 22px; letter-spacing: .1em; }
+.w13-gl { display: inline-block; margin: 0 4px 6px 0; text-align: center; font-size: 13px; line-height: 1.3; }
+.w13-gl img { width: 40px; height: 40px; image-rendering: pixelated; border: 1px solid var(--w13-line); display: block; margin: 0 auto 2px; }
+.w13-glrow { display: flex; flex-wrap: wrap; } .w13-gtab td, .w13-gtab th { padding: 1px 6px; text-align: center; } .w13-gtab .w13-gl { margin: 0; } .w13-gtab .w13-gl img { width: 30px; height: 30px; }
+.w13-cm { border-collapse: collapse; font-size: 12px; } .w13-cm th, .w13-cm td { width: 22px; height: 20px; text-align: center; padding: 0; border: 1px solid #eee; }
+.w13-cm td.ok { background: rgba(29, 107, 58, calc(var(--v) * .55)); } .w13-cm td.err { background: rgba(161, 38, 27, calc(.15 + var(--v) * .8)); color: #fff; }
+.w13-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; } .w13-chips span { font-size: 12px; padding: 2px 8px; border: 1px solid var(--w13-line); border-radius: 10px; color: #888; cursor: pointer; }
+.w13-chips span.on { color: #1d6b3a; border-color: #9fd0ad; background: #eef8f1; } .w13-chips span.cur { border-color: var(--w13-acc); color: var(--w13-acc); font-weight: 600; }
+.w13-cardpre { max-height: 440px; font-size: 13px; }
+@media (max-width: 760px) { .w13-pipe { grid-template-columns: 1fr; } .w13-pipe-l, .w13-pipe-r { max-height: none; } }
