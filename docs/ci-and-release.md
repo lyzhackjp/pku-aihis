@@ -74,3 +74,5 @@ GitHub Pages不能设置自定义隔离头；第三周使用限定本周作用�
 教师于2026-12-09授权在全面检查后将week13合入main并发布。第十三周课件为无构建原型（经典脚本），`apps/week13` 为无依赖pnpm包：`pnpm test` 核对24页三处页码（页表、index.html、data.js）、每页运行性质以五档词起头且即页面显示者、组件均已注册、页面脚本不向外网取东西、第三方许可文件在；`pnpm build` 复制原型到 `www/pku-aihis/week13/`，逐文件拒绝讲义源文件、脚本、压缩包、模型权重与本机痕迹。PR与Pages工作流加入week13，published-weeks.json新增week13。
 
 第十三周只用公开数据：CODH くずし字字图（CC BY-SA 4.0）、四种SIL OFL字体印出的合成字形、维基文库本《宋史》传的统计与一段例子，以及本课运行记录中的数字与去除个人信息的事件表；没有教师未刊材料，故无本机材料包。站点内唯一的模型权重是D23补充页CNN Explainer本地副本自带的TinyVGG（MIT，poloclub/cnn-explainer gh-pages提交76879ce）；其依赖d3 5.16.0（BSD-3）与Bulma 0.8.0（MIT）各取一个文件，许可随附，TensorFlow.js固定为4.22.0（Apache-2.0）。D23须经HTTP打开，Pages上可用；其余各页file://亦可。全站检查核对24页、权重白名单与许可文件。
+
+部署记录：PR #31 以squash合入main（a870d67），检查`build-week03`通过（含week13的`pnpm test`五项、`pnpm build`与全站公开检查）；`Publish classroom`运行48122296433（2026-12-09）build与deploy均成功。线上回查（云端Chrome无头浏览器）：首页列出第十三周，第十二周仍可访问；`/pku-aihis/week13/` 24页在1440与760宽下逐页打开，无脚本错误、无404、无外网请求；D23内嵌的CNN Explainer网络图正常显示；release-manifest.json列week03—week13，week13共84个文件。未在教师电脑与学生常用浏览器上做线上回查。
