@@ -20,23 +20,36 @@
   /* ---------- 后台线程：模型都留在线程里，主线程只收数字 ---------- */
   function pipeMain() {
     const C = self.PureCNN; const M = {}; let X, Y, nc;
+    const LAYERS = ['c1', 'c2', 'c3', 'fc1', 'fc2'];
+    const norm = (a) => { let s = 0; for (const v of a) s += v * v; return Math.sqrt(s); };
+    const dnorm = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); };
+    const softmax = (z) => { const m = Math.max(...z); const e = Array.from(z, (v) => Math.exp(v - m)); const t = e.reduce((a, b) => a + b, 0); return e.map((v) => v / t); };
+    /* LoRA 的有效改动：B·A，形状同 fc1.w（64×512） */
+    const loraDelta = (n, layer) => { const r = n.lora[layer]; if (!r) return null; const [o, i] = layer === 'fc1' ? [64, 512] : [n.nc, 64]; const A = n.P[layer + '.A'], B = n.P[layer + '.B']; const D = new Float32Array(o * i);
+      for (let k = 0; k < o; k++) for (let j = 0; j < i; j++) { let t = 0; for (let q = 0; q < r; q++) t += B[k * r + q] * A[q * i + j]; D[k * i + j] = t; } return D; };
+    const layerChange = (n, ref) => LAYERS.map((L) => { const w = L + '.w'; const ld = loraDelta(n, L); const d = ld ? norm(ld) : dnorm(n.P[w], ref.P[w]); return d / (norm(ref.P[w]) || 1); });
     const setTrain = (net, m) => {
       if (m === 'full') net.trainable = new Set(Object.keys(net.P));
       else if (m === 'last') net.trainable = new Set(['fc2.w', 'fc2.b']);
       else if (m === 'lora') { C.addLoRA(net, 'fc1', 4, 11); net.trainable = new Set(['fc1.A', 'fc1.B']); }
     };
-    const predict = (net, idx) => { const out = new Int8Array(idx.length); idx.forEach((i, j) => { const z = C.forward(net, X.subarray(i * 1024, i * 1024 + 1024), false); let b = 0; for (let k = 1; k < z.length; k++) if (z[k] > z[b]) b = k; out[j] = b; }); return out; };
+    const img = (i) => X.subarray(i * 1024, i * 1024 + 1024);
+    const predict = (net, idx) => { const out = new Int8Array(idx.length); idx.forEach((i, j) => { const z = C.forward(net, img(i), false); let b = 0; for (let k = 1; k < z.length; k++) if (z[k] > z[b]) b = k; out[j] = b; }); return out; };
+    const probs = (net, idx) => idx.map((i) => softmax(C.forward(net, img(i), false)));
     self.onmessage = (ev) => {
       const m = ev.data; const reply = (o) => self.postMessage({ rid: m.rid, ...o });
       try {
         if (m.cmd === 'load') { X = m.X; Y = m.Y; nc = m.nc; reply({ ok: 1 }); }
+        else if (m.cmd === 'init') { M.init = C.makeNet(nc, m.seed); reply({ probes: probs(M.init, m.probes), c1: M.init.P['c1.w'].slice() }); }
         else if (m.cmd === 'base') {
-          const net = C.makeNet(nc, m.seed); const opt = C.makeAdam(net, m.lr); const r = C.rng(m.seed + 1); let best = -1, bn = null, be = 0;
+          const net = C.makeNet(nc, m.seed); M.init = C.cloneNet(net); const opt = C.makeAdam(net, m.lr); const r = C.rng(m.seed + 1); let best = -1, bn = null, be = 0;
           for (let e = 0; e < m.epochs; e++) {
+            const prev = C.cloneNet(net);
             const t0 = performance.now(); const loss = C.trainEpoch(net, opt, X, Y, m.train, m.bs, r); const sec = (performance.now() - t0) / 1000;
             const val = C.accuracy(net, X, Y, m.val); const tr = C.accuracy(net, X, Y, m.trainSub);
             if (val > best) { best = val; bn = C.cloneNet(net); be = e + 1; }
-            self.postMessage({ rid: m.rid, progress: { e: e + 1, loss, val, tr, sec } });
+            const fd = new Float32Array(net.P['fc2.w'].length); for (let k = 0; k < fd.length; k++) fd[k] = net.P['fc2.w'][k] - M.init.P['fc2.w'][k];
+            self.postMessage({ rid: m.rid, progress: { e: e + 1, loss, val, tr, sec, rel: layerChange(net, prev), cum: layerChange(net, M.init), c1: net.P['c1.w'].slice(), fc2d: fd, probes: probs(net, m.probes) } });
           }
           M.base = bn; reply({ bestEpoch: be, best });
         } else if (m.cmd === 'predict') reply({ pred: predict(M[m.id], m.idx) });
@@ -44,7 +57,13 @@
           const net = C.cloneNet(M[m.from]); setTrain(net, m.meth); const nt = C.countTrainable(net); const opt = C.makeAdam(net, m.lr); const r = C.rng(m.seed);
           const t0 = performance.now();
           for (let e = 0; e < m.epochs; e++) { C.trainEpoch(net, opt, X, Y, m.idx, m.bs, r); if ((e + 1) % 5 === 0) self.postMessage({ rid: m.rid, progress: { e: e + 1 } }); }
-          M[m.id] = net; reply({ trainable: nt, sec: (performance.now() - t0) / 1000 });
+          M[m.id] = net; reply({ trainable: nt, sec: (performance.now() - t0) / 1000, change: layerChange(net, M[m.from]), frozen: LAYERS.map((L) => !(net.trainable.has(L + '.w') || net.trainable.has(L + '.A'))) });
+        } else if (m.cmd === 'explain') {
+          /* 一张图走一遍：前向各层的激活、11 个概率、损失；再反向一次，得到每个参数的梯度（不更新） */
+          const net = M[m.id]; const tmp = { ...net, trainable: new Set(Object.keys(net.P)) }; const c = C.forward(net, img(m.i), true);
+          const G = {}; for (const k of tmp.trainable) G[k] = new Float32Array(net.P[k].length); const y = Y[m.i];
+          const p = softmax(c.f2.y); const loss = C.backward(tmp, c, y, G); const gn = {}; for (const k in G) gn[k] = norm(G[k]);
+          reply({ y, p, loss, z: Array.from(c.f2.y), a1: c.a1, a2: c.a2, a3: c.a3, x3: c.p3.y, h: c.h, gn, gfc2: G['fc2.w'], gfc2b: G['fc2.b'], P: { 'c1.w': net.P['c1.w'], 'c1.b': net.P['c1.b'], 'fc2.w': net.P['fc2.w'], 'fc2.b': net.P['fc2.b'] } });
         } else if (m.cmd === 'get') { const n = M[m.id]; const P = {}; for (const k in n.P) P[k] = n.P[k].slice(); reply({ nc: n.nc, P, lora: { ...n.lora } }); }
         else if (m.cmd === 'put') { M[m.id] = { nc: m.nc, P: m.P, lora: {}, trainable: new Set(Object.keys(m.P)) }; reply({ ok: 1 }); }
       } catch (err) { reply({ err: err.message }); }
@@ -68,6 +87,24 @@
   const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const now = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; };
 
+  /* ---------- 可视化小工具 ---------- */
+  const LNAME = [['c1', '卷积 1'], ['c2', '卷积 2'], ['c3', '卷积 3'], ['fc1', '全连接 1'], ['fc2', '全连接 2（输出）']];
+  const div = (v, m) => { const t = Math.max(-1, Math.min(1, v / (m || 1))); return t >= 0 ? `rgb(${255 - Math.round(t * 200)},${255 - Math.round(t * 120)},255)` : `rgb(255,${255 + Math.round(t * 170)},${255 + Math.round(t * 190)})`; };
+  /* 数组画成一张小图：pos＝只有非负值（激活），用白→深蓝；否则红蓝两色 */
+  function mapImg(a, off, w, h, scale, { pos = true, max = null } = {}) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const im = g.createImageData(w, h);
+    let m = max; if (m == null) { m = 1e-9; for (let i = 0; i < w * h; i++) m = Math.max(m, Math.abs(a[off + i])); }
+    for (let i = 0; i < w * h; i++) { const v = a[off + i] / m; let r, gg, b; if (pos) { const t = Math.max(0, Math.min(1, v)); r = 255 - t * 225; gg = 255 - t * 180; b = 255 - t * 90; } else { const t = Math.max(-1, Math.min(1, v)); if (t >= 0) { r = 255 - t * 200; gg = 255 - t * 120; b = 255; } else { r = 255; gg = 255 + t * 170; b = 255 + t * 190; } }
+      im.data[i * 4] = r; im.data[i * 4 + 1] = gg; im.data[i * 4 + 2] = b; im.data[i * 4 + 3] = 255; }
+    g.putImageData(im, 0, 0); return `<img class="w13-map" src="${c.toDataURL()}" style="width:${w * (scale[0] || scale)}px;height:${h * (scale[1] || scale)}px" alt="">`;
+  }
+  /* 第一层 8 个 3×3 卷积核（纯 JS 的排法：o*9 + ky*3 + kx） */
+  function filters(w, m) { return `<div class="w13-filt">${[...Array(8).keys()].map((o) => `<span>${[...Array(9).keys()].map((k) => `<i style="background:${div(w[o * 9 + k], m)}"></i>`).join('')}</span>`).join('')}</div>`; }
+  const maxAbs = (a) => { let m = 1e-9; for (const v of a) m = Math.max(m, Math.abs(v)); return m; };
+  function probeBars(p, y, chars) { const mx = Math.max(...p); return `<div class="w13-pb">${p.map((v, k) => `<span class="${k === y ? 'y' : ''} ${v === mx ? 'top' : ''}" title="${chars[k]} ${(v * 100).toFixed(1)}%"><i style="height:${Math.max(1, v * 100)}%"></i><b>${chars[k]}</b></span>`).join('')}</div>`; }
+  const spark = (vals, w = 120, h = 26) => vals.length < 2 ? '' : `<svg class="w13-spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${vals.map((v, i) => `${(i / (vals.length - 1)) * (w - 2) + 1},${h - 1 - v * (h - 2)}`).join(' ')}"/></svg>`;
+  const f3 = (v) => (Math.abs(v) < 0.0005 && v !== 0 ? v.toExponential(1) : v.toFixed(3));
+
   /* 固定划分：宋、黑每字每字体 64 张训练、16 张作旧字体测试；仿宋整种作验证；文楷每字 15 张适配、其余作新字体测试 */
   function makeSplit(d) {
     const r = rng(PLAN.seed); const S = { train: [], oldTest: [], val: [], adapt: [], newTest: [] };
@@ -77,6 +114,7 @@
       const ix = shuffle([...Array(d.N).keys()].filter((i) => d.G[i] === FONT.kai && d.Y[i] === c), r); S.adapt.push(...ix.slice(0, PLAN.shots)); S.newTest.push(...ix.slice(PLAN.shots));
     }
     S.trainSub = shuffle(S.train, rng(PLAN.seed + 5)).slice(0, 300);
+    S.probes = ['戌', '戍', '末', '曰'].map((ch) => S.newTest.find((i) => d.chars[d.Y[i]] === ch));
     return S;
   }
   /* 合并 LoRA：fc1.w[o,i] += Σ_r B[o,r]·A[r,i]，得到不带适配器的独立模型 */
@@ -123,6 +161,11 @@
       const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; const k = b.dataset.p;
       if (k === 'next') return this.set({ step: Math.min(7, this.s.step + 1) });
       if (k === 'pick') { this.R.pick = b.dataset.m; return this.render(); }
+      if (k === 'v4' || k === 'probe' || k === 'lay') {
+        if (k === 'v4') this.v4 = b.dataset.v; if (k === 'probe') this.pi = +b.dataset.i; if (k === 'lay') this.lay = +b.dataset.l;
+        if (['arch', 'calc'].includes(this.v4 || 'curve') && !this.busy && this.R.S) return this.act('ex', () => this.explain(this.mid, this.R.S.probes[this.pi || 0]));
+        return this.render();
+      }
       const f = this['do_' + k]; if (f) this.act(k, () => f.call(this, b));
     }
     onChange(e) { const t = e.target.closest('[data-pfile]'); if (t && t.files[0]) { const fr = new FileReader(); fr.onload = () => this.act('reload', () => this.reloadText(fr.result, '从你选的文件载入')); fr.readAsText(t.files[0]); } }
@@ -133,12 +176,12 @@
       this.R.loadSec = (performance.now() - t0) / 1000; this.note(`载入 ${d.N} 张字图（校验 ${d.meta.sha256}）`);
     }
     async do_peek() { const d = this.R.d; this.R.peek = shuffle([...Array(d.N).keys()], rng(PLAN.seed + 2)).slice(0, 24); this.note('抽查 24 张标签'); }
-    async do_split() { const S = this.R.S = makeSplit(this.R.d); this.note(`划分：训练 ${S.train.length}、旧字体测试 ${S.oldTest.length}、验证 ${S.val.length}、适配 ${S.adapt.length}、新字体测试 ${S.newTest.length}`); }
+    async do_split() { const S = this.R.S = makeSplit(this.R.d); const ir = await this.call('init', { seed: PLAN.seed, probes: S.probes }); this.R.initC1 = ir.c1; this.R.initProbes = ir.probes; this.R.ex = {}; this.note(`划分：训练 ${S.train.length}、旧字体测试 ${S.oldTest.length}、验证 ${S.val.length}、适配 ${S.adapt.length}、新字体测试 ${S.newTest.length}`); }
     async do_train() {
       const S = this.R.S; const T = this.R.T = { curve: [], t0: performance.now() };
-      const res = await this.call('base', { train: S.train, val: S.val, trainSub: S.trainSub, epochs: PLAN.epochs, lr: PLAN.lr, bs: PLAN.bs, seed: PLAN.seed }, (pg) => { T.curve.push(pg); this.render(); });
+      const res = await this.call('base', { train: S.train, val: S.val, trainSub: S.trainSub, probes: S.probes, epochs: PLAN.epochs, lr: PLAN.lr, bs: PLAN.bs, seed: PLAN.seed }, (pg) => { T.curve.push(pg); this.render(); });
       T.best = res.bestEpoch; T.bestVal = res.best; T.sec = (performance.now() - T.t0) / 1000;
-      this.R.E = null; this.R.A = null; this.R.X = null;
+      this.R.E = null; this.R.A = null; this.R.X = null; this.R.ex = {};
       this.note(`训练 ${PLAN.epochs} 轮，用时 ${T.sec.toFixed(0)} 秒；第 ${T.best} 轮验证最好（${pct(T.bestVal)}），存下这一轮`);
     }
     async evalModel(id) {
@@ -152,7 +195,7 @@
       for (const [m, lab] of METHODS) {
         A.cur = lab; this.render();
         const r = await this.call('adapt', { from: 'base', id: m, meth: m, idx: S.adapt, epochs: PLAN.adaptEpochs, lr: PLAN.lr, bs: PLAN.adaptBs, seed: PLAN.seed + 3 }, () => {});
-        const E = await this.evalModel(m); A.rows.push({ m, lab, trainable: r.trainable, sec: r.sec, old: E.oldTest.acc, nw: E.newTest.acc, E }); this.render();
+        const E = await this.evalModel(m); A.rows.push({ m, lab, trainable: r.trainable, sec: r.sec, old: E.oldTest.acc, nw: E.newTest.acc, E, change: r.change, frozen: r.frozen }); this.render();
       }
       A.cur = null; const b0 = this.R.E;
       const best = A.rows.slice().sort((a, b) => (b.nw - a.nw) || (b.old - a.old))[0]; this.R.pick = best.m;
@@ -179,6 +222,82 @@
     async do_dlq() { download(`我的字形模型_${this.R.X.id}_int8.json`, this.R.X.q, 'application/json'); }
     async do_card() { download('模型卡_我的字形模型.md', this.cardMd(), 'text/markdown'); }
     async do_log() { download('运行记录_动手全流程.json', JSON.stringify({ plan: PLAN, data: { set: SET, sha256: this.R.d?.meta.sha256 }, train: this.R.T?.curve, log: this.R.log }, null, 1), 'application/json'); }
+
+    get mid() { return this.R.T?.sec ? 'base' : 'init'; }
+    async explain(id, i) { const key = id + ':' + i; this.R.ex = this.R.ex || {}; if (!this.R.ex[key]) this.R.ex[key] = await this.call('explain', { id, i }); return this.R.ex[key]; }
+    async do_lora() { const g = await this.call('get', { id: 'lora' }); const ex = await this.call('explain', { id: 'lora', i: this.R.S.probes[this.pi || 0] }); this.R.loraEx = { P: g.P, r: g.lora.fc1, ex }; }
+
+    /* ---- 第 4 站的四个视图 ---- */
+    tabs4() { const v = this.v4 || 'curve'; return `<p class="w13-vtabs">${[['curve', '曲线'], ['param', '参数在变'], ['arch', '结构与激活'], ['calc', '一步怎么算']].map(([k, t]) => `<button data-p="v4" data-v="${k}" class="${v === k ? 'on' : ''}">${t}</button>`).join('')}</p>`; }
+    probePick() { const d = this.R.d, S = this.R.S; return `<p class="w13-probes">看哪一张：${S.probes.map((i, q) => `<button data-p="probe" data-i="${q}" class="${(this.pi || 0) === q ? 'on' : ''}"><img src="${glyph(d, i)}" alt="">${d.chars[d.Y[i]]}</button>`).join('')}<span class="sub">（霞鹜文楷，模型没见过的字体）</span></p>`; }
+    viewParam() {
+      const R = this.R, d = R.d, cv = R.T?.curve || []; const L = cv[cv.length - 1]; const ch = [...d.chars];
+      if (!R.initC1) return '<div class="card"><p>先做第 3 站"划分"。</p></div>';
+      const mx = Math.max(1e-9, ...cv.flatMap((x) => x.rel));
+      const heat = `<table class="w13-lheat"><tr><th>这一轮改了多少</th>${cv.map((x) => `<th>${x.e}</th>`).join('')}<th>累计</th></tr>${LNAME.map(([, n], li) => `<tr><th>${n}</th>${cv.map((x) => `<td style="background:${div(x.rel[li], mx)}" title="第 ${x.e} 轮：${(x.rel[li] * 100).toFixed(1)}%">${(x.rel[li] * 100).toFixed(0)}</td>`).join('')}<td class="num">${L ? (L.cum[li] * 100).toFixed(0) + '%' : '—'}</td></tr>`).join('')}</table>
+        <p class="sub">每格＝这一层的权重这一轮变了多少（变化量的大小 ÷ 权重本身的大小，百分数）。颜色越深改得越多；"累计"是和训练前比。</p>`;
+      const fm = maxAbs([...R.initC1, ...(L ? L.c1 : [])]);
+      const filt = `<div class="w13-two"><section><h4>第一层的 8 个卷积核（每个 3×3）</h4><p class="sub">训练前（随机）</p>${filters(R.initC1, fm)}<p class="sub">${L ? `第 ${L.e} 轮` : '训练开始后逐轮更新'}</p>${L ? filters(L.c1, fm) : ''}<p class="sub">蓝＝正、红＝负。训练让它们从随机噪点变成找横、竖、撇的小模板。</p></section>
+        <section><h4>输出层权重：和训练前比变了哪些</h4>${L ? `<div class="w13-fc2"><div>${ch.map((c) => `<b>${c}</b>`).join('')}</div>${mapImg(L.fc2d, 0, 64, 11, [5, 14], { pos: false })}</div><p class="sub">11 行＝11 个字，64 列＝上一层的 64 个特征。蓝格＝这个特征越来越支持这个字，红格＝越来越反对。</p>` : '<p class="sub">训练开始后出现。</p>'}</section></div>`;
+      const pr = R.S.probes.map((i, q) => { const y = d.Y[i]; const hist = [R.initProbes[q][y], ...cv.map((x) => x.probes[q][y])]; const p = L ? L.probes[q] : R.initProbes[q];
+        return `<div class="w13-probe"><img src="${glyph(d, i)}" alt=""><div>${probeBars(p, y, ch)}<p class="sub">认对的把握：${hist.map((v) => (v * 100).toFixed(0)).join(' → ')}%</p>${spark(hist)}</div></div>`; }).join('');
+      return heat + filt + `<h4>4 张没见过的字（霞鹜文楷）：模型给 11 个字各打多少分</h4><div class="w13-probes4">${pr}</div><p class="sub">绿柱是正确答案；${L ? `现在是第 ${L.e} 轮` : '现在是训练前：分数差不多平均，等于乱猜'}。</p>`;
+    }
+    viewArch() {
+      const R = this.R, d = R.d; const ex = R.ex?.[this.mid + ':' + R.S.probes[this.pi || 0]]; const l = this.lay ?? 1; const ch = [...d.chars];
+      const B = [['输入', '32×32×1', 0, '一张字图'], ['卷积 1', '8 个 3×3 核', 80, '32×32×8 → 池化 16×16×8'], ['卷积 2', '16 个 3×3 核', 1168, '16×16×16 → 池化 8×8×16'], ['卷积 3', '32 个 3×3 核', 4640, '8×8×32 → 池化 4×4×32＝512'], ['全连接 1', '512 → 64', 32832, '64 个特征（ReLU）'], ['全连接 2', '64 → 11', 715, '11 个分数 → 概率']];
+      const diag = `<div class="w13-arch">${B.map(([n, k, pn, o], i) => `<button data-p="lay" data-l="${i}" class="${l === i ? 'on' : ''}"><b>${n}</b><span>${k}</span><span class="sub">${o}</span><span class="w13-pn">${pn ? num(pn) + ' 个参数' : ''}</span></button>${i < B.length - 1 ? '<i>→</i>' : ''}`).join('')}</div><p class="sub">合计 39,435 个参数。点一层，看下面这张字图走到这一层时的样子。</p>`;
+      if (!ex) return diag + this.probePick() + `<div class="card"><p>${this.busy ? '训练进行中，结束后再看；' : ''}点上面一张字图载入。</p></div>`;
+      const i = R.S.probes[this.pi || 0]; let body = '';
+      if (l === 0) body = `<img class="w13-map" src="${glyph(d, i)}" style="width:128px;height:128px" alt=""><p class="sub">1,024 个 0—1 之间的数（黑＝1）。标签：${d.chars[ex.y]}。</p>`;
+      else if (l === 1) body = `<div class="w13-maps">${[...Array(8).keys()].map((o) => mapImg(ex.a1, o * 1024, 32, 32, 2)).join('')}</div><p class="sub">8 个核各扫一遍整张图，得到 8 张"响应图"：哪里有它要找的笔画，哪里就深。</p>`;
+      else if (l === 2) body = `<div class="w13-maps">${[...Array(16).keys()].map((o) => mapImg(ex.a2, o * 256, 16, 16, 3)).join('')}</div><p class="sub">16 张，每张 16×16：在上一层的基础上找笔画的组合。</p>`;
+      else if (l === 3) body = `<div class="w13-maps">${[...Array(32).keys()].map((o) => mapImg(ex.a3, o * 64, 8, 8, 4)).join('')}</div><p class="sub">32 张，每张 8×8；池化后摊平成 512 个数，交给全连接层。</p>`;
+      else if (l === 4) body = `${mapImg(ex.h, 0, 16, 4, 14)}<p class="sub">64 个特征（16×4 排开）。每个特征＝512 个数的加权和，再去掉负数。</p>`;
+      else body = `${probeBars(ex.p, ex.y, ch)}<p>正确答案"${ch[ex.y]}"的概率 <b>${pct(ex.p[ex.y])}</b>；损失 −ln p ＝ <b>${ex.loss.toFixed(3)}</b>。</p>`;
+      return diag + this.probePick() + `<p class="sub">现在用的是：${this.mid === 'base' ? `训练好的基础模型（第 ${R.T.best} 轮）` : '随机初始的网络（还没训练）'}。</p>` + body;
+    }
+    viewCalc() {
+      const R = this.R, d = R.d; const i = R.S.probes[this.pi || 0]; const ex = R.ex?.[this.mid + ':' + i]; const ch = [...d.chars];
+      if (!ex) return this.probePick() + `<div class="card"><p>${this.busy ? '训练进行中，结束后再看；' : ''}点上面一张字图载入。</p></div>`;
+      let bo = 0, bp = 0, bv = -1; for (let o = 0; o < 8; o++) for (let q = 0; q < 1024; q++) if (ex.a1[o * 1024 + q] > bv) { bv = ex.a1[o * 1024 + q]; bo = o; bp = q; }
+      const yy = Math.floor(bp / 32), xx = bp % 32; const W = ex.P['c1.w'], bb = ex.P['c1.b'][bo]; let sum = bb; const cells = [];
+      for (let ky = 0; ky < 3; ky++) for (let kx = 0; kx < 3; kx++) { const iy = yy + ky - 1, ix = xx + kx - 1; const xv = iy < 0 || iy > 31 || ix < 0 || ix > 31 ? 0 : d.X[i * 1024 + iy * 32 + ix]; const wv = W[bo * 9 + ky * 3 + kx]; sum += xv * wv; cells.push([xv, wv]); }
+      const y = ex.y; const dz = ex.p.map((v, k) => v - (k === y ? 1 : 0));
+      const row = [...Array(64).keys()].map((j) => [j, ex.gfc2[y * 64 + j]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
+      const lr = PLAN.lr; const gnL = LNAME.map(([k, n]) => [n, ex.gn[k + '.w']]); const gmx = Math.max(...gnL.map((x) => x[1]));
+      return this.probePick() + `<p class="sub">现在用的是：${this.mid === 'base' ? `训练好的基础模型（第 ${R.T.best} 轮）` : '随机初始的网络（还没训练）'}；下面每个数都是当场算的。</p>
+        <ol class="w13-calc">
+        <li><b>输入</b>：这张"${ch[y]}"是 32×32＝1,024 个数。</li>
+        <li><b>卷积</b>：第 ${bo + 1} 个核在第 ${yy + 1} 行、第 ${xx + 1} 列响应最强。3×3 的一小块，逐格相乘再相加：
+          <table class="w13-conv"><tr><th>像素</th>${cells.map((c) => `<td>${c[0].toFixed(2)}</td>`).join('')}</tr><tr><th>核</th>${cells.map((c) => `<td>${c[1].toFixed(2)}</td>`).join('')}</tr><tr><th>相乘</th>${cells.map((c) => `<td>${(c[0] * c[1]).toFixed(2)}</td>`).join('')}</tr></table>
+          合计 ${(sum - bb).toFixed(3)}，加偏置 ${bb.toFixed(3)} ＝ <b>${sum.toFixed(3)}</b>；ReLU 把负数变 0 → ${Math.max(0, sum).toFixed(3)}。整层 8 个核 × 1,024 个位置，这样算 8,192 次。</li>
+        <li><b>池化、再卷积两层</b>：16×16×8 → 8×8×16 → 4×4×32，摊平成 512 个数；全连接 1 → 64 个数。</li>
+        <li><b>输出</b>：64 个数各乘权重再相加，得到 11 个分数，softmax 变成概率：
+          <table class="w13-conv"><tr><th></th>${ch.map((c, k) => `<th class="${k === y ? 'good' : ''}">${c}</th>`).join('')}</tr><tr><th>分数</th>${ex.z.map((v) => `<td>${v.toFixed(2)}</td>`).join('')}</tr><tr><th>概率</th>${ex.p.map((v, k) => `<td class="${k === y ? 'good' : ''}">${(v * 100).toFixed(0)}%</td>`).join('')}</tr></table></li>
+        <li><b>损失</b>：−ln（正确答案的概率）＝ −ln ${ex.p[y].toFixed(3)} ＝ <b>${ex.loss.toFixed(3)}</b>。猜得越准，损失越接近 0。</li>
+        <li><b>反向传播</b>：损失对 11 个分数的导数＝概率 − 正确答案（正确的那个减 1）：
+          <table class="w13-conv"><tr>${ch.map((c, k) => `<th class="${k === y ? 'good' : ''}">${c}</th>`).join('')}</tr><tr>${dz.map((v) => `<td class="${v < 0 ? 'good' : ''}">${v.toFixed(2)}</td>`).join('')}</tr></table>
+          再一层层往回乘，得到每个参数的梯度。各层梯度的大小：${gnL.map(([n, g]) => `<span class="w13-gn">${n} <i style="width:${Math.max(2, g / gmx * 60)}px"></i> ${f3(g)}</span>`).join('')}</li>
+        <li><b>更新</b>：Adam 第一步，每个参数朝梯度的反方向挪大约学习率 ${lr} 那么多。输出层"${ch[y]}"那一行梯度最大的三个：
+          <table class="w13-conv"><tr><th>权重</th><th>现在</th><th>梯度</th><th>更新后</th></tr>${row.map(([j, g]) => { const w = ex.P['fc2.w'][y * 64 + j]; const nw = w - lr * g / (Math.abs(g) + 1e-8); return `<tr><td>${ch[y]}←特征 ${j + 1}</td><td>${w.toFixed(4)}</td><td>${f3(g)}</td><td>${nw.toFixed(4)}</td></tr>`; }).join('')}</table>
+          <span class="sub">真正训练时，一批 64 张的梯度先平均再更新；一轮 ${num(R.S.train.length)} 张就是 ${Math.ceil(R.S.train.length / PLAN.bs)} 次更新。</span></li></ol>`;
+    }
+    /* ---- 第 6 站：哪些参数动了；LoRA 怎么算 ---- */
+    viewChange() {
+      const A = this.R.A; if (!A?.rows.length) return ''; const mx = Math.max(1e-9, ...A.rows.flatMap((x) => x.change));
+      return `<h4>哪些参数动了（和基础模型比）</h4><table class="w13-lheat"><tr><th></th>${LNAME.map(([, n]) => `<th>${n}</th>`).join('')}</tr>${A.rows.map((x) => `<tr><th>${esc(x.lab)}</th>${x.change.map((v, li) => x.frozen[li] ? '<td class="frozen">冻住</td>' : `<td style="background:${div(v, mx)}">${(v * 100).toFixed(1)}%${x.m === 'lora' && li === 3 ? '<br><span class="sub">B·A</span>' : ''}</td>`).join('')}</tr>`).join('')}</table>
+        <p class="sub">灰格的参数一个也没动。LoRA 那一格是 B·A 加到 fc1 上的改动，原来的 fc1 本身没动。</p>`;
+    }
+    viewLora() {
+      const L = this.R.loraEx; if (!L) return `<p>${this.btn('lora', '看 LoRA 怎么算（取第 1 张探针图）', { need: !!this.R.A?.rows.find((x) => x.m === 'lora') })}</p>`;
+      const P = L.P, r = L.r, x = L.ex.x3; const Wn = Math.sqrt(P['fc1.w'].reduce((a, v) => a + v * v, 0));
+      const rows = [...Array(6).keys()].map((k) => { let wx = 0; for (let j = 0; j < 512; j++) wx += P['fc1.w'][k * 512 + j] * x[j]; let bax = 0; for (let q = 0; q < r; q++) { let ax = 0; for (let j = 0; j < 512; j++) ax += P['fc1.A'][q * 512 + j] * x[j]; bax += P['fc1.B'][k * r + q] * ax; } return [k, wx, bax]; });
+      return `<div class="card"><h4>LoRA 怎么算</h4><p>全连接 1 原来是 W（64×512，<b>冻住</b>）。LoRA 在旁边加两个小矩阵：A（${r}×512）和 B（64×${r}），只训它们：${num(r * 512 + 64 * r)} 个参数，是 W 的 ${(100 * (r * 512 + 64 * r) / 32768).toFixed(1)}%。</p>
+        <p class="w13-eq">输出 ＝ W·x ＋ B·(A·x)</p><p class="sub">x 是 512 个数；先压到 ${r} 个（A·x），再放回 64 个（B·…）。导出时把 B·A 直接加进 W，文件里就只剩一个 W（第 7 站）。</p>
+        <table class="w13-conv"><tr><th>第几个输出</th><th>W·x</th><th>B·A·x</th><th>合计</th></tr>${rows.map(([k, a, b]) => `<tr><td>${k + 1}</td><td>${a.toFixed(3)}</td><td>${b >= 0 ? '+' : ''}${b.toFixed(3)}</td><td>${(a + b).toFixed(3)}</td></tr>`).join('')}</table>
+        ${rows.some((x) => x[2] === 0) ? '<p class="sub">B·A·x 正好是 0 的几行：这个特征在适配用的图上总是负数，被 ReLU 截成 0，梯度传不回来，B 的这一行就一直停在初始的 0。</p>' : ''}<p class="sub">前 6 个（共 64 个），输入是探针图"${this.R.d.chars[L.ex.y]}"。‖W‖＝${Wn.toFixed(2)}。</p></div>`;
+    }
 
     /* ---- 模型卡 ---- */
     cardMd() {
@@ -255,9 +374,11 @@
           <p>${this.btn('train', '开始训练', { need: !!R.S && !T?.sec, primary: true })}</p>
           ${cv.length && !T.sec ? `<p>第 ${cv.length}／${PLAN.epochs} 轮……上一轮 ${cv[cv.length - 1].sec.toFixed(1)} 秒。</p>` : ''}
           ${T?.sec ? `<p class="good">${PLAN.epochs} 轮用时 ${T.sec.toFixed(0)} 秒。第 <b>${T.best}</b> 轮验证最好（${pct(T.bestVal)}），存下这一轮当"基础模型"。</p>` : ''}
-          <p class="sub">${T?.sec ? (T.best < PLAN.epochs ? `第 ${T.best} 轮以后验证集不再上升，训练集还在涨：再练下去就是在背训练集。` : `验证集到最后一轮还在涨，再多练几轮也许更好；本页固定 ${PLAN.epochs} 轮，为的是课上等得起。两条线之间的差距，就是没见过的字体带来的落差。`) : '边训边看：训练集上越来越准；验证集是一种没见过的字体，它涨得慢、会停，甚至回落。'}</p>`;
-        Rt = cv.length ? lineChart([{ name: '训练集（抽 300 张）正确率', cls: 's3', pts: cv.map((x) => [x.e, x.tr]) }, { name: '验证集（朱雀仿宋）正确率', cls: 's1', pts: cv.map((x) => [x.e, x.val]) }], { ylab: '正确率', xlab: '轮', ymin: 0, ymax: 1, marks: T?.best ? [{ x: T.best, label: '存这一轮' }] : [] })
+          <p class="sub">右边可以切换四个视图：<b>曲线</b>、<b>参数在变</b>（训练中逐轮刷新）、<b>结构与激活</b>、<b>一步怎么算</b>。</p><p class="sub">${T?.sec ? (T.best < PLAN.epochs ? `第 ${T.best} 轮以后验证集不再上升，训练集还在涨：再练下去就是在背训练集。` : `验证集到最后一轮还在涨，再多练几轮也许更好；本页固定 ${PLAN.epochs} 轮，为的是课上等得起。两条线之间的差距，就是没见过的字体带来的落差。`) : '边训边看：训练集上越来越准；验证集是一种没见过的字体，它涨得慢、会停，甚至回落。'}</p>`;
+        const v4 = this.v4 || 'curve';
+        Rt = v4 === 'param' ? this.viewParam() : v4 === 'arch' ? this.viewArch() : v4 === 'calc' ? this.viewCalc() : cv.length ? lineChart([{ name: '训练集（抽 300 张）正确率', cls: 's3', pts: cv.map((x) => [x.e, x.tr]) }, { name: '验证集（朱雀仿宋）正确率', cls: 's1', pts: cv.map((x) => [x.e, x.val]) }], { ylab: '正确率', xlab: '轮', ymin: 0, ymax: 1, marks: T?.best ? [{ x: T.best, label: '存这一轮' }] : [] })
           + lineChart([{ name: '训练损失', cls: 's2', pts: cv.map((x) => [x.e, x.loss]) }], { h: 130, ylab: '损失', xlab: '轮', ymin: 0 }) : '<div class="card"><p>点左边"开始训练"，这里逐轮画出两条正确率曲线和损失曲线。</p></div>';
+        Rt = (R.S ? this.tabs4() : '') + Rt;
         ok = !!T?.sec;
       } else if (st === 4) {
         const E = R.E;
@@ -284,6 +405,7 @@
             <tr><td>基础模型（不适配）</td><td class="num">0</td><td class="num">${pct(E.newTest.acc)}</td><td>${bar(E.newTest.acc)}</td><td class="num">${pct(E.oldTest.acc)}</td><td class="num">—</td><td class="num adv-cell"></td></tr>
             ${A.rows.map((x) => `<tr class="${R.pick === x.m ? 'w13-hl' : ''}" data-p="pick" data-m="${x.m}" style="cursor:pointer"><td>${R.pick === x.m ? '▶ ' : ''}${esc(x.lab)}</td><td class="num">${num(x.trainable)}</td><td class="num"><b>${pct(x.nw)}</b></td><td>${bar(x.nw, 'good')}</td><td class="num">${pct(x.old)}</td><td class="num ${x.old < E.oldTest.acc - 0.02 ? 'bad' : ''}">${((x.old - E.oldTest.acc) * 100).toFixed(1)} 个百分点</td><td class="num adv-cell">${x.sec.toFixed(1)} 秒</td></tr>`).join('')}</table>
             <p>${A.rows.length === METHODS.length ? `每种做法都让新字体大有长进，代价是旧字体掉分：这就是"遗忘"（D12、讲义 3.4）。要交出哪一个，取决于以后主要读什么。` : ''}</p>`;
+          if (A.rows.length === METHODS.length) Rt += this.viewChange() + this.viewLora();
         } else Rt = '<div class="card"><p>点左边"开始适配"，这里逐行出结果。</p></div>';
         ok = !!(A && A.rows.length === METHODS.length);
       } else if (st === 6) {

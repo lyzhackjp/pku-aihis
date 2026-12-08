@@ -116,7 +116,7 @@
     return tot / order.length; }
   function accuracy(net, X, Y, idx) { let ok = 0; for (const i of idx) { const z = forward(net, X.subarray(i * 1024, i * 1024 + 1024), false); let bi = 0; for (let k = 1; k < z.length; k++) if (z[k] > z[bi]) bi = k; ok += bi === Y[i]; } return idx.length ? ok / idx.length : 0; }
 
-  root.PureCNN = { rng, makeNet, addLoRA, cloneNet, countTrainable, makeAdam, trainEpoch, accuracy, forward };
+  root.PureCNN = { rng, makeNet, addLoRA, cloneNet, countTrainable, makeAdam, trainEpoch, accuracy, forward, backward };
 }
 
   /* ---------- 数据 ---------- */
