@@ -166,6 +166,8 @@ def main(argv=None) -> int:
     s.add_argument("--max-tokens", type=int, default=8192)
     s = sub.add_parser("write", help="作者或职能写入产物（经授权与修订）")
     s.add_argument("actor"); s.add_argument("path"); s.add_argument("--from-file", required=True); s.add_argument("--station")
+    s = sub.add_parser("sign", help="作者签门（改流程卡并记运行记录）")
+    s.add_argument("station"); s.add_argument("--field", action="append", default=[], help="字段=值，可多次"); s.add_argument("--source", required=True, help="判断来自何处，如“教师 2026-12-14 对话”")
     s = sub.add_parser("external", help="登记工作台之外的 AI 工作")
     s.add_argument("role"); s.add_argument("path"); s.add_argument("--station", required=True); s.add_argument("--from-file", required=True)
     s.add_argument("--provider", required=True); s.add_argument("--model", required=True); s.add_argument("--via", required=True); s.add_argument("--note", default="")
@@ -218,6 +220,12 @@ def main(argv=None) -> int:
             print("运行号", r["record"]["seq"], "→", r["output_addr"])
         elif a.cmd == "write":
             print(Host(ws).write(a.actor, a.path, Path(a.from_file).read_bytes(), station=a.station))
+        elif a.cmd == "sign":
+            f = dict(x.split("=", 1) for x in a.field)
+            ws.sign(a.station, f)
+            Host(ws)._record(station=a.station, actor={"kind": "author", "id": "author"}, action="sign", nature="实际运行",
+                             fields=f, source=a.source, result="ok")
+            print(json.dumps(f, ensure_ascii=False))
         elif a.cmd == "external":
             print(Host(ws).write_external(a.role, a.station, a.path, Path(a.from_file).read_bytes(),
                                           {"provider": a.provider, "requested": a.model, "via": a.via}, a.note))
@@ -229,12 +237,12 @@ def main(argv=None) -> int:
             if a.action == "check-plan":
                 print(f"查询清单 {len(plan['queries'])} 条，已核准；本次选中 {len(qs)} 条")
             elif a.action == "count":
-                c = kokkai.Client(h)
                 for q in qs:
+                    c = kokkai.Client(h, system=q.get("system", "kokkai"))
                     print(json.dumps(c.run_query(q, count_only=True), ensure_ascii=False))
             elif a.action == "fetch":
-                c = kokkai.Client(h)
                 for q in qs:
+                    c = kokkai.Client(h, system=q.get("system", "kokkai"))
                     print(json.dumps(c.run_query(q), ensure_ascii=False))
             elif a.action == "table":
                 rows = kokkai.speeches(ws)

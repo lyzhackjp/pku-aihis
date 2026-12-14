@@ -134,9 +134,11 @@ class Host:
                    "params": res["request_meta"]["params"], "endpoint": res["request_meta"]["endpoint"]},
             inputs=in_meta, outputs=[{"addr": out_addr, "sha256": sha256(res['text'].encode('utf-8'))}],
             usage=res["usage"], seconds=res["seconds"], finish_reason=res["finish_reason"], response_id=res["id"],
-            gate=g, side_effects=["network"], network=[{"host": res["request_meta"]["endpoint"].split("/")[2], "requests": 1}],
+            gate=g, side_effects=["network"], truncated=res["finish_reason"] == "length", network=[{"host": res["request_meta"]["endpoint"].split("/")[2], "requests": 1}],
             result="ok", attachments={"prompt.json": messages, "output.txt": res["text"],
                                       **({"reasoning.txt": res["reasoning"]} if res.get("reasoning") else {})})
+        if res["finish_reason"] == "length":
+            print("警告：输出到达上限而被截断（运行记录已标 truncated）", file=__import__("sys").stderr)
         return {"record": rec, "output_addr": out_addr, "text": res["text"]}
 
 

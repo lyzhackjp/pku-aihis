@@ -201,6 +201,32 @@ class Workspace:
                 break
         p.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    def sign(self, station: str, fields: dict) -> dict:
+        """作者签门：只改该站的给定字段（状态、产物、作者判断、日期、待核、跳过理由、查询清单核准）。"""
+        allowed = {"状态", "产物", "作者判断", "日期", "待核", "跳过理由", "查询清单核准"}
+        bad = set(fields) - allowed
+        if bad:
+            raise WBError(f"不能签这些字段：{bad}")
+        if "状态" in fields and fields["状态"] not in STATUSES:
+            raise WBError(f"状态无效：{fields['状态']}")
+        p = self.root / "流程卡.md"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        cur, done = None, set()
+        for i, line in enumerate(lines):
+            m = re.match(r"^## (S\d)\b", line)
+            if m:
+                cur = m.group(1)
+                continue
+            if cur == station:
+                for k, v in fields.items():
+                    if line.startswith(k + "："):
+                        lines[i] = f"{k}：{v}"
+                        done.add(k)
+        if set(fields) - done:
+            raise WBError(f"流程卡 {station} 缺字段行：{set(fields) - done}")
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return fields
+
     def gate(self, station: str) -> dict:
         """调起 station 的职能之前检查：前一站（跳过的站往前推）是否已过门。"""
         if station not in STATIONS:

@@ -23,6 +23,10 @@ def build(provider: dict, model: str, messages: list, max_tokens: int = 8192) ->
         # K3 系列始终先思考；输出上限须给思考留出余量（沿用课程 api.mjs 的做法）
         body["max_completion_tokens"] = max(max_tokens, 32768)
         body["reasoning_effort"] = effort or "low"
+    elif model.startswith("deepseek-"):
+        # DeepSeek V4 系列默认思考：上限须给思考留出余量（沿用课程 api.mjs：至少 32768，低思考强度）
+        body["max_tokens"] = max(max_tokens, 32768)
+        body["reasoning_effort"] = effort or "low"
     else:
         body["max_tokens"] = max_tokens
         if effort:
