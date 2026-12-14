@@ -28,10 +28,17 @@ def norm(t: str) -> str:
     return re.sub(r"\s+", "", t)
 
 
-def windows(t: str):
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
+
+
+def windows(t: str, cjk_only: bool = False):
+    """13 字滑窗指纹。比对时只取含汉字或假名的窗口：受限文稿是中日文正文，纯 ASCII 的网址、代码不比对（避免公开网址误报）。"""
     t = norm(t)
     for i in range(0, max(0, len(t) - W + 1)):
-        yield hashlib.sha256(t[i:i + W].encode("utf-8")).hexdigest()[:16]
+        w = t[i:i + W]
+        if cjk_only and not CJK.search(w):
+            continue
+        yield hashlib.sha256(w.encode("utf-8")).hexdigest()[:16]
 
 
 def load(d: Path):
@@ -53,7 +60,7 @@ def scan_text(name: str, text: str, kws, fps, allow) -> list:
             if k and k in line:
                 hits.append(f"{name}:{i}：拦截词 #{j + 1}")
     if fps:
-        bad = {h for h in windows(text) if h in fps and h not in allow}
+        bad = {h for h in windows(text, cjk_only=True) if h in fps and h not in allow}
         if len(bad) >= 2:
             hits.append(f"{name}：与受限文稿重合的 13 字片段 {len(bad)} 处")
     return hits
