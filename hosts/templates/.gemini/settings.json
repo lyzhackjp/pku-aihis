@@ -1,0 +1,10 @@
+{
+  "context": { "fileName": ["AGENTS.md"] },
+  "mcpServers": {
+    "workbench": {
+      "command": "{{PYTHON}}",
+      "args": ["-m", "wb.mcp_server"],
+      "env": { "WB_WORKSPACE": "{{WORKSPACE}}", "PYTHONPATH": "{{WB_ROOT}}", "WB_HOST": "gemini" }
+    }
+  }
+}

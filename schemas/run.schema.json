@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workbench.run/1",
+  "title": "运行记录（每次经宿主的动作一份，只追加）",
+  "type": "object",
+  "required": ["schema", "seq", "prev_sha256", "time", "actor", "action", "nature", "result", "host"],
+  "properties": {
+    "schema": {"const": "workbench.run/1"},
+    "seq": {"type": "integer", "minimum": 1},
+    "prev_sha256": {"type": ["string", "null"], "description": "前一份记录文件的 sha256；第一份为 null"},
+    "time": {"type": "string", "format": "date-time"},
+    "station": {"type": ["string", "null"], "pattern": "^S[0-9]$"},
+    "actor": {"type": "object", "required": ["kind", "id"], "properties": {"kind": {"enum": ["role", "plugin", "tool", "author", "host", "role-or-plugin"]}, "id": {"type": "string"}, "slot": {"type": "string"}}},
+    "host": {"type": "object", "properties": {"name": {"type": "string"}, "adapter": {"type": "string"}, "wb_commit": {"type": ["string", "null"]}}},
+    "action": {"type": "string", "description": "read | write | gate_check | call_model | plugin:enable | plugin:disable | tool:<名>"},
+    "nature": {"enum": ["实际计算", "实际运行", "预存回放", "教学构造"]},
+    "model": {"type": "object", "properties": {"provider": {"type": "string"}, "requested": {"type": "string"}, "returned": {"type": ["string", "null"]}, "params": {"type": "object"}, "endpoint": {"type": "string"}}},
+    "inputs": {"type": "array", "items": {"type": "object", "required": ["addr"], "properties": {"addr": {"type": "string"}, "sha256": {"type": "string"}}}},
+    "outputs": {"type": "array", "items": {"type": "object", "required": ["addr"]}},
+    "gate": {"type": "object", "properties": {"station": {"type": "string"}, "checked": {"type": ["string", "null"]}, "result": {"enum": ["pass", "fail"]}, "reasons": {"type": "array"}}},
+    "result": {"enum": ["ok", "blocked", "denied", "error"]},
+    "reasons": {"type": "array", "items": {"type": "string"}},
+    "attachments": {"type": "object", "description": "prompt.json、output.txt、reasoning.txt 等附件的相对路径"},
+    "side_effects": {"type": "array"},
+    "network": {"type": "array"},
+    "usage": {"type": ["object", "null"]}
+  }
+}

@@ -1,0 +1,12 @@
+id = "wb-frame"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "框架"
+kind = "role"
+skill = "wb-frame"
+stations = ["S0", "S4", "S6"]
+reads = ["stations/S0/**", "stations/S2/**", "stations/S3/**", "stations/S4/**", "stations/S5/**", "stations/S6/**"]
+writes = ["stations/S0/框架顾问/**", "stations/S4/**", "stations/S6/**"]
+side_effects = "none"
+evidence = false
+outputs = ["stations/S0/框架顾问/替代表述.md", "stations/S4/诊断.md", "stations/S6/修改建议.md"]

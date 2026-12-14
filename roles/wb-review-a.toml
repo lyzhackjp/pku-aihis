@@ -1,0 +1,12 @@
+id = "wb-review-a"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "审稿人甲（只读终稿）"
+kind = "role"
+skill = "wb-review"
+stations = ["S8"]
+reads = ["stations/S8/稿件/**"]
+writes = ["stations/S8/审稿人甲/**"]
+side_effects = "none"
+evidence = false
+outputs = ["stations/S8/审稿人甲/意见单.md"]

@@ -1,0 +1,12 @@
+id = "wb-evidence"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "读证"
+kind = "role"
+skill = "wb-evidence"
+stations = ["S2", "S3", "S7"]
+reads = ["sources/**", "stations/S1/**", "stations/S2/**", "stations/S3/**", "stations/S6/**", "stations/S7/**", "records/引注表.csv", "package/**"]
+writes = ["stations/S2/**", "stations/S3/**", "stations/S7/**"]
+side_effects = "none"
+evidence = true
+outputs = ["stations/S2/主张表.json", "stations/S3/证据表.csv", "stations/S7/核注判断.json"]

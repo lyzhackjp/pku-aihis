@@ -1,0 +1,13 @@
+# 第九周人物模拟。只写清单：用来验证“生成物不作证据”由授权而不是提示保证。
+id = "course.persona"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "人物模拟（第九周）"
+kind = "plugin"
+stations = ["S0", "S4"]
+reads = ["stations/S0/**", "stations/S4/**"]
+writes = ["stations/S0/course.persona/**", "stations/S4/course.persona/**"]
+side_effects = "none"
+evidence = false
+gate_questions = ["模拟输出只作问题与假说的来源，没有进入证据表？"]
+exit_conditions = ["输出被当作史料引用"]

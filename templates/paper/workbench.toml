@@ -1,0 +1,40 @@
+# 论文工作区配置（论文工作台 v1）
+[paper]
+title = "{{TITLE}}"
+
+[workbench]
+path = "{{WB_ROOT}}"
+
+[plugins]
+enabled = []
+
+[models.roles]
+wb-search = "kimi:kimi-k3.1-pro"
+wb-evidence = "deepseek:deepseek-v4-pro"
+wb-frame = "deepseek:deepseek-v4-pro"
+wb-review-a = "kimi:kimi-k3.1-pro"
+wb-review-b = "kimi:kimi-k3.1-pro"
+
+[constraints]
+review_differs_from = ["wb-frame", "wb-evidence"]
+
+[providers.kimi]
+base_url = "https://api.moonshot.cn/v1"
+key_env = "MOONSHOT_API_KEY"
+reasoning_effort = "low"
+
+[providers.deepseek]
+base_url = "https://api.deepseek.com"
+key_env = "DEEPSEEK_API_KEY"
+
+[tools.kokkai]
+min_interval_s = 3.0
+daily_cap = 400
+
+[tools.teikoku]
+enabled = false
+min_interval_s = 3.0
+
+[tools.citecheck]
+command = ""
+repo = ""

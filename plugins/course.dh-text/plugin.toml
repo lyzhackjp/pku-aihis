@@ -1,0 +1,15 @@
+# 第八周文本挖掘：关键词上下文与按年、按会期分布。标准库实现，不调用模型。
+id = "course.dh-text"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "文本挖掘：关键词上下文与分布（第八周）"
+kind = "plugin"
+stations = ["S4"]
+reads = ["stations/S1/发言表.json", "sources/kokkai/**"]
+writes = ["stations/S4/course.dh-text/**"]
+side_effects = "none"
+evidence = false
+tools = [{ kind = "cli", command = "python3", args = ["plugins/course.dh-text/dh_text.py"] }]
+gate_questions = ["至少回读了哪三条原文？", "格局来自史实、材料构成、检索写法还是 OCR？"]
+outputs = ["stations/S4/course.dh-text/关键词上下文.json", "stations/S4/course.dh-text/分布.json", "stations/S4/course.dh-text/格局与回读.md"]
+exit_conditions = ["回读三条中有两条不支持格局", "人工通读更快"]
