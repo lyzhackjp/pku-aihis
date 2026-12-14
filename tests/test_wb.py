@@ -53,10 +53,10 @@ def sign(ws: Workspace, station: str, product: str, judgement="作者判断（�
 def fake_model(text="模型输出（教学构造）"):
     from wb.adapters import openai_compat
 
-    def call(provider, model, messages, max_tokens=8192, timeout=600):
+    def call(provider, model, messages, max_tokens=8192, timeout=600, extra=None):
         return {"text": text, "reasoning": None, "model_returned": model + "-test", "finish_reason": "stop",
                 "usage": {"prompt_tokens": 10, "completion_tokens": 5}, "id": "test-1", "seconds": 0.0,
-                "request_meta": openai_compat.build(provider, model, messages, max_tokens)[2]}
+                "request_meta": openai_compat.build(provider, model, messages, max_tokens, extra)[2]}
     return call
 
 
@@ -188,6 +188,12 @@ class T(unittest.TestCase):
         for p in (self.ws.root).rglob("*"):
             if p.is_file():
                 self.assertNotIn(key, p.read_text(encoding="utf-8", errors="ignore"), p)
+
+    def test_extra_params_recorded(self):
+        self.h.write("author", "stations/S0/问题卡.md", "q（教学构造）", station="S0")
+        sign(self.ws, "S0", "stations/S0/问题卡.md")
+        r = self.h.call_model("wb-search", "S1", "t", ["stations/S0/问题卡.md"], "stations/S1/x.md", extra_params={"thinking": {"type": "disabled"}})
+        self.assertEqual(r["record"]["model"]["params"]["thinking"], {"type": "disabled"})
 
     def test_read_authorization(self):
         self.h.write("author", "stations/S5/作者稿.md", "作者稿（教学构造）", station="S5")

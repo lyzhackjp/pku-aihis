@@ -15,6 +15,24 @@ class Host:
     def __init__(self, ws: Workspace, host_name: str = "generic", adapter: str = "openai_compat"):
         self.ws, self.rev, self.log = ws, RevStore(ws), RunLog(ws)
         self.host = {"name": host_name, "adapter": adapter, "wb_commit": _wb_commit(ws.wb_root)}
+        import os as _os, time as _time, uuid as _uuid
+        d = ws.root / ".wb" / "inflight"
+        d.mkdir(parents=True, exist_ok=True)
+        self._inflight = d / f"{_uuid.uuid4().hex}.json"
+        for old in d.glob("*.json"):  # 15 分钟以上仍在的标记：上次调用没有正常结束（进程被终止等），如实补记
+            try:
+                if _time.time() - old.stat().st_mtime < 900:
+                    continue
+            except OSError:  # 另一个进程刚清理掉
+                continue
+            try:
+                info = json.loads(old.read_text(encoding="utf-8"))
+                old.unlink()
+            except (OSError, ValueError):
+                continue
+            self._record(station=info.get("station"), actor={"kind": "role", "id": info.get("role"), "slot": info.get("slot")},
+                         action="call_model", nature="实际运行", model=info.get("model"), inputs=info.get("inputs"),
+                         result="error", reasons=[f"调用于 {info.get('started')} 开始后未正常结束（进程被终止），无输出"])
 
     # -------------------------------------------------- 记录
     def _record(self, **kw) -> dict:
@@ -89,7 +107,7 @@ class Host:
         return g
 
     def call_model(self, role: str, station: str, task: str, inputs: list, output: str,
-                   slot: str | None = None, max_tokens: int = 8192, extra_system: str = "") -> dict:
+                   slot: str | None = None, max_tokens: int = 8192, extra_system: str = "", extra_params: dict | None = None) -> dict:
         """调起一个职能：门检查 → 读授权材料 → 调模型 → 写产物 → 记一份运行记录（提示与原始输出作附件）。"""
         m = self.ws.actor(role)
         if m is None or m.kind != "role":
@@ -120,13 +138,20 @@ class Host:
         messages = [{"role": "system", "content": system},
                     {"role": "user", "content": task + "\n\n" + "\n\n".join(docs)}]
         from .adapters import openai_compat
+        from .core import now_iso
+        self._inflight.write_text(json.dumps({"station": station, "role": role, "slot": slot, "started": now_iso(),
+                                              "model": {"provider": prov_name, "requested": model}, "inputs": in_meta}, ensure_ascii=False), encoding="utf-8")
         try:
-            res = openai_compat.call(prov, model, messages, max_tokens=max_tokens)
-        except Exception as e:  # 真实失败也记录
+            res = openai_compat.call(prov, model, messages, max_tokens=max_tokens, extra=extra_params)
+        except BaseException as e:  # 真实失败也记录
+            if self._inflight.exists():
+                self._inflight.unlink()
             self._record(station=station, actor={"kind": "role", "id": role, "slot": slot}, action="call_model",
                          nature="实际运行", model={"provider": prov_name, "requested": model}, inputs=in_meta,
                          result="error", reasons=[secrets.redact(str(e))], gate=g, attachments={"prompt.json": messages})
             raise
+        if self._inflight.exists():
+            self._inflight.unlink()
         out_addr = self.rev.put(self.ws.rel(output), secrets.redact(res["text"]).encode("utf-8"))
         rec = self._record(
             station=station, actor={"kind": "role", "id": role, "slot": slot}, action="call_model", nature="实际运行",

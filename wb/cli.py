@@ -164,6 +164,7 @@ def main(argv=None) -> int:
     s.add_argument("role"); s.add_argument("--station", required=True); s.add_argument("--task", required=True, help="任务说明文件")
     s.add_argument("--input", action="append", default=[]); s.add_argument("--output", required=True); s.add_argument("--slot")
     s.add_argument("--max-tokens", type=int, default=8192)
+    s.add_argument("--param", action="append", default=[], help="额外请求参数 键=JSON 值，如 thinking={\"type\":\"disabled\"}")
     s = sub.add_parser("write", help="作者或职能写入产物（经授权与修订）")
     s.add_argument("actor"); s.add_argument("path"); s.add_argument("--from-file", required=True); s.add_argument("--station")
     s = sub.add_parser("sign", help="作者签门（改流程卡并记运行记录）")
@@ -216,7 +217,8 @@ def main(argv=None) -> int:
             return 1 if e else 0
         elif a.cmd == "run":
             task = Path(a.task).read_text(encoding="utf-8")
-            r = Host(ws).call_model(a.role, a.station, task, a.input, a.output, slot=a.slot, max_tokens=a.max_tokens)
+            extra = {k: json.loads(v) for k, v in (x.split("=", 1) for x in a.param)} or None
+            r = Host(ws).call_model(a.role, a.station, task, a.input, a.output, slot=a.slot, max_tokens=a.max_tokens, extra_params=extra)
             print("运行号", r["record"]["seq"], "→", r["output_addr"])
         elif a.cmd == "write":
             print(Host(ws).write(a.actor, a.path, Path(a.from_file).read_bytes(), station=a.station))

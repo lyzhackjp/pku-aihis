@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 
 
-def build(provider: dict, model: str, messages: list, max_tokens: int = 8192) -> tuple:
+def build(provider: dict, model: str, messages: list, max_tokens: int = 8192, extra: dict | None = None) -> tuple:
     base = provider["base_url"].rstrip("/")
     url = base if base.endswith("/chat/completions") else base + "/chat/completions"
     if not url.startswith("https://"):
@@ -31,12 +31,17 @@ def build(provider: dict, model: str, messages: list, max_tokens: int = 8192) ->
         body["max_tokens"] = max_tokens
         if effort:
             body["reasoning_effort"] = effort
+    if extra:  # 本次调用的额外参数（例如关闭思考），原样记入运行记录
+        body.update(extra)
+        if extra.get("thinking", {}).get("type") == "disabled":
+            body.pop("reasoning_effort", None)
+            body["max_tokens"] = max_tokens
     meta = {"endpoint": url, "model": model, "params": {k: v for k, v in body.items() if k not in ("messages",)}}
     return url, body, meta
 
 
-def call(provider: dict, model: str, messages: list, max_tokens: int = 8192, timeout: int = 600) -> dict:
-    url, body, meta = build(provider, model, messages, max_tokens)
+def call(provider: dict, model: str, messages: list, max_tokens: int = 8192, timeout: int = 600, extra: dict | None = None) -> dict:
+    url, body, meta = build(provider, model, messages, max_tokens, extra)
     key = os.environ.get(provider["key_env"], "")
     if not key:
         raise RuntimeError(f"缺少 {provider['key_env']}：请先运行设置 Key 的脚本")

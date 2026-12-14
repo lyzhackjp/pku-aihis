@@ -382,6 +382,15 @@ class RunLog:
         return sorted(p for p in self.dir.glob("[0-9]" * 6 + "_*.json"))
 
     def append(self, rec: dict, attachments: dict | None = None) -> dict:
+        import fcntl
+        with open(self.dir / ".lock", "a") as lk:  # 多个进程同时追加时串行化，序号与哈希链不撞
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            try:
+                return self._append(rec, attachments)
+            finally:
+                fcntl.flock(lk, fcntl.LOCK_UN)
+
+    def _append(self, rec: dict, attachments: dict | None = None) -> dict:
         fs = self.files()
         seq = len(fs) + 1
         prev = sha256(fs[-1].read_bytes()) if fs else None
