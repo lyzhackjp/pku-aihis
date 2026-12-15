@@ -10,7 +10,8 @@ FORBIDDEN_SUFFIX = {".docx", ".doc", ".pdf", ".xlsx", ".png", ".jpg"}
 
 
 def main(repo):
-    names = subprocess.run(["git", "-C", repo, "ls-files", "--cached", "--others", "--exclude-standard"], capture_output=True, text=True, check=True).stdout.splitlines()
+    # -z：文件名不加引号、不转义（非 ASCII 文件名如“需求卡.md”否则会被写成带引号的八进制，2026-12-16 修）
+    names = [n for n in subprocess.run(["git", "-C", repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], capture_output=True, text=True, check=True).stdout.split("\0") if n]
     errs = []
     for n in names:
         parts = Path(n).parts
