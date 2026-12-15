@@ -262,7 +262,14 @@ def main(argv=None) -> int:
                 print(f"AI 使用日志 {len(views.ai_log(ws))} 行")
             elif a.what == "usage":
                 (ws.root / "package").mkdir(exist_ok=True)
-                (ws.root / "package" / "人工智能使用情况说明_草稿.md").write_text(views.usage_statement(ws), encoding="utf-8")
+                out = ws.root / "package" / "人工智能使用情况说明_草稿.md"
+                new = views.usage_statement(ws)
+                if out.exists():  # 作者已写的责任声明原样保留
+                    old = out.read_text(encoding="utf-8")
+                    mark = "## （4）责任声明"
+                    if mark in old and "由作者本人撰写" not in old.split(mark, 1)[1]:
+                        new = new.split(mark, 1)[0] + mark + old.split(mark, 1)[1]
+                Host(ws).write("author", "package/人工智能使用情况说明_草稿.md", new, station="S9", note="导出使用说明（作者已写的第（4）项原样保留）")
                 print("已生成 package/人工智能使用情况说明_草稿.md")
             else:
                 rows = views.package_list(ws)
