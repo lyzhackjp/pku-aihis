@@ -315,7 +315,7 @@ def group(findings):
 def report_md(rep, profile):
     rules = {r["id"]: r for r in profile["rules"]}
     L = [f"# 体例检查：《{rep['journal']}》", "", f"- 转换：{rep['pandoc']}；注 {rep['stats'].get('notes')} 条，正文引用 {rep['stats'].get('refs')} 处，导出为 Word 脚注 {rep['stats'].get('footnotes')} 条（日文注用 MS Mincho：{rep['stats'].get('ja_footnotes')} 条）；编号 ①②，每页重编",
-         f"- 自动修正 {len(rep['autofixed'])} 处；待作者判断 {rep['counts']['作者判断']} 处；须人工核对 {rep['counts']['人工核对']} 处", "",
+         f"- 自动修正 {len(rep['autofixed'])} 处；待作者判断 {rep['counts']['作者判断']} 组；须人工核对 {rep['counts']['人工核对']} 组" + (f"；已裁决 {rep['counts'].get('已裁决', 0)} 组" if rep['counts'].get('已裁决') else ""), "",
          "| 规则 | 类别 | 位置 | 说明 |", "|---|---|---|---|"]
     for f in rep["groups"]:
         L.append(f"| {f['rule']} {rules[f['rule']]['rule']} | {f['kind']} | {f['where']} | {f['detail']}{('；已' + f['fix']) if f.get('fix') and rep['autofixed'] else ''} |")
@@ -333,6 +333,7 @@ def main(argv=None):
     ap.add_argument("--profile", default="日本文论")
     ap.add_argument("--info", default="stations/S9/投稿信息.json")
     ap.add_argument("--no-autofix", action="store_true")
+    ap.add_argument("--resolved", default="", help="体例审读的裁决汇总（A 端），其中 resolved 的规则在报告中标“已裁决”")
     ap.add_argument("--pandoc", default="pandoc")
     a = ap.parse_args(argv)
     ws = Workspace(a.workspace); host = Host(ws)
@@ -342,6 +343,13 @@ def main(argv=None):
     if (ws.root / a.info).exists():
         raw, _ = host.read(PID, a.info, station="S9"); info = json.loads(raw)
     docx, rep = build(md.decode("utf-8"), profile, info, a.pandoc, not a.no_autofix)
+    if a.resolved and (ws.root / a.resolved).exists():
+        raw, raddr = host.read(PID, a.resolved, station="S9"); res = json.loads(raw).get("resolved", {})
+        for g in rep["groups"]:
+            if g["rule"] in res:
+                g["kind"] = "已裁决"; g["detail"] += f"（A 端裁决：{res[g['rule']]['decision']}）"
+        rep["counts"] = {k: sum(1 for g in rep["groups"] if g["kind"] == k) for k in ("自动修正", "作者判断", "人工核对", "已裁决")}
+        rep["resolved_from"] = raddr
     rep.update({"input": addr, "profile": {"name": a.profile, "sha256": psha}, "info": bool(info)})
     host._record(station="S9", actor={"kind": "plugin", "id": PID}, action="tool:pandoc", nature="实际运行",
                  tool={"name": "pandoc", "version": rep["pandoc"]}, profile=rep["profile"], result="ok")

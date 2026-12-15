@@ -6,9 +6,10 @@ schema = "workbench.plugin/1"
 name = "投稿格式：按刊物体例导出 Word（第十二讲）"
 kind = "plugin"
 stations = ["S9"]
-reads = ["stations/S6/**", "stations/S8/稿件/**", "stations/S9/投稿信息.json"]
+reads = ["stations/S6/**", "stations/S8/稿件/**", "stations/S9/投稿信息.json", "stations/S9/体例审读/**"]
 writes = ["stations/S9/course.journal-docx/**"]
-side_effects = "none"   # 本机调用 pandoc，不联网，只写本插件目录
+# 本机调用 pandoc，不联网，只写本插件目录
+side_effects = "none"
 evidence = false
 tools = [{ kind = "cli", command = "python3", args = ["plugins/course.journal-docx/journal_docx.py"] }, { kind = "cli", command = "pandoc" }]
 gate_questions = ["体例检查中“作者判断”一类（标题、结语、注的写法）都已逐条处理了吗？", "导出的 Word 在 Word 中打开核对过脚注编号（①②，逐页重编）与字体吗？"]
