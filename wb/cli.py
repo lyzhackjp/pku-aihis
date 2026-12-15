@@ -127,7 +127,7 @@ def _check_mcp_entry(e, where, errs, path_map=None) -> None:
 
 
 def verify(ws: Workspace) -> list:
-    errs = RunLog(ws).verify()
+    errs = RunLog(ws).verify() + ws.pending_chain()
     rev = RevStore(ws)
     for p in sorted((ws.root / "stations").rglob("*")):
         if not p.is_file() or ".DS_Store" in p.name or "/citecheck/" in p.as_posix():
@@ -213,7 +213,7 @@ def main(argv=None) -> int:
             except PermissionError:
                 pass
             e = verify(ws)
-            print("\n".join(e) or f"verify 通过：{len(RunLog(ws).files())} 份运行记录，哈希链完整，产物均有修订")
+            print("\n".join(e) or f"verify 通过：{len(RunLog(ws).files())} 份运行记录，哈希链完整，产物均有修订，待核链完整")
             return 1 if e else 0
         elif a.cmd == "run":
             task = Path(a.task).read_text(encoding="utf-8")

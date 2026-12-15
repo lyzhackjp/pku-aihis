@@ -280,12 +280,38 @@ class Workspace:
             for q in c.get("plugin_q", []):
                 if q["plugin"] in self.enabled_plugins() and not q["a"]:
                     reasons.append(f"{prev} 的插件门问题未回答：[{q['plugin']}] {q['q']}")
-            pend = c.get("待核", "")
-            if pend and pend not in ("无", "（无）"):
-                nxt = cards.get(station, {})
-                if pend not in nxt.get("待核", ""):
-                    reasons.append(f"{prev} 有待核“{pend}”，须抄入 {station} 的待核")
+            reasons += self.pending_missing(prev, station, cards)
         return {"station": station, "checked": prev, "result": "fail" if reasons else "pass", "reasons": reasons}
+
+    # ------------------------------------------------ 待核链
+    @staticmethod
+    def pending_items(text: str) -> list:
+        """把“待核”拆成条目：按“；”分条，去掉条目中的括注（补充说明），只比对条目本身。"""
+        if not text or text.strip() in ("无", "（无）"):
+            return []
+        out = []
+        for x in re.split(r"[；;]", text):
+            core = re.sub(r"（[^（）]*）|\([^()]*\)", "", x).strip()
+            if core and not re.match(r"^(已核|已解决)[:：]", core):
+                out.append(core)
+        return out
+
+    def pending_missing(self, prev: str, station: str, cards: dict | None = None) -> list:
+        """prev 的每条待核须在 station 的待核中出现，或在其中写明“已核：……”“已解决：……”。"""
+        cards = cards or self.flowcard()
+        nxt = cards.get(station, {}).get("待核", "")
+        have = set(self.pending_items(nxt))
+        done = " ".join(re.findall(r"(?:已核|已解决)[:：]([^；;]+)", nxt))
+        return [f"{prev} 有待核“{it}”，须抄入 {station} 的待核（或写明“已核：{it}”）"
+                for it in self.pending_items(cards.get(prev, {}).get("待核", "")) if it not in have and it not in done]
+
+    def pending_chain(self) -> list:
+        """全链复查：已过门（或返工中）的各站，前一站的待核是否都抄下来了。门只在过门那一刻检查，事后改写待核要靠这里发现。"""
+        cards, errs = self.flowcard(), []
+        live = [s for s in STATIONS if cards.get(s, {}).get("状态") not in (None, "", "未开始", "跳过")]
+        for a, b in zip(live, live[1:]):
+            errs += ["待核链：" + e for e in self.pending_missing(a, b, cards)]
+        return errs
 
     # -- 插件启停（改 workbench.toml 一行，门问题并入流程卡）
     def set_plugin(self, pid: str, enable: bool) -> dict:
