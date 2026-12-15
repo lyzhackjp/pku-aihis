@@ -274,6 +274,22 @@
    "footer": "D14 · 说明生成为实际计算"
   },
   {
+   "id": "D14W",
+   "station": "S9",
+   "kicker": "D14W / 六 6.1（S9，第十二讲的小工具）",
+   "title": "按刊物体例导出 Word：一个很小的工具",
+   "transition": "投稿前最后一步：体例。机械的交给程序，取舍留给作者。",
+   "mode": "实际运行（插件 course.journal-docx，本机 pandoc）",
+   "student_operation": "逐条勾选“作者已处理”。",
+   "observable_output": "未处理的作者判断项计数归零；右侧列出第十二讲各要点在这个工具里的对应。",
+   "notes": {
+    "purpose": "把第十二讲（需求卡、先复用、小样本测试、运行记录、git）落到一个真实而很小的工具上。",
+    "guide": "先看需求卡里的“不做什么”；再看自动修正只有两处，其余都交回作者；最后在本机打开 Word 稿，看①②脚注逐页重编。",
+    "mechanism": "pandoc 转换；本插件补刊物样式表、①②逐页重编、日文注 MS Mincho、体例检查；规则取自《日本文论》参考文献格式规范；2026-12-16 实跑。"
+   },
+   "footer": "D14W · 插件 course.journal-docx 实际运行；Word 稿只在本机"
+  },
+  {
    "id": "D15",
    "station": null,
    "kicker": "D15 / 六 6.2（可选，限课堂）",

@@ -371,6 +371,31 @@
     return W.three('S9', mid);
   };
 
+  /* D14W 插件：按刊物体例导出 Word（第十二讲的小工具） */
+  R.D14W = () => {
+    const J = D.S9J;
+    if (!J) return W.wide(empty('公开导出中没有 course.journal-docx 的结果。'));
+    const s = st('D14W', { done: {}, fix: true });
+    const rules = Object.fromEntries(J.rules.map((r) => [r.id, r]));
+    const gs = J.groups.filter((g) => s.fix || true);
+    const need = gs.filter((g) => g.kind === '作者判断');
+    const left = need.filter((g) => !s.done[g.rule]).length;
+    const map = [['先找，再想清楚要什么（需求卡）', '需求卡.md：谁用、输入输出、不做什么、验收标准'], ['先复用现有工具', '转换交给 pandoc（' + J.pandoc + '）；只补它做不到的四处'],
+      ['一过性程序、产品、系统', '一个脚本＋一份刊物配置（profiles/' + J.journal + '.json）：换刊物只换配置'], ['git：撤销、对照', 'workbench 提交 d3c920c；洁净检查顺带修了一个非 ASCII 文件名的漏洞（e97bc77）'],
+      ['小样本测试', '6 项：真脚注、①②逐页重编、日文注字体、规则命中、只做机械修正、样式不重复'], ['运行记录', '经宿主读写；记 pandoc 版本与刊物配置的 sha256']];
+    const mid = `<div class="why">《${esc(J.journal)}》要求：${esc(J.footnote_rule)}。工具先做体例检查，再导出 Word：机械的地方自动改，涉及意思与取舍的只报告，由作者改。实际运行（本机 pandoc，不调用模型）。</div>
+      <div class="try">动手观察：逐条勾选“作者已处理”，未处理的作者判断项归零时，S9 的插件门问题才算答上。</div>
+      <div class="kv"><span>注</span><span>${J.stats.notes} 条；正文引用 ${J.stats.refs} 处 → Word 脚注 ${J.stats.footnotes} 条</span>
+        <span>自动修正</span><span>${J.autofixed.map((x) => `<span class="tag ok">${esc(x.rule)} ${esc(x.did)}</span>`).join('')}</span>
+        <span>待作者判断</span><b data-res="left" class="${left ? 'bad' : 'ok'}">${left} / ${need.length} 项未处理</b><span>须人工核对</span><span>${J.counts['人工核对']} 项</span></div>
+      ${tw(`<table><tr><th>规则</th><th>类别</th><th>位置</th><th>说明</th><th>作者已处理</th></tr>${gs.map((g) => `<tr class="${s.done[g.rule] ? 'chg' : ''}"><td>${esc(g.rule)} ${esc(rules[g.rule]?.rule || '')}</td><td><span class="tag ${g.kind === '自动修正' ? 'ok' : g.kind === '作者判断' ? 'pend' : ''}">${esc(g.kind)}</span></td><td>${esc(g.where)}</td><td>${esc(g.detail)}</td>
+        <td>${g.kind === '作者判断' ? `<input type="checkbox" data-jd="${esc(g.rule)}" ${s.done[g.rule] ? 'checked' : ''}>` : ''}</td></tr>`).join('')}</table>`)}
+      <div class="cols2"><div><h4>样式（来自刊物配置）</h4>${tw(`<table>${Object.entries(J.styles).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`)}</div>
+      <div><h4>第十二讲在这个小工具里</h4>${tw(`<table>${map.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`)}
+      ${W.packHTML('导出的 Word 稿', 'D14W') || '<div class="card pass">Word 稿在本机：论文工作区 stations/S9/course.journal-docx/</div>'}</div></div>`;
+    return W.three('S9', mid, W.cardHTML('S9') + '<h3>插件运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.journal-docx').slice(-6).map(W.runLine).join('') + '</ul>');
+  };
+
   /* D15 《日本文论》（本机） */
   R.D15 = () => {
     const s = st('D15', { row: 'S8' });
@@ -396,7 +421,7 @@
     ['九', '人物模拟、成文时间围栏、仿真', 'course.persona 仅作权限演示', '取舍', '本文不需要人物模拟'],
     ['十', '原子主张、成文、对校、各说对照、阅读对照单', 'S2 拆主张；S7 支持判断', '插件丙', 'course.collate：皇室典範两版对校（已实跑，见 D06C）；对照单（D17 卡 3、4）'],
     ['十一', '综述矩阵、结构诊断、修改与理由、文风、脚注', 'S4 诊断；S6 建议类型与意思改变；〔改〕；S7 引注表与体例；S8 审稿', '部分', '综述矩阵、文风账本、Word 修订稿（D17 卡 1、7、9）'],
-    ['十二', '复用、需求卡、git、测试、运行记录、流程复核、隐私', '工作台本身：清单、测试、哈希链运行记录、受限与洁净检查', '已做', '—'],
+    ['十二', '复用、需求卡、git、测试、运行记录、流程复核、隐私', '工作台本身：清单、测试、哈希链运行记录、受限与洁净检查；小工具 course.journal-docx（D14W）', '已做', '—'],
     ['十三', '选型、微调、部署', '无', '取舍', '本文的任务不需要训练模型']];
   R.D16 = () => {
     const s = st('D16', { f: '' });
@@ -481,7 +506,7 @@
     ['[data-frame]', (s, t) => { s.frame = t.value; }], ['[data-who]', (s, t) => { s.who = t.value; }], ['[data-grp]', (s, t) => { s.off[t.dataset.grp] = !t.checked; }],
     ['[data-lic14]', (s, t) => { s.lic[t.dataset.lic14] = t.checked; }], ['[data-row]', (s, t) => { s.row = t.value; }], ['[data-f16]', (s, t) => { s.f = t.value; }],
     ['[data-rst]', (s, t) => { s.st = t.value; }], ['[data-rres]', (s, t) => { s.res = t.value; }], ['[data-rwho]', (s, t) => { s.who = t.value; }], ['[data-rprov]', (s, t) => { s.prov = t.value; }],
-    ['[data-pf]', (s, t) => { s.f = t.value; }], ['[data-cf]', (s, t) => { s.f = t.value; }], ['[data-cj]', (s, t) => { if (t.value) s.judge[t.dataset.cj] = t.value; else delete s.judge[t.dataset.cj]; }], ['[data-nper]', (s, t) => { s.per = t.value; s.e = 0; }], ['[data-nrole]', (s, t) => { s.role = t.value; s.e = 0; }], ['[data-nterm]', (s, t) => { s.term = t.value; }], ['[data-ppk]', (s, t) => { s.pk = t.value; }]];
+    ['[data-pf]', (s, t) => { s.f = t.value; }], ['[data-jd]', (s, t) => { s.done[t.dataset.jd] = t.checked; }], ['[data-cf]', (s, t) => { s.f = t.value; }], ['[data-cj]', (s, t) => { if (t.value) s.judge[t.dataset.cj] = t.value; else delete s.judge[t.dataset.cj]; }], ['[data-nper]', (s, t) => { s.per = t.value; s.e = 0; }], ['[data-nrole]', (s, t) => { s.role = t.value; s.e = 0; }], ['[data-nterm]', (s, t) => { s.term = t.value; }], ['[data-ppk]', (s, t) => { s.pk = t.value; }]];
   const B = [ // 按钮
     ['[data-ret]', (s, t) => { s.ret = t.dataset.ret; }], ['[data-try]', (s) => { s.tried = true; }], ['[data-next]', (s) => { s.i = (s.i || 0) + 1; s.edit = null; }],
     ['[data-ret13]', (s, t) => { s.ret = t.dataset.ret13; }], ['[data-nedge]', (s) => { s.e = (s.e || 0) + 1; }], ['[data-para]', (s, t) => { s.para = +t.dataset.para; }], ['[data-card]', (s, t) => { s.c = +t.dataset.card; s.copied = ''; }],
