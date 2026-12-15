@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第十四周 · 从研究到写作：一篇历史论文的人机协同流程</title>
+<!-- 候选，未经教师确认。由 scripts/build_index.py 依页表生成；请改页表后重新生成。 -->
+<link rel="stylesheet" href="vendor/week11/deck.css">
+<link rel="stylesheet" href="w14.css">
+<script src="data/data.js"></script>
+<script src="data/w14-public.js"></script>
+<script src="vendor/week11/deck-core.js"></script>
+<script src="w14-core.js"></script>
+<script src="w14-labs.js"></script>
+</head><body><div id="app"></div>
+<template id="deck-template"><deck-container>
+<deck-slide slide-id="D00" data-status="prototype" kicker="D00 / 导入" header-title="空文件夹：十站、三份记录与三种实现" transition="从一个空的论文文件夹开始，每页推进一站。" theme="light" mode="静态＋实际计算" notes="目的：让学生先看到全讲的地图：十站、门、三份记录，以及实现方式不改变“做什么、留什么”。
+范例引导：先拖到 S9 看文件夹的终点，再拨回 S0；切换三种实现，请学生指出哪一列变了。
+机制背景：文件夹由运行记录中每个文件第一次被写入的运行号重建，不是手绘；十站与门问题取自讲义图 1。"><w14-page pid="D00"></w14-page><div slot="footer">D00 · 文件夹由运行记录重建（实际计算）；十站取自讲义图 1</div></deck-slide>
+<deck-slide slide-id="D01" data-status="prototype" kicker="D01 / 一 1.1（S0）" header-title="问题卡三版：收窄的问题决定检索清单" transition="兴趣怎样变成可回答的问题？先看三种收窄。" theme="light" mode="预存回放＋实际计算" notes="目的：问题的写法直接决定要查什么。
+范例引导：先读 Q-B，再切到 Q-C，看清单从“发言者职务”转向“用语”。
+机制背景：Q-B 清单为 S1 实际核准的查询；Q-A、Q-C 的清单是教学构造（未执行），页面标出。"><w14-page pid="D01"></w14-page><div slot="footer">D01 · Q-B 为实际执行的清单；Q-A、Q-C 为教学构造</div></deck-slide>
+<deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 一 1.2（S1）" header-title="两套会议录：写法与命中" transition="检索不是把关键词交给模型。" theme="light" mode="实际运行（保存结果）＋实际计算" notes="目的：命中数取决于写法、系统与字段。
+范例引导：先输“皇統”，再输“皇位繼承”与“皇位継承”比较；指出系统把新旧字体同一视。
+机制背景：命中来自 2026-12-14 经 API 取回并保存的 3517 条发言（预存的真实结果）；页面内计数为实际计算。"><w14-page pid="D02"></w14-page><div slot="footer">D02 · 发言为 2026-12-14 实际取回的保存结果；计数为页面内实际计算</div></deck-slide>
+<deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 一 1.3（S1）" header-title="参考人检索：查不到也是结果" transition="零命中有两种：真没有，和查法造成的没有。" theme="light" mode="实际运行（保存结果）＋实际计算" notes="目的：停止理由要写成可复核的一句话，零命中也要分清性质。
+范例引导：先看苇津、里见零命中；再看 B03 的零命中为何是查询设计造成的。
+机制背景：职务分布由 C02（不限发言者）的 1086 条实际计算；停止理由为作者采用的第三版。"><w14-page pid="D03"></w14-page><div slot="footer">D03 · 查询记录为实际运行；停止理由经作者采用</div></deck-slide>
+<deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 二 2.1（S2）" header-title="发言卡与主张表：短引逐字可查" transition="模型拆出的主张，先核短引，再核归属。" theme="light" mode="预存回放（DeepSeek、Kimi）＋实际计算" notes="目的：抽取可以交给模型，核对必须由宿主或人做，归属须作者确认。
+范例引导：先看 792/876 逐字一致；再切到“关闭思考”，比较超长比例。
+机制背景：读证职能 DeepSeek V4 Pro（2026-12-14），A 端复核 Kimi K3.1 pro（2026-12-15）；短引核对为宿主实际计算。"><w14-page pid="D04"></w14-page><div slot="footer">D04 · 主张为预存回放；短引核对为实际计算</div></deck-slide>
+<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 二 2.3（S3）" header-title="原页—识读—修订：OCR 文本回画像" transition="帝国议会战前部分是 OCR 文本，引用前要回画像。" theme="light" mode="实际计算＋教学构造（修订示例）" notes="目的：四层（原页、识读、修订、引用）各自可回查。
+范例引导：点画像链接在检索系统中打开原页；示范标一处误识。
+机制背景：证据表中 15 条 1946 年直引尚未回画像核（待核）；页面上的修订为课堂操作，不写回工作区。"><w14-page pid="D05"></w14-page><div slot="footer">D05 · 层次标注为实际数据；课堂修订为教学操作</div></deck-slide>
+<deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 二 2.4（S3）" header-title="证据表：用途与许可决定材料包" transition="一条证据进不进公开包，由许可决定。" theme="light" mode="实际计算" notes="目的：公开范围按材料性质与许可判断，不按方便。
+范例引导：把一条会议录改为“受限”，看它移到本机包。
+机制背景：会议录与法令的再利用范围待 A14-04；页面按引注表的许可字段实际计算。"><w14-page pid="D06"></w14-page><div slot="footer">D06 · 三栏归类为实际计算；许可待 A14-04</div></deck-slide>
+<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 三 3.1—3.3（S4）" header-title="插件启停：文本挖掘接入第四站" transition="方法以插件接入，门随插件变化。" theme="light" mode="实际运行（保存记录）＋实际计算" notes="目的：生成物不能成为证据，由授权而不是提示保证。
+范例引导：先停用看 S4 的门，再启用；输“女帝”“女性天皇”看用语交替；打开拒绝记录。
+机制背景：启停与拒绝均为论文工作区的真实运行记录；分布在页面内对 2508 条关键词上下文实际计算。"><w14-page pid="D07"></w14-page><div slot="footer">D07 · 插件启停与拒绝为实际运行记录；分布为实际计算</div></deck-slide>
+<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 三 3.4（S4）" header-title="论证诊断：框架顾问的诊断与作者的裁决" transition="材料可靠以后，还要检查推理。" theme="light" mode="预存回放（DeepSeek）｜正文限本机材料包" notes="目的：诊断只指出问题与类型，结构由作者选。
+范例引导：线上只看类型与计数；课堂导入本机材料包后读诊断原文与两种结构选项。
+机制背景：诊断涉及作者草稿原文，只在本机材料包；线上为占位。"><w14-page pid="D08"></w14-page><div slot="footer">D08 · 诊断原文限本机材料包</div></deck-slide>
+<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 四 4.1（S5）" header-title="作者初稿：谁执笔写进记录" transition="初稿由作者执笔；本演示的实际情况照实写出。" theme="light" mode="实际计算｜正文限本机材料包" notes="目的：使用说明写的是实际发生的分工，不是理想的分工。
+范例引导：说明本演示选了方案 (b)：草稿原样为 v1，S6 由 A 端改写；请学生看占比。
+机制背景：占比由宿主按〔改〕标记实际计算；正文限本机材料包。"><w14-page pid="D09"></w14-page><div slot="footer">D09 · 占比为实际计算；正文限本机材料包</div></deck-slide>
+<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 四 4.2（S6）" header-title="修改建议：意思改变须由作者定" transition="建议按类型标明，改变意思的单独列出。" theme="light" mode="预存回放（DeepSeek、Kimi）＋实际计算" notes="目的：改变意思的修改必须由作者（或其授权者）裁决并留理由。
+范例引导：先看 144 条建议的类型分布与 6 条改变意思；再演示不写理由被拦。
+机制背景：建议由框架职能（DeepSeek）提出，A 端（Kimi）裁决；裁决计数为实际数据，门检查在页面内实际计算。"><w14-page pid="D10"></w14-page><div slot="footer">D10 · 建议与裁决为预存回放；门检查为实际计算</div></deck-slide>
+<deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 五 5.1（S7）" header-title="核注：工具配错文件与引文比对" transition="核注能交给程序的部分，也要核程序。" theme="light" mode="实际运行（citecheck a493045）＋预存回放（DeepSeek）＋实际计算" notes="目的：判为“不支持”，可能是注错了，也可能是工具找错了原文。
+范例引导：讲第 2 条：citecheck 把同一会议的另一次发言排在首位；宿主换本注原文重判。
+机制背景：citecheck 运行为实际运行；支持判断为读证职能预存回放；比对为页面内实际计算。"><w14-page pid="D11"></w14-page><div slot="footer">D11 · citecheck 为实际运行（提交 a493045）</div></deck-slide>
+<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 五 5.2（S7，可选）" header-title="体例：把规范拆成检查规则" transition="可以机械检查的，交给规则。" theme="light" mode="实际计算" notes="目的：区分机械检查与人工判断。
+范例引导：示范“会议录名须加『』”一条规则。
+机制背景：规则在页面内对引注表的注文实际匹配。"><w14-page pid="D12"></w14-page><div slot="footer">D12 · 规则匹配为实际计算</div></deck-slide>
+<deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 五 5.3（S8）" header-title="模拟评审：意见、回应与顺从风险" transition="模拟评审只能发现问题候选。" theme="light" mode="预存回放（Kimi）＋实际计算" notes="目的：代作者回应的模型容易全盘接受审稿意见。
+范例引导：先看甲“修改后再审”、乙“修改后可用”；再看 29 条回应无一保留。
+机制背景：审稿与回应为 Kimi K3.1 pro 预存回放；配置检查为页面内实际计算。"><w14-page pid="D13"></w14-page><div slot="footer">D13 · 评审为预存回放；配置检查为实际计算</div></deck-slide>
+<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 六 6.1、6.4（S9）" header-title="投稿包：使用说明、材料包与未入包" transition="说明从记录生成，责任由作者写。" theme="light" mode="实际计算" notes="目的：使用说明来自记录，不在投稿前倒补。
+范例引导：取消 S2 的勾选，看说明少了一行；读作者写的责任声明。
+机制背景：说明由 AI 使用日志在页面内实际生成；日志为宿主从运行记录派生。"><w14-page pid="D14"></w14-page><div slot="footer">D14 · 说明生成为实际计算</div></deck-slide>
+<deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 六 6.2（可选，限课堂）" header-title="对照：《日本文论》2023 的真实流程" transition="同样的十站，在一篇真实论文上是什么样子。" theme="light" mode="静态｜限课堂（本机材料包）" notes="目的：真实外审与模拟评审并排看。
+范例引导：课堂导入本机材料包后使用；线上只有时间轴骨架。
+机制背景：外审意见单原件不上线；审稿人称甲、乙。"><w14-page pid="D15"></w14-page><div slot="footer">D15 · 限课堂</div></deck-slide>
+<deck-slide slide-id="DR" data-status="prototype" kicker="运行记录" header-title="运行记录与 AI 使用日志" transition="每一步都留在只追加的运行记录里。" theme="light" mode="实际数据" notes="目的：随时可查。
+范例引导：从任意页进入，再返回。
+机制背景：运行记录摘要由公开导出提供。"><w14-page pid="DR"></w14-page><div slot="footer">运行记录 · 公开摘要</div></deck-slide>
+<deck-slide slide-id="DP" data-status="prototype" kicker="材料包" header-title="引注表与材料包清单" transition="读者从终稿查回原页的路径。" theme="light" mode="实际数据" notes="目的：随时可查。
+范例引导：从任意页进入，再返回。
+机制背景：会议录全文只在本机包。"><w14-page pid="DP"></w14-page><div slot="footer">材料包 · 清单公开，全文限本机</div></deck-slide>
+</deck-container></template>
+</body></html>

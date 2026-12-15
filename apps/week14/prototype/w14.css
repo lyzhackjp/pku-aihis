@@ -1,0 +1,32 @@
+/* 第十四周：三栏贯穿版式（候选，未经教师确认，2026-12-15） */
+.w14 { display: grid; grid-template-columns: 250px minmax(0, 1fr) 300px; gap: 14px; height: 100%; min-height: 0; font-size: 15px; }
+.w14 > section { min-height: 0; overflow: auto; border: 1px solid #d6d9dc; background: #fff; padding: 10px 12px; }
+.w14 h3 { font-size: 14px; color: #164ec7; margin: 0 0 6px; border-bottom: 2px solid #164ec7; padding-bottom: 3px; position: sticky; top: -10px; background: #fff; }
+.w14 h4 { font-size: 13.5px; margin: 10px 0 4px; color: #20272e; }
+.w14 .why { background: #eef3fb; border-left: 3px solid #164ec7; padding: 5px 8px; margin: 4px 0 8px; font-size: 13.5px; }
+.w14 .try { background: #fbf6e6; border: 1px solid #e6d9a8; padding: 6px 8px; margin-top: 8px; font-size: 13.5px; }
+.w14 .tree { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.5; }
+.w14 .tree .new { background: #fff1b8; }
+.w14 .tree .dir { color: #40506a; font-weight: 600; }
+.w14 .tree .muted, .w14 .muted { color: #8a949c; }
+.w14 .card { border: 1px solid #e1e4e7; padding: 5px 7px; margin: 4px 0; font-size: 13px; }
+.w14 .card.cur { border-color: #164ec7; box-shadow: inset 3px 0 0 #164ec7; }
+.w14 .card.pass b { color: #1d7a3a; } .w14 .card.block b, .w14 .bad { color: #b3261e; }
+.w14 .tag { display: inline-block; font-size: 11.5px; padding: 0 5px; border: 1px solid #c9ced3; margin: 0 3px 2px 0; color: #40506a; }
+.w14 .tag.ok { border-color: #8cc79e; color: #1d7a3a; } .w14 .tag.warn { border-color: #e0b454; color: #8a5a00; } .w14 .tag.err { border-color: #e39b95; color: #b3261e; }
+.w14 table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.w14 th, .w14 td { border: 1px solid #e1e4e7; padding: 3px 5px; text-align: left; vertical-align: top; }
+.w14 th { background: #f4f3ee; position: sticky; top: 16px; }
+.w14 tr.hl td { background: #fff7d1; }
+.w14 .runs { font-size: 12.5px; }
+.w14 .runs li { margin: 2px 0; }
+.w14 .placeholder { border: 1px dashed #b8c0c7; background: #f7f8f9; padding: 10px; color: #40506a; font-size: 13.5px; }
+.w14 .jp { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; }
+.w14 button.small, .w14 select, .w14 input { font-size: 13px; }
+.w14 .bar { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.w14 .bar i { display: inline-block; height: 10px; background: #164ec7; }
+.w14 .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 13px; }
+.w14 mark { background: #ffe08a; }
+.w14 .del { background: #fde2e0; text-decoration: line-through; }
+.w14-pack { margin-left: 8px; font-size: 12px; }
+@media (max-width: 760px) { .w14 { grid-template-columns: 1fr; height: auto; } .w14 > section { overflow: visible; } }

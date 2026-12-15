@@ -1,0 +1,1 @@
+来源：pku-aihis 提交 d9f7d24 的 apps/week11/prototype/deck-core.js 与 deck.css（原样复制，2026-12-15）。
