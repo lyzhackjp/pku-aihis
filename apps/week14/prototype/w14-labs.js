@@ -129,16 +129,27 @@
   /* D05 原页—识读—修订 */
   const diffMark = (a, b) => [...b].map((ch, k) => ch === a[k] ? esc(ch) : `<mark>${esc(ch)}</mark>`).join('') + (a.length > b.length ? `<mark class="gone">（少 ${a.length - b.length} 字）</mark>` : '');
   R.D05 = () => {
-    const s = st('D05', { fix: {} });
-    const es = D.S3.evidence.filter((e) => e['系统'] === '帝国議会会議録').slice(0, 6);
-    const mid = `<div class="why">帝国议会会议录的文本由 OCR 生成：系统文本是“识读”，要回到画像（原页）核对；作者改定的才是“修订”。</div>
-      <div class="try">动手观察：打开画像，对照后改正一处并按回车，差异处高亮，所据层次随之改变（课堂操作，不写回工作区）。</div>
-      ${es.map((e) => { const f = s.fix[e['证据号']], changed = f != null && f !== e['短引']; return `<div class="card ${changed ? 'pass' : ''}" data-res="fix-${esc(e['证据号'])}"><b>${esc(e['证据号'])}</b> ${esc(e['日期'])} ${W.ja(e['发言者'])} ${link(e['画像链接'], '画像（原页）')} ${link(e['发言链接'], '系统文本')}
-        <div class="row2"><span class="lab">识读</span>${W.jq(e['短引'])}</div>
+    const s = st('D05', { fix: {}, cat: '' });
+    const O = Object.fromEntries((D.S3O || []).map((r) => [r['证据号'], r]));
+    const all = D.S3.evidence.filter((e) => e['系统'] === '帝国議会会議録');
+    const cats = W.count(all, (e) => O[e['证据号']]?.['类别'] || '未核');
+    const es = all.filter((e) => !s.cat || (O[e['证据号']]?.['类别'] || '未核') === s.cat);
+    const mark2 = (ops, side) => ops.length ? '' : '';
+    const mid = `<div class="why">帝国议会会议录的文本由 OCR 生成：系统文本是“识读”，要回到画像（原页）核对；作者改定的才是“修订”。插件 course.ocr-check（第六讲）取回 10 号会议录的整号画像（只在本机），读证职能用支持图像的模型（Kimi）读出第二份识读，宿主逐字对齐、分类，写成四层记录：原图、原始识读、修订、页码。</div>
+      <div class="try">动手观察：按类别筛选；打开画像核对后，在“修订”框里改定一处并按回车，所据层次随之改变（课堂操作，不写回工作区）。</div>
+      <div class="ctl">类别 <select data-ocat><option value="">全部（${all.length}）</option>${Object.entries(cats).map(([k, v]) => `<option value="${esc(k)}" ${s.cat === k ? 'selected' : ''}>${esc(k)}（${v}）</option>`).join('')}</select>
+        <span class="sub">第二识读是模型读的，不是定本：差异都要作者目验后才改。</span></div>
+      ${es.map((e) => { const o = O[e['证据号']], f = s.fix[e['证据号']], changed = f != null && f !== e['短引'];
+        const v = o?.['第二识读']?.text || '';
+        return `<div class="card ${changed ? 'pass' : ''}" data-res="fix-${esc(e['证据号'])}"><b>${esc(e['证据号'])}</b> ${esc(e['日期'])} ${W.ja(e['发言者'])} ${link(e['画像链接'], '画像（原页）')} ${link(e['发言链接'], '系统文本')}
+        ${o ? `<span class="tag ${o['类别'] === '一致' ? 'ok' : o['类别'].startsWith('录文') ? '' : 'pend'}">${esc(o['类别'])}</span>` : '<span class="tag">未核</span>'}
+        <div class="row2"><span class="lab">原始识读</span>${W.jq(e['短引'])}</div>
+        ${o ? `<div class="row2"><span class="lab">第二识读</span><span class="jp" lang="ja">${v ? diffMark(e['短引'], v) : '（未读出）'}</span></div>
+          <div class="row2"><span class="lab">页码</span><span>PDF 第 ${esc((o['原图'].pages || [])[(o['原图'].found_on_page || 1) - 1] ?? '')} 页（画像链接所指页${o['原图'].found_on_page === 2 ? '的下一页' : ''}）；模型自评 ${esc(o['第二识读'].confidence || '')}；${esc(o['第二识读'].notes || '')}</span></div>` : ''}
         <div class="row2"><span class="lab">修订</span><input data-fix="${esc(e['证据号'])}" value="${esc(f ?? e['短引'])}" class="jpin" lang="ja"></div>
-        ${changed ? `<div class="row2"><span class="lab">差异</span><span class="jp" lang="ja">${diffMark(e['短引'], f)}</span></div>` : ''}
-        <span class="tag ${changed ? 'ok' : 'pend'}">所据层次：${changed ? '人工修订（课堂）' : esc(e['所据层次'])}</span> <span class="tag pend">${esc(e['OCR核对'])}</span></div>`; }).join('')}`;
-    return W.three('S3', mid);
+        ${changed ? `<div class="row2"><span class="lab">改动</span><span class="jp" lang="ja">${diffMark(e['短引'], f)}</span></div>` : ''}
+        <span class="tag ${changed ? 'ok' : 'pend'}">所据层次：${changed ? '人工修订（课堂）' : esc(e['所据层次'])}</span> <span class="tag pend">修订：${esc(o?.['修订']?.status || e['OCR核对'])}</span></div>`; }).join('')}`;
+    return W.three('S3', mid, W.cardHTML('S3') + '<h3>插件运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.ocr-check' || (r.action || '').startsWith('tool:teikoku.pdf') || (r.model && /course\.ocr-check/.test(JSON.stringify(r.outputs || '')))).slice(-8).map(W.runLine).join('') + '</ul>');
   };
 
   /* D06 证据表与材料包 */
@@ -383,13 +394,21 @@
     const map = [['先找，再想清楚要什么（需求卡）', '需求卡.md：谁用、输入输出、不做什么、验收标准'], ['先复用现有工具', '转换交给 pandoc（' + J.pandoc + '）；只补它做不到的四处'],
       ['一过性程序、产品、系统', '一个脚本＋一份刊物配置（profiles/' + J.journal + '.json）：换刊物只换配置'], ['git：撤销、对照', 'workbench 提交 d3c920c；洁净检查顺带修了一个非 ASCII 文件名的漏洞（e97bc77）'],
       ['小样本测试', '6 项：真脚注、①②逐页重编、日文注字体、规则命中、只做机械修正、样式不重复'], ['运行记录', '经宿主读写；记 pandoc 版本与刊物配置的 sha256']];
-    const mid = `<div class="why">《${esc(J.journal)}》要求：${esc(J.footnote_rule)}。工具先做体例检查，再导出 Word：机械的地方自动改，涉及意思与取舍的只报告，由作者改。实际运行（本机 pandoc，不调用模型）。</div>
+    const mid = `<div class="why">体例检查已接入 S9：程序报出的“作者判断”项，先交 B 端逐项核对并提修法，再交 A 端裁决，宿主只执行裁决过的修法。《${esc(J.journal)}》要求：${esc(J.footnote_rule)}。工具先做体例检查，再导出 Word：机械的地方自动改，涉及意思与取舍的只报告，由作者改。实际运行（本机 pandoc，不调用模型）。</div>
       <div class="try">动手观察：逐条勾选“作者已处理”，未处理的作者判断项归零时，S9 的插件门问题才算答上。</div>
       <div class="kv"><span>注</span><span>${J.stats.notes} 条；正文引用 ${J.stats.refs} 处 → Word 脚注 ${J.stats.footnotes} 条</span>
         <span>自动修正</span><span>${J.autofixed.map((x) => `<span class="tag ok">${esc(x.rule)} ${esc(x.did)}</span>`).join('')}</span>
         <span>待作者判断</span><b data-res="left" class="${left ? 'bad' : 'ok'}">${left} / ${need.length} 项未处理</b><span>须人工核对</span><span>${J.counts['人工核对']} 项</span></div>
-      ${tw(`<table><tr><th>规则</th><th>类别</th><th>位置</th><th>说明</th><th>作者已处理</th></tr>${gs.map((g) => `<tr class="${s.done[g.rule] ? 'chg' : ''}"><td>${esc(g.rule)} ${esc(rules[g.rule]?.rule || '')}</td><td><span class="tag ${g.kind === '自动修正' ? 'ok' : g.kind === '作者判断' ? 'pend' : ''}">${esc(g.kind)}</span></td><td>${esc(g.where)}</td><td>${esc(g.detail)}</td>
+      ${tw(`<table><tr><th>规则</th><th>类别</th><th>位置</th><th>说明</th><th>作者已处理</th></tr>${gs.map((g) => `<tr class="${s.done[g.rule] ? 'chg' : ''}"><td>${esc(g.rule)} ${esc(rules[g.rule]?.rule || '')}</td><td><span class="tag ${g.kind === '自动修正' || g.kind === '已裁决' ? 'ok' : g.kind === '作者判断' ? 'pend' : ''}">${esc(g.kind)}</span></td><td>${esc(g.where)}</td><td>${esc(g.detail)}</td>
         <td>${g.kind === '作者判断' ? `<input type="checkbox" data-jd="${esc(g.rule)}" ${s.done[g.rule] ? 'checked' : ''}>` : ''}</td></tr>`).join('')}</table>`)}
+      ${J.review ? (() => { const rv = J.review, dcs = W.count(rv.items, (x) => x.decision || '—'); const fil = s.rv ? rv.items.filter((x) => x.id.startsWith(s.rv)) : rv.items;
+        return `<h4>作者判断项：B 端核对 → A 端裁决 → 宿主执行</h4>
+        <div class="ctl">规则 <select data-jrv><option value="">全部</option>${[...new Set(rv.items.map((x) => x.id.split('-')[0]))].map((r) => `<option ${s.rv === r ? 'selected' : ''}>${r}</option>`).join('')}</select>
+          <span class="sub">B 端 ${esc(rv.b_model)}（读证职能）；A 端 ${esc(rv.a_model)}（作者授权裁决）；执行 ${rv.applied} 项，未能执行 ${rv.skipped.length} 项</span></div>
+        <div class="kv"><span>A 端裁决</span><span>${Object.entries(dcs).map(([k, v]) => `<span class="tag">${esc(k)} ${v}</span>`).join('')}</span></div>
+        ${dcs['采纳'] === rv.items.length ? '<p class="bad">A 端对 B 端的修法全部采纳：与 D13 一样，要提防顺从；体例修法都可逐条回原注核对。</p>' : ''}
+        ${tw(`<table data-res="rv"><tr><th>项</th><th>B 端核对</th><th>A 端</th><th>A 端理由</th></tr>${fil.map((x) => `<tr><td>${esc(x.id)}</td><td>${x.real ? '成立' : '不成立'}：${esc(x.b_check || '')}</td><td>${esc(x.decision || '')}</td><td>${esc(x.a_reason || '')}</td></tr>`).join('')}</table>`)}
+        <p class="sub">结语标题（R03）与题目、提要、关键词（R10）的修法涉及正文，线上不列；作者、作者简介、基金项目留作者填写。</p>`; })() : ''}
       <div class="cols2"><div><h4>样式（来自刊物配置）</h4>${tw(`<table>${Object.entries(J.styles).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`)}</div>
       <div><h4>第十二讲在这个小工具里</h4>${tw(`<table>${map.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`)}
       ${W.packHTML('导出的 Word 稿', 'D14W') || '<div class="card pass">Word 稿在本机：论文工作区 stations/S9/course.journal-docx/</div>'}</div></div>`;
@@ -415,7 +434,7 @@
     ['三', '检索、RAG、多轮研究、智能体检索、停止点', 'S1 查询清单、命中、零命中性质、停止理由', '部分', '先行研究检索在工作台外（external 登记）；引文链与召回评估未做'],
     ['四', '题录、版本、笔记回原页、修改留痕', '修订库 wb://…?rev=n；原件不覆盖；引注表地址', '部分', '二手文献题录与阅读笔记（D17 卡 2）'],
     ['五', '切分、相似度、征引、GraphRAG', '主张回发言号', '可选插件', '会议录语义检索与关键词检索对照（未做）'],
-    ['六', '识读、校雠、四层记录', '证据表“所据层次”“OCR 核对”；D05', '插件乙', 'course.ocr-check：画像核对与四层记录'],
+    ['六', '识读、校雠、四层记录', '证据表“所据层次”“OCR 核对”；D05', '插件乙', 'course.ocr-check：画像核对与四层记录（已实跑，见 D05）'],
     ['七', '证据表、辨名、系年、结构化抽取、勘误', 'S2 主张表 schema；S3 证据表；逐字核对', '部分', '发言者辨名与规范标识（D17 卡 5）'],
     ['八', '文本挖掘、网络、空间、时序、回读', 'course.dh-text：关键词上下文、分布、回读', '插件甲', 'course.dh-network：质问—答辩网络与时序（已实跑，见 D07N）'],
     ['九', '人物模拟、成文时间围栏、仿真', 'course.persona 仅作权限演示', '取舍', '本文不需要人物模拟'],
@@ -506,7 +525,7 @@
     ['[data-frame]', (s, t) => { s.frame = t.value; }], ['[data-who]', (s, t) => { s.who = t.value; }], ['[data-grp]', (s, t) => { s.off[t.dataset.grp] = !t.checked; }],
     ['[data-lic14]', (s, t) => { s.lic[t.dataset.lic14] = t.checked; }], ['[data-row]', (s, t) => { s.row = t.value; }], ['[data-f16]', (s, t) => { s.f = t.value; }],
     ['[data-rst]', (s, t) => { s.st = t.value; }], ['[data-rres]', (s, t) => { s.res = t.value; }], ['[data-rwho]', (s, t) => { s.who = t.value; }], ['[data-rprov]', (s, t) => { s.prov = t.value; }],
-    ['[data-pf]', (s, t) => { s.f = t.value; }], ['[data-jd]', (s, t) => { s.done[t.dataset.jd] = t.checked; }], ['[data-cf]', (s, t) => { s.f = t.value; }], ['[data-cj]', (s, t) => { if (t.value) s.judge[t.dataset.cj] = t.value; else delete s.judge[t.dataset.cj]; }], ['[data-nper]', (s, t) => { s.per = t.value; s.e = 0; }], ['[data-nrole]', (s, t) => { s.role = t.value; s.e = 0; }], ['[data-nterm]', (s, t) => { s.term = t.value; }], ['[data-ppk]', (s, t) => { s.pk = t.value; }]];
+    ['[data-pf]', (s, t) => { s.f = t.value; }], ['[data-ocat]', (s, t) => { s.cat = t.value; }], ['[data-jrv]', (s, t) => { s.rv = t.value; }], ['[data-jd]', (s, t) => { s.done[t.dataset.jd] = t.checked; }], ['[data-cf]', (s, t) => { s.f = t.value; }], ['[data-cj]', (s, t) => { if (t.value) s.judge[t.dataset.cj] = t.value; else delete s.judge[t.dataset.cj]; }], ['[data-nper]', (s, t) => { s.per = t.value; s.e = 0; }], ['[data-nrole]', (s, t) => { s.role = t.value; s.e = 0; }], ['[data-nterm]', (s, t) => { s.term = t.value; }], ['[data-ppk]', (s, t) => { s.pk = t.value; }]];
   const B = [ // 按钮
     ['[data-ret]', (s, t) => { s.ret = t.dataset.ret; }], ['[data-try]', (s) => { s.tried = true; }], ['[data-next]', (s) => { s.i = (s.i || 0) + 1; s.edit = null; }],
     ['[data-ret13]', (s, t) => { s.ret = t.dataset.ret13; }], ['[data-nedge]', (s) => { s.e = (s.e || 0) + 1; }], ['[data-para]', (s, t) => { s.para = +t.dataset.para; }], ['[data-card]', (s, t) => { s.c = +t.dataset.card; s.copied = ''; }],
