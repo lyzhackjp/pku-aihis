@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 
@@ -129,14 +130,22 @@ class Host:
         cfg_err = [e for e in self.ws.check_config() if slot in e]
         if cfg_err:
             raise WBError("配置检查未通过：" + "；".join(cfg_err))
-        docs, in_meta = [], []
+        docs, in_meta, images = [], [], []
         for rel in inputs:
             data, addr = self.read(role, rel, station, log=False)
-            docs.append(f"<<<文件 {rel}（{addr}）>>>\n{data.decode('utf-8')}\n<<<文件结束>>>")
             in_meta.append({"addr": addr, "sha256": sha256(data)})
+            if rel.lower().endswith((".png", ".jpg", ".jpeg")):  # 图像输入（第六讲：识读）：以 data URL 交给支持图像的模型
+                mime = "image/png" if rel.lower().endswith(".png") else "image/jpeg"
+                images.append((addr, sha256(data), f"data:{mime};base64," + base64.b64encode(data).decode("ascii")))
+                docs.append(f"<<<图像 {rel}（{addr}）：见随附图像 {len(images)}>>>")
+            else:
+                docs.append(f"<<<文件 {rel}（{addr}）>>>\n{data.decode('utf-8')}\n<<<文件结束>>>")
         system = _system_prompt(self.ws, m) + GENERIC_NOTE + ("\n\n" + extra_system if extra_system else "")
-        messages = [{"role": "system", "content": system},
-                    {"role": "user", "content": task + "\n\n" + "\n\n".join(docs)}]
+        text = task + "\n\n" + "\n\n".join(docs)
+        user = text if not images else [{"type": "text", "text": text}] + [{"type": "image_url", "image_url": {"url": u}} for _, _, u in images]
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        logged = messages if not images else [messages[0], {"role": "user", "content": [{"type": "text", "text": text}] + [
+            {"type": "image_url", "image_url": {"url": f"{a}（图像，sha256 {h[:12]}；原图不入运行记录）"}} for a, h, _ in images]}]
         from .adapters import openai_compat
         from .core import now_iso
         self._inflight.write_text(json.dumps({"station": station, "role": role, "slot": slot, "started": now_iso(),
@@ -147,7 +156,7 @@ class Host:
             _drop(self._inflight)
             self._record(station=station, actor={"kind": "role", "id": role, "slot": slot}, action="call_model",
                          nature="实际运行", model={"provider": prov_name, "requested": model}, inputs=in_meta,
-                         result="error", reasons=[secrets.redact(str(e))], gate=g, attachments={"prompt.json": messages})
+                         result="error", reasons=[secrets.redact(str(e))], gate=g, attachments={"prompt.json": logged})
             raise
         _drop(self._inflight)
         out_addr = self.rev.put(self.ws.rel(output), secrets.redact(res["text"]).encode("utf-8"))
@@ -159,7 +168,7 @@ class Host:
             usage=res["usage"], seconds=res["seconds"], finish_reason=res["finish_reason"], response_id=res["id"],
             gate=g, side_effects=["network"], truncated=res["finish_reason"] == "length",
             suspect_incomplete=len(res["text"].strip()) < 400, network=[{"host": res["request_meta"]["endpoint"].split("/")[2], "requests": 1}],
-            result="ok", attachments={"prompt.json": messages, "output.txt": res["text"],
+            result="ok", attachments={"prompt.json": logged, "output.txt": res["text"],
                                       **({"reasoning.txt": res["reasoning"]} if res.get("reasoning") else {})})
         if len(res["text"].strip()) < 400:
             print("警告：产物不足 400 字，疑似未完成（运行记录已标 suspect_incomplete）", file=__import__("sys").stderr)

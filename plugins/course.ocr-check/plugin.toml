@@ -1,0 +1,17 @@
+# 第六讲校雠：帝国议会会议录 OCR 直引回原页画像核对，写成四层记录（原图、原始识读、修订、页码）。
+# 流程卡把“帝国议会引文须回画像核 OCR”留到 S7 核注，故模型核对在 S7 站运行；产物仍放 S3 证据旁。
+# 取画像经宿主工具 teikoku.pdf（教师 2026-12-16 确认访问清单）；第二份识读由读证职能以支持图像的模型给出；修订只由作者确认。
+id = "course.ocr-check"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "校雠：OCR 直引回原页（第六讲）"
+kind = "plugin"
+stations = ["S3", "S7"]
+reads = ["stations/S3/证据表.csv", "stations/S3/course.ocr-check/**", "sources/teikoku/**"]
+writes = ["stations/S3/course.ocr-check/**"]
+side_effects = "network"
+evidence = false
+tools = [{ kind = "cli", command = "python3", args = ["plugins/course.ocr-check/ocr_check.py"] }, { kind = "cli", command = "pdftoppm" }]
+gate_questions = ["OCR 直引都回到原页画像核过了吗？不一致处是识读错误、录文规范差异还是无法判定？", "改动是否改变文义？修订由谁、哪天确认？"]
+outputs = ["stations/S3/course.ocr-check/四层记录.json", "stations/S3/course.ocr-check/页/*.png"]
+exit_conditions = ["画像不可取得", "画像再利用范围未定（A14-04）而需要公开"]

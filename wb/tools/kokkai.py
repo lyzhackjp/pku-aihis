@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import re
 import os
 import time
 import urllib.error
@@ -110,6 +111,39 @@ class Client:
                           error=data.get("message"), seconds=round(time.time() - t0, 2), side_effects=["network"],
                           network=[{"host": HOSTS[self.system], "requests": 1}], result="ok" if status == 200 and "message" not in data else "error")
         return data
+
+    def pdf(self, min_id: str, station: str = "S3", min_interval: float = 10.0) -> str:
+        """帝国议会会议录的原页画像（整号 PDF），存 sources/teikoku/img/<minId>.pdf 并设只读；已有则不再请求。
+        接口：/minutes/api/emp/v1/detailPDF/img/<minId>（系统画像页的前端所用；2026-12-16 教师确认访问清单）。"""
+        if self.system != "teikoku":
+            raise WBError("只有帝国议会会议录提供画像 PDF")
+        if not re.fullmatch(r"[0-9A-Z]{21}", min_id):
+            raise WBError(f"会议录 ID 格式不对：{min_id}")
+        rel = f"sources/teikoku/img/{min_id}.pdf"
+        f = self.host.ws.root / rel
+        if f.exists():
+            return rel
+        self.interval = max(self.interval, min_interval)
+        url = f"https://{HOSTS['teikoku']}/minutes/api/emp/v1/detailPDF/img/{min_id}"
+        t0 = time.time(); status, body, err = None, b"", None
+        for wait in (0, 10, 30):
+            if wait:
+                time.sleep(wait)
+            self._throttle()
+            try:
+                status, body = self._fetch(url); err = None; break
+            except OSError as e:
+                err = f"{type(e).__name__}: {e}"
+        ok = not err and status == 200 and body[:5] == b"%PDF-"
+        if ok:
+            f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(body); os.chmod(f, 0o444)
+        self.host._record(station=station, actor={"kind": "tool", "id": "teikoku"}, action="tool:teikoku.pdf", nature="实际运行",
+                          request={"url": url}, http_status=status, error=err or (None if ok else "响应不是 PDF"), bytes=len(body),
+                          outputs=[{"addr": f"wb://{rel}", "sha256": sha256(body)}] if ok else [], seconds=round(time.time() - t0, 2),
+                          side_effects=["network"], network=[{"host": HOSTS["teikoku"], "requests": 1}], result="ok" if ok else "error")
+        if not ok:
+            raise WBError(f"画像 PDF 未取得：{err or status}")
+        return rel
 
     def run_query(self, q: dict, count_only: bool = False, max_requests: int | None = None) -> dict:
         ep, params = q["endpoint"], dict(q["params"])
