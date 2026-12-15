@@ -30,12 +30,12 @@ idx = f"""<!doctype html>
 <!-- 候选，未经教师确认。由 scripts/build_index.py 依页表生成；请改页表后重新生成。 -->
 <link rel="stylesheet" href="vendor/week11/deck.css">
 <link rel="stylesheet" href="w14.css">
-<script src="data/data.js"></script>
-<script src="data/w14-public.js"></script>
-<script src="vendor/week11/deck-core.js"></script>
-<script src="w14-core.js"></script>
-<script src="w14-labs.js"></script>
-</head><body><div id="app"></div>
+<script defer src="data/data.js"></script>
+<script defer src="data/w14-public.js"></script>
+<script defer src="vendor/week11/deck-core.js"></script>
+<script defer src="w14-core.js"></script>
+<script defer src="w14-labs.js"></script>
+</head><body><div id="app"><p id="w14-loading" style="padding:2em;font-size:18px;color:#56616b">正在载入演示数据……</p></div>
 <template id="deck-template"><deck-container>
 {chr(10).join(slides)}
 </deck-container></template>

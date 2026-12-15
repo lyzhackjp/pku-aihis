@@ -1,32 +1,93 @@
-/* 第十四周：三栏贯穿版式（候选，未经教师确认，2026-12-15） */
-.w14 { display: grid; grid-template-columns: 250px minmax(0, 1fr) 300px; gap: 14px; height: 100%; min-height: 0; font-size: 15px; }
-.w14 > section { min-height: 0; overflow: auto; border: 1px solid #d6d9dc; background: #fff; padding: 10px 12px; }
-.w14 h3 { font-size: 14px; color: #164ec7; margin: 0 0 6px; border-bottom: 2px solid #164ec7; padding-bottom: 3px; position: sticky; top: -10px; background: #fff; }
-.w14 h4 { font-size: 13.5px; margin: 10px 0 4px; color: #20272e; }
-.w14 .why { background: #eef3fb; border-left: 3px solid #164ec7; padding: 5px 8px; margin: 4px 0 8px; font-size: 13.5px; }
-.w14 .try { background: #fbf6e6; border: 1px solid #e6d9a8; padding: 6px 8px; margin-top: 8px; font-size: 13.5px; }
-.w14 .tree { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.5; }
-.w14 .tree .new { background: #fff1b8; }
-.w14 .tree .dir { color: #40506a; font-weight: 600; }
-.w14 .tree .muted, .w14 .muted { color: #8a949c; }
-.w14 .card { border: 1px solid #e1e4e7; padding: 5px 7px; margin: 4px 0; font-size: 13px; }
-.w14 .card.cur { border-color: #164ec7; box-shadow: inset 3px 0 0 #164ec7; }
-.w14 .card.pass b { color: #1d7a3a; } .w14 .card.block b, .w14 .bad { color: #b3261e; }
-.w14 .tag { display: inline-block; font-size: 11.5px; padding: 0 5px; border: 1px solid #c9ced3; margin: 0 3px 2px 0; color: #40506a; }
-.w14 .tag.ok { border-color: #8cc79e; color: #1d7a3a; } .w14 .tag.warn { border-color: #e0b454; color: #8a5a00; } .w14 .tag.err { border-color: #e39b95; color: #b3261e; }
-.w14 table { border-collapse: collapse; width: 100%; font-size: 13px; }
-.w14 th, .w14 td { border: 1px solid #e1e4e7; padding: 3px 5px; text-align: left; vertical-align: top; }
-.w14 th { background: #f4f3ee; position: sticky; top: 16px; }
-.w14 tr.hl td { background: #fff7d1; }
-.w14 .runs { font-size: 12.5px; }
+/* 第十四周：三栏贯穿版式（候选，未经教师确认，2026-12-15；前端审阅后修订）
+ * 只用 .w14 之下的类名，避免与 vendor/week11/deck.css 的 .bar、.warn 等同名类冲突。 */
+.w14 { --ok: #1d7a3a; --ok-bg: #edf7f0; --no: #b3261e; --no-bg: #fdeeed; --pend: #9a6400; --pend-bd: #d9a43c; --chg: #fff3c4; --ink: #20272e; --sub: #56616b; --blue: #164ec7;
+  display: grid; grid-template-columns: minmax(190px, 15%) minmax(0, 1fr) minmax(250px, 22%); gap: 14px; height: 100%; min-height: 0;
+  font-size: clamp(15px, 0.45vw + 9px, 19px); color: var(--ink); line-height: 1.5; }
+.w14.wide { grid-template-columns: minmax(0, 1fr); }
+.w14 > section { min-height: 0; overflow: auto; border: 1px solid #d6d9dc; background: #fff; padding: 0.6em 0.8em; }
+.w14 h3 { font-size: 0.95em; color: var(--blue); margin: 0 0 0.4em; border-bottom: 2px solid var(--blue); padding-bottom: 2px; }
+.w14 h4 { font-size: 0.95em; margin: 0.8em 0 0.3em; }
+.w14 .why { background: #eef3fb; border-left: 3px solid var(--blue); padding: 0.35em 0.6em; margin: 0 0 0.5em; font-size: 0.92em; }
+.w14 .try { background: #fbf3d9; border: 1px solid #e2cf8f; padding: 0.35em 0.6em; margin: 0 0 0.6em; font-size: 0.92em; font-weight: 600; }
+.w14 .sub { color: var(--sub); font-size: 0.88em; }
+.w14 .gate { font-weight: 600; color: var(--ink); margin: 2px 0; }
+.w14 .tree { font-family: ui-monospace, Menlo, monospace; font-size: 0.8em; line-height: 1.5; }
+.w14 .tree .new { background: var(--chg); }
+.w14 .tree .dir { color: #33415a; font-weight: 600; }
+.w14 .tree .muted, .w14 .muted { color: var(--sub); }
+.w14 .card { border: 1px solid #dfe3e6; border-left-width: 4px; padding: 0.35em 0.55em; margin: 0.3em 0; font-size: 0.9em; }
+.w14 .card.cur { border-color: var(--blue); }
+.w14 .card.pass { border-color: #8cc79e; border-left-color: var(--ok); background: var(--ok-bg); }
+.w14 .card.block { border-color: #e7a8a2; border-left-color: var(--no); background: var(--no-bg); }
+.w14 .card.pass > b { color: var(--ok); } .w14 .card.block > b { color: var(--no); }
+.w14 .bad { color: var(--no); } .w14 .ok { color: var(--ok); }
+.w14 .big { font-size: 1.25em; }
+.w14 .tag { display: inline-block; font-size: 0.8em; padding: 0 0.4em; border: 1px solid #c3c9ce; margin: 0 3px 2px 0; color: #33415a; background: #fff; }
+.w14 .tag.ok { border-color: #8cc79e; color: var(--ok); background: var(--ok-bg); }
+.w14 .tag.err { border-color: #e39b95; color: var(--no); background: var(--no-bg); }
+.w14 .tag.pend { border-color: var(--pend-bd); color: var(--pend); background: #fff; }
+.w14 .tw { overflow-x: auto; max-width: 100%; }
+.w14 table { border-collapse: collapse; width: 100%; font-size: 0.88em; }
+.w14 th, .w14 td { border: 1px solid #e1e4e7; padding: 3px 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.w14 th { background: #f1f0ea; }
+.w14 tr.cur td { box-shadow: inset 0 2px 0 var(--blue), inset 0 -2px 0 var(--blue); }
+.w14 tr.chg td, .w14 .chg { background: var(--chg); }
+.w14 td.hlcol, .w14 th.hlcol { background: #eaf1ff; font-weight: 600; }
+.w14 .runs { font-size: 0.82em; padding-left: 1.2em; }
 .w14 .runs li { margin: 2px 0; }
-.w14 .placeholder { border: 1px dashed #b8c0c7; background: #f7f8f9; padding: 10px; color: #40506a; font-size: 13.5px; }
-.w14 .jp { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; }
-.w14 button.small, .w14 select, .w14 input { font-size: 13px; }
-.w14 .bar { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
-.w14 .bar i { display: inline-block; height: 10px; background: #164ec7; }
-.w14 .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 13px; }
-.w14 mark { background: #ffe08a; }
-.w14 .del { background: #fde2e0; text-decoration: line-through; }
-.w14-pack { margin-left: 8px; font-size: 12px; }
-@media (max-width: 760px) { .w14 { grid-template-columns: 1fr; height: auto; } .w14 > section { overflow: visible; } }
+.w14 .placeholder { border: 1px dashed #aab3bb; background: #f6f7f8; padding: 0.6em; color: #33415a; font-size: 0.9em; margin: 0.4em 0; }
+.w14 .emptynote { border: 1px dashed var(--pend-bd); color: var(--pend); padding: 0.5em 0.7em; margin: 0.4em 0; font-size: 0.9em; }
+/* 日文：投影上用黑体，避免细明朝体；中文标签不套日文字体 */
+.w14 [lang="ja"] { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif; }
+.w14 .jp { font-size: 1.02em; }
+.w14 .row2 { display: flex; gap: 0.5em; align-items: baseline; margin: 2px 0; }
+.w14 .row2 .lab { flex: none; min-width: 5.5em; color: var(--sub); font-size: 0.88em; }
+.w14 .jpin { flex: 1; width: 100%; }
+.w14 button.small, .w14 select, .w14 input { font-size: 0.88em; }
+.w14 button.small { padding: 2px 8px; margin: 0 4px 0 0; }
+.w14 button.small.on { background: #164ec7; color: #fff; }
+/* 控件行（不与 deck.css 的 .bar 同名） */
+.w14 .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 0.8em; margin: 0.4em 0; font-size: 0.92em; }
+.w14 .ctl label { white-space: nowrap; }
+.w14 label.blk { display: block; font-size: 0.85em; }
+/* 横条图 */
+.w14 .hbars { margin: 0.2em 0 0.5em; }
+.w14 .hbar { display: grid; grid-template-columns: minmax(5em, max-content) minmax(80px, 260px) auto; align-items: center; gap: 0.5em; font-size: 0.85em; margin: 1px 0; }
+.w14 .hbar .k { white-space: nowrap; }
+.w14 .hbar .track { display: block; height: 0.75em; background: #eef0f2; position: relative; }
+.w14 .hbar .track i { display: block; height: 100%; background: var(--blue); }
+.w14 .ctl .hbars { display: flex; flex-wrap: wrap; gap: 0 1em; margin: 0; }
+.w14 .ctl .hbar { grid-template-columns: max-content 60px auto; }
+.w14 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; font-size: 0.9em; margin: 0.3em 0; }
+.w14 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+.w14 .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8em; }
+.w14 .cols3 > div { min-width: 0; }
+.w14 .chip { display: inline-block; font-size: 0.8em; border: 1px solid #d6d9dc; padding: 0 4px; margin: 1px; }
+.w14 mark { background: #ffd65c; }
+.w14 mark.gone { background: #fde2e0; }
+.w14 .del { background: #fde2e0; text-decoration: line-through; color: #7a3b36; }
+.w14 .doc { white-space: pre-wrap; font-size: 0.85em; max-height: 46vh; overflow: auto; border: 1px solid #e1e4e7; padding: 0.5em; background: #fcfcfb; margin: 0.3em 0; }
+.w14 .doc.small { max-height: 30vh; }
+.w14 .para { padding: 2px 4px; margin-bottom: 4px; }
+.w14 .para.cur { background: #eaf1ff; }
+.w14 .parabtn { font-size: 0.75em; margin-right: 6px; padding: 0 4px; }
+.w14 .cardgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0.4em 0; }
+.w14 .pc { text-align: left; padding: 0.4em 0.6em; border: 1px solid #c9ced3; background: #fff; display: flex; flex-direction: column; font-size: 0.9em; cursor: pointer; }
+.w14 .pc.on { border-color: var(--blue); background: #eaf1ff; }
+.w14 .pc, .w14 .pc.on, .w14 .pc:hover { color: var(--ink); }
+.w14 .prompt { border-left: 3px solid var(--blue); background: #f5f7fb; padding: 0.4em 0.6em; margin-bottom: 4px; }
+.w14-pack { display: inline-block; margin: 6px 6px 0 0; padding: 3px 10px; border: 1px solid #164ec7; color: #164ec7; background: #fff; cursor: pointer; font-size: 0.9em; }
+/* 结果变化的短暂提示 */
+@keyframes w14flash { from { background-color: #ffe58a; } to { background-color: transparent; } }
+.w14 .flash { animation: w14flash 1.2s ease-out; }
+body.low-power .w14 .flash { animation: none; outline: 2px solid #ffd65c; }
+@media (max-width: 760px) {
+  .w14 { grid-template-columns: 1fr; height: auto; font-size: 15px; }
+  .w14 > section { overflow: visible; }
+  .w14 .cols2, .w14 .cols3, .w14 .cardgrid { grid-template-columns: 1fr; }
+  .w14 .hbar { grid-template-columns: max-content 1fr auto; }
+}
+.w14 svg.net { width: 100%; height: auto; max-height: 44vh; font-size: 17px; }
+.w14 svg.net text { fill: #20272e; }
+.w14 svg.net .pos { fill: #56616b; font-size: 14px; }
+.w14 td .tag { white-space: nowrap; }

@@ -54,8 +54,8 @@
       const cls = status === '已过门' ? 'pass' : status === '返工中' ? 'block' : '';
       if (i > k + 1 && !o.status) return `<div class="card muted">${esc(s.id)} ${esc(s.name)}：未开始</div>`;
       return `<div class="card ${cls} ${s.id === st ? 'cur' : ''}"><b>${esc(s.id)} ${esc(s.name)}</b>　${esc(status)}
-        ${s.id === st ? `<div class="muted">门：${esc(s.gate)}</div>${i <= k && s['作者判断'] ? `<div>判断：${esc(s['作者判断'])}</div><div class="muted">日期：${esc(s['日期'] || '')}</div>` : ''}
-        ${(s.plugin_q || []).filter((q) => (over.plugins || W.plugins).includes(q.plugin)).map((q) => `<div class="tag warn">[${esc(q.plugin)}] ${esc(q.q)}</div>`).join('')}` : ''}
+        ${s.id === st ? `<div class="gate">门：${esc(s.gate)}</div>${i <= k && s['作者判断'] ? `<div>判断：${esc(s['作者判断'])}</div><div class="sub">日期：${esc(s['日期'] || '')}</div>` : ''}
+        ${(s.plugin_q || []).filter((q) => (over.plugins || W.plugins).includes(q.plugin)).map((q) => `<div class="tag pend">[${esc(q.plugin)}] ${esc(q.q)}</div>`).join('')}` : ''}
         ${o.note ? `<div class="bad">${esc(o.note)}</div>` : ''}</div>`;
     }).join('');
   };
@@ -68,36 +68,55 @@
     const rs = D.runs.filter((r) => r.station === st && filter(r));
     const c = {};
     rs.forEach((r) => { const k = `${r.action}｜${r.result}`; c[k] = (c[k] || 0) + 1; });
-    return `<p class="muted">本站运行 ${rs.length} 份（运行号 ${sp.first}—${sp.last}）</p>
+    return `<p class="sub">本站运行 ${rs.length} 份（运行号 ${sp.first}—${sp.last}）</p>
       <div>${Object.entries(c).map(([k, v]) => `<span class="tag ${/denied|blocked|error/.test(k) ? 'err' : 'ok'}">${esc(k)} × ${v}</span>`).join('')}</div>
       <ul class="runs">${rs.slice(-max).map((r) => W.runLine(r)).join('')}</ul>`;
   };
-  W.runLine = (r) => `<li><b>#${r.seq}</b> ${esc(r.actor?.id || '')}${r.actor?.slot && r.actor.slot !== r.actor.id ? '/' + esc(r.actor.slot) : ''}　${esc(r.action)}　<span class="tag ${r.result === 'ok' ? 'ok' : 'err'}">${esc(r.result)}</span>
+  W.runLine = (r) => `<li><b>#${r.seq}</b> ${esc(r.station || '')} ${esc(r.actor?.id || '')}${r.actor?.slot && r.actor.slot !== r.actor.id ? '/' + esc(r.actor.slot) : ''}　${esc(r.action)}　<span class="tag ${r.result === 'ok' ? 'ok' : 'err'}">${esc(r.result)}</span>
       ${r.model ? `<span class="muted">${esc(r.model.provider || '')} ${esc(r.model.returned || r.model.requested || '')}${r.params?.thinking ? '（关闭思考）' : ''}</span>` : ''}
       ${r.reasons ? `<div class="bad">${esc(r.reasons.join('；'))}</div>` : ''}</li>`;
 
   /* 三栏外壳 */
-  W.three = (st, mid, right) => `<div class="w14">
+  W.three = (st, mid, right) => {
+    mid = mid.replace(/^\s*<h3>[\s\S]*?<\/h3>/, '');
+    const tm = mid.match(/<div class="try">[\s\S]*?<\/div>/);
+    if (tm) { mid = mid.replace(tm[0], ''); mid = /<div class="why">[\s\S]*?<\/div>/.test(mid) ? mid.replace(/(<div class="why">[\s\S]*?<\/div>)/, '$1' + tm[0]) : tm[0] + mid; }
+    return `<div class="w14">
       <section><h3>论文文件夹${st ? `（到 ${esc(st)}）` : ''}</h3>${W.treeHTML(st)}</section>
       <section>${mid}</section>
-      <section><h3>流程卡与本站的门</h3>${right ?? W.cardHTML(st)}</section></div>`;
+      <section><h3>流程卡与本站的门</h3>${right ?? W.cardHTML(st)}</section></div>`; };
+  W.wide = (mid) => `<div class="w14 wide"><section>${mid}</section></div>`;
 
-  /* 本机材料包：导入（只在内存） */
-  W.packHTML = (what) => W.pack ? '' : `<div class="placeholder">${esc(what)}涉及教师草稿或演示论文正文，线上不显示。课上由教师导入本机材料包后显示。
-      <label class="w14-pack">导入本机材料包 <input type="file" accept=".json" data-w14-pack></label> ${esc(W.packMsg)}</div>`;
+  /* 本机材料包：导入（只在内存）；状态信息只显示在发起导入的那一页 */
+  W.packHTML = (what, pid) => W.pack ? '' : `<div class="placeholder">${esc(what)}涉及教师草稿或演示论文正文，线上不显示。课上由教师导入本机材料包后显示。
+      <div><label class="w14-pack">导入本机材料包…<input type="file" accept=".json" data-w14-pack="${esc(pid || '')}" hidden></label>
+      ${W.packMsg && W.packPid === pid ? `<span class="${W.packOK ? 'ok' : 'bad'}">${esc(W.packMsg)}</span>` : ''}</div></div>`;
+  W.packBadge = () => W.pack ? '<span class="tag ok">本机材料包已载入（只在本页内存）</span>' : '';
   document.addEventListener('change', async (e) => {
     if (!e.target.matches?.('[data-w14-pack]')) return;
+    W.packPid = e.target.dataset.w14Pack;
     try {
       const j = JSON.parse(await e.target.files[0].text());
       if (j.format !== 'w14-pack/v1') throw new Error('不是第十四周本机材料包（format 应为 w14-pack/v1）');
       if (/"(apiKey|api_key|authorization)"\s*:/i.test(JSON.stringify(j))) throw new Error('材料包含 Key 一类的字段，整份拒绝');
-      W.pack = j.entries; W.packMsg = '已导入（只在本页内存）';
-    } catch (err) { W.packMsg = '未导入：' + err.message; }
+      W.pack = j.entries; W.packMsg = '已导入'; W.packOK = true;
+    } catch (err) { W.packMsg = '未导入：' + err.message; W.packOK = false; }
     W.emit();
   });
 
   W.count = (arr, f) => arr.reduce((m, x) => { const k = f(x); m[k] = (m[k] || 0) + 1; return m; }, {});
-  W.bars = (obj, max) => { const m = max || Math.max(1, ...Object.values(obj)); return Object.entries(obj).map(([k, v]) => `<div class="bar"><span style="width:7em">${esc(k)}</span><i style="width:${Math.round(160 * v / m)}px"></i>${v}</div>`).join(''); };
+  /* 横条：年代、站号一类按键排序，其余按数值降序；order 可显式给出 */
+  W.bars = (obj, order) => {
+    let es = Object.entries(obj);
+    if (Array.isArray(order)) es = order.filter((k) => k in obj).map((k) => [k, obj[k]]).concat(es.filter(([k]) => !order.includes(k)));
+    else if (order === 'key' || (order == null && es.every(([k]) => /^(\d|S\d|\?|P\d)/.test(k)))) es.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    else es.sort((a, b) => b[1] - a[1]);
+    const m = Math.max(1, ...es.map((e) => e[1]));
+    return `<div class="hbars">${es.map(([k, v]) => `<div class="hbar"><span class="k">${esc(k)}</span><span class="track"><i style="width:${(100 * v / m).toFixed(1)}%"></i></span><b>${v}</b></div>`).join('')}</div>`;
+  };
+  W.ja = (x) => `<span lang="ja">${esc(x)}</span>`;
+  W.jq = (x) => `<span class="jp" lang="ja">${esc(x)}</span>`;
   W.norm = (s) => String(s || '').replace(/[\s　]+/g, '');
+  window.addEventListener('DOMContentLoaded', () => document.getElementById('w14-loading')?.remove());
   window.W14 = W;
 })();

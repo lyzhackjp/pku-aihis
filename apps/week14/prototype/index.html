@@ -4,12 +4,12 @@
 <!-- 候选，未经教师确认。由 scripts/build_index.py 依页表生成；请改页表后重新生成。 -->
 <link rel="stylesheet" href="vendor/week11/deck.css">
 <link rel="stylesheet" href="w14.css">
-<script src="data/data.js"></script>
-<script src="data/w14-public.js"></script>
-<script src="vendor/week11/deck-core.js"></script>
-<script src="w14-core.js"></script>
-<script src="w14-labs.js"></script>
-</head><body><div id="app"></div>
+<script defer src="data/data.js"></script>
+<script defer src="data/w14-public.js"></script>
+<script defer src="vendor/week11/deck-core.js"></script>
+<script defer src="w14-core.js"></script>
+<script defer src="w14-labs.js"></script>
+</head><body><div id="app"><p id="w14-loading" style="padding:2em;font-size:18px;color:#56616b">正在载入演示数据……</p></div>
 <template id="deck-template"><deck-container>
 <deck-slide slide-id="D00" data-status="prototype" kicker="D00 / 导入" header-title="空文件夹：十站、三份记录与三种实现" transition="从一个空的论文文件夹开始，每页推进一站。" theme="light" mode="静态＋实际计算" notes="目的：让学生先看到全讲的地图：十站、门、三份记录，以及实现方式不改变“做什么、留什么”。
 范例引导：先拖到 S9 看文件夹的终点，再拨回 S0；切换三种实现，请学生指出哪一列变了。
@@ -32,13 +32,19 @@
 <deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 二 2.4（S3）" header-title="证据表：用途与许可决定材料包" transition="一条证据进不进公开包，由许可决定。" theme="light" mode="实际计算" notes="目的：公开范围按材料性质与许可判断，不按方便。
 范例引导：把一条会议录改为“受限”，看它移到本机包。
 机制背景：会议录与法令的再利用范围待 A14-04；页面按引注表的许可字段实际计算。"><w14-page pid="D06"></w14-page><div slot="footer">D06 · 三栏归类为实际计算；许可待 A14-04</div></deck-slide>
+<deck-slide slide-id="D06C" data-status="prototype" kicker="D06C / 二 2.4（S3，插件丙）" header-title="插件：皇室典範两版对校（第十讲）" transition="程序对齐，作者判断：哪一处改动要紧。" theme="light" mode="实际计算（插件 course.collate）" notes="目的：把第十讲的“对齐交给程序、判断留给人”落到本文最关键的法令文本上。
+范例引导：先看第 1 条“相同”——2026 年改正没有改皇位继承资格；再看第 9、10、15 条与新设第 38 条。
+机制背景：两版均为 S1 已取得的 e-Gov 原件（7-24 施行版与 10-24 施行版）；按条号对齐、逐字比对；2026-12-15 实跑（实际计算）。"><w14-page pid="D06C"></w14-page><div slot="footer">D06C · 插件 course.collate 实际计算；判断为课堂操作</div></deck-slide>
 <deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 三 3.1—3.3（S4）" header-title="插件启停：文本挖掘接入第四站" transition="方法以插件接入，门随插件变化。" theme="light" mode="实际运行（保存记录）＋实际计算" notes="目的：生成物不能成为证据，由授权而不是提示保证。
 范例引导：先停用看 S4 的门，再启用；输“女帝”“女性天皇”看用语交替；打开拒绝记录。
 机制背景：启停与拒绝均为论文工作区的真实运行记录；分布在页面内对 2508 条关键词上下文实际计算。"><w14-page pid="D07"></w14-page><div slot="footer">D07 · 插件启停与拒绝为实际运行记录；分布为实际计算</div></deck-slide>
+<deck-slide slide-id="D07N" data-status="prototype" kicker="D07N / 三 3.3（S4，插件甲）" header-title="插件：质问—答辩网络与时序（第八周）" transition="同一份发言表，换一种远读：谁在答辩，何时换了人。" theme="light" mode="实际计算（插件 course.dh-network）" notes="目的：把第八讲的网络与时序接到本文的 Q-B：政府一方由谁答辩，何时转变。
+范例引导：先看 1947—2004（宫内厅次长、法制局长官为主），再切 2026（官房长官、总理）；强调相邻不等于回答谁。
+机制背景：插件只读 S1 发言表，只写自己的目录；连边规则与覆盖率写在输出里；2026-12-15 实跑（实际计算）。"><w14-page pid="D07N"></w14-page><div slot="footer">D07N · 插件 course.dh-network 实际计算；连边为编码约定</div></deck-slide>
 <deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 三 3.4（S4）" header-title="论证诊断：框架顾问的诊断与作者的裁决" transition="材料可靠以后，还要检查推理。" theme="light" mode="预存回放（DeepSeek）｜正文限本机材料包" notes="目的：诊断只指出问题与类型，结构由作者选。
 范例引导：线上只看类型与计数；课堂导入本机材料包后读诊断原文与两种结构选项。
 机制背景：诊断涉及作者草稿原文，只在本机材料包；线上为占位。"><w14-page pid="D08"></w14-page><div slot="footer">D08 · 诊断原文限本机材料包</div></deck-slide>
-<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 四 4.1（S5）" header-title="作者初稿：谁执笔写进记录" transition="初稿由作者执笔；本演示的实际情况照实写出。" theme="light" mode="实际计算｜正文限本机材料包" notes="目的：使用说明写的是实际发生的分工，不是理想的分工。
+<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 四 4.1（S5—S6）" header-title="作者初稿：谁执笔写进记录" transition="初稿由作者执笔；本演示的实际情况照实写出。" theme="light" mode="实际计算｜正文限本机材料包" notes="目的：使用说明写的是实际发生的分工，不是理想的分工。
 范例引导：说明本演示选了方案 (b)：草稿原样为 v1，S6 由 A 端改写；请学生看占比。
 机制背景：占比由宿主按〔改〕标记实际计算；正文限本机材料包。"><w14-page pid="D09"></w14-page><div slot="footer">D09 · 占比为实际计算；正文限本机材料包</div></deck-slide>
 <deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 四 4.2（S6）" header-title="修改建议：意思改变须由作者定" transition="建议按类型标明，改变意思的单独列出。" theme="light" mode="预存回放（DeepSeek、Kimi）＋实际计算" notes="目的：改变意思的修改必须由作者（或其授权者）裁决并留理由。
@@ -59,6 +65,12 @@
 <deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 六 6.2（可选，限课堂）" header-title="对照：《日本文论》2023 的真实流程" transition="同样的十站，在一篇真实论文上是什么样子。" theme="light" mode="静态｜限课堂（本机材料包）" notes="目的：真实外审与模拟评审并排看。
 范例引导：课堂导入本机材料包后使用；线上只有时间轴骨架。
 机制背景：外审意见单原件不上线；审稿人称甲、乙。"><w14-page pid="D15"></w14-page><div slot="footer">D15 · 限课堂</div></deck-slide>
+<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 结语（参考）" header-title="工作台 v1 覆盖到哪里：对照前十三讲" transition="工作台只是课程的一部分；没覆盖的交给插件或一个聊天窗口。" theme="light" mode="静态（教学整理）" notes="目的：让学生看到工作台 v1 的边界，以及缺口各自交给谁。
+范例引导：先看“已做”只有第十二讲；再看三个插件对应第六、八、十讲；最后指向 D17 的卡片。
+机制背景：对照范围为第二至十三讲的讲义与扩充部分（第一讲无讲义），按节对照，未逐段核对；候选，未经教师确认。"><w14-page pid="D16"></w14-page><div slot="footer">D16 · 教学整理（候选）；详表见 demo/工作台v1覆盖对照与扩展方案.md</div></deck-slide>
+<deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 结语（参考）" header-title="工作台之外：一个聊天窗口也能做的几步" transition="" theme="light" mode="静态（提示词卡片）" notes="目的：给没有工作台的同学一套能直接用的做法，对应 D00 的 L0。
+范例引导：挑第 3 张（阅读对照单）和第 8 张（谄媚自检）讲；第 8 张接回 D13 的“保留 0”。
+机制背景：九张卡片对应 D16 中的缺口；提示词为教学构造，未经实测；之后补入讲义扩充部分。"><w14-page pid="D17"></w14-page><div slot="footer">D17 · 提示词卡片（教学构造，未经实测）</div></deck-slide>
 <deck-slide slide-id="DR" data-status="prototype" kicker="运行记录" header-title="运行记录与 AI 使用日志" transition="每一步都留在只追加的运行记录里。" theme="light" mode="实际数据" notes="目的：随时可查。
 范例引导：从任意页进入，再返回。
 机制背景：运行记录摘要由公开导出提供。"><w14-page pid="DR"></w14-page><div slot="footer">运行记录 · 公开摘要</div></deck-slide>
