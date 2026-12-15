@@ -1,0 +1,15 @@
+# 第十讲对校：法令两版逐条对齐、逐字比对。程序对齐，不调用模型；哪一处要紧由作者判断。
+id = "course.collate"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "对校：法令两版逐条对齐（第十讲）"
+kind = "plugin"
+stations = ["S3"]
+reads = ["sources/egov/**"]
+writes = ["stations/S3/course.collate/**"]
+side_effects = "none"
+evidence = false
+tools = [{ kind = "cli", command = "python3", args = ["plugins/course.collate/collate.py"] }]
+gate_questions = ["正文引用的条文与哪一个施行日的版本一致？", "对校出的改动中，哪些是实质改动、哪些只是文字或条号整理，由作者逐条判断了吗？"]
+outputs = ["stations/S3/course.collate/对校表.json", "stations/S3/course.collate/判断.md"]
+exit_conditions = ["两版之一不是 e-Gov 原件", "条号整体变动导致逐条对齐失效"]
