@@ -227,6 +227,25 @@ class Workspace:
         p.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return fields
 
+    def answer_plugin(self, station: str, pid: str, idx: int, answer: str) -> None:
+        """回答某站某插件的第 idx 个门问题（从 1 起）。"""
+        p = self.root / "流程卡.md"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        cur, k = None, 0
+        for i, line in enumerate(lines):
+            m = re.match(r"^## (S\d)\b", line)
+            if m:
+                cur = m.group(1)
+                continue
+            if cur == station and line.startswith(f"- [{pid}] "):
+                k += 1
+                if k == idx:
+                    head = line.split(" 答：", 1)[0]
+                    lines[i] = f"{head} 答：{answer}"
+                    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                    return
+        raise WBError(f"{station} 没有插件 {pid} 的第 {idx} 个门问题")
+
     def gate(self, station: str) -> dict:
         """调起 station 的职能之前检查：前一站（跳过的站往前推）是否已过门。"""
         if station not in STATIONS:

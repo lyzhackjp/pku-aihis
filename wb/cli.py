@@ -224,7 +224,14 @@ def main(argv=None) -> int:
             print(Host(ws).write(a.actor, a.path, Path(a.from_file).read_bytes(), station=a.station))
         elif a.cmd == "sign":
             f = dict(x.split("=", 1) for x in a.field)
-            ws.sign(a.station, f)
+            plug = {k: v for k, v in f.items() if k.startswith("插件答|")}
+            f = {k: v for k, v in f.items() if k not in plug}
+            if f:
+                ws.sign(a.station, f)
+            for k, v in plug.items():  # 插件答|插件id|序号=回答
+                _, pid, idx = k.split("|")
+                ws.answer_plugin(a.station, pid, int(idx), v)
+            f.update(plug)
             Host(ws)._record(station=a.station, actor={"kind": "author", "id": "author"}, action="sign", nature="实际运行",
                              fields=f, source=a.source, result="ok")
             print(json.dumps(f, ensure_ascii=False))

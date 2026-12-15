@@ -56,16 +56,25 @@ def ai_log(ws: Workspace, write: bool = True) -> list:
 
 
 def usage_statement(ws: Workspace) -> str:
-    """按第十一周四项格式起草；只收作者标为“关键环节”的行；第（4）项留给作者自写。"""
+    """按第十一周四项格式起草；只收作者标为“关键环节”的行，按站、职能、模型归并；第（4）项留给作者自写。"""
     rows = [r for r in ai_log(ws, write=False) if r["关键环节"].strip() in ("是", "Y", "y", "1", "关键")]
-    tools = sorted({r["工具与版本"] for r in rows})
-    extra = (ws.root / "records" / "使用说明_补充.md")
-    lines = ["# 人工智能使用情况说明（草稿，由使用日志生成，作者审定）", "",
-             "## （1）工具信息", *([f"- {t}" for t in tools] or ["- （无关键环节）"]), "",
-             "## （2）使用环节", *[f"- {r['站']}：{r['职能']}；作者处理：{r['作者处理'] or '（待填）'}" for r in rows]]
+    groups: dict = {}
+    for r in rows:
+        k = (r["站"], r["职能"], r["工具与版本"])
+        g = groups.setdefault(k, {"n": 0, "runs": [], "dates": set(), "处理": set(), "核验": set(), "备注": set()})
+        g["n"] += 1; g["runs"].append(int(r["运行号"])); g["dates"].add(r["日期"])
+        for c in ("作者处理", "核验", "备注"):
+            if r[c].strip():
+                g["处理" if c == "作者处理" else c].add(r[c].strip())
+    tools = sorted({k[2] for k in groups})
+    extra = ws.root / "records" / "使用说明_补充.md"
+    lines = ["# 人工智能使用情况说明（草稿，由使用日志生成，作者审定）", "", "## （1）工具信息", *([f"- {t}" for t in tools] or ["- （无关键环节）"]), "", "## （2）使用环节"]
+    for (st, role, tool), g in sorted(groups.items(), key=lambda x: (x[0][0] or "", min(x[1]["runs"]))):
+        lines.append(f"- {st}｜{role}｜{tool}：{g['n']} 次（运行 {min(g['runs'])}—{max(g['runs'])}，{'、'.join(sorted(g['dates']))}）；作者处理：{'；'.join(sorted(g['处理'])) or '（待填）'}")
     if extra.exists():
         lines += ["", extra.read_text(encoding="utf-8").strip()]
-    lines += ["", "## （3）输入与输出记录", *[f"- 运行 {r['运行号']}（{r['日期']}）：输入 {r['输入']} → 输出 {r['输出']}；核验：{r['核验'] or '（待填）'}" for r in rows],
+    lines += ["", "## （3）输入与输出记录", "完整的提示、原始输出与写入的文件见论文工作区 records/runs/ 中对应运行号的记录与附件（本机保存，不随论文公开）。各环节的核验：",
+              *[f"- {st}｜{role}：{'；'.join(sorted(g['核验'])) or '（待填）'}" for (st, role, tool), g in sorted(groups.items(), key=lambda x: (x[0][0] or "", min(x[1]["runs"])))],
               "", "## （4）责任声明", "（由作者本人撰写，写明具体核了什么。）"]
     return "\n".join(lines) + "\n"
 

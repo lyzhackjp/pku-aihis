@@ -1,0 +1,12 @@
+# 编排助手：在工作台之外起草、由宿主登记的 AI 工作（如本课程演示中的 Claude 对话线程）。只能写说明类文件，不写正文与证据。
+id = "wb-assistant"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "编排助手（工作台之外的 AI 起草）"
+kind = "role"
+skill = "wb-assistant"
+stations = ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"]
+reads = ["**"]
+writes = ["records/使用说明_补充.md", "stations/S9/**"]
+side_effects = "none"
+evidence = false

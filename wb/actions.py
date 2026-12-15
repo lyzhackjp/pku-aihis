@@ -27,9 +27,9 @@ class Host:
                 continue
             try:
                 info = json.loads(old.read_text(encoding="utf-8"))
-                old.unlink()
             except (OSError, ValueError):
                 continue
+            _drop(old)
             self._record(station=info.get("station"), actor={"kind": "role", "id": info.get("role"), "slot": info.get("slot")},
                          action="call_model", nature="实际运行", model=info.get("model"), inputs=info.get("inputs"),
                          result="error", reasons=[f"调用于 {info.get('started')} 开始后未正常结束（进程被终止），无输出"])
@@ -144,14 +144,12 @@ class Host:
         try:
             res = openai_compat.call(prov, model, messages, max_tokens=max_tokens, extra=extra_params)
         except BaseException as e:  # 真实失败也记录
-            if self._inflight.exists():
-                self._inflight.unlink()
+            _drop(self._inflight)
             self._record(station=station, actor={"kind": "role", "id": role, "slot": slot}, action="call_model",
                          nature="实际运行", model={"provider": prov_name, "requested": model}, inputs=in_meta,
                          result="error", reasons=[secrets.redact(str(e))], gate=g, attachments={"prompt.json": messages})
             raise
-        if self._inflight.exists():
-            self._inflight.unlink()
+        _drop(self._inflight)
         out_addr = self.rev.put(self.ws.rel(output), secrets.redact(res["text"]).encode("utf-8"))
         rec = self._record(
             station=station, actor={"kind": "role", "id": role, "slot": slot}, action="call_model", nature="实际运行",
@@ -175,6 +173,18 @@ GENERIC_NOTE = (
     "你是被宿主以单次调用的方式调起的，没有任何工具可用。门检查、读取授权材料、写入产物与记录都已由宿主完成："
     "门检查已通过，授权材料附在用户消息里。请直接给出本次任务要求的完整产物正文，不要描述你将要做什么，不要请求调用工具。"
 )
+
+
+def _drop(p) -> None:
+    """删除临时标记；删不掉（例如没有删除权限）也不影响写入产物与记录。"""
+    try:
+        if p.exists():
+            p.unlink()
+    except OSError:
+        try:
+            p.rename(p.with_suffix(".done"))
+        except OSError:
+            pass
 
 
 def _kind(m) -> str:
