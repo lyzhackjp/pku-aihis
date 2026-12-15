@@ -1,0 +1,16 @@
+# 第十二讲的小工具：把演示论文的 Markdown 稿按刊物体例导出为 Word（真脚注），并先做体例检查。
+# 复用 pandoc 做转换（先复用，再自己写）；本插件只补 pandoc 做不到的几处：刊物样式、①②脚注逐页重编、日文注字体、体例检查。
+id = "course.journal-docx"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "投稿格式：按刊物体例导出 Word（第十二讲）"
+kind = "plugin"
+stations = ["S9"]
+reads = ["stations/S6/**", "stations/S8/稿件/**", "stations/S9/投稿信息.json"]
+writes = ["stations/S9/course.journal-docx/**"]
+side_effects = "none"   # 本机调用 pandoc，不联网，只写本插件目录
+evidence = false
+tools = [{ kind = "cli", command = "python3", args = ["plugins/course.journal-docx/journal_docx.py"] }, { kind = "cli", command = "pandoc" }]
+gate_questions = ["体例检查中“作者判断”一类（标题、结语、注的写法）都已逐条处理了吗？", "导出的 Word 在 Word 中打开核对过脚注编号（①②，逐页重编）与字体吗？"]
+outputs = ["stations/S9/course.journal-docx/投稿稿_<刊物>.docx", "stations/S9/course.journal-docx/体例检查.json", "stations/S9/course.journal-docx/体例检查.md"]
+exit_conditions = ["刊物改了体例而 profiles 未更新", "pandoc 不可用"]
