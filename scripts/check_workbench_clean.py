@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ALLOWED_TOP = {"README.md", "AGENTS.md", "LICENSE", ".gitignore", ".agents", "roles", "plugins", "wb", "hosts", "templates", "schemas", "tests", "scripts"}
+ALLOWED_TOP = {"README.md", "AGENTS.md", "开发进度.md", "LICENSE", ".gitignore", ".agents", "roles", "plugins", "wb", "hosts", "templates", "schemas", "tests", "scripts"}
 FORBIDDEN_PARTS = {"records", "sources", "stations", "package", "apps", "docs", "第十四周", "论文工作区"}
 FORBIDDEN_SUFFIX = {".docx", ".doc", ".pdf", ".xlsx", ".png", ".jpg"}
 
