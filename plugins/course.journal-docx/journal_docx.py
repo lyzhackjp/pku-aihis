@@ -71,7 +71,8 @@ def check(md, profile, info):
             add("R02", f"第 {i + 1} 行", f"一级标题“{t[:30]}”没有用“一、”式编号")
     for k in order:
         t = notes[k]
-        if not t.rstrip().endswith("。"):
+        latin = bool(re.match(r"^[A-Za-z]", t))  # 西文注按规范注例以“.”结束
+        if not (t.rstrip().endswith("。") or (latin and t.rstrip().endswith("."))):
             add("R04", f"注 {k}", "注末没有句号")
         if is_ja_note(t):
             if re.search(r"第\s*\d+(\s*[-—～~]\s*\d+)?\s*页", t) or "，" in t:
