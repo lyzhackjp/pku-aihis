@@ -1,7 +1,8 @@
 # 第十一讲甲四、乙二：文风自查。以作者本人的稿子为基线，逐段比较修改稿，标出偏离作者文风的段落，生成文风账本候选。
+# 0.2.0：加“防御性写作”一族；基线可为多篇作者论文（段落分布）；新增 baseline、select、trace、measure 四步，供文风账本润色用（改写由模型职能做，本插件只计数、选段、溯源、对照）。
 # 通用：按语种取规则档案（profiles/zh.json、ja.json、en.json，可自加）；只用于作者自查，不用来判断别人的文字是否出自模型；只报告，不改稿。
 id = "course.style-check"
-version = "0.1.0"
+version = "0.2.0"
 schema = "workbench.plugin/1"
 name = "文风自查：以作者稿为基线（第十一讲）"
 kind = "plugin"
@@ -12,5 +13,5 @@ side_effects = "none"
 evidence = false
 tools = [{ kind = "cli", command = "python3", args = ["plugins/course.style-check/style_check.py"] }]
 gate_questions = ["修改稿里偏离作者文风的段落看过了吗？哪些是作者认可的改动，哪些要改回去？", "文风账本里的候选条目，哪些转为“作者认可”或“直接要求”？"]
-outputs = ["stations/S6/course.style-check/文风比较.json", "stations/S6/course.style-check/文风账本_候选.md"]
+outputs = ["stations/S6/course.style-check/文风比较.json", "stations/S6/course.style-check/文风账本_候选.md", "stations/S6/course.style-check/作者基线.json", "stations/S6/course.style-check/选段.json", "stations/S6/course.style-check/溯源.json", "stations/S6/course.style-check/前后对照.json"]
 exit_conditions = ["拿这些计数去判断别人的文字是不是模型写的——不可以"]

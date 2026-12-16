@@ -106,6 +106,15 @@ class StyleCheck(unittest.TestCase):
         self.assertEqual(m["f"]["Z1"]["n"], 1)
         self.assertEqual(m["sentences"], 3)
 
+    def test_defensive_family_and_helpers(self):
+        S = load("course.style-check", "style_check")
+        prof = json.loads((ROOT / "plugins" / "course.style-check" / "profiles" / "zh.json").read_text(encoding="utf-8"))
+        m = S.measure("这并非制度的终点，而是起点。就本节所引材料而言，下文再议。本文据此将其解释为过渡。", prof)
+        self.assertEqual([m["f"][k]["n"] for k in ("D1", "D2", "D3", "D4", "D5")], [1, 1, 1, 1, 1])
+        self.assertEqual(S._q([1, 2, 3, 4], .5), 2.5)
+        sec = S.sections("# 一、甲\n\n" + "甲" * 50 + "\n\n# 二、乙\n\n" + "乙" * 50 + "\n\n## 注\n\n[^1]: 注文" + "丙" * 50, r"^## 注")
+        self.assertEqual([x[0] for x in sec], ["一、甲", "二、乙"])
+
 
 class Sycophancy(unittest.TestCase):
     def setUp(self):
