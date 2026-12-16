@@ -173,6 +173,9 @@ def main(argv=None) -> int:
     s.add_argument("role"); s.add_argument("path"); s.add_argument("--station", required=True); s.add_argument("--from-file", required=True)
     s.add_argument("--provider", required=True); s.add_argument("--model", required=True); s.add_argument("--via", required=True); s.add_argument("--note", default="")
     s = sub.add_parser("kokkai"); s.add_argument("action", choices=["check-plan", "count", "fetch", "table"]); s.add_argument("--only", default="")
+    s = sub.add_parser("lit", help="既有研究检索：NDL、J-STAGE、CiNii Research（第三讲）")
+    s.add_argument("action", choices=["check-plan", "fetch", "table", "recall"]); s.add_argument("--only", default="")
+    s.add_argument("--gold", default="stations/S2/course.lit-read/已知文献.json", help="作者提供的已知应找到的文献（召回检查）")
     s = sub.add_parser("export"); s.add_argument("what", choices=["ai-log", "usage", "package"])
     s = sub.add_parser("keys", help="只显示 Key 是否可用，不显示 Key")
     a = ap.parse_args(argv)
@@ -257,6 +260,29 @@ def main(argv=None) -> int:
                 rows = kokkai.speeches(ws)
                 Host(ws).write("wb-search", "stations/S1/发言表.json", json.dumps(rows, ensure_ascii=False, indent=1), station="S1")
                 print(f"发言表 {len(rows)} 条")
+        elif a.cmd == "lit":
+            from .tools import literature as lit
+            h = Host(ws)
+            if a.action in ("check-plan", "fetch"):
+                plan = lit.load_plan(h)
+                qs = [q for q in plan["queries"] if not a.only or q["id"] in a.only.split(",")]
+                if a.action == "check-plan":
+                    print(f"文献查询清单 {len(plan['queries'])} 条，已核准；本次选中 {len(qs)} 条")
+                else:
+                    c = lit.Client(h)
+                    for q in qs:
+                        for row in c.run(q):
+                            print(json.dumps(row, ensure_ascii=False))
+            elif a.action == "table":
+                t = lit.table(ws)
+                h.write("wb-search", "stations/S1/文献表.json", json.dumps(t, ensure_ascii=False, indent=1), station="S1")
+                print(f"文献表 {len(t['records'])} 条（去重后）")
+            elif a.action == "recall":
+                recs = json.loads((ws.root / "stations/S1/文献表.json").read_text(encoding="utf-8"))["records"]
+                gold = json.loads((ws.root / a.gold).read_text(encoding="utf-8"))["items"]
+                r = lit.recall(recs, gold)
+                h.write("wb-search", "stations/S1/文献召回.json", json.dumps({"gold": a.gold, "results": r}, ensure_ascii=False, indent=1), station="S1")
+                print(f"已知文献 {len(r)} 篇，检索结果中出现 {sum(x['found'] for x in r)} 篇")
         elif a.cmd == "export":
             if a.what == "ai-log":
                 print(f"AI 使用日志 {len(views.ai_log(ws))} 行")

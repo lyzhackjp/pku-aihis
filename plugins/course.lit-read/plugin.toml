@@ -1,0 +1,16 @@
+# 第三、四、十、十一讲：既有研究的阅读——抽取全文（带页码）、核对笔记中的短引、汇总综述矩阵、召回检验用的已知文献表。
+# 文献 PDF 由作者提供，只存 sources/literature/pdf/（本机）；读笔记由读证职能（B 端）做，综述矩阵由 A 端裁决。
+id = "course.lit-read"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "既有研究阅读：全文、笔记核对、综述矩阵（第三、四、十、十一讲）"
+kind = "plugin"
+stations = ["S2"]
+reads = ["sources/literature/**", "stations/S1/**", "stations/S2/研究阅读/**", "stations/S2/A端复核/研究/**", "stations/S2/course.lit-read/**"]
+writes = ["stations/S2/course.lit-read/**"]
+side_effects = "none"
+evidence = false
+tools = [{ kind = "cli", command = "python3", args = ["plugins/course.lit-read/lit_read.py"] }, { kind = "cli", command = "pdftotext" }]
+gate_questions = ["每条研究的立场与论点都标了页码、短引回原文核过吗？核不上的笔记怎样处理？", "版本有别的文献（不同年份、不同语言的稿本）是否注明所据版本，页码没有混用？"]
+outputs = ["stations/S2/course.lit-read/文本/*.json", "stations/S2/course.lit-read/笔记核对.json", "stations/S2/course.lit-read/综述矩阵.json", "stations/S2/course.lit-read/已知文献.json"]
+exit_conditions = ["PDF 无文本层而又无法识读", "所据版本与引用版本不一致"]
