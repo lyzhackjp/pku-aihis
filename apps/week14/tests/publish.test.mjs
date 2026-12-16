@@ -12,9 +12,9 @@ const map = JSON.parse(fs.readFileSync(path.resolve(here, '../../../docs/week14/
 const html = fs.readFileSync(path.join(proto, 'index.html'), 'utf8');
 const TIERS = ['实际计算', '实际运行', '预存回放', '教学构造'];
 
-test('30 页：页表、index.html、data.js 三处一致', () => {
+test('31 页：页表、index.html、data.js 三处一致', () => {
   const ids = map.map((p) => p.id);
-  assert.equal(ids.length, 30);
+  assert.equal(ids.length, 31);
   assert.deepEqual([...html.matchAll(/<deck-slide\b[^>]*slide-id="([^"]+)"/g)].map((m) => m[1]), ids);
   const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(proto, 'data/data.js'), 'utf8'), ctx);
   assert.deepEqual(Array.from(ctx.window.DECK_DATA.pages, (p) => p.id), ids);
