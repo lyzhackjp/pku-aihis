@@ -127,7 +127,7 @@
       ${tw(`<table><tr><th>页</th><th>原刊页</th><th>类型</th><th>要点（转述）</th><th>短引</th></tr>${(n.points || []).map((p, i) => `<tr><td>${esc(p.page)}</td><td>${esc(p.printed_page ?? '')}</td><td>${esc(p.kind || '')}</td><td>${esc(p.point || '')}</td><td lang="ja">${q[i] ? esc(q[i].quote) : '<span class="sub">导入本机材料包后显示</span>'}</td></tr>`).join('')}</table>`)}
       <h4>四　既有研究没有处理、本文所补（A 端据笔记）</h4><ul>${(L.gaps || []).map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
       ${L.s6 ? `<h4>五　退回 S6：把研究综述补回论文</h4>
-        <div class="why">S6 改写时，修改稿丢掉了草稿中的既有研究讨论与注。据本页的笔记与矩阵：A 端起草综述（2 段、9 注）→ B 端逐句逐注核对 → A 端裁决 → 宿主插入，得修改稿 v5，再导出 Word。</div>
+        <div class="why">S6 改写时，修改稿丢掉了草稿中的既有研究讨论与注。据本页的笔记与矩阵：A 端起草综述（2 段、9 注）→ B 端逐句逐注核对 → A 端裁决 → 宿主插入，得修改稿 v5（其后又经谄媚自检写回与 A 端代判，现为 v7），再导出 Word。</div>
         <div class="kv"><span>B 端核对</span><span>${L.s6.b_items} 处，有意见 ${L.s6.b_issues} 处</span><span>A 端裁决</span><span>${Object.entries(L.s6.a_decisions).map(([k, v]) => `<span class="tag">${esc(k)} ${v}</span>`).join('')}</span>
           <span>宿主清理</span><span>${L.s6.host_fixes} 处（去掉 A 端留在注里的类型标签；福井一注据 S1 检索到的 J-STAGE 题录补刊名卷号）</span></div>
         ${L.s6.a_decisions['采纳'] === L.s6.b_items ? '<p class="bad">A 端又一次全部采纳 B 端意见；B 端要求把“要点页码”改成“全文起止页”，A 端照改——这一取舍值得讨论。</p>' : ''}
@@ -141,7 +141,7 @@
     const X = D.S2X;
     if (!X) return W.wide(empty('公开导出中没有转引核对的结果。'));
     const s = st('D03X', { v: '', ev: '' });
-    const al = W.pack?.xc_alias || {};
+    const xr = W.pack?.xc_rows || {};
     const rows = X.rows.filter((r) => (!s.v || r.verdict === s.v) && (!s.ev || X.events[s.ev]?.includes(r.claim_id)));
     const cnt = X.rows.reduce((a, r) => (a[r.verdict] = (a[r.verdict] || 0) + 1, a), {});
     const allA = X.rows.every((r) => r.a_decision === '采纳');
@@ -151,16 +151,16 @@
       <div class="kv"><span>语料范围</span><span>${esc(X.scope)}</span><span>判断</span><span>${Object.entries(cnt).map(([k, v]) => `${tag(k)} ${v}`).join(' ')}</span></div>
       <div class="ctl">判断 <select data-xv><option value="">全部</option>${Object.keys(cnt).map((k) => `<option ${s.v === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
         一件事 <select data-xev><option value="">全部</option>${Object.keys(X.events).map((k) => `<option ${s.ev === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
-      ${tw(`<table data-res="xc"><tr><th>主张</th><th>出处</th><th>研究怎样说（转述）</th><th>原文依据句</th><th>B 端</th><th>A 端</th></tr>${rows.map((r) => `<tr><td>${esc(r.claim_id)}</td><td>${esc(r.study)}${al[r.study] ? `<div class="sub">${esc(al[r.study])}</div>` : ''}</td>
-        <td>${esc(r.claim)}<div class="sub">${esc(r.date || '')}　${esc(r.who || '')}</div></td>
+      ${tw(`<table data-res="xc"><tr><th>主张</th><th>出处</th><th>研究怎样说（转述）</th><th>原文依据句</th><th>B 端</th><th>A 端</th></tr>${rows.map((r) => `<tr><td>${esc(r.claim_id)}</td><td>${xr[r.claim_id] ? esc(xr[r.claim_id].study) : '<span class="sub">材料包</span>'}</td>
+        <td>${xr[r.claim_id] ? esc(xr[r.claim_id].claim) : '<span class="sub">导入本机材料包后显示</span>'}<div class="sub">${esc(r.date || '')}　${esc(r.who || '')}</div></td>
         <td lang="ja">${esc(r.evidence || '')} ${link(r.source_url, '原文')}<div class="sub">依据句：${esc(r.evidence_check)}；候选 ${r.cands.map((c) => `${esc(c.date)} ${esc(c.who)}`).join('、')}</div></td>
         <td>${tag(r.verdict_b)}${r.error_type ? `<div class="sub">${esc(r.error_type)}</div>` : ''}</td><td>${tag(r.verdict)}${r.verdict_first && r.verdict_first !== r.verdict ? ` <span class="sub">原判 ${esc(r.verdict_first)}</span>` : ''}<div class="sub">${esc(r.final_reason || r.a_reason || '')}</div></td></tr>`).join('')}</table>`)}
       ${allA ? `<p class="bad">A 端起初全部采纳 B 端判断。谄媚自检（D13S）请反方逐条反驳后重裁，${X.rows.filter((r) => r.verdict_first && r.verdict_first !== r.verdict).length} 条改判；表中“A 端”一栏是重裁后的最终判断。</p>` : ''}
       <h4>讨论（教学构造）</h4><ul>
         <li>有据核查只管一个方向：它能查出“说了的话有没有依据”，查不出研究“漏说了什么”。遗漏要靠作者自己读原文。</li>
         <li>候选里没有某人的发言，是“归属错误”还是“无法核”？要看这个人的发言在不在语料范围内。语料不全时，“查不到”不能当作“说错了”。C001 起初判“不支持（归属错误）”，经反方反驳后改为“无法核”。</li>
-        <li>判“不支持”的几条，候选摘录只截了 380 字；研究者可能依据同一发言的别处。机器的判断是让作者回原文的提示，不是对研究者的结论。</li>
-        <li>研究编号线上以甲乙丙代替；对应的文献只在本机材料包中。</li></ul>`;
+        <li>重裁后仍判“不支持”的 C006，候选摘录只截了 380 字；研究者可能依据同一发言的别处。机器的判断是让作者回原文的提示，不是对研究者的结论。</li>
+        <li>主张的原文与研究出处只在本机材料包中；线上只显示日期、人物、原文依据句与判断。</li></ul>`;
     return W.three('S2', mid, W.cardHTML('S2', { plugins: ['course.cross-check'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.cross-check' || (r.station === 'S2' && r.action === 'call_model' && r.seq >= 1430)).slice(-8).map(W.runLine).join('') + '</ul>');
   };
 
@@ -378,7 +378,7 @@
     const lt = (l) => l ? `<span class="tag ${/沿用/.test(l) ? 'ok' : 'pend'}">${esc(l)}</span>` : '<span class="sub">未标注</span>';
     const mid = `<div class="why">语料 ${T.meta.sentences} 句（去掉发言者标头，句长 ≥ ${T.config.min_len} 字），按字 ${T.config.n} 元组建倒排索引，略去出现在 ${T.meta.df_cap} 句以上的 n 元组，只比不同发言之间的句子。杰卡德系数 ≥ ${T.config.floor} 的句对共 ${T.n_pairs} 对。阈值是研究者的选择：从各档抽 56 对，读证职能标注、A 端复核（作者授权，改 3 对），按阈值算精确率。</div>
       <div class="try">动手观察：拖动阈值，看保留的句对数、样本内精确率与召回怎样此消彼长；按标注筛选，看“引用法条”“套话”在高相似度里占多少。</div>
-      <div class="ctl">杰卡德阈值 <input type="range" min="0.3" max="0.95" step="0.05" value="${s.t}" data-rt style="width:240px"> <b>${s.t.toFixed(2)}</b>
+      <div class="ctl">杰卡德阈值 <input type="range" min="0.3" max="0.95" step="0.05" value="${s.t}" data-rt style="width:240px"> <b data-klabel>${s.t.toFixed(2)}</b>
         标注 <select data-rlab><option value="">全部</option>${Object.keys(T.dist).map((k) => `<option ${s.lab === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
       <div class="kv" data-res="rc"><span>保留句对</span><span>${row.pairs_kept} / ${T.n_pairs}</span><span>样本内</span><span>${row.labeled} 对被保留；精确率 ${row.precision ?? '—'}（“沿用”“改写沿用”占比）；召回 ${row.recall_in_sample}</span>
         <span>标注分布</span><span>${Object.entries(T.dist).map(([k, v]) => `${lt(k)} ${v}`).join(' ')}</span></div>
@@ -462,7 +462,7 @@
       <div class="try">动手观察：先比较上表两行——修改稿的套语、安全词汇反而比作者稿少；再看偏离最多的是哪一项。</div>
       ${tw(`<table data-res="wr"><tr><th></th>${ids.filter((k) => k !== 'L1').map((k) => `<th>${esc(S.names[k])}</th>`).join('')}<th>${esc(S.names.L1)}</th></tr>
         <tr><td>作者稿（基线）</td>${ids.filter((k) => k !== 'L1').map((k) => `<td>${S.baseline_rates[k]}</td>`).join('')}<td>${S.baseline_cv}（中位）</td></tr>
-        <tr><td>修改稿 v5</td>${ids.filter((k) => k !== 'L1').map((k) => `<td class="${S.target_rates[k] >= S.ratio * Math.max(S.baseline_rates[k], 0.5) ? 'chg' : ''}">${S.target_rates[k]}</td>`).join('')}<td>—</td></tr>
+        <tr><td>修改稿 v5（比较稿；结果已写入 v7）</td>${ids.filter((k) => k !== 'L1').map((k) => `<td class="${S.target_rates[k] >= S.ratio * Math.max(S.baseline_rates[k], 0.5) ? 'chg' : ''}">${S.target_rates[k]}</td>`).join('')}<td>—</td></tr>
         <tr><td>偏离段数</td>${devs.filter(([k]) => k !== 'L1').map(([, n]) => `<td>${n}</td>`).join('')}<td>${devs.find(([k]) => k === 'L1')[1]}</td></tr></table>`)}
       <div class="ctl"><label><input type="checkbox" data-wonly ${s.only ? 'checked' : ''}> 只看偏离的段（${S.flagged} / ${S.rows.length}）</label></div>
       ${tw(`<table><tr><th>段</th><th>字数</th><th>句数</th><th>离散度</th><th>偏离</th></tr>${rows.map((r) => `<tr><td>${r.para}</td><td>${r.size}</td><td>${r.sentences}</td><td>${r.cv ?? '—'}</td><td>${r.deviations.map((d) => `<span class="tag pend">${esc(S.names[d.id])} ${d.n ?? ''}${d.cv !== undefined ? d.cv : ''}</span>`).join(' ')}</td></tr>`).join('')}</table>`)}
@@ -548,16 +548,16 @@
       ${Y.warnings.length ? `<p class="bad">${Y.warnings.map(esc).join('<br>')}</p>` : ''}
       ${tw(`<table data-res="sf"><tr><th>裁决文件</th><th>采纳</th><th>采纳率</th><th>达到阈值</th><th>反驳强／中／弱</th><th>改判</th><th>实际模型（原裁决／反方／重裁）</th></tr>${Y.files.map((x) => `<tr class="${x.path === F.path ? 'cur' : ''}"><td>${x.readjudicated ? `<button class="parabtn" data-sf="${esc(x.path)}">${esc(x.label)}</button>` : esc(x.label)}</td><td>${x.accepted} / ${x.n}</td><td>${x.rate}</td><td>${x.flag ? '<span class="tag pend">是</span>' : '否'}</td>
         <td>${x.strength ? ['强', '中', '弱'].map((k) => x.strength[k] || 0).join('／') : '—'}</td><td>${x.readjudicated ? `<b>${x.changed}</b>` : '<span class="sub">未复核（未达阈值）</span>'}${x.round1_changed !== undefined ? `<div class="sub">第一轮 ${x.round1_changed}（模型配错，已作废）</div>` : ''}</td><td class="sub">${x.models ? ['adjudication', 'rebuttal', 'readjudication'].map((k) => esc((x.models[k] || []).join('、') || '—')).join('／') : ''}</td></tr>`).join('')}</table>`)}
-      <p class="sub">复核的 ${tot[0]} 条中改判 ${tot[1]} 条。作者 2026-12-16 13:19 同意写回：研究综述的改判由 A 端落实为具体修改，经 B 端核对、A 端裁决，6 处写入修改稿 v6，1 处宿主保留（A 端采纳了 B 端要把书名号内层〈〉改为《》的意见，与体例不合）；体例审读、回应审稿人乙的改判无法机械复原，列入“待作者核定”；转引核对以重裁后的最终判断为准（D03X）。</p>
+      <p class="sub">复核的 ${tot[0]} 条中改判 ${tot[1]} 条。作者 2026-12-16 13:19 同意写回：研究综述的改判由 A 端落实为具体修改，经 B 端核对、A 端裁决，6 处写入修改稿 v6，1 处宿主保留（A 端采纳了 B 端要把书名号内层〈〉改为《》的意见，与体例不合）；体例审读、回应审稿人乙的改判无法机械复原，列入“待作者核定”；转引核对以重裁后的最终判断为准（D03X）。13:54 作者再授权 A 端代判待作者核定：A 端判断 → 宿主从本库取原文包 → B 端核对 → A 端裁决，恢复一注（据发言 083）、改五处，写入修改稿 v7；三条须作者补本库未收的原件（伊藤博文『皇室典範義解』、2021 年有识者会议报告、明仁天皇 2016 年讲话）。</p>
       <h4>${esc(F.label)}</h4>
       <div class="ctl"><label><input type="checkbox" data-sonly ${s.only ? 'checked' : ''}> 只看改判的</label></div>
       ${tw(`<table data-res="sr"><tr><th>条目</th><th>原裁决</th><th>反驳</th><th>重裁</th></tr>${rows.map((r) => { const t = r.rebuttal !== undefined ? r : pk[r.id] || {}; return `<tr class="${r.changed ? 'chg' : ''}"><td>${esc(r.id)}</td><td>${esc(r.before)}</td>
         <td>${st2(r.strength)} ${t.rebuttal !== undefined ? esc(t.rebuttal || '') : '<span class="sub">涉及演示论文正文，导入本机材料包后显示</span>'}</td><td>${esc(r.after || '')}${t.reason ? `<div class="sub">${esc(t.reason)}</div>` : ''}</td></tr>`; }).join('')}</table>`)}
       <div class="why">第一轮出了错：反方用了与原裁决相同的 Kimi，重裁又交给了 DeepSeek，而不是原裁决方。verify 按运行记录核对实际模型，把这三份拦了下来；第二轮改正后重跑。第一轮的改判数保留在表中，作废不删，修订库里都能查到。</div>
-      <h4>讨论</h4><ul><li>反方多写“弱”，说明多数采纳站得住；改判集中在三类：把“查不到”当成“说错了”（转引 C001、体例审读删注三条）；裁决替作者定了结构或论点（回应审稿人乙 9 条）；注文细节（研究综述）。</li>
+      <h4>讨论</h4><ul><li>反方多写“弱”，说明多数采纳站得住；改判集中在三类：把“查不到”当成“说错了”（转引 C001；体例审读删注两条、改挂一条）；裁决替作者定了结构或论点（回应审稿人乙 9 条）；注文细节（研究综述）。</li>
         <li>反方与原裁决必须换模型，重裁必须由原裁决方做；裁决方与被裁决方同模型时，配置检查也给出警告（见上）。</li>
         <li>回应审稿人甲采纳 13/15，未达阈值，没有复核。阈值是可调的，不是“合格线”。</li></ul>`;
-    return W.wide(mid + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => ['wb-devil'].includes(r.actor?.id) || (r.actor?.id === 'wb-frame' && r.seq >= 1496 && r.seq <= 1499)).slice(-10).map(W.runLine).join('') + '</ul>');
+    return W.wide(mid + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'wb-devil' || (r.actor?.id === 'wb-frame' && ((r.seq >= 1496 && r.seq <= 1499) || (r.seq >= 1505 && r.seq <= 1507)))).slice(-14).map(W.runLine).join('') + '</ul>');
   };
 
   /* D14 投稿包 */
@@ -628,7 +628,7 @@
 
   /* D16 覆盖与缺口：工作台 v1 对照前十三讲（讲义与扩充部分） */
   const COVER = [
-    ['二', '幻觉、谄媚、AI 味；回原文的核验', 'S2 逐字核短引；S7 支持判断；谄媚自检（核心机制：采纳率、反方、重裁，verify 按运行记录核实际模型，D13S）；文风自查（D10W）', '已做', '反方只给反驳，改判是否回写稿件由作者定'],
+    ['二', '幻觉、谄媚、AI 味；回原文的核验', 'S2 逐字核短引；S7 支持判断；谄媚自检（核心机制：采纳率、反方、重裁，verify 按运行记录核实际模型，D13S）；文风自查（D10W）', '已做', '改判已写回修改稿 v6、v7；三条须作者补原件'],
     ['三', '检索、RAG、多轮研究、智能体检索、停止点', 'S1 一手材料检索；既有研究检索（NDL、J-STAGE、CiNii）与召回检验（D03L）', '部分', '引文链追查、RAG 未做；知网须作者导出题录'],
     ['四', '题录、版本、笔记回原页、修改留痕', '修订库；原件不覆盖；既有研究阅读笔记带页码、短引逐字核对（D03L）', '已做', 'Zotero 同步未做（D17 卡 2）'],
     ['五', '切分、相似度、征引、GraphRAG', '主张回发言号', '可选插件', '会议录语义检索与关键词检索对照（未做）'],
@@ -750,7 +750,7 @@
       const t = e.target;
       if (t.matches('[data-w14-pack]')) return;
       const h = H.find(([sel]) => t.matches(sel)); if (!h) return;
-      if (t.matches('[type=range]') && e.type === 'input') { h[1](s, t); const lab = this.querySelector('[data-klabel]'); if (lab) lab.textContent = s.k >= 0 ? W.ST[s.k] : '空文件夹'; return; }
+      if (t.matches('[type=range]') && e.type === 'input') { h[1](s, t); const lab = this.querySelector('[data-klabel]'); if (lab) lab.textContent = t.matches('[data-rt]') ? (+t.value).toFixed(2) : (s.k >= 0 ? W.ST[s.k] : '空文件夹'); return; }
       const isText = t.matches(TEXT);
       if (isText && e.type === 'change' && !t.matches('[data-fix]')) return;      // 文本框在 input 时已处理
       if (!isText && e.type === 'input' && !t.matches('[type=range]')) return;   // 下拉框、勾选框只在 change 时处理
