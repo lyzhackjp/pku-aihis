@@ -51,7 +51,7 @@ def kana_fold(s):
 
 def nid(s):
     s = re.sub(r"[^\w\-.]", "-", str(s))
-    return s if re.match(r"[A-Za-z_]", s) else "x" + s
+    return s if re.match(r"[^\W\d]", s) else "x" + s  # XML 名称可以汉字、假名开头，只有数字、符号开头才加前缀
 
 
 def tr_segments(sys_t, img_t, nz, cert, resp):
