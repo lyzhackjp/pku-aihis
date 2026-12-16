@@ -376,7 +376,7 @@
     const fam = T.families.find((f) => f.fid === s.f);
     const side = (x) => `<div lang="ja">${esc(x.s)}</div><div class="sub">${esc(x.date)} ${esc(x.who || '')}${x.role ? '（' + esc(x.role) + '）' : ''} ${link(x.url, '回读')}</div>`;
     const lt = (l) => l ? `<span class="tag ${/沿用/.test(l) ? 'ok' : 'pend'}">${esc(l)}</span>` : '<span class="sub">未标注</span>';
-    const mid = `<div class="why">语料 ${T.meta.sentences} 句（去掉发言者标头，句长 ≥ ${T.config.min_len} 字），按字 ${T.config.n} 元组建倒排索引，略去出现在 ${T.meta.df_cap} 句以上的 n 元组，只比不同发言之间的句子。杰卡德系数 ≥ ${T.config.floor} 的句对共 ${T.n_pairs} 对。阈值是研究者的选择：从各档抽 56 对，由读证职能标注（模型标注，待作者核），按阈值算精确率。</div>
+    const mid = `<div class="why">语料 ${T.meta.sentences} 句（去掉发言者标头，句长 ≥ ${T.config.min_len} 字），按字 ${T.config.n} 元组建倒排索引，略去出现在 ${T.meta.df_cap} 句以上的 n 元组，只比不同发言之间的句子。杰卡德系数 ≥ ${T.config.floor} 的句对共 ${T.n_pairs} 对。阈值是研究者的选择：从各档抽 56 对，读证职能标注、A 端复核（作者授权，改 3 对），按阈值算精确率。</div>
       <div class="try">动手观察：拖动阈值，看保留的句对数、样本内精确率与召回怎样此消彼长；按标注筛选，看“引用法条”“套话”在高相似度里占多少。</div>
       <div class="ctl">杰卡德阈值 <input type="range" min="0.3" max="0.95" step="0.05" value="${s.t}" data-rt style="width:240px"> <b>${s.t.toFixed(2)}</b>
         标注 <select data-rlab><option value="">全部</option>${Object.keys(T.dist).map((k) => `<option ${s.lab === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
@@ -390,7 +390,7 @@
       ${fam ? `<h4>${esc(fam.fid)} 的成员（按时间）</h4>${tw(`<table data-res="rf"><tr><th>日期</th><th>发言者</th><th>句子</th></tr>${fam.members.map((m) => `<tr><td>${esc(m.date)}</td><td>${esc(m.who || '')}</td><td lang="ja">${esc(m.s)} ${link(m.url, '回读')}</td></tr>`).join('')}</table>`)}` : ''}
       <h4>讨论</h4><ul><li>相似不等于影响：规模最大的几个家族，多是照读宪法第二条、《皇室典範》第一条，或程序用语。“首次出现”只是语料中最早的一句，不等于来源。</li>
         <li>语料构成影响结论：本语料只收与皇位继承相关的发言，没有报刊与有识者会议报告，谈不上“议会沿用了谁的说法”。</li>
-        <li>精确率是在 56 对模型标注上算的；作者改了标注，曲线就会变。论文里用到的每一条“措辞沿用”，都要回读原文。</li></ul>`;
+        <li>精确率是在 56 对模型标注（经 A 端复核）上算的；作者改了标注，曲线就会变。论文里用到的每一条“措辞沿用”，都要回读原文。</li></ul>`;
     return W.three('S4', mid, W.cardHTML('S4', { plugins: ['course.text-reuse'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.text-reuse' || (r.station === 'S4' && r.action === 'call_model' && r.seq >= 1470)).slice(-6).map(W.runLine).join('') + '</ul>');
   };
 
@@ -468,7 +468,7 @@
       ${tw(`<table><tr><th>段</th><th>字数</th><th>句数</th><th>离散度</th><th>偏离</th></tr>${rows.map((r) => `<tr><td>${r.para}</td><td>${r.size}</td><td>${r.sentences}</td><td>${r.cv ?? '—'}</td><td>${r.deviations.map((d) => `<span class="tag pend">${esc(S.names[d.id])} ${d.n ?? ''}${d.cv !== undefined ? d.cv : ''}</span>`).join(' ')}</td></tr>`).join('')}</table>`)}
       <h4>文风账本（候选）</h4>${md ? `<div class="doc"><pre style="white-space:pre-wrap">${esc(md)}</pre></div>` : W.packHTML('账本中的例句', 'D10W')}
       <h4>讨论</h4><ul><li>规则档案是起点：四字格密度需词表，本档没有计；作者可以按自己的写作习惯增删。日文、英文档案只是示意。</li>
-        <li>偏离不等于要改回去：句长均衡的段落，可能正是作者想要的“说明体”。账本条目状态一律“候选”，由作者归入归纳认可、直接要求、原段认可，或删去。</li>
+        <li>偏离不等于要改回去：句长均衡的段落，可能正是作者想要的“说明体”。账本条目状态起初一律“候选”，应由作者归入归纳认可、直接要求、原段认可，或删去；本例作者授权 A 端代判：原段认可候选 12、建议改回 3（同一原句两条，执行一次）、误报删去 1，写入修改稿 v7。</li>
         <li>这些计数只用于作者自查，不能拿来判断别人的文字是不是模型写的。</li></ul>
       <p class="sub">${esc(S.note || '')}</p>`;
     return W.three('S6', mid, W.cardHTML('S6', { plugins: ['course.style-check'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.style-check').slice(-6).map(W.runLine).join('') + '</ul>');
