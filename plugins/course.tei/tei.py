@@ -74,8 +74,14 @@ def tr_segments(sys_t, img_t, nz, cert, resp):
 
 
 def judgement_table(text):
-    rows = {}
+    """只读第一张 markdown 表（后面可以有裁决表等）。"""
+    rows, started = {}, False
     for line in text.splitlines():
+        if not line.strip().startswith("|"):
+            if started:
+                break
+            continue
+        started = True
         cells = [x.strip() for x in line.strip().strip("|").split("|")]
         if len(cells) >= 3 and cells[0] and not set(cells[0]) <= set("-:") and cells[0] != "条":
             rows[cells[0]] = cells[2]

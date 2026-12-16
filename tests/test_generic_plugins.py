@@ -79,6 +79,10 @@ class Tei(unittest.TestCase):
         r = json.loads(h.files[self.T.OUT + "检查.json"])
         self.assertTrue(r["well_formed"]); self.assertEqual([d["target"] for d in r["dangling"]], ["#WB"])
 
+    def test_judgement_reads_first_table_only(self):
+        md = "| 条 | 改动 | 分类 | 引用 | 理由 |\n|---|---|---|---|---|\n| 第1条 | 改动 | 实质 | 否 | 教学构造 |\n\n| 条 | 裁决 | 理由 |\n|---|---|---|\n| 第1条 | 采纳 | 教学构造 |\n"
+        self.assertEqual(self.T.judgement_table(md), {"第1条": "实质"})
+
     def test_malformed_is_reported(self):
         h = FakeHost({self.T.OUT + "证据.tei.xml": "<TEI><p></TEI>"})
         self.T.cmd_check(h)

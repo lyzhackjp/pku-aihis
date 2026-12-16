@@ -7,7 +7,8 @@
   verify    宿主核对依据句是否逐字见于候选摘录
   (模型)    A 端裁决
   merge     合成“一事几说”：同一件事（日期＋人物）下各家怎样说、一手材料怎样说，写 转引核对.json
-配置（workbench.toml）：[corpus] 见 wb/corpus.py；[plugin_cfg.cross_check] notes = "<阅读笔记的 glob>"
+配置（workbench.toml）：[corpus] 见 wb/corpus.py；[plugin_cfg.cross_check] notes = "<阅读笔记的 glob>"；
+  final = "<谄媚自检重裁后的最终判断>"（可省；有则以它为准，原裁决记为 verdict_first）
 用法：python3 plugins/course.cross-check/cross_check.py -w <工作区> {prep,retrieve,verify,merge}
 """
 import argparse
@@ -30,7 +31,7 @@ def cfg(ws):
     c = ws.cfg.get("plugin_cfg", {}).get("cross_check", {})
     return {"notes": c.get("notes", "stations/S2/研究阅读/B端/*.json"), "claims": c.get("claims", "stations/S2/研究阅读/转引核对/B端_主张.json"),
             "judge": c.get("judge", "stations/S2/研究阅读/转引核对/B端_判断.json"), "adjudicate": c.get("adjudicate", "stations/S2/A端复核/转引/裁决.json"),
-            "scope": c.get("scope", "（未说明语料范围）")}
+            "scope": c.get("scope", "（未说明语料范围）"), "final": c.get("final")}
 
 
 def cmd_prep(host):
@@ -103,13 +104,18 @@ def cmd_merge(host):
     ad, aaddr = J(host, c["adjudicate"])
     ad = {x["claim_id"]: x for x in (ad.get("decisions", ad) if isinstance(ad, dict) else ad)}
     jj = {x["claim_id"]: x for x in jd["judgments"]}
+    fin = {}
+    if c.get("final"):  # 谄媚自检重裁后的最终判断（可省）
+        fj, faddr = J(host, c["final"]); fin = {x["claim_id"]: x for x in fj}
     rows = []
     for cl in cand["claims"]:
         j, a = jj.get(cl["claim_id"], {}), ad.get(cl["claim_id"], {})
         rows.append({"claim_id": cl["claim_id"], "study": cl.get("study"), "page": cl.get("page"), "claim": cl.get("claim"), "date": cl.get("date"), "who": cl.get("who"),
                      "verdict_b": j.get("verdict"), "error_type": j.get("error_type"), "evidence": j.get("evidence_sentence"), "evidence_check": j.get("evidence_check"),
                      "source_id": j.get("source_id"), "source_url": next((k["url"] for k in cl["candidates"] if k["id"] == j.get("source_id")), None),
-                     "verdict": a.get("final_verdict") or j.get("verdict"), "a_decision": a.get("decision"), "a_reason": a.get("reason")})
+                     "verdict": (fin.get(cl["claim_id"]) or {}).get("final_verdict") or a.get("final_verdict") or j.get("verdict"),
+                     "verdict_first": a.get("final_verdict") or j.get("verdict"), "a_decision": a.get("decision"), "a_reason": a.get("reason"),
+                     "final_reason": (fin.get(cl["claim_id"]) or {}).get("reason")})
     events = {}
     for r in rows:
         k = f"{(r['date'] or '????')[:10]}｜{r['who'] or '（不详）'}"
