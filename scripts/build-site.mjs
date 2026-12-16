@@ -45,6 +45,7 @@ const weekTitles = {
   week11: "第十一周 · 人工智能辅助论文写作",
   week12: "第十二周 · 从研究痛点到工具",
   week13: "第十三周 · 定制属于你自己的机器学习模型",
+  week14: "第十四周 · 从研究到写作：一篇历史论文的人机协同流程",
 };
 for (const tool of releases.tools || []) {
   if (tool !== 'material-importer') throw Error('Unapproved public tool');

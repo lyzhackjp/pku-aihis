@@ -287,3 +287,16 @@ if (manifest4.weeks?.includes('week13')) {
   assert(home.includes('href="week13/"') && home.includes('第十三周 · 定制属于你自己的机器学习模型'));
   console.log('Week13: 24 pages; public data only; CNN Explainer local copy with licences; no weights except its bundled TinyVGG');
 }
+if (manifest4.weeks?.includes('week14')) {
+  const html14 = await fs.readFile(path.join(site, 'week14/index.html'), 'utf8');
+  const map14 = JSON.parse(await fs.readFile(path.join(root, 'docs/week14/page-map.json'), 'utf8')).pages;
+  assert.equal(map14.length, 29);
+  assert.deepEqual([...html14.matchAll(/<deck-slide\b[^>]*slide-id="([^"]+)"/g)].map(m => m[1]), map14.map(p => p.id));
+  const files14 = manifest4.files.filter(f => f.path.startsWith('week14/'));
+  assert(!files14.some(f => /\.(pdf|zip|docx|sqlite|db|onnx|safetensors|gguf|typ|py|env|jpe?g|png|mov|mp4)$/i.test(f.path) || /local-only|w14-pack|keys\.env/.test(f.path)), 'week14: 本机材料包、原件影像、讲义源文件或密钥文件进入站点');
+  const pub14 = await fs.readFile(path.join(site, 'week14/data/w14-public.js'), 'utf8');
+  for (const marker of ['"paper_final"', '"lit_quotes"', '"review_a"', '"xc_rows"', '"style_ledger"']) assert(!pub14.includes(marker), 'week14 public data: ' + marker);
+  const home = await fs.readFile(path.join(site, 'index.html'), 'utf8');
+  assert(home.includes('href="week14/"') && home.includes('第十四周 · 从研究到写作'));
+  console.log('Week14: 29 pages; public export of the demo workspace only (no draft text, paper text, reading-note quotes, reviews or responses; those stay in the local material pack); no keys');
+}
