@@ -1,13 +1,14 @@
 id = "wb-frame"
 # 2026-12-16：加 S9 体例审读（A 端裁决），教师授权
-version = "0.3.0"
+version = "0.4.0"
 schema = "workbench.plugin/1"
 name = "框架（A 端）"
 kind = "role"
 skill = "wb-frame"
+# 0.4.0：可写反方复核后的重裁（谄媚自检）
 stations = ["S0", "S2", "S3", "S4", "S6", "S8", "S9"]
 reads = ["stations/S0/**", "stations/S1/**", "stations/S2/**", "stations/S3/**", "stations/S4/**", "stations/S5/**", "stations/S6/**", "stations/S7/**", "stations/S8/**", "stations/S9/**", "sources/author/**"]
-writes = ["stations/S0/框架顾问/**", "stations/S2/A端复核/**", "stations/S3/A端复核/**", "stations/S4/**", "stations/S6/**", "stations/S8/作者回应/**", "stations/S9/体例审读/A端/**", "stations/S9/体例审读/修改稿_v4.md", "stations/S9/投稿信息.json"]
+writes = ["stations/S0/框架顾问/**", "stations/S2/A端复核/**", "stations/S3/A端复核/**", "stations/S4/**", "stations/S6/**", "stations/S8/作者回应/**", "stations/S9/体例审读/A端/**", "stations/S9/体例审读/修改稿_v4.md", "stations/S9/投稿信息.json", "stations/*/反方复核/*/重裁.json"]
 side_effects = "none"
 evidence = false
 outputs = ["stations/S0/框架顾问/替代表述.md", "stations/S2/A端复核/复核.json", "stations/S3/A端复核/证据选择.json", "stations/S4/诊断.md", "stations/S6/修改建议.md"]

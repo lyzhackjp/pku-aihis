@@ -160,6 +160,7 @@ def main(argv=None) -> int:
     sub.add_parser("check-config")
     sub.add_parser("check-hosts")
     sub.add_parser("verify")
+    s = sub.add_parser("syco", help="谄媚自检：采纳率与反方复核"); s.add_argument("action", choices=["scan", "merge"]); s.add_argument("--file")
     s = sub.add_parser("run", help="调起一个核心职能")
     s.add_argument("role"); s.add_argument("--station", required=True); s.add_argument("--task", required=True, help="任务说明文件")
     s.add_argument("--input", action="append", default=[]); s.add_argument("--output", required=True); s.add_argument("--slot")
@@ -203,6 +204,9 @@ def main(argv=None) -> int:
         elif a.cmd == "check-config":
             e = ws.check_config()
             print("\n".join(e) or "配置检查通过")
+            from wb import sycophancy
+            for x in sycophancy.config_warnings(ws):
+                print("警告：" + x)
             return 1 if e else 0
         elif a.cmd == "check-hosts":
             pm = dict(x.split("=", 1) for x in os.environ.get("WB_PATH_MAP", "").split(";") if "=" in x)
@@ -217,7 +221,17 @@ def main(argv=None) -> int:
                 pass
             e = verify(ws)
             print("\n".join(e) or f"verify 通过：{len(RunLog(ws).files())} 份运行记录，哈希链完整，产物均有修订，待核链完整")
+            from wb import sycophancy
+            for x in sycophancy.warnings(ws):
+                print("警告：" + x)
             return 1 if e else 0
+        elif a.cmd == "syco":
+            from wb import sycophancy
+            if a.action == "scan":
+                print(json.dumps(sycophancy.scan(ws), ensure_ascii=False, indent=1))
+            else:
+                r = sycophancy.merge(ws, a.file)
+                print(json.dumps({k: r[k] for k in ("path", "n", "rebutted", "changed")}, ensure_ascii=False))
         elif a.cmd == "run":
             task = Path(a.task).read_text(encoding="utf-8")
             extra = {k: json.loads(v) for k, v in (x.split("=", 1) for x in a.param)} or None

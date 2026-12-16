@@ -49,6 +49,19 @@ Key：用 `scripts/set_keys.sh <密钥文件>` 在自己的终端输入（不回
 
 访问经宿主；地址带修订号（`wb://路径?rev=n`）；原件（`sources/`）只读、写回有白名单；清单声明授权与副作用（字段与 `patchouli-plugin.toml` 同名者保持一致）；日志由宿主写。v2 计划迁到 Patchouli 社区插件形态。
 
+## 通用件（2026-12-16，候选）
+
+插件不认具体材料：一手材料由 `workbench.toml` 的 `[corpus]` 一节给出字段映射（`path`、`id`、`text`、`date`、`who`、`role`、`url`、`lang`、`normalize`），见 `wb/corpus.py`；各插件的路径与参数在 `[plugin_cfg.<插件>]` 中。异体与繁简对照表在 `plugins/_shared/normalize/`，只用于归并候选，不改原文。
+
+| 站 | 插件 | 做什么 | 对应讲 |
+|---|---|---|---|
+| S2 | course.cross-check | 既有研究中转述一手材料的话，拆成原子主张，回语料检候选原文，判断支持关系，依据句逐字核对，A 端裁决 | 十 |
+| S3 | course.tei | 识读记录写成 `choice`（orig/reg、sic/corr，resp、cert），对校写成 `listWit`/`app`，人名写成 `standOff/listPerson`；检查格式与悬空引用（不做模式校验） | 七、十 |
+| S4 | course.text-reuse | 切句、字（词）n 元组、杰卡德与编辑相似度、措辞家族；按标注样本算各阈值的精确率 | 八 |
+| S6 | course.style-check | 以作者稿为基线逐段比较可数文风现象（规则档案 zh、ja、en，可自加），生成文风账本候选；只作自查 | 十一 |
+
+谄媚自检是核心机制（`wb/sycophancy.py`，`wb syco scan|merge`）：`[sycophancy]` 登记裁决文件；采纳率达阈值的须由反方（`wb-devil`，与原裁决不同模型）逐条反驳、原裁决方重裁。`verify` 对缺复核的裁决文件，以及按运行记录查出的“反方与原裁决同模型”“重裁不是原裁决方”给出警告；`check-config` 对裁决方与被裁决方同模型给出警告。
+
 ## 已知局限
 
 - MCP 调用方在参数中自报身份；绕过 MCP 的直接改动靠 `wb verify` 事后查出，不能事前阻止。

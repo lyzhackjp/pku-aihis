@@ -1,0 +1,13 @@
+id = "wb-devil"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "反方（谄媚自检）"
+kind = "role"
+skill = "wb-devil"
+# 只读裁决文件及其依据，只写反方复核目录；须与裁决方不同模型（见 wb/sycophancy.py）
+stations = ["S2", "S3", "S4", "S6", "S7", "S8", "S9"]
+reads = ["stations/**", "sources/**", "package/**"]
+writes = ["stations/*/反方复核/*/反驳.json"]
+side_effects = "none"
+evidence = false
+outputs = ["stations/*/反方复核/*/反驳.json"]

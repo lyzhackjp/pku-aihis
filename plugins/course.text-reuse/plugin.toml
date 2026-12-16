@@ -1,0 +1,16 @@
+# 第八讲 2.2 与扩充甲三：文本复用。切句、n 元组、杰卡德与编辑相似度、措辞家族；阈值用标注小样本按精确率校准。
+# 通用：语料由 workbench.toml [corpus] 指定；中文、日文按字 n 元组，英文按词 n 元组。相似不等于影响，结果只是回读原文的线索。
+id = "course.text-reuse"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "文本复用：措辞家族与阈值校准（第八讲）"
+kind = "plugin"
+stations = ["S4"]
+reads = ["stations/**", "sources/**"]
+writes = ["stations/S4/course.text-reuse/**"]
+side_effects = "none"
+evidence = false
+tools = [{ kind = "cli", command = "python3", args = ["plugins/course.text-reuse/text_reuse.py"] }]
+gate_questions = ["阈值定在多少？依据哪份标注样本、精确率多少？标注是谁做的？", "论文里用到的“措辞沿用”，每一条都回读过原文吗？相似是否只是套话或同一问题的自然回答？"]
+outputs = ["stations/S4/course.text-reuse/句对.json", "stations/S4/course.text-reuse/家族.json", "stations/S4/course.text-reuse/校准.json"]
+exit_conditions = ["语料构成决定结论：只收了某一方的发言，就谈不上“谁沿用谁”"]

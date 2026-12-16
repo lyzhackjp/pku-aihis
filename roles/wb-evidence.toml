@@ -1,13 +1,14 @@
 id = "wb-evidence"
 # 2026-12-16：加 S9 体例审读（B 端核对），教师授权
-version = "0.2.0"
+version = "0.3.0"
 schema = "workbench.plugin/1"
 name = "读证"
 kind = "role"
 skill = "wb-evidence"
-stations = ["S2", "S3", "S7", "S9"]
-reads = ["sources/**", "stations/S1/**", "stations/S2/**", "stations/S3/**", "stations/S6/**", "stations/S7/**", "records/引注表.csv", "package/**", "stations/S8/稿件/**", "stations/S9/**"]
-writes = ["stations/S2/**", "stations/S3/**", "stations/S7/**", "package/材料包/**", "package/材料包清单.csv", "stations/S9/体例审读/B端/**"]
+# 0.3.0：S4 只做文本复用样本的标注（第八讲：阈值用标注小样本校准），写入范围限 stations/S4/文本复用/**
+stations = ["S2", "S3", "S4", "S7", "S9"]
+reads = ["sources/**", "stations/S1/**", "stations/S2/**", "stations/S3/**", "stations/S4/course.text-reuse/**", "stations/S6/**", "stations/S7/**", "records/引注表.csv", "package/**", "stations/S8/稿件/**", "stations/S9/**"]
+writes = ["stations/S2/**", "stations/S3/**", "stations/S7/**", "package/材料包/**", "package/材料包清单.csv", "stations/S9/体例审读/B端/**", "stations/S4/文本复用/**"]
 side_effects = "none"
 evidence = true
 outputs = ["stations/S2/主张表.json", "stations/S3/证据表.csv", "stations/S7/核注判断.json"]

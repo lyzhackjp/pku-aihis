@@ -1,0 +1,14 @@
+{
+ "lang": "en",
+ "unit": "每千词",
+ "note": "英文示意档：取 Kobak 等人统计的超额词中最常见者为例；正式使用应据作者本人的英文稿另定。",
+ "strip": ["\"[^\"]*\"", "\\[\\d+\\]"],
+ "sentence_split": "(?<=[.!?])\\s+",
+ "words": true,
+ "features": [
+  {"id": "E1", "name": "超额词（delve 一类）", "pattern": "\\b(delve[sd]?|underscore[sd]?|showcas\\w+|intricate|pivotal|meticulous\\w*|notabl[ey]|crucial|comprehensive)\\b"},
+  {"id": "E2", "name": "套语", "pattern": "\\b(it is worth noting|in other words|in conclusion|plays? a (crucial|pivotal|vital) role)\\b"},
+  {"id": "E3", "name": "not X but Y", "pattern": "\\bnot (merely |just |only )?\\w+(\\s\\w+){0,4},? but\\b"}
+ ],
+ "sentence_length": {"id": "L1", "name": "句长离散度（变异系数）", "low": 0.35}
+}

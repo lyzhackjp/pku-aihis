@@ -1,0 +1,16 @@
+# 第七讲扩充八、第十讲：把 S3 已有的识读记录、版本对校与语料中的人名写成 TEI，并检查引用是否都有着落。
+# 通用：输入由 [plugin_cfg.tei] 给出（字段用点号路径映射），不认具体材料；不装模式校验器，只做格式与 ID 检查。
+id = "course.tei"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "TEI 编码：识读改正、版本异文与人名清单（第七、十讲）"
+kind = "plugin"
+stations = ["S3"]
+reads = ["stations/**", "sources/**"]
+writes = ["stations/S3/course.tei/**"]
+side_effects = "none"
+evidence = false
+tools = [{ kind = "cli", command = "python3", args = ["plugins/course.tei/tei.py"] }]
+gate_questions = ["哪些改动是录文规范（orig/reg），哪些是识读改正（sic/corr）？改正由谁做、把握多大（resp、cert）？", "人名清单里归并的一人多名，是确认的还是候选？"]
+outputs = ["stations/S3/course.tei/证据.tei.xml", "stations/S3/course.tei/检查.json"]
+exit_conditions = ["只为“看起来规范”而编码：编码的每一处都应回答一个研究问题"]

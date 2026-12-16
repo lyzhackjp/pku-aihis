@@ -1,0 +1,16 @@
+# 第十讲“一事几说”与有据核查：既有研究中转述一手材料的话，逐条回到一手材料核对（认知、补证、修正）。
+# 通用：一手材料由 workbench.toml [corpus] 指定；阅读笔记的位置由 [plugin_cfg.cross_check] notes 指定。
+id = "course.cross-check"
+version = "0.1.0"
+schema = "workbench.plugin/1"
+name = "转引核对：既有研究的转述回到一手材料（第十讲）"
+kind = "plugin"
+stations = ["S2"]
+reads = ["stations/**", "sources/**"]
+writes = ["stations/S2/course.cross-check/**"]
+side_effects = "none"
+evidence = false
+tools = [{ kind = "cli", command = "python3", args = ["plugins/course.cross-check/cross_check.py"] }]
+gate_questions = ["既有研究里转述一手材料的话，回原文核过了吗？说宽了、归属错了、转引的各有几条？", "核不上的（一手材料不在本库中）有没有标“无法核”，而不是算作支持？"]
+outputs = ["stations/S2/course.cross-check/要点.json", "stations/S2/course.cross-check/候选.json", "stations/S2/course.cross-check/转引核对.json"]
+exit_conditions = ["一手材料不在语料中的比例过高（核不了就不要硬核）"]
