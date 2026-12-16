@@ -497,6 +497,44 @@
     return W.three('S6', mid, W.cardHTML('S6', { plugins: ['course.style-check'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.style-check').slice(-6).map(W.runLine).join('') + '</ul>');
   };
 
+  /* D10S 文风润色：作者论文建账本，抽五段改写（第十一讲乙二的延伸） */
+  R.D10S = () => {
+    const S = D.S6S;
+    if (!S) return W.wide(empty('公开导出中没有文风润色的结果。'));
+    const s = st('D10S', { p: S.rows[0].id });
+    const pk = W.pack?.style_polish;
+    const dn = Object.keys(S.baseline.defensive);
+    const sum = (k) => S.rows.reduce((a, r) => a + (r[k] || 0), 0);
+    const syc = (D.SYC?.files || []).find((f) => f.path.includes('文风润色'));
+    const tr = S.trace; const ord = tr.order.filter((v) => tr.sentences[v]);
+    const row = S.rows.find((r) => r.id === s.p) || S.rows[0];
+    const pp = pk?.paragraphs.find((x) => x.id === row.id);
+    const mid = `<div class="why">作者给出本人论文三篇（以《日本文论》2023 一篇为主），宿主先算出作者段落的“防御性写作”分布（${S.baseline.paragraphs} 段，${S.baseline.chars} 字），再在修改稿 v8 正文 ${S.select.candidates} 段中，按超出作者分布上沿（90% 分位）的程度、每节至多一段，选出 5 段；读证职能逐篇归纳文风账本候选，A 端照账本改写，B 端核三件事，A 端裁决，采纳率达阈值再经反方与重裁。程序只计数、选段、溯源、对照；改写与判断都由模型做，作者最后定。</div>
+      <div class="try">动手观察：先比较作者论文与这 5 段的防御性标记；再看这些句子是哪一轮修改加进来的；最后看改写后还剩下哪些限定、为什么留。</div>
+      <h4>作者基线与选段（每千字）</h4>
+      ${tw(`<table><tr><th></th>${dn.map((k) => `<th>${esc(S.baseline.defensive[k].name.replace(/（.*$/, ''))}</th>`).join('')}</tr>
+        <tr><td>作者论文三篇（合计）</td>${dn.map((k) => `<td>${S.baseline.defensive[k].pooled}</td>`).join('')}</tr>
+        <tr><td>作者段落的 90% 分位</td>${dn.map((k) => `<td>${S.baseline.defensive[k].p90}</td>`).join('')}</tr>
+        ${S.rows.map((r) => `<tr><td>${esc(r.id)}（第${esc(r.section)}节）改前 → 改后</td>${dn.map((k) => `<td class="${r.d[k][0] > r.d[k][2] ? 'chg' : ''}">${r.d[k][0]} → ${r.d[k][1]}</td>`).join('')}</tr>`).join('')}</table>`)}
+      <div class="cols2"><div><h4>选中 5 段的句子最早出现在哪一版</h4>${tw(`<table><tr><th>版本</th><th>句数</th><th>含防御性标记</th></tr>${ord.map((v) => `<tr><td>${esc(v)}</td><td>${tr.sentences[v]}</td><td>${tr.defensive[v] || 0}</td></tr>`).join('')}</table>`)}
+        <p class="sub">修改稿 v1 据外审意见修改，v7 写回改判与代判。含防御性标记的 ${Object.values(tr.defensive).reduce((a, b) => a + b, 0)} 句中，作者原稿只有 ${tr.defensive['作者稿_v1'] || 0} 句：限定是一轮轮修改加进来的。</p></div>
+        <div><h4>文风账本（候选）</h4><p>${S.ledger.n} 条：A 篇 ${S.ledger.by_source.A}、B 篇 ${S.ledger.by_source.B}、C 篇 ${S.ledger.by_source.C}；例句 ${S.ledger.examples_checked} 句，宿主逐字核对过（查不到原文的已删）。${esc(S.ledger.status)}。</p>
+        ${W.bars(S.ledger.by_aspect)}</div></div>
+      <h4>改写、核对与裁决</h4>
+      <div class="cols2"><div><p>防御性标记 ${sum('defensive_before')} → ${sum('defensive_after')}；字数 ${sum('chars_before')} → ${sum('chars_after')}。改动类型（终稿相对原段）：</p>${W.bars(S.final_changes, ['rhetorical', 'substantive', 'procedural', 'rhythm'])}
+        <p class="sub">rhetorical 纯修辞；substantive 实质限定（只改写法，不删）；procedural 程序性交代；rhythm 句长节奏。</p></div>
+        <div><p>B 端：${Object.entries(S.b_check.verdicts).map(([k, v]) => `${esc(k)} ${v}`).join('，')} 段；问题 ${Object.entries(S.b_check.issues).map(([k, v]) => `${({ scope: '论断范围', notes: '注号', quotes: '引文', logic: '连接' })[k] || k} ${v}`).join('，')}。</p>
+        <p>A 端第一轮：${Object.entries(S.adjudication.round1).map(([k, v]) => `${esc(k)} ${v}`).join('，')}——采纳率 100%，触发谄媚自检；反方（${esc(syc?.models?.rebuttal?.join('、') || '另一模型')}）逐条反驳（${Object.entries(S.adjudication.rebuttal_strength).map(([k, v]) => `${esc(k)} ${v}`).join('、')}）；重裁改判 ${S.adjudication.changed} 条。</p></div></div>
+      ${tw(`<table><tr><th>段</th><th>字数</th><th>防御性</th><th>句长离散度（作者中位 ${S.author_cv.median}）</th><th>与作者论文最长逐字重合</th></tr>${S.rows.map((r) => `<tr><td><button class="tag ${r.id === row.id ? 'cur' : ''}" data-spid="${r.id}">${esc(r.id)}</button></td><td>${r.chars_before} → ${r.chars_after}</td><td>${r.defensive_before} → ${r.defensive_after}</td><td class="${r.cv_after < S.author_cv.p25 ? 'chg' : ''}">${r.cv_before} → ${r.cv_after}</td><td>${r.max_overlap_with_author} 字</td></tr>`).join('')}</table>`)}
+      <h4>${esc(row.id)}：原段与终稿</h4>
+      ${pp ? `${W.packBadge()}<div class="cols2"><div><h4>修改稿 v8</h4><div class="doc">${esc(pp.original)}</div></div><div><h4>终稿${pp.readjudicated ? '（重裁后）' : ''}</h4><div class="doc">${esc(pp.final)}</div></div></div>
+        ${tw(`<table><tr><th>B 端问题</th><th>A 端第一轮</th><th>理由</th></tr>${pp.rulings.map((r) => `<tr><td>${esc(r.issue)}</td><td>${esc(r.decision)}</td><td>${esc(r.reason)}</td></tr>`).join('')}</table>`)}` : W.packHTML('段落原文、改写与裁决理由', 'D10S')}
+      <h4>讨论</h4><ul><li>剩下的 ${sum('defensive_after')} 处标记，多是外审意见与核对写回的实质限定：B 端要求保留其意思，A 端改用作者论文里的写法（“可以认为”、限定后置）。“防御性”不能一删了之。</li>
+        <li>B 端的意见多半把段落拉回原来的限定句式；反方指出这一点，重裁只改回 1 条。谁对，要作者读过原段再定。</li>
+        <li>改写后有两段句长过于均衡（离散度低于作者 25% 分位）：数字降了，节奏未必像作者。账本条目仍是“候选”，作者确认后才能用于全文。</li></ul>`;
+    return W.three('S6', mid, W.cardHTML('S6', { plugins: ['course.style-check'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.seq >= 1693 && r.seq <= 1727 && r.action === 'call_model').slice(-8).map(W.runLine).join('') + '</ul>');
+  };
+
   /* D11 核注 */
   R.D11 = () => {
     const s = st('D11', { i: 0, edit: null });
@@ -651,7 +689,7 @@
 
   /* D16 覆盖与缺口：工作台 v1 对照前十三讲（讲义与扩充部分） */
   const COVER = [
-    ['二', '幻觉、谄媚、AI 味；回原文的核验', 'S2 逐字核短引；S7 支持判断；谄媚自检（核心机制：采纳率、反方、重裁，verify 按运行记录核实际模型，D13S）；文风自查（D10W）', '已做', '改判已写回修改稿 v6、v7；三条须作者补原件'],
+    ['二', '幻觉、谄媚、AI 味；回原文的核验', 'S2 逐字核短引；S7 支持判断；谄媚自检（核心机制：采纳率、反方、重裁，verify 按运行记录核实际模型，D13S）；文风自查（D10W）；以作者论文建文风账本、抽五段润色（D10S）', '已做', '改判已写回修改稿 v6、v7；三条须作者补原件'],
     ['三', '检索、RAG、多轮研究、智能体检索、停止点', 'S1 一手材料检索；既有研究检索（NDL、J-STAGE、CiNii）与召回检验（D03L）', '部分', '引文链追查、RAG 未做；知网须作者导出题录'],
     ['四', '题录、版本、笔记回原页、修改留痕', '修订库；原件不覆盖；既有研究阅读笔记带页码、短引逐字核对（D03L）', '已做', 'Zotero 同步未做（D17 卡 2）'],
     ['五', '切分、相似度、征引、GraphRAG', '主张回发言号', '可选插件', '会议录语义检索与关键词检索对照（未做）'],
@@ -660,7 +698,7 @@
     ['八', '文本挖掘、网络、空间、时序、回读', 'course.dh-text：关键词上下文、分布、回读；course.text-reuse：措辞家族与阈值校准（D07R）', '插件甲', 'course.dh-network（D07N）；空间分析本文不需要'],
     ['九', '人物模拟、成文时间围栏、仿真', 'course.persona 仅作权限演示', '取舍', '本文不需要人物模拟'],
     ['十', '原子主张、成文、对校、各说对照、阅读对照单', 'S2 拆主张；S7 支持判断；转引核对“一事几说”（D03X）；对校写成 TEI listWit/app（D06T）', '插件丙', 'course.collate（D06C）；阅读对照单（D17 卡 3）'],
-    ['十一', '综述矩阵、结构诊断、修改与理由、文风、脚注', 'S4 诊断；S6 建议；〔改〕；S7 引注表与体例；S8 审稿；综述矩阵（D03L）；文风自查与账本候选（D10W）', '已做', 'Word 修订稿（D17 卡 9）'],
+    ['十一', '综述矩阵、结构诊断、修改与理由、文风、脚注', 'S4 诊断；S6 建议；〔改〕；S7 引注表与体例；S8 审稿；综述矩阵（D03L）；文风自查与账本候选（D10W）；文风润色五段（D10S）', '已做', 'Word 修订稿（D17 卡 9）'],
     ['十二', '复用、需求卡、git、测试、运行记录、流程复核、隐私', '工作台本身：清单、测试、哈希链运行记录、受限与洁净检查；小工具 course.journal-docx（D14W）', '已做', '—'],
     ['十三', '选型、微调、部署', '无', '取舍', '本文的任务不需要训练模型']];
   R.D16 = () => {
@@ -750,7 +788,7 @@
   const B = [ // 按钮
     ['[data-ctier]', (s, t) => { s.tier = s.tier === t.dataset.ctier ? '' : t.dataset.ctier; }],
     ['[data-ret]', (s, t) => { s.ret = t.dataset.ret; }], ['[data-try]', (s) => { s.tried = true; }], ['[data-next]', (s) => { s.i = (s.i || 0) + 1; s.edit = null; }],
-    ['[data-ret13]', (s, t) => { s.ret = t.dataset.ret13; }], ['[data-lid]', (s, t) => { s.id = t.dataset.lid; }], ['[data-rf]', (s, t) => { s.f = s.f === t.dataset.rf ? '' : t.dataset.rf; }], ['[data-sf]', (s, t) => { s.f = t.dataset.sf; }], ['[data-nedge]', (s) => { s.e = (s.e || 0) + 1; }], ['[data-para]', (s, t) => { s.para = +t.dataset.para; }], ['[data-card]', (s, t) => { s.c = +t.dataset.card; s.copied = ''; }],
+    ['[data-ret13]', (s, t) => { s.ret = t.dataset.ret13; }], ['[data-lid]', (s, t) => { s.id = t.dataset.lid; }], ['[data-rf]', (s, t) => { s.f = s.f === t.dataset.rf ? '' : t.dataset.rf; }], ['[data-sf]', (s, t) => { s.f = t.dataset.sf; }], ['[data-nedge]', (s) => { s.e = (s.e || 0) + 1; }], ['[data-para]', (s, t) => { s.para = +t.dataset.para; }], ['[data-spid]', (s, t) => { s.p = t.dataset.spid; }], ['[data-card]', (s, t) => { s.c = +t.dataset.card; s.copied = ''; }],
     ['[data-copy]', (s, t) => { const c = CARDS.find((x) => x.n === +t.dataset.copy); try { navigator.clipboard?.writeText(c.p); } catch { /* 无剪贴板权限时只标记 */ } s.copied = c.n; }]];
   W.H = H; W.B = B;
   const TEXT = 'input[type=text],input:not([type]),textarea';

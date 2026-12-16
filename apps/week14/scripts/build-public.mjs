@@ -11,7 +11,7 @@ const source = path.join(app, 'prototype');
 const output = path.join(app, 'www/pku-aihis/week14');
 const map = JSON.parse(await readFile(path.join(app, '../../docs/week14/page-map.json'), 'utf8'));
 const ids = map.pages.map((p) => p.id);
-assert.equal(ids.length, 30);
+assert.equal(ids.length, 31);
 const html = await readFile(path.join(source, 'index.html'), 'utf8');
 assert.deepEqual(Array.from(html.matchAll(/<deck-slide\b[^>]*slide-id="([^"]+)"/g), (m) => m[1]), ids);
 const ctx = { window: {} };
@@ -21,7 +21,7 @@ await rm(output, { recursive: true, force: true });
 await cp(source, output, { recursive: true, filter: (s) => !s.endsWith('.map') && !/\.DS_Store$/.test(s) });
 const deny = [/\/Users\//, /\/sessions\//, /liyuanzhen/i, /id_ed25519/, /sk-[A-Za-z0-9]{20,}/, /API_KEY=\S/];
 // 本机材料包的栏目名不得出现在公开数据里
-const packKeys = ['"paper_marked"', '"paper_final"', '"lit_quotes"', '"lit_s6"', '"xc_rows"', '"style_ledger"', '"review_a"', '"review_b"', '"evidence_private"', '"s7_fixes"', '"syco"'];
+const packKeys = ['"paper_marked"', '"paper_final"', '"lit_quotes"', '"lit_s6"', '"xc_rows"', '"style_ledger"', '"review_a"', '"review_b"', '"evidence_private"', '"s7_fixes"', '"syco"', '"style_polish"'];
 let n = 0;
 async function walk(d) {
   for (const e of await readdir(d, { withFileTypes: true })) {

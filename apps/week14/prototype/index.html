@@ -68,6 +68,9 @@
 <deck-slide slide-id="D10W" data-status="prototype" kicker="D10W / 四 4.2（S6，文风自查）" header-title="文风自查：以作者稿为基线" transition="改过的稿子还像不像作者本人写的？" theme="light" layout="normal" mode="实际计算（规则档案计数、句长离散度）＋实际运行（账本候选由 A 端 Kimi 代判，作者授权）" notes="目的：第十一讲甲四的中文可数现象与乙二的文风账本落到本文：以作者稿为基线，只作自查。
 范例引导：先指出修改稿的套语、安全词汇反比作者稿少——“模型腔”不是这次的问题；偏离多在句长过于均衡；再看账本候选：作者授权 A 端代判（原段认可 12、改回 3、误报 1）。
 机制背景：插件 course.style-check（通用：规则档案 profiles/zh、ja、en，可自加；基线与比较稿在 [plugin_cfg.style_check]）；2026-12-16 实跑。"><w14-page pid="D10W"></w14-page><div slot="footer">D10W · 文风自查；例句限本机材料包</div></deck-slide>
+<deck-slide slide-id="D10S" data-status="prototype" kicker="D10S / 四 4.3（S6，文风润色）" header-title="文风润色：用作者论文建账本，抽五段改写" transition="防御性写作太多，能不能照作者本人的文风改回来？" theme="light" layout="normal" mode="实际计算（宿主计数、选段、溯源、前后对照）＋实际运行（读证 DeepSeek 归纳账本候选；A 端 Kimi 改写、裁决与重裁；B 端 DeepSeek 核对；反方 DeepSeek）" notes="目的：把第十一讲乙二的文风账本建在作者已刊论文上，再让 A 端据账本改写；限定的来历先查清，实质限定只改写法。
+范例引导：先看作者论文几乎不用“就……而言”“本文据此”，而选段里的这些句子多是修改稿 v1、v7 加进来的；再看 B 端怎样把改写拉回去、反方怎样反驳、重裁只改回 1 条；最后说明账本仍是候选，作者确认后才用于全文。
+机制背景：插件 course.style-check 0.2.0（baseline、select、trace、measure）；账本 stations/S2/作者文风；改写 stations/S6/文风润色；核对 stations/S7/文风润色核对；谄媚自检登记在 [sycophancy]；2026-12-16 晚实跑（运行号 1693—1727）。"><w14-page pid="D10S"></w14-page><div slot="footer">D10S · 文风润色；段落原文与例句限本机材料包</div></deck-slide>
 <deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 五 5.1（S7）" header-title="核注：工具配错文件与引文比对" transition="核注能交给程序的部分，也要核程序。" theme="light" layout="normal" mode="实际运行（citecheck a493045）＋预存回放（DeepSeek）＋实际计算" notes="目的：判为“不支持”，可能是注错了，也可能是工具找错了原文。
 范例引导：讲第 2 条：citecheck 把同一会议的另一次发言排在首位；宿主换本注原文重判。
 机制背景：citecheck 运行为实际运行；支持判断为读证职能预存回放；比对为页面内实际计算。"><w14-page pid="D11"></w14-page><div slot="footer">D11 · citecheck 为实际运行（提交 a493045）</div></deck-slide>
