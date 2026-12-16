@@ -22,7 +22,7 @@ for p in pages:
     notes = "目的：" + p["notes"]["purpose"] + "\n范例引导：" + p["notes"]["guide"] + "\n机制背景：" + p["notes"]["mechanism"]
     slides.append(
         f'<deck-slide slide-id="{a(p["id"])}" data-status="prototype" kicker="{a(p["kicker"])}" header-title="{a(p["title"])}" '
-        f'transition="{a(p["transition"])}" theme="light" mode="{a(p["mode"])}" notes="{a(notes)}">'
+        f'transition="{a(p["transition"])}" theme="{a(p.get("theme", "light"))}" layout="{a(p.get("layout", "normal"))}" mode="{a(p["mode"])}" notes="{a(notes)}">'
         f'<w14-page pid="{a(p["id"])}"></w14-page><div slot="footer">{html.escape(p["footer"])}</div></deck-slide>')
 idx = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

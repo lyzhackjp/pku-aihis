@@ -11,7 +11,7 @@ const source = path.join(app, 'prototype');
 const output = path.join(app, 'www/pku-aihis/week14');
 const map = JSON.parse(await readFile(path.join(app, '../../docs/week14/page-map.json'), 'utf8'));
 const ids = map.pages.map((p) => p.id);
-assert.equal(ids.length, 29);
+assert.equal(ids.length, 30);
 const html = await readFile(path.join(source, 'index.html'), 'utf8');
 assert.deepEqual(Array.from(html.matchAll(/<deck-slide\b[^>]*slide-id="([^"]+)"/g), (m) => m[1]), ids);
 const ctx = { window: {} };
