@@ -125,7 +125,14 @@
       <div class="kv" data-res="nt"><span>题录</span><span>${esc(Object.values(n.bib || {}).filter(Boolean).join('，'))}</span><span>版本</span><span>${esc(n.version || '')}</span><span>问题</span><span>${esc(n.question || '')}</span>
         <span>短引核对</span><span>${ck[s.id] ? `<span class="tag ok">所标页 ${ck[s.id]['所标页']}</span><span class="tag pend">他页 ${ck[s.id]['他页']}</span><span class="tag err">未见 ${ck[s.id]['未见']}</span>` : ''}</span></div>
       ${tw(`<table><tr><th>页</th><th>原刊页</th><th>类型</th><th>要点（转述）</th><th>短引</th></tr>${(n.points || []).map((p, i) => `<tr><td>${esc(p.page)}</td><td>${esc(p.printed_page ?? '')}</td><td>${esc(p.kind || '')}</td><td>${esc(p.point || '')}</td><td lang="ja">${q[i] ? esc(q[i].quote) : '<span class="sub">导入本机材料包后显示</span>'}</td></tr>`).join('')}</table>`)}
-      <h4>四　既有研究没有处理、本文所补（A 端据笔记）</h4><ul>${(L.gaps || []).map((g) => `<li>${esc(g)}</li>`).join('')}</ul>`;
+      <h4>四　既有研究没有处理、本文所补（A 端据笔记）</h4><ul>${(L.gaps || []).map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
+      ${L.s6 ? `<h4>五　退回 S6：把研究综述补回论文</h4>
+        <div class="why">S6 改写时，修改稿丢掉了草稿中的既有研究讨论与注。据本页的笔记与矩阵：A 端起草综述（2 段、9 注）→ B 端逐句逐注核对 → A 端裁决 → 宿主插入，得修改稿 v5，再导出 Word。</div>
+        <div class="kv"><span>B 端核对</span><span>${L.s6.b_items} 处，有意见 ${L.s6.b_issues} 处</span><span>A 端裁决</span><span>${Object.entries(L.s6.a_decisions).map(([k, v]) => `<span class="tag">${esc(k)} ${v}</span>`).join('')}</span>
+          <span>宿主清理</span><span>${L.s6.host_fixes} 处（去掉 A 端留在注里的类型标签；福井一注据 S1 检索到的 J-STAGE 题录补刊名卷号）</span></div>
+        ${L.s6.a_decisions['采纳'] === L.s6.b_items ? '<p class="bad">A 端又一次全部采纳 B 端意见；B 端要求把“要点页码”改成“全文起止页”，A 端照改——这一取舍值得讨论。</p>' : ''}
+        ${tw(`<table><tr><th>新注</th><th>注文</th></tr>${Object.entries(L.s6.notes).map(([k, v]) => `<tr><td>${esc(k)}</td><td lang="ja">${esc(v)}</td></tr>`).join('')}</table>`)}
+        ${W.pack?.lit_s6 ? `<div class="doc">${W.pack.lit_s6.map((x) => esc(x)).join('<br><br>')}</div>` : W.packHTML('补入的综述正文', 'D03L')}` : ''}`;
     return W.three('S2', mid, W.cardHTML('S2', { plugins: ['course.lit-read'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.lit-read' || (r.action || '').startsWith('tool:lit.') || (r.station === 'S2' && r.action === 'call_model' && r.seq > 1250) || (r.station === 'S1' && r.action === 'call_model' && r.seq > 1250)).slice(-10).map(W.runLine).join('') + '</ul>');
   };
 
