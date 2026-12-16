@@ -91,3 +91,9 @@ body.low-power .w14 .flash { animation: none; outline: 2px solid #ffd65c; }
 .w14 svg.net text { fill: #20272e; }
 .w14 svg.net .pos { fill: #56616b; font-size: 14px; }
 .w14 td .tag { white-space: nowrap; }
+
+/* D06T TEI */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+pre.xml{max-height:460px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all;background:var(--panel,#f6f6f3);padding:8px;border-radius:6px}
+.tei-reg{border-bottom:1px dotted #4a7}.tei-corr{background:#fdecc8}.tei-app{background:#dbe9fb}.tei-gap{color:#a33}.tei-blk{margin-bottom:8px}.tei-blk h5{margin:2px 0;font-weight:normal;color:#666}

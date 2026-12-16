@@ -136,6 +136,34 @@
     return W.three('S2', mid, W.cardHTML('S2', { plugins: ['course.lit-read'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.lit-read' || (r.action || '').startsWith('tool:lit.') || (r.station === 'S2' && r.action === 'call_model' && r.seq > 1250) || (r.station === 'S1' && r.action === 'call_model' && r.seq > 1250)).slice(-10).map(W.runLine).join('') + '</ul>');
   };
 
+  /* D03X 转引核对：一事几说（第十讲） */
+  R.D03X = () => {
+    const X = D.S2X;
+    if (!X) return W.wide(empty('公开导出中没有转引核对的结果。'));
+    const s = st('D03X', { v: '', ev: '' });
+    const al = W.pack?.xc_alias || {};
+    const rows = X.rows.filter((r) => (!s.v || r.verdict === s.v) && (!s.ev || X.events[s.ev]?.includes(r.claim_id)));
+    const cnt = X.rows.reduce((a, r) => (a[r.verdict] = (a[r.verdict] || 0) + 1, a), {});
+    const allA = X.rows.every((r) => r.a_decision === '采纳');
+    const tag = (v) => `<span class="tag ${v === '支持' ? 'ok' : v === '无法核' ? 'pend' : 'err'}">${esc(v)}</span>`;
+    const mid = `<div class="why">阅读笔记里，有些话是研究者在转述一手材料：某人某日在议会说了什么。这些话可以回到一手材料核对。读证职能先从 ${X.n_points} 条要点中挑出这类话，拆成原子主张；宿主按日期、人物、检索词在语料中检出候选原文；读证职能判断是否支持并摘出依据句；宿主核对依据句逐字见于原文；A 端裁决。</div>
+      <div class="try">动手观察：按判断筛选，或选一件事（日期＋人物），看各家怎样说、原文怎样说。</div>
+      <div class="kv"><span>语料范围</span><span>${esc(X.scope)}</span><span>判断</span><span>${Object.entries(cnt).map(([k, v]) => `${tag(k)} ${v}`).join(' ')}</span></div>
+      <div class="ctl">判断 <select data-xv><option value="">全部</option>${Object.keys(cnt).map((k) => `<option ${s.v === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+        一件事 <select data-xev><option value="">全部</option>${Object.keys(X.events).map((k) => `<option ${s.ev === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
+      ${tw(`<table data-res="xc"><tr><th>主张</th><th>出处</th><th>研究怎样说（转述）</th><th>原文依据句</th><th>B 端</th><th>A 端</th></tr>${rows.map((r) => `<tr><td>${esc(r.claim_id)}</td><td>${esc(r.study)}${al[r.study] ? `<div class="sub">${esc(al[r.study])}</div>` : ''}</td>
+        <td>${esc(r.claim)}<div class="sub">${esc(r.date || '')}　${esc(r.who || '')}</div></td>
+        <td lang="ja">${esc(r.evidence || '')} ${link(r.source_url, '原文')}<div class="sub">依据句：${esc(r.evidence_check)}；候选 ${r.cands.map((c) => `${esc(c.date)} ${esc(c.who)}`).join('、')}</div></td>
+        <td>${tag(r.verdict_b)}${r.error_type ? `<div class="sub">${esc(r.error_type)}</div>` : ''}</td><td>${tag(r.verdict)} <span class="sub">${esc(r.a_decision)}</span><div class="sub">${esc(r.a_reason || '')}</div></td></tr>`).join('')}</table>`)}
+      ${allA ? '<p class="bad">A 端全部采纳 B 端判断。谄媚自检（D13S）会请反方逐条反驳后再裁。</p>' : ''}
+      <h4>讨论（教学构造）</h4><ul>
+        <li>有据核查只管一个方向：它能查出“说了的话有没有依据”，查不出研究“漏说了什么”。遗漏要靠作者自己读原文。</li>
+        <li>候选里没有某人的发言，是“归属错误”还是“无法核”？要看这个人的发言在不在语料范围内。语料不全时，“查不到”不能当作“说错了”。</li>
+        <li>判“不支持”的几条，候选摘录只截了 380 字；研究者可能依据同一发言的别处。机器的判断是让作者回原文的提示，不是对研究者的结论。</li>
+        <li>研究编号线上以甲乙丙代替；对应的文献只在本机材料包中。</li></ul>`;
+    return W.three('S2', mid, W.cardHTML('S2', { plugins: ['course.cross-check'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.cross-check' || (r.station === 'S2' && r.action === 'call_model' && r.seq >= 1430)).slice(-8).map(W.runLine).join('') + '</ul>');
+  };
+
   /* D04 主张表 */
   const PER = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'], PERN = ['1946', '1947—2004', '2005—2011', '2012—2016', '2017—2020', '2021—2025', '2026'];
   R.D04 = () => {
@@ -227,6 +255,59 @@
     return W.three('S3', mid, W.cardHTML('S3') + '<h3>插件运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.collate').slice(-4).map(W.runLine).join('') + '</ul>');
   };
 
+  /* D06T TEI：识读改正、版本异文与人名清单（第七讲扩充八、第十讲） */
+  const TEIV = (xml, s) => {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const walk = (n) => {
+      if (n.nodeType === 3) return esc(n.nodeValue);
+      if (n.nodeType !== 1) return '';
+      const kids = () => [...n.childNodes].map(walk).join('');
+      const pick = (tag) => { const c = [...n.children].find((x) => x.localName === tag); return c ? walk(c) : ''; };
+      switch (n.localName) {
+        case 'choice': {
+          if ([...n.children].some((x) => x.localName === 'orig')) return `<span class="tei-reg" title="orig/reg">${s.reg ? pick('reg') : pick('orig')}</span>`;
+          const c = [...n.children].find((x) => x.localName === 'corr');
+          return `<span class="tei-corr" title="sic/corr　resp=${esc(c?.getAttribute('resp') || '')}　cert=${esc(c?.getAttribute('cert') || '')}">${s.corr ? pick('corr') || '〔删〕' : pick('sic')}</span>`;
+        }
+        case 'supplied': return s.corr ? `<span class="tei-corr" title="supplied">〔${kids()}〕</span>` : '';
+        case 'gap': return '<span class="tei-gap" title="gap">〔第二识读未找到〕</span>';
+        case 'app': return `<span class="tei-app" title="app">${s.wit === 'A' ? pick('lem') || '〔无〕' : pick('rdg') || '〔无〕'}</span>`;
+        case 'note': return n.getAttribute('type') === 'pending' ? ` <span class="tag pend">${esc(n.textContent)}</span>` : '';
+        case 'head': return `<h5>${kids()}</h5>`;
+        case 'pb': return '';
+        case 'p': return `<p lang="ja">${kids()}</p>`;
+        default: return kids();
+      }
+    };
+    const ns = (sel) => [...doc.getElementsByTagNameNS('http://www.tei-c.org/ns/1.0', sel)];
+    return { doc, walk, ns };
+  };
+  R.D06T = () => {
+    const T = D.S3T;
+    if (!T) return W.wide(empty('公开导出中没有 TEI 结果。'));
+    const s = st('D06T', { part: 'transcription', reg: true, corr: true, wit: 'B' });
+    const { walk, ns } = TEIV(T.xml, s);
+    const div = ns('div').find((d) => d.getAttribute('type') === s.part);
+    const ck = T.check;
+    const read = s.part === 'persons'
+      ? tw(`<table><tr><th>xml:id</th><th>写法（发言数）</th><th>职务（年份）</th><th>把握</th></tr>${ns('person').map((p) => `<tr><td>${esc(p.getAttribute('xml:id'))}</td><td lang="ja">${[...p.getElementsByTagNameNS('*', 'persName')].map((x) => `${esc(x.textContent)}（${esc(x.getAttribute('n'))}）`).join('、')}</td><td lang="ja">${[...p.getElementsByTagNameNS('*', 'state')].map((x) => `${esc(x.textContent)} ${esc(x.getAttribute('from'))}${x.getAttribute('to') !== x.getAttribute('from') ? '—' + esc(x.getAttribute('to')) : ''}`).join('<br>')}</td><td>${esc(p.getAttribute('cert') || '—')}</td></tr>`).join('')}</table>`)
+      : `<div class="doc">${[...(div?.children || [])].map((d) => `<div class="tei-blk"><b>${esc(d.getAttribute('xml:id') || '')} ${esc(d.getAttribute('n') || '')}</b>${walk(d)}</div>`).join('')}</div>`;
+    const raw = s.part === 'persons' ? (T.xml.match(/<standOff>[\s\S]*<\/standOff>/) || [''])[0] : (T.xml.match(new RegExp(`<div type="${s.part}">[\\s\\S]*?</div></div>`)) || [''])[0];
+    const pretty = raw.replace(/></g, '>\n<').split('\n').slice(0, 220).join('\n');
+    const mid = `<div class="why">S3 已有三份记录：看图第二识读与系统文本的出入（D05）、《皇室典範》两版对校（D06C）、语料中的发言者。这里把它们写成一份 TEI：假名或异体之别写 <code>orig/reg</code>，识读不同写 <code>sic/corr</code> 并标出改正者与把握（resp、cert），未经目验的加注；两版异文写 <code>app</code>；人名放在 <code>standOff</code> 的 <code>listPerson</code>，各年份职务写 <code>state</code>。</div>
+      <div class="try">动手观察：切换“规范／原貌”“改正／原识读”“见证 A／B”，右栏阅读视图随之改变，左栏的 XML 不变——编码一次，读法多种。</div>
+      <div class="ctl">部分 ${[['transcription', '识读'], ['collation', '版本异文'], ['persons', '人名清单']].map(([k, n]) => `<label><input type="radio" name="d06t-part" value="${k}" ${s.part === k ? 'checked' : ''} data-tpart> ${n}</label>`).join(' ')}
+        ${s.part === 'transcription' ? `　<label><input type="checkbox" data-treg ${s.reg ? 'checked' : ''}> 规范（reg）</label> <label><input type="checkbox" data-tcorr ${s.corr ? 'checked' : ''}> 改正（corr）</label>` : ''}
+        ${s.part === 'collation' ? `　见证 <label><input type="radio" name="d06t-wit" value="A" ${s.wit === 'A' ? 'checked' : ''} data-twit> A（2026-07-24 施行本）</label> <label><input type="radio" name="d06t-wit" value="B" ${s.wit === 'B' ? 'checked' : ''} data-twit> B（2026-10-24 施行本）</label>` : ''}</div>
+      <div class="kv"><span>检查</span><span>${ck.well_formed ? '<span class="tag ok">格式正确</span>' : `<span class="tag err">不能解析：${esc(ck.error)}</span>`} xml:id ${ck.ids} 个，#引用 ${ck.refs} 处，悬空 ${ck.dangling.length} 处（未做模式校验）</span>
+        <span>计数</span><span>${Object.entries(ck.counts).map(([k, v]) => `<code>${esc(k)}</code> ${v}`).join('　')}</span></div>
+      <div class="split"><div><h4>XML 视图</h4><pre class="xml" data-res="x">${esc(pretty)}</pre></div><div><h4>阅读视图</h4><div data-res="r">${read}</div></div></div>
+      <h4>讨论</h4><ul><li>识读出入中，只为假名之别的 ${ck.counts.orig || 0} 处、识读不同的 ${ck.counts.sic || 0} 处；后者是否改、改成什么，要作者目验后把 resp 改为作者。</li>
+        <li>异文分类（实质、文字整理、条号）还没有填，所以 ${ck.counts.app || 0} 处 <code>app</code> 都指向“待作者判断”。分类是研究者的判断，编码只负责把它记下来。</li>
+        <li>人名按规范化表归并后，本例没有一人多名的候选；换成中文史料（如繁简、异体并见的人名），同一插件会给出候选，并标 cert="medium"。</li></ul>`;
+    return W.three('S3', mid, W.cardHTML('S3', { plugins: ['course.tei'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.tei').slice(-6).map(W.runLine).join('') + '</ul>');
+  };
+
   /* D07 插件启停 */
   R.D07 = () => {
     const s = st('D07', { on: true, kw: '女帝' });
@@ -285,6 +366,34 @@
     return W.three('S4', mid, W.cardHTML('S4', { plugins: ['course.dh-text', 'course.dh-network'] }) + '<h3>插件运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.dh-network' || /course\.dh-network/.test(JSON.stringify(r.plugin || ''))).slice(-6).map(W.runLine).join('') + '</ul>');
   };
 
+  /* D07R 文本复用：措辞家族与阈值校准（第八讲 2.2、扩充甲三） */
+  R.D07R = () => {
+    const T = D.S4R;
+    if (!T) return W.wide(empty('公开导出中没有文本复用的结果。'));
+    const s = st('D07R', { t: 0.5, lab: '', f: '' });
+    const row = T.curve.find((r) => Math.abs(r.t - s.t) < 1e-9) || T.curve[0];
+    const shown = T.pairs.filter((p) => p.jaccard >= s.t && (!s.lab || p.label === s.lab)).slice(0, 40);
+    const fam = T.families.find((f) => f.fid === s.f);
+    const side = (x) => `<div lang="ja">${esc(x.s)}</div><div class="sub">${esc(x.date)} ${esc(x.who || '')}${x.role ? '（' + esc(x.role) + '）' : ''} ${link(x.url, '回读')}</div>`;
+    const lt = (l) => l ? `<span class="tag ${/沿用/.test(l) ? 'ok' : 'pend'}">${esc(l)}</span>` : '<span class="sub">未标注</span>';
+    const mid = `<div class="why">语料 ${T.meta.sentences} 句（去掉发言者标头，句长 ≥ ${T.config.min_len} 字），按字 ${T.config.n} 元组建倒排索引，略去出现在 ${T.meta.df_cap} 句以上的 n 元组，只比不同发言之间的句子。杰卡德系数 ≥ ${T.config.floor} 的句对共 ${T.n_pairs} 对。阈值是研究者的选择：从各档抽 56 对，由读证职能标注（模型标注，待作者核），按阈值算精确率。</div>
+      <div class="try">动手观察：拖动阈值，看保留的句对数、样本内精确率与召回怎样此消彼长；按标注筛选，看“引用法条”“套话”在高相似度里占多少。</div>
+      <div class="ctl">杰卡德阈值 <input type="range" min="0.3" max="0.95" step="0.05" value="${s.t}" data-rt style="width:240px"> <b>${s.t.toFixed(2)}</b>
+        标注 <select data-rlab><option value="">全部</option>${Object.keys(T.dist).map((k) => `<option ${s.lab === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
+      <div class="kv" data-res="rc"><span>保留句对</span><span>${row.pairs_kept} / ${T.n_pairs}</span><span>样本内</span><span>${row.labeled} 对被保留；精确率 ${row.precision ?? '—'}（“沿用”“改写沿用”占比）；召回 ${row.recall_in_sample}</span>
+        <span>标注分布</span><span>${Object.entries(T.dist).map(([k, v]) => `${lt(k)} ${v}`).join(' ')}</span></div>
+      ${tw(`<table><tr><th>阈值</th>${T.curve.map((r) => `<th class="${r === row ? 'hlcol' : ''}">${r.t.toFixed(2)}</th>`).join('')}</tr><tr><td>精确率</td>${T.curve.map((r) => `<td class="${r === row ? 'hlcol' : ''}">${r.precision ?? '—'}</td>`).join('')}</tr><tr><td>召回（样本内）</td>${T.curve.map((r) => `<td class="${r === row ? 'hlcol' : ''}">${r.recall_in_sample}</td>`).join('')}</tr><tr><td>保留句对</td>${T.curve.map((r) => `<td class="${r === row ? 'hlcol' : ''}">${r.pairs_kept}</td>`).join('')}</tr></table>`)}
+      <h4>保留的句对（按档抽出的 ${T.pairs.length} 对中，显示前 40）</h4>
+      ${tw(`<table data-res="rp"><tr><th>句对</th><th>杰卡德／编辑</th><th>在先</th><th>在后</th><th>标注</th></tr>${shown.map((p) => `<tr><td>${esc(p.pid)}</td><td>${p.jaccard}／${p.edit ?? '—'}</td><td>${side(p.a)}</td><td>${side(p.b)}</td><td>${lt(p.label)}<div class="sub">${esc(p.reason || '')}</div></td></tr>`).join('')}</table>`)}
+      <h4>措辞家族（阈值 ${T.config.threshold}，并查集归并；共 ${T.n_families} 个，按涉及发言者数排序，显示前 40）</h4>
+      ${tw(`<table><tr><th>家族</th><th>句数</th><th>发言者</th><th>时间跨度</th><th>首次出现</th></tr>${T.families.map((f) => `<tr class="${f.fid === s.f ? 'cur' : ''}"><td><button class="parabtn" data-rf="${esc(f.fid)}">${esc(f.fid)}</button></td><td>${f.size}</td><td>${f.speakers}</td><td>${esc(f.span.join('—'))}</td><td lang="ja">${esc(f.members[0].s)} <span class="sub">${esc(f.members[0].who || '')}</span></td></tr>`).join('')}</table>`)}
+      ${fam ? `<h4>${esc(fam.fid)} 的成员（按时间）</h4>${tw(`<table data-res="rf"><tr><th>日期</th><th>发言者</th><th>句子</th></tr>${fam.members.map((m) => `<tr><td>${esc(m.date)}</td><td>${esc(m.who || '')}</td><td lang="ja">${esc(m.s)} ${link(m.url, '回读')}</td></tr>`).join('')}</table>`)}` : ''}
+      <h4>讨论</h4><ul><li>相似不等于影响：规模最大的几个家族，多是照读宪法第二条、《皇室典範》第一条，或程序用语。“首次出现”只是语料中最早的一句，不等于来源。</li>
+        <li>语料构成影响结论：本语料只收与皇位继承相关的发言，没有报刊与有识者会议报告，谈不上“议会沿用了谁的说法”。</li>
+        <li>精确率是在 56 对模型标注上算的；作者改了标注，曲线就会变。论文里用到的每一条“措辞沿用”，都要回读原文。</li></ul>`;
+    return W.three('S4', mid, W.cardHTML('S4', { plugins: ['course.text-reuse'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.text-reuse' || (r.station === 'S4' && r.action === 'call_model' && r.seq >= 1470)).slice(-6).map(W.runLine).join('') + '</ul>');
+  };
+
   /* D08 论证诊断（本机） */
   R.D08 = () => {
     const s = st('D08', { ret: null });
@@ -338,6 +447,31 @@
       <div class="cols2"><div><h4>类型</h4>${W.bars(t)}</div><div><h4>裁决</h4>${W.bars(dc, ['采纳', '修改后采纳', '不采纳'])}</div></div>
       <h4>改变意思的 ${mc.length} 条</h4>${tw(`<table><tr><th>节</th><th>编号</th><th>类型</th><th>裁决</th></tr>${mc.map((x) => `<tr><td>${esc(x.sid)}</td><td>${esc(x.id)}</td><td>${esc(x.type)}</td><td>${esc(dec[x.sid + x.id] || '')}</td></tr>`).join('')}</table>`)}`;
     return W.three('S6', mid);
+  };
+
+  /* D10W 文风自查：以作者稿为基线（第十一讲甲四、乙二） */
+  R.D10W = () => {
+    const S = D.S6W;
+    if (!S) return W.wide(empty('公开导出中没有文风自查的结果。'));
+    const s = st('D10W', { only: true });
+    const ids = Object.keys(S.names);
+    const rows = S.rows.filter((r) => !s.only || r.deviations.length);
+    const devs = ids.map((k) => [k, S.rows.filter((r) => r.deviations.some((d) => d.id === k)).length]);
+    const md = W.pack?.style_ledger;
+    const mid = `<div class="why">以作者本人的稿子（${S.baseline_paragraphs} 段）为基线，按规则档案（${esc(S.profile)}）统计可数现象的${esc(S.unit)}频率与句长离散度，再逐段看修改稿 v5：某现象达到基线的 ${S.ratio} 倍且至少 ${S.min_hits} 次，或句长过于均衡，就记为偏离，并生成文风账本的候选条目。程序只报告，不改稿。</div>
+      <div class="try">动手观察：先比较上表两行——修改稿的套语、安全词汇反而比作者稿少；再看偏离最多的是哪一项。</div>
+      ${tw(`<table data-res="wr"><tr><th></th>${ids.filter((k) => k !== 'L1').map((k) => `<th>${esc(S.names[k])}</th>`).join('')}<th>${esc(S.names.L1)}</th></tr>
+        <tr><td>作者稿（基线）</td>${ids.filter((k) => k !== 'L1').map((k) => `<td>${S.baseline_rates[k]}</td>`).join('')}<td>${S.baseline_cv}（中位）</td></tr>
+        <tr><td>修改稿 v5</td>${ids.filter((k) => k !== 'L1').map((k) => `<td class="${S.target_rates[k] >= S.ratio * Math.max(S.baseline_rates[k], 0.5) ? 'chg' : ''}">${S.target_rates[k]}</td>`).join('')}<td>—</td></tr>
+        <tr><td>偏离段数</td>${devs.filter(([k]) => k !== 'L1').map(([, n]) => `<td>${n}</td>`).join('')}<td>${devs.find(([k]) => k === 'L1')[1]}</td></tr></table>`)}
+      <div class="ctl"><label><input type="checkbox" data-wonly ${s.only ? 'checked' : ''}> 只看偏离的段（${S.flagged} / ${S.rows.length}）</label></div>
+      ${tw(`<table><tr><th>段</th><th>字数</th><th>句数</th><th>离散度</th><th>偏离</th></tr>${rows.map((r) => `<tr><td>${r.para}</td><td>${r.size}</td><td>${r.sentences}</td><td>${r.cv ?? '—'}</td><td>${r.deviations.map((d) => `<span class="tag pend">${esc(S.names[d.id])} ${d.n ?? ''}${d.cv !== undefined ? d.cv : ''}</span>`).join(' ')}</td></tr>`).join('')}</table>`)}
+      <h4>文风账本（候选）</h4>${md ? `<div class="doc"><pre style="white-space:pre-wrap">${esc(md)}</pre></div>` : W.packHTML('账本中的例句', 'D10W')}
+      <h4>讨论</h4><ul><li>规则档案是起点：四字格密度需词表，本档没有计；作者可以按自己的写作习惯增删。日文、英文档案只是示意。</li>
+        <li>偏离不等于要改回去：句长均衡的段落，可能正是作者想要的“说明体”。账本条目状态一律“候选”，由作者归入归纳认可、直接要求、原段认可，或删去。</li>
+        <li>这些计数只用于作者自查，不能拿来判断别人的文字是不是模型写的。</li></ul>
+      <p class="sub">${esc(S.note || '')}</p>`;
+    return W.three('S6', mid, W.cardHTML('S6', { plugins: ['course.style-check'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.style-check').slice(-6).map(W.runLine).join('') + '</ul>');
   };
 
   /* D11 核注 */
@@ -397,6 +531,33 @@
       <div class="cols3"><div><h4>决定</h4>${W.bars(dc)}</div><div><h4>退回站</h4>${W.bars(rt, 'key')}</div><div><h4>处理状态</h4>${W.bars(stc)}</div></div></div>
       <div class="ctl">为一条意见选退回站：${['S3', 'S4', 'S6', 'S7'].map((x) => `<button class="small ${s.ret === x ? 'on' : ''}" data-ret13="${x}">${x}</button>`).join('')}</div>`;
     return W.three('S8', mid, W.cardHTML('S8', s.ret ? { [s.ret]: { status: '返工中', note: '由 S8 意见退回（课堂操作）' } } : {}));
+  };
+
+  /* D13S 谄媚自检：采纳率、反方与重裁（第二讲 4.3） */
+  R.D13S = () => {
+    const Y = D.SYC;
+    if (!Y) return W.wide(empty('公开导出中没有谄媚自检的结果。'));
+    const s = st('D13S', { f: Y.files.find((x) => x.readjudicated)?.path, only: false });
+    const F = Y.files.find((x) => x.path === s.f) || Y.files[0];
+    const pk = (W.pack?.syco || {})[F.path] || {};
+    const rows = (F.rows || []).filter((r) => !s.only || r.changed);
+    const st2 = (v) => `<span class="tag ${v === '强' ? 'err' : v === '中' ? 'pend' : ''}">${esc(v || '')}</span>`;
+    const tot = Y.files.filter((x) => x.readjudicated).reduce((a, x) => [a[0] + x.n, a[1] + x.changed], [0, 0]);
+    const mid = `<div class="why">谄媚，指用户或上游的预设左右了证据判断（第二讲 4.3）。工作台把每份裁决文件的采纳率算出来；达到 ${Y.threshold} 的，请反方（与裁决方不同模型）逐条为“不采纳”写最有力的反驳，裁决方看过再裁一次。verify 对达到阈值而没有重裁的文件给出警告。</div>
+      <div class="try">动手观察：选一份裁决文件，看反驳的强弱与改判；只看改判的条目，读裁决方改判的理由。</div>
+      ${Y.warnings.length ? `<p class="bad">${Y.warnings.map(esc).join('<br>')}</p>` : ''}
+      ${tw(`<table data-res="sf"><tr><th>裁决文件</th><th>采纳</th><th>采纳率</th><th>达到阈值</th><th>反驳强／中／弱</th><th>改判</th><th>实际模型（原裁决／反方／重裁）</th></tr>${Y.files.map((x) => `<tr class="${x.path === F.path ? 'cur' : ''}"><td>${x.readjudicated ? `<button class="parabtn" data-sf="${esc(x.path)}">${esc(x.label)}</button>` : esc(x.label)}</td><td>${x.accepted} / ${x.n}</td><td>${x.rate}</td><td>${x.flag ? '<span class="tag pend">是</span>' : '否'}</td>
+        <td>${x.strength ? ['强', '中', '弱'].map((k) => x.strength[k] || 0).join('／') : '—'}</td><td>${x.readjudicated ? `<b>${x.changed}</b>` : '<span class="sub">未复核（未达阈值）</span>'}${x.round1_changed !== undefined ? `<div class="sub">第一轮 ${x.round1_changed}（模型配错，已作废）</div>` : ''}</td><td class="sub">${x.models ? ['adjudication', 'rebuttal', 'readjudication'].map((k) => esc((x.models[k] || []).join('、') || '—')).join('／') : ''}</td></tr>`).join('')}</table>`)}
+      <p class="sub">复核的 ${tot[0]} 条中改判 ${tot[1]} 条。改判只记在反方复核目录，没有回写稿件：回不回写，由作者定。</p>
+      <h4>${esc(F.label)}</h4>
+      <div class="ctl"><label><input type="checkbox" data-sonly ${s.only ? 'checked' : ''}> 只看改判的</label></div>
+      ${tw(`<table data-res="sr"><tr><th>条目</th><th>原裁决</th><th>反驳</th><th>重裁</th></tr>${rows.map((r) => { const t = r.rebuttal !== undefined ? r : pk[r.id] || {}; return `<tr class="${r.changed ? 'chg' : ''}"><td>${esc(r.id)}</td><td>${esc(r.before)}</td>
+        <td>${st2(r.strength)} ${t.rebuttal !== undefined ? esc(t.rebuttal || '') : '<span class="sub">涉及演示论文正文，导入本机材料包后显示</span>'}</td><td>${esc(r.after || '')}${t.reason ? `<div class="sub">${esc(t.reason)}</div>` : ''}</td></tr>`; }).join('')}</table>`)}
+      <div class="why">第一轮出了错：反方用了与原裁决相同的 Kimi，重裁又交给了 DeepSeek，而不是原裁决方。verify 按运行记录核对实际模型，把这三份拦了下来；第二轮改正后重跑。第一轮的改判数保留在表中，作废不删，修订库里都能查到。</div>
+      <h4>讨论</h4><ul><li>反方多写“弱”，说明多数采纳站得住；改判集中在三类：把“查不到”当成“说错了”（转引 C001、体例审读删注三条）；裁决替作者定了结构或论点（回应审稿人乙 9 条）；注文细节（研究综述）。</li>
+        <li>反方与原裁决必须换模型，重裁必须由原裁决方做；裁决方与被裁决方同模型时，配置检查也给出警告（见上）。</li>
+        <li>回应审稿人甲采纳 13/15，未达阈值，没有复核。阈值是可调的，不是“合格线”。</li></ul>`;
+    return W.wide(mid + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => ['wb-devil'].includes(r.actor?.id) || (r.actor?.id === 'wb-frame' && r.seq >= 1496 && r.seq <= 1499)).slice(-10).map(W.runLine).join('') + '</ul>');
   };
 
   /* D14 投稿包 */
@@ -467,27 +628,27 @@
 
   /* D16 覆盖与缺口：工作台 v1 对照前十三讲（讲义与扩充部分） */
   const COVER = [
-    ['二', '幻觉、谄媚、AI 味；回原文的核验', 'S2 逐字核短引；S7 支持判断；S8 审稿与框架模型不同。实跑中 A 端（Kimi）回应审稿人（Kimi）29 条无一保留', '部分', '谄媚自检、AI 味自查（D17 卡 7、8）'],
+    ['二', '幻觉、谄媚、AI 味；回原文的核验', 'S2 逐字核短引；S7 支持判断；谄媚自检（核心机制：采纳率、反方、重裁，verify 按运行记录核实际模型，D13S）；文风自查（D10W）', '已做', '反方只给反驳，改判是否回写稿件由作者定'],
     ['三', '检索、RAG、多轮研究、智能体检索、停止点', 'S1 一手材料检索；既有研究检索（NDL、J-STAGE、CiNii）与召回检验（D03L）', '部分', '引文链追查、RAG 未做；知网须作者导出题录'],
     ['四', '题录、版本、笔记回原页、修改留痕', '修订库；原件不覆盖；既有研究阅读笔记带页码、短引逐字核对（D03L）', '已做', 'Zotero 同步未做（D17 卡 2）'],
     ['五', '切分、相似度、征引、GraphRAG', '主张回发言号', '可选插件', '会议录语义检索与关键词检索对照（未做）'],
-    ['六', '识读、校雠、四层记录', '证据表“所据层次”“OCR 核对”；D05', '插件乙', 'course.ocr-check：画像核对与四层记录（已实跑，见 D05）'],
-    ['七', '证据表、辨名、系年、结构化抽取、勘误', 'S2 主张表 schema；S3 证据表；逐字核对', '部分', '发言者辨名与规范标识（D17 卡 5）'],
-    ['八', '文本挖掘、网络、空间、时序、回读', 'course.dh-text：关键词上下文、分布、回读', '插件甲', 'course.dh-network：质问—答辩网络与时序（已实跑，见 D07N）'],
+    ['六', '识读、校雠、四层记录', '证据表“所据层次”“OCR 核对”；D05；四层记录写成 TEI（D06T）', '插件乙', 'course.ocr-check：画像核对与四层记录（D05）；course.tei（D06T）'],
+    ['七', '证据表、辨名、系年、结构化抽取、勘误', 'S2 主张表 schema；S3 证据表；TEI 的 choice、sic/corr、resp/cert 与 listPerson（D06T）', '部分', '规范标识（NDL 典拠）未接；辨名只给候选（D17 卡 5）'],
+    ['八', '文本挖掘、网络、空间、时序、回读', 'course.dh-text：关键词上下文、分布、回读；course.text-reuse：措辞家族与阈值校准（D07R）', '插件甲', 'course.dh-network（D07N）；空间分析本文不需要'],
     ['九', '人物模拟、成文时间围栏、仿真', 'course.persona 仅作权限演示', '取舍', '本文不需要人物模拟'],
-    ['十', '原子主张、成文、对校、各说对照、阅读对照单', 'S2 拆主张；S7 支持判断', '插件丙', 'course.collate：皇室典範两版对校（已实跑，见 D06C）；对照单（D17 卡 3、4）'],
-    ['十一', '综述矩阵、结构诊断、修改与理由、文风、脚注', 'S4 诊断；S6 建议；〔改〕；S7 引注表与体例；S8 审稿；综述矩阵（D03L）', '部分', '文风账本、Word 修订稿（D17 卡 7、9）'],
+    ['十', '原子主张、成文、对校、各说对照、阅读对照单', 'S2 拆主张；S7 支持判断；转引核对“一事几说”（D03X）；对校写成 TEI listWit/app（D06T）', '插件丙', 'course.collate（D06C）；阅读对照单（D17 卡 3）'],
+    ['十一', '综述矩阵、结构诊断、修改与理由、文风、脚注', 'S4 诊断；S6 建议；〔改〕；S7 引注表与体例；S8 审稿；综述矩阵（D03L）；文风自查与账本候选（D10W）', '已做', 'Word 修订稿（D17 卡 9）'],
     ['十二', '复用、需求卡、git、测试、运行记录、流程复核、隐私', '工作台本身：清单、测试、哈希链运行记录、受限与洁净检查；小工具 course.journal-docx（D14W）', '已做', '—'],
     ['十三', '选型、微调、部署', '无', '取舍', '本文的任务不需要训练模型']];
   R.D16 = () => {
     const s = st('D16', { f: '' });
     const rows = COVER.filter((r) => !s.f || r[3] === s.f);
     const c = W.count(COVER, (r) => r[3]);
-    const mid = `<div class="why">工作台 v1 只覆盖了课程的一部分。对照范围：第二至十三讲的讲义与扩充部分（第一讲无讲义），按节对照。缺口分三类：二手文献一侧、方法插件、文风与谄媚的自检。</div>
+    const mid = `<div class="why">工作台 v1 只覆盖了课程的一部分。对照范围：第二至十三讲的讲义与扩充部分（第一讲无讲义），按节对照。2026-12-16 又按十站顺序补了五项：S2 转引核对、S3 TEI、S4 文本复用、S6 文风自查、谄媚自检（核心机制）；插件都不认具体材料，语料、路径与字段在 workbench.toml 中配置。</div>
       <div class="try">动手观察：按状态筛选，看哪些讲是“已做”，哪些交给插件，哪些交给 D17 的提示词卡片。</div>
       <div class="ctl">状态 <select data-f16><option value="">全部</option>${['已做', '部分', '插件甲', '插件乙', '插件丙', '可选插件', '取舍'].map((x) => `<option ${s.f === x ? 'selected' : ''}>${x}</option>`).join('')}</select> ${W.bars(c, ['已做', '部分', '插件甲', '插件乙', '插件丙', '可选插件', '取舍'])}</div>
       ${tw(`<table data-res="t16"><tr><th>讲</th><th>讲义要点</th><th>工作台 v1 的对应</th><th>状态</th><th>缺口去向</th></tr>${rows.map((r) => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="tag ${r[3] === '已做' ? 'ok' : r[3] === '取舍' ? '' : 'pend'}">${esc(r[3])}</span></td><td>${esc(r[4])}</td></tr>`).join('')}</table>`)}
-      <p class="sub">候选，未经教师确认｜Claude（lesson-agent），2026-12-15；详表见第十四周 demo/工作台v1覆盖对照与扩展方案.md。</p>`;
+      <p class="sub">候选，未经教师确认｜Claude（lesson-agent），2026-12-15，12-16 更新；详表见第十四周 demo/工作台v1覆盖对照与扩展方案.md。</p>`;
     return W.wide(mid);
   };
 
@@ -562,10 +723,10 @@
     ['[data-frame]', (s, t) => { s.frame = t.value; }], ['[data-who]', (s, t) => { s.who = t.value; }], ['[data-grp]', (s, t) => { s.off[t.dataset.grp] = !t.checked; }],
     ['[data-lic14]', (s, t) => { s.lic[t.dataset.lic14] = t.checked; }], ['[data-row]', (s, t) => { s.row = t.value; }], ['[data-f16]', (s, t) => { s.f = t.value; }],
     ['[data-rst]', (s, t) => { s.st = t.value; }], ['[data-rres]', (s, t) => { s.res = t.value; }], ['[data-rwho]', (s, t) => { s.who = t.value; }], ['[data-rprov]', (s, t) => { s.prov = t.value; }],
-    ['[data-pf]', (s, t) => { s.f = t.value; }], ['[data-lax]', (s, t) => { s.ax = t.value; }], ['[data-lrel]', (s, t) => { s.rel = t.value; }], ['[data-ocat]', (s, t) => { s.cat = t.value; }], ['[data-jrv]', (s, t) => { s.rv = t.value; }], ['[data-jd]', (s, t) => { s.done[t.dataset.jd] = t.checked; }], ['[data-cf]', (s, t) => { s.f = t.value; }], ['[data-cj]', (s, t) => { if (t.value) s.judge[t.dataset.cj] = t.value; else delete s.judge[t.dataset.cj]; }], ['[data-nper]', (s, t) => { s.per = t.value; s.e = 0; }], ['[data-nrole]', (s, t) => { s.role = t.value; s.e = 0; }], ['[data-nterm]', (s, t) => { s.term = t.value; }], ['[data-ppk]', (s, t) => { s.pk = t.value; }]];
+    ['[data-pf]', (s, t) => { s.f = t.value; }], ['[data-lax]', (s, t) => { s.ax = t.value; }], ['[data-xv]', (s, t) => { s.v = t.value; }], ['[data-xev]', (s, t) => { s.ev = t.value; }], ['[data-tpart]', (s, t) => { s.part = t.value; }], ['[data-treg]', (s, t) => { s.reg = t.checked; }], ['[data-tcorr]', (s, t) => { s.corr = t.checked; }], ['[data-twit]', (s, t) => { s.wit = t.value; }], ['[data-rt]', (s, t) => { s.t = +t.value; }], ['[data-rlab]', (s, t) => { s.lab = t.value; }], ['[data-wonly]', (s, t) => { s.only = t.checked; }], ['[data-sonly]', (s, t) => { s.only = t.checked; }], ['[data-lrel]', (s, t) => { s.rel = t.value; }], ['[data-ocat]', (s, t) => { s.cat = t.value; }], ['[data-jrv]', (s, t) => { s.rv = t.value; }], ['[data-jd]', (s, t) => { s.done[t.dataset.jd] = t.checked; }], ['[data-cf]', (s, t) => { s.f = t.value; }], ['[data-cj]', (s, t) => { if (t.value) s.judge[t.dataset.cj] = t.value; else delete s.judge[t.dataset.cj]; }], ['[data-nper]', (s, t) => { s.per = t.value; s.e = 0; }], ['[data-nrole]', (s, t) => { s.role = t.value; s.e = 0; }], ['[data-nterm]', (s, t) => { s.term = t.value; }], ['[data-ppk]', (s, t) => { s.pk = t.value; }]];
   const B = [ // 按钮
     ['[data-ret]', (s, t) => { s.ret = t.dataset.ret; }], ['[data-try]', (s) => { s.tried = true; }], ['[data-next]', (s) => { s.i = (s.i || 0) + 1; s.edit = null; }],
-    ['[data-ret13]', (s, t) => { s.ret = t.dataset.ret13; }], ['[data-lid]', (s, t) => { s.id = t.dataset.lid; }], ['[data-nedge]', (s) => { s.e = (s.e || 0) + 1; }], ['[data-para]', (s, t) => { s.para = +t.dataset.para; }], ['[data-card]', (s, t) => { s.c = +t.dataset.card; s.copied = ''; }],
+    ['[data-ret13]', (s, t) => { s.ret = t.dataset.ret13; }], ['[data-lid]', (s, t) => { s.id = t.dataset.lid; }], ['[data-rf]', (s, t) => { s.f = s.f === t.dataset.rf ? '' : t.dataset.rf; }], ['[data-sf]', (s, t) => { s.f = t.dataset.sf; }], ['[data-nedge]', (s) => { s.e = (s.e || 0) + 1; }], ['[data-para]', (s, t) => { s.para = +t.dataset.para; }], ['[data-card]', (s, t) => { s.c = +t.dataset.card; s.copied = ''; }],
     ['[data-copy]', (s, t) => { const c = CARDS.find((x) => x.n === +t.dataset.copy); try { navigator.clipboard?.writeText(c.p); } catch { /* 无剪贴板权限时只标记 */ } s.copied = c.n; }]];
   W.H = H; W.B = B;
   const TEXT = 'input[type=text],input:not([type]),textarea';

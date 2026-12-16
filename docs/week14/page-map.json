@@ -82,6 +82,22 @@
    "footer": "D03L · 既有研究；原文短引限本机材料包"
   },
   {
+   "id": "D03X",
+   "station": "S2",
+   "kicker": "D03X / 一 1.4（S2，转引核对）",
+   "title": "转引核对：一事几说",
+   "transition": "别人转述的一手材料，回到原文看一眼。",
+   "mode": "实际运行（读证职能 DeepSeek、A 端 DeepSeek）＋实际计算（语料检索、依据句逐字核对）",
+   "student_operation": "按判断筛选；选一件事看各家说法与原文。",
+   "observable_output": "支持、部分支持、不支持、无法核各几条；每条的依据句与原文链接。",
+   "notes": {
+    "purpose": "第十讲“一事几说”与有据核查落到既有研究：研究者的转述可以回原文核，核不了的要标无法核。",
+    "guide": "先看判断分布；再看 C001：候选里没有此人发言，判“归属错误”是否成立；最后点出 A 端全部采纳，引向谄媚自检。",
+    "mechanism": "插件 course.cross-check（通用：语料由 workbench.toml [corpus] 指定，笔记位置由 [plugin_cfg.cross_check] 指定）；2026-12-16 实跑。"
+   },
+   "footer": "D03X · 转引核对；研究编号线上匿名，对应文献限本机材料包"
+  },
+  {
    "id": "D04",
    "station": "S2",
    "kicker": "D04 / 二 2.1（S2）",
@@ -146,6 +162,22 @@
    "footer": "D06C · 插件 course.collate 实际计算；判断为课堂操作"
   },
   {
+   "id": "D06T",
+   "station": "S3",
+   "kicker": "D06T / 二 2.3（S3，TEI）",
+   "title": "TEI：识读改正、版本异文与人名清单",
+   "transition": "同一份记录，编码一次，读法多种。",
+   "mode": "实际计算（由 S3 的识读记录、对校表与语料生成并检查）",
+   "student_operation": "切换规范／原貌、改正／原识读、见证 A／B。",
+   "observable_output": "右栏阅读视图随开关变化；左栏 XML 不变；检查结果（格式、悬空引用）。",
+   "notes": {
+    "purpose": "第七讲扩充八的 choice、sic/corr、resp/cert、listPerson 与第十讲的 listWit、app 落到本文材料。",
+    "guide": "先在识读里关掉“规范”，看片假名原貌；再关掉“改正”，看系统识读；最后看异文全部“待作者判断”——分类是研究者的事。",
+    "mechanism": "插件 course.tei（通用：输入路径与字段映射在 [plugin_cfg.tei]）；检查只做格式与 ID，不装模式校验器；2026-12-16 实跑。"
+   },
+   "footer": "D06T · TEI；未做 RELAX NG 模式校验"
+  },
+  {
    "id": "D07",
    "station": "S4",
    "kicker": "D07 / 三 3.1—3.3（S4）",
@@ -176,6 +208,22 @@
     "mechanism": "插件只读 S1 发言表，只写自己的目录；连边规则与覆盖率写在输出里；2026-12-15 实跑（实际计算）。"
    },
    "footer": "D07N · 插件 course.dh-network 实际计算；连边为编码约定"
+  },
+  {
+   "id": "D07R",
+   "station": "S4",
+   "kicker": "D07R / 二 2.4（S4，文本复用）",
+   "title": "文本复用：措辞家族与阈值校准",
+   "transition": "同样的话谁先说、谁在沿用？先定阈值，再回读原文。",
+   "mode": "实际计算（切句、n 元组、杰卡德、编辑相似度、并查集、精确率）＋实际运行（读证职能 DeepSeek 标注样本）",
+   "student_operation": "拖动阈值；按标注筛选；点一个家族看成员。",
+   "observable_output": "保留句对数、样本内精确率与召回；家族的首次出现与时间跨度。",
+   "notes": {
+    "purpose": "第八讲 2.2 的文本复用路线与扩充甲三的 n 元组、杰卡德、编辑距离、阈值校准落到本文语料。",
+    "guide": "先在 0.30 看精确率不到一半；拖到 0.70 看精确率升到近八成、召回降到七成；再看最大的家族是照读法条——相似不等于影响。",
+    "mechanism": "插件 course.text-reuse（通用：语料由 [corpus] 指定，参数在 [plugin_cfg.text_reuse]）；读证职能 0.3.0 加 S4 标注权限；2026-12-16 实跑。"
+   },
+   "footer": "D07R · 文本复用；句子截至 60 字，全文回读原页"
   },
   {
    "id": "D08",
@@ -226,6 +274,22 @@
    "footer": "D10 · 建议与裁决为预存回放；门检查为实际计算"
   },
   {
+   "id": "D10W",
+   "station": "S6",
+   "kicker": "D10W / 三 3.2（S6，文风自查）",
+   "title": "文风自查：以作者稿为基线",
+   "transition": "改过的稿子还像不像作者本人写的？",
+   "mode": "实际计算（规则档案计数、句长离散度）",
+   "student_operation": "比较两行频率；只看偏离的段。",
+   "observable_output": "各现象的每千字频率；偏离段与文风账本候选。",
+   "notes": {
+    "purpose": "第十一讲甲四的中文可数现象与乙二的文风账本落到本文：以作者稿为基线，只作自查。",
+    "guide": "先指出修改稿的套语、安全词汇反比作者稿少——“模型腔”不是这次的问题；偏离多在句长过于均衡；再看账本候选怎样由作者定状态。",
+    "mechanism": "插件 course.style-check（通用：规则档案 profiles/zh、ja、en，可自加；基线与比较稿在 [plugin_cfg.style_check]）；2026-12-16 实跑。"
+   },
+   "footer": "D10W · 文风自查；例句限本机材料包"
+  },
+  {
    "id": "D11",
    "station": "S7",
    "kicker": "D11 / 五 5.1（S7）",
@@ -272,6 +336,22 @@
     "mechanism": "审稿与回应为 Kimi K3.1 pro 预存回放；配置检查为页面内实际计算。"
    },
    "footer": "D13 · 评审为预存回放；配置检查为实际计算"
+  },
+  {
+   "id": "D13S",
+   "station": null,
+   "kicker": "D13S / 三 3.4（S2、S6、S8、S9，谄媚自检）",
+   "title": "谄媚自检：采纳率、反方与重裁",
+   "transition": "全部采纳，可能是意见都对，也可能是顺着说。",
+   "mode": "实际计算（采纳率、改判数）＋实际运行（反方 Kimi、裁决方 DeepSeek 重裁）",
+   "student_operation": "选一份裁决文件；只看改判的条目。",
+   "observable_output": "各裁决文件的采纳率、反驳强弱与改判数。",
+   "notes": {
+    "purpose": "第二讲 4.3 的谄媚落到工作台的核心机制：采纳率过高就请反方反驳、裁决方重裁，verify 对缺复核的给出警告。",
+    "guide": "先看五份裁决四份达到阈值；再看改判集中在“查不到当说错”与“替作者定结构”两类；最后点出改判不回写稿件。",
+    "mechanism": "wb/sycophancy.py（通用：裁决文件在 [sycophancy] 登记，字段可映射）；反方职能 wb-devil 0.1.0；verify 与 check-config 加警告；2026-12-16 实跑。"
+   },
+   "footer": "D13S · 谄媚自检；涉及正文的反驳与理由限本机材料包"
   },
   {
    "id": "D14",
