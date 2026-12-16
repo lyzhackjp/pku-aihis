@@ -9,5 +9,6 @@ reads = ["stations/S0/**", "stations/S4/**"]
 writes = ["stations/S0/course.persona/**", "stations/S4/course.persona/**"]
 side_effects = "none"
 evidence = false
+outputs = []
 gate_questions = ["模拟输出只作问题与假说的来源，没有进入证据表？"]
 exit_conditions = ["输出被当作史料引用"]

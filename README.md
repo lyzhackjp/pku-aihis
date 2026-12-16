@@ -1,6 +1,6 @@
 # 论文工作台 v1（候选）
 
-一篇历史论文从问题到投稿包的人机协同编排：十站、门、三份记录、四个核心职能、可热插拔的插件。为北京大学《人工智能赋能历史研究与写作》第十四讲而做；依据该讲的《论文工作台编排设计》第十节“v1”。
+一篇历史论文从问题到投稿包的人机协同编排：十站、门、三份记录、四个核心职能（另有按需的反方 `wb-devil`）、可热插拔的插件。为北京大学《人工智能赋能历史研究与写作》第十四讲而做；依据该讲的《论文工作台编排设计》第十节“v1”。
 
 状态：候选，未经教师确认。只用 Python 标准库（3.10 及以上），不需要安装任何依赖。
 
@@ -10,12 +10,12 @@
 |---|---|---|
 | 指挥说明 | `AGENTS.md` | 十站、门、记录规则；三家宿主共用 |
 | 核心职能 | `.agents/skills/wb-*/SKILL.md`＋`roles/*.toml` | 检索、读证、框架、审稿人甲与乙；清单声明站、读写授权与副作用 |
-| 插件 | `plugins/<id>/plugin.toml` | 与职能同一清单格式；示范插件 `course.dh-text`（第八周文本挖掘），以及只写清单的 `course.persona`（第九周人物模拟，用来验证写证据表被拒绝） |
-| 宿主核心 | `wb/` | 修订库、只追加的运行记录（哈希链）、流程卡与门、授权核对、配置检查、五个动作（查找、读取、引用、写回、发送） |
+| 插件 | `plugins/<id>/plugin.toml` | 与职能同一清单格式；用时启用、用完停用。课程插件：`course.dh-text`（第八讲文本挖掘）、`course.dh-network`（质问—答辩网络与时序）、`course.text-reuse`（文本复用）、`course.collate`（版本对校）、`course.ocr-check`（画像核对与四层记录）、`course.tei`（TEI 编码）、`course.lit-read`（既有研究阅读笔记与综述矩阵）、`course.cross-check`（转引核对）、`course.style-check`（文风自查）、`course.journal-docx`（按刊物体例导出 Word）；只写清单的 `course.persona`（第九讲人物模拟，用来验证写证据表被拒绝）。共用的异体对照表在 `plugins/_shared/normalize/` |
+| 宿主核心 | `wb/` | 修订库、只追加的运行记录（哈希链）、流程卡与门（待核链按条目比对，`verify` 全链复查）、授权核对、配置检查、五个动作（查找、读取、引用、写回、发送）；语料抽象 `wb/corpus.py`；谄媚自检 `wb/sycophancy.py`（`wb syco`） |
 | 通用适配 | `wb/adapters/openai_compat.py` | OpenAI 兼容接口（Kimi 开放平台、DeepSeek 等）；不用工具调用，宿主读出授权材料一次交给模型 |
 | MCP 外壳 | `wb/mcp_server.py` | 同一套动作经 stdio MCP 交给 Codex、Claude Code、Gemini CLI |
 | 宿主入口模板 | `hosts/templates/` | `wb init` 装进论文文件夹 |
-| 工具 | `wb/tools/` | 国会会议录检索 API、帝国议会会议录（待核后启用）、citecheck 命令行 |
+| 工具 | `wb/tools/` | 国会会议录检索 API、帝国议会会议录（含画像 PDF）、既有研究检索 `wb lit`（NDL、J-STAGE、CiNii Research；查询清单须经作者核准）、citecheck 命令行 |
 | 检查 | `scripts/` | 受限内容拦截、workbench 洁净检查、设置 Key |
 
 ## 用法
