@@ -97,3 +97,18 @@ body.low-power .w14 .flash { animation: none; outline: 2px solid #ffd65c; }
 @media (max-width:900px){.split{grid-template-columns:1fr}}
 pre.xml{max-height:460px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all;background:var(--panel,#f6f6f3);padding:8px;border-radius:6px}
 .tei-reg{border-bottom:1px dotted #4a7}.tei-corr{background:#fdecc8}.tei-app{background:#dbe9fb}.tei-gap{color:#a33}.tei-blk{margin-bottom:8px}.tei-blk h5{margin:2px 0;font-weight:normal;color:#666}
+
+/* D00 封面（hero，深蓝底；版式取自 vendor/week11 的 .hero-lab） */
+.w14-hero .hero-title{font-size:min(3.6vw,6.2vh);font-weight:300;line-height:1.3}
+.w14-hero .hero-path a{display:inline-block}
+.w14-hero .hero-path a small{color:#aab6c6;margin-left:4px}
+.hero-claim p.w14-hero-line{margin-top:16px;font-size:15px;line-height:1.6;color:#d7deea}
+.w14-legend{list-style:none;padding:0;margin:8px 0 0;font-size:14px;line-height:1.9;color:#d7deea}
+.w14-legend .tag{cursor:pointer;border:1px solid #516174;background:#2b3a4c;color:#f4f3ee;font-size:13px;padding:2px 8px;min-width:5.5em}
+.w14-legend .tag.ok{background:#24493a}.w14-legend .tag.pend{background:#4a3f1f}.w14-legend .tag.err{background:#4a2a2f}
+.w14-legend .tag.cur{outline:2px solid #8db4ff}
+.w14-legend .sub{color:#aab6c6}
+.w14-hero-list{margin-top:8px;font-size:14px;line-height:1.8}
+.w14-hero-list a,.w14-hero .hero-path a{color:#f4f3ee}
+.hero-claim p.w14-hero-status{margin-top:12px;font-size:13px;line-height:1.6;color:#aab6c6}
+.hero-claim p.w14-hero-list{font-size:14px}

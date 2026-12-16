@@ -13,9 +13,32 @@
   const tw = (h) => `<div class="tw">${h}</div>`; // 表格外包：窄屏可横向滚动
   const R = {};
 
-  /* D00 十站与三种实现 */
+  /* D00 封面：中心问题、六部分入口与运行性质图例（照前几周的 hero 封面） */
+  const PARTS = [['一', '问题与检索', 'S0—S1'], ['二', '阅读与材料', 'S2—S3'], ['三', '分析与论证', 'S4'], ['四', '起草与修改', 'S5—S6'], ['五', '核注、格式与模拟评审', 'S7—S8'], ['六', '投稿包与真实回顾', 'S9']];
+  const TIERS = [['实际计算', 'ok', '页面或宿主按记录现场算出（计数、比对、检查）'], ['实际运行', 'pend', '课前在论文工作区真实调用的工具或模型，附运行号与模型'], ['预存回放', '', '课前真实运行的保存结果，注明模型与日期'], ['教学构造', 'err', '人工示意：十站表、提示词卡片、对照表']];
   R.D00 = () => {
-    const s = st('D00', { k: -1, impl: 'L2' });
+    const s = st('D00', { tier: '' });
+    const pages = (window.DECK_DATA?.pages || []).filter((p) => p.id !== 'D00');
+    const partOf = (p) => (p.kicker.match(/\s([一二三四五六])\s/) || [])[1] || (/结语/.test(p.kicker) ? '结' : '');
+    const first = (k) => pages.find((p) => partOf(p) === k);
+    const n = (k) => pages.filter((p) => partOf(p) === k).length;
+    const inTier = (t) => pages.filter((p) => p.mode.split(/[＋｜]/).some((x) => x.trim().startsWith(t)));
+    const sel = s.tier ? inTier(s.tier) : [];
+    return `<div class="hero-lab w14-hero"><div>
+        <p class="hero-title">AI 进入论文流程以后，我怎样知道每一步做到了哪里，读者又怎样从终稿查回我的问题、材料与判断？</p>
+        <p class="hero-lead">这一讲把前十三讲串成一条从问题到投稿的流程：十站、门与三份记录；再从一个空的论文文件夹出发真跑一遍，交出一篇课程论文、一份使用说明和一个出处材料包。</p></div>
+      <div class="hero-claim"><small>六部分（点进第一页）</small>
+        <div class="hero-path">${PARTS.map(([k, t, st2]) => { const f = first(k); return f ? `<a href="#${f.id}"><b>${k}　${esc(t)}</b> <small>${st2}｜${n(k)} 页</small></a>` : ''; }).join('')}
+          ${first('结') ? `<a href="#${first('结').id}"><b>结语</b> <small>覆盖对照与提示词卡片｜${n('结')} 页</small></a>` : ''}<a href="#D00M"><b>先看地图</b> <small>D00M 十站与三种实现</small></a></div>
+        <p class="w14-hero-line">各页右上角标明结果的来历（点一档，列出各页；一页可兼两档）：</p>
+        <ul class="w14-legend">${TIERS.map(([t, c, d]) => `<li><button class="tag ${c} ${s.tier === t ? 'cur' : ''}" data-ctier="${t}">${t}</button> ${esc(d)} <span class="sub">${inTier(t).length} 页</span></li>`).join('')}</ul>
+        ${s.tier ? `<p class="w14-hero-list" data-res="ct">${sel.map((p) => `<a href="#${p.id}">${p.id}</a>`).join('　')}</p>` : ''}
+        <p class="w14-hero-status">涉及教师草稿与演示论文正文的页，线上只显示占位；课上由教师从顶栏导入本机材料包。</p></div></div>`;
+  };
+
+  /* D00M 十站与三种实现 */
+  R.D00M = () => {
+    const s = st('D00M', { k: -1, impl: 'L2' });
     const who = {
       L0: { S0: '作者', S1: '作者＋一个聊天窗口', S2: '作者', S3: '作者', S4: '作者', S5: '作者', S6: '作者＋聊天窗口', S7: '作者', S8: '作者＋聊天窗口', S9: '作者' },
       L1: { S0: '作者', S1: '作者', S2: '读证员', S3: '读证员', S4: '框架顾问', S5: '作者', S6: '框架顾问', S7: '读证员', S8: '框架顾问＋读证员', S9: '作者' },
@@ -675,7 +698,7 @@
   R.D17 = () => {
     const s = st('D17', { c: 3, copied: '' });
     const c = CARDS.find((x) => x.n === s.c);
-    const mid = `<div class="why">工作台没覆盖的步骤，用一个聊天窗口也能做得像样（D00 里的 L0）。每张卡片：何时用、给什么、提示词、交回什么、怎么核。三条共同要求：只依据所给材料；不确定就写“不确定”；每条标出处位置。</div>
+    const mid = `<div class="why">工作台没覆盖的步骤，用一个聊天窗口也能做得像样（D00M 里的 L0）。每张卡片：何时用、给什么、提示词、交回什么、怎么核。三条共同要求：只依据所给材料；不确定就写“不确定”；每条标出处位置。</div>
       <div class="try">动手观察：选一张卡片，复制提示词；按“怎么核”一栏核对模型交回的结果，并记进 AI 使用日志。</div>
       <div class="cardgrid">${CARDS.map((x) => `<button class="pc ${x.n === s.c ? 'on' : ''}" data-card="${x.n}"><b>${x.n}　${esc(x.t)}</b><span class="sub">第${esc(x.w)}讲｜${esc(x.st)}</span></button>`).join('')}</div>
       <div class="card" data-res="card"><h4>${c.n}　${esc(c.t)}（第${esc(c.w)}讲，${esc(c.st)}）</h4>
@@ -725,6 +748,7 @@
     ['[data-rst]', (s, t) => { s.st = t.value; }], ['[data-rres]', (s, t) => { s.res = t.value; }], ['[data-rwho]', (s, t) => { s.who = t.value; }], ['[data-rprov]', (s, t) => { s.prov = t.value; }],
     ['[data-pf]', (s, t) => { s.f = t.value; }], ['[data-lax]', (s, t) => { s.ax = t.value; }], ['[data-xv]', (s, t) => { s.v = t.value; }], ['[data-xev]', (s, t) => { s.ev = t.value; }], ['[data-tpart]', (s, t) => { s.part = t.value; }], ['[data-treg]', (s, t) => { s.reg = t.checked; }], ['[data-tcorr]', (s, t) => { s.corr = t.checked; }], ['[data-twit]', (s, t) => { s.wit = t.value; }], ['[data-rt]', (s, t) => { s.t = +t.value; }], ['[data-rlab]', (s, t) => { s.lab = t.value; }], ['[data-wonly]', (s, t) => { s.only = t.checked; }], ['[data-sonly]', (s, t) => { s.only = t.checked; }], ['[data-lrel]', (s, t) => { s.rel = t.value; }], ['[data-ocat]', (s, t) => { s.cat = t.value; }], ['[data-jrv]', (s, t) => { s.rv = t.value; }], ['[data-jd]', (s, t) => { s.done[t.dataset.jd] = t.checked; }], ['[data-cf]', (s, t) => { s.f = t.value; }], ['[data-cj]', (s, t) => { if (t.value) s.judge[t.dataset.cj] = t.value; else delete s.judge[t.dataset.cj]; }], ['[data-nper]', (s, t) => { s.per = t.value; s.e = 0; }], ['[data-nrole]', (s, t) => { s.role = t.value; s.e = 0; }], ['[data-nterm]', (s, t) => { s.term = t.value; }], ['[data-ppk]', (s, t) => { s.pk = t.value; }]];
   const B = [ // 按钮
+    ['[data-ctier]', (s, t) => { s.tier = s.tier === t.dataset.ctier ? '' : t.dataset.ctier; }],
     ['[data-ret]', (s, t) => { s.ret = t.dataset.ret; }], ['[data-try]', (s) => { s.tried = true; }], ['[data-next]', (s) => { s.i = (s.i || 0) + 1; s.edit = null; }],
     ['[data-ret13]', (s, t) => { s.ret = t.dataset.ret13; }], ['[data-lid]', (s, t) => { s.id = t.dataset.lid; }], ['[data-rf]', (s, t) => { s.f = s.f === t.dataset.rf ? '' : t.dataset.rf; }], ['[data-sf]', (s, t) => { s.f = t.dataset.sf; }], ['[data-nedge]', (s) => { s.e = (s.e || 0) + 1; }], ['[data-para]', (s, t) => { s.para = +t.dataset.para; }], ['[data-card]', (s, t) => { s.c = +t.dataset.card; s.copied = ''; }],
     ['[data-copy]', (s, t) => { const c = CARDS.find((x) => x.n === +t.dataset.copy); try { navigator.clipboard?.writeText(c.p); } catch { /* 无剪贴板权限时只标记 */ } s.copied = c.n; }]];
