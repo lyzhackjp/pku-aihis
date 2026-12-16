@@ -142,7 +142,8 @@ def cmd_sample(host):
 
 def cmd_calib(host):
     raw, addr = host.read(PID, OUT + "句对.json", station="S4")
-    d = json.loads(raw); C = d["config"]
+    d = json.loads(raw); C = dict(d["config"])
+    C["labels"] = cfg(host.ws, "zh")["labels"]  # 标注路径取当前配置（标注可在句对之后复核、更换）
     jac = {p["pid"]: p["jaccard"] for p in d["pairs"]}
     lraw, laddr = host.read(PID, C["labels"], station="S4")
     labels = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", lraw.decode("utf-8").strip()))
@@ -154,7 +155,7 @@ def cmd_calib(host):
         n_kept_all = sum(1 for p in d["pairs"] if p["jaccard"] >= t)
         rows.append({"t": t, "labeled": len(kept), "precision": round(sum(map(pos, kept)) / len(kept), 3) if kept else None,
                      "recall_in_sample": round(sum(map(pos, kept)) / max(1, sum(pos(l) for _, l in lab)), 3), "pairs_kept": n_kept_all})
-    res = {"from": laddr, "note": "标注为读证职能所做（模型标注），待作者核；召回只在样本内计算", "dist": dict(collections.Counter(l for _, l in lab)), "curve": rows,
+    res = {"from": laddr, "note": f"标注取自 {C['labels']}（模型标注或复核，以该文件的运行记录为准）；召回只在样本内计算", "dist": dict(collections.Counter(l for _, l in lab)), "curve": rows,
            "labels": [{"pid": x["pid"], "jaccard": jac.get(x["pid"]), "label": x["label"], "reason": x.get("reason")} for x in labels]}
     host.write(PID, OUT + "校准.json", json.dumps(res, ensure_ascii=False, indent=1), station="S4")
     for r in rows:
