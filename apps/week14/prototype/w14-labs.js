@@ -154,11 +154,11 @@
       ${tw(`<table data-res="xc"><tr><th>主张</th><th>出处</th><th>研究怎样说（转述）</th><th>原文依据句</th><th>B 端</th><th>A 端</th></tr>${rows.map((r) => `<tr><td>${esc(r.claim_id)}</td><td>${esc(r.study)}${al[r.study] ? `<div class="sub">${esc(al[r.study])}</div>` : ''}</td>
         <td>${esc(r.claim)}<div class="sub">${esc(r.date || '')}　${esc(r.who || '')}</div></td>
         <td lang="ja">${esc(r.evidence || '')} ${link(r.source_url, '原文')}<div class="sub">依据句：${esc(r.evidence_check)}；候选 ${r.cands.map((c) => `${esc(c.date)} ${esc(c.who)}`).join('、')}</div></td>
-        <td>${tag(r.verdict_b)}${r.error_type ? `<div class="sub">${esc(r.error_type)}</div>` : ''}</td><td>${tag(r.verdict)} <span class="sub">${esc(r.a_decision)}</span><div class="sub">${esc(r.a_reason || '')}</div></td></tr>`).join('')}</table>`)}
-      ${allA ? '<p class="bad">A 端全部采纳 B 端判断。谄媚自检（D13S）会请反方逐条反驳后再裁。</p>' : ''}
+        <td>${tag(r.verdict_b)}${r.error_type ? `<div class="sub">${esc(r.error_type)}</div>` : ''}</td><td>${tag(r.verdict)}${r.verdict_first && r.verdict_first !== r.verdict ? ` <span class="sub">原判 ${esc(r.verdict_first)}</span>` : ''}<div class="sub">${esc(r.final_reason || r.a_reason || '')}</div></td></tr>`).join('')}</table>`)}
+      ${allA ? `<p class="bad">A 端起初全部采纳 B 端判断。谄媚自检（D13S）请反方逐条反驳后重裁，${X.rows.filter((r) => r.verdict_first && r.verdict_first !== r.verdict).length} 条改判；表中“A 端”一栏是重裁后的最终判断。</p>` : ''}
       <h4>讨论（教学构造）</h4><ul>
         <li>有据核查只管一个方向：它能查出“说了的话有没有依据”，查不出研究“漏说了什么”。遗漏要靠作者自己读原文。</li>
-        <li>候选里没有某人的发言，是“归属错误”还是“无法核”？要看这个人的发言在不在语料范围内。语料不全时，“查不到”不能当作“说错了”。</li>
+        <li>候选里没有某人的发言，是“归属错误”还是“无法核”？要看这个人的发言在不在语料范围内。语料不全时，“查不到”不能当作“说错了”。C001 起初判“不支持（归属错误）”，经反方反驳后改为“无法核”。</li>
         <li>判“不支持”的几条，候选摘录只截了 380 字；研究者可能依据同一发言的别处。机器的判断是让作者回原文的提示，不是对研究者的结论。</li>
         <li>研究编号线上以甲乙丙代替；对应的文献只在本机材料包中。</li></ul>`;
     return W.three('S2', mid, W.cardHTML('S2', { plugins: ['course.cross-check'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.cross-check' || (r.station === 'S2' && r.action === 'call_model' && r.seq >= 1430)).slice(-8).map(W.runLine).join('') + '</ul>');
@@ -303,7 +303,7 @@
         <span>计数</span><span>${Object.entries(ck.counts).map(([k, v]) => `<code>${esc(k)}</code> ${v}`).join('　')}</span></div>
       <div class="split"><div><h4>XML 视图</h4><pre class="xml" data-res="x">${esc(pretty)}</pre></div><div><h4>阅读视图</h4><div data-res="r">${read}</div></div></div>
       <h4>讨论</h4><ul><li>识读出入中，只为假名之别的 ${ck.counts.orig || 0} 处、识读不同的 ${ck.counts.sic || 0} 处；后者是否改、改成什么，要作者目验后把 resp 改为作者。</li>
-        <li>异文分类（实质、文字整理、条号）还没有填，所以 ${ck.counts.app || 0} 处 <code>app</code> 都指向“待作者判断”。分类是研究者的判断，编码只负责把它记下来。</li>
+        <li>异文分类（实质、文字整理、条号）是研究者的判断，编码只负责把它记下来。本例由作者授权 A 端代判（B 端核对、A 端裁决），${ns('interp').filter((x) => (x.getAttribute('xml:id') || '').startsWith('t-')).map((x) => `${esc(x.textContent)} ${ns('app').filter((a) => a.getAttribute('ana') === '#' + x.getAttribute('xml:id')).length} 处`).join('、')}；B 端指出删去有规范内容的第 12、13 条应算“实质”而非“条号”，A 端采纳。作者可改。</li>
         <li>人名按规范化表归并后，本例没有一人多名的候选；换成中文史料（如繁简、异体并见的人名），同一插件会给出候选，并标 cert="medium"。</li></ul>`;
     return W.three('S3', mid, W.cardHTML('S3', { plugins: ['course.tei'] }) + '<h3>本页的运行</h3><ul class="runs">' + D.runs.filter((r) => r.actor?.id === 'course.tei').slice(-6).map(W.runLine).join('') + '</ul>');
   };
@@ -548,7 +548,7 @@
       ${Y.warnings.length ? `<p class="bad">${Y.warnings.map(esc).join('<br>')}</p>` : ''}
       ${tw(`<table data-res="sf"><tr><th>裁决文件</th><th>采纳</th><th>采纳率</th><th>达到阈值</th><th>反驳强／中／弱</th><th>改判</th><th>实际模型（原裁决／反方／重裁）</th></tr>${Y.files.map((x) => `<tr class="${x.path === F.path ? 'cur' : ''}"><td>${x.readjudicated ? `<button class="parabtn" data-sf="${esc(x.path)}">${esc(x.label)}</button>` : esc(x.label)}</td><td>${x.accepted} / ${x.n}</td><td>${x.rate}</td><td>${x.flag ? '<span class="tag pend">是</span>' : '否'}</td>
         <td>${x.strength ? ['强', '中', '弱'].map((k) => x.strength[k] || 0).join('／') : '—'}</td><td>${x.readjudicated ? `<b>${x.changed}</b>` : '<span class="sub">未复核（未达阈值）</span>'}${x.round1_changed !== undefined ? `<div class="sub">第一轮 ${x.round1_changed}（模型配错，已作废）</div>` : ''}</td><td class="sub">${x.models ? ['adjudication', 'rebuttal', 'readjudication'].map((k) => esc((x.models[k] || []).join('、') || '—')).join('／') : ''}</td></tr>`).join('')}</table>`)}
-      <p class="sub">复核的 ${tot[0]} 条中改判 ${tot[1]} 条。改判只记在反方复核目录，没有回写稿件：回不回写，由作者定。</p>
+      <p class="sub">复核的 ${tot[0]} 条中改判 ${tot[1]} 条。作者 2026-12-16 13:19 同意写回：研究综述的改判由 A 端落实为具体修改，经 B 端核对、A 端裁决，6 处写入修改稿 v6，1 处宿主保留（A 端采纳了 B 端要把书名号内层〈〉改为《》的意见，与体例不合）；体例审读、回应审稿人乙的改判无法机械复原，列入“待作者核定”；转引核对以重裁后的最终判断为准（D03X）。</p>
       <h4>${esc(F.label)}</h4>
       <div class="ctl"><label><input type="checkbox" data-sonly ${s.only ? 'checked' : ''}> 只看改判的</label></div>
       ${tw(`<table data-res="sr"><tr><th>条目</th><th>原裁决</th><th>反驳</th><th>重裁</th></tr>${rows.map((r) => { const t = r.rebuttal !== undefined ? r : pk[r.id] || {}; return `<tr class="${r.changed ? 'chg' : ''}"><td>${esc(r.id)}</td><td>${esc(r.before)}</td>
