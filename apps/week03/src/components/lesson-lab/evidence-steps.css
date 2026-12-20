@@ -1,0 +1,273 @@
+/* 候选，未经教师确认。第三周 D10–D14。 */
+.fs.ev .fs-center {
+  max-width: 58em;
+  gap: 0.45em;
+}
+.fs.ev .fs-center > div:not(.fs-pair) {
+  gap: clamp(7px, 1.2vh, 14px);
+}
+.fs.ev .fs-tabs {
+  border-bottom: 1px solid var(--rule);
+}
+.fs.ev section {
+  min-height: 0;
+  padding: 0.7em 1em;
+  gap: 0.35em;
+}
+.ev .fs-line > button,
+.ev-input label {
+  flex: none;
+}
+.ev .ev-input input,
+.ev .ev-choice select {
+  flex: 1;
+  min-width: 0;
+}
+.ev .ev-choice {
+  flex: 1;
+  max-width: 29em;
+}
+.ev .ev-stats,
+.ev-chain,
+.ev-table,
+.ev-geo,
+.ev-range {
+  display: grid;
+  align-items: center;
+  gap: 0.5em;
+}
+.ev-stats {
+  grid-template-columns: repeat(4, 1fr);
+  background: #123e41;
+  color: white;
+  padding: 0.5em 0.8em;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.fs.ev .ev-stats small {
+  color: #c8e9d9;
+  font-weight: 500;
+  display: block;
+}
+.ev-stats strong {
+  font-size: 1.3em;
+}
+.ev-chain {
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 1em;
+}
+.ev-chain b {
+  background: #e1ede8;
+  color: #104f4e;
+  padding: 0.45em 0.7em;
+  text-align: center;
+}
+.ev-chain i {
+  font-style: normal;
+  color: var(--rust);
+}
+.ev-table {
+  grid-template-columns: 3em 1fr 1fr;
+  gap: 0.28em 0.6em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ev-table > button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.27em 0.65em;
+}
+.ev-table > button b {
+  color: var(--pine);
+}
+.ev-gain {
+  grid-template-columns: 3em 1fr 5em;
+}
+.ev-bar {
+  padding: 0.2em;
+  background: linear-gradient(90deg, #bfdfd4 var(--w), white var(--w));
+}
+.ev-range {
+  grid-template-columns: 7em 1fr 3em;
+}
+.ev-range input {
+  width: 100%;
+  accent-color: var(--pine);
+}
+.ev-geo {
+  grid-template-columns: 1fr 1fr;
+}
+.ev-geo svg {
+  width: 100%;
+  max-height: 24vh;
+}
+.ev .ev-shot {
+  display: block;
+  text-align: center;
+}
+.ev-shot img {
+  max-width: 100%;
+  max-height: 34vh;
+}
+.ev .ev-notice {
+  color: #8e3413;
+  font-size: 0.92em;
+  border-left: 4px solid #ae5924;
+  padding-left: 0.7em;
+}
+.ev .ev-raw .fs-text {
+  font: inherit;
+  font-size: 0.94em;
+  line-height: 1.4;
+}
+.ev .fs-text {
+  white-space: normal;
+  font-size: 1.1em;
+  line-height: 1.48;
+}
+.ev .fs-turn {
+  justify-content: flex-end;
+}
+.ev .fs-reading {
+  gap: 4px;
+}
+.ev button:disabled {
+  opacity: 0.57;
+  cursor: default;
+}
+.ev label input[type="file"] {
+  max-width: 65%;
+}
+.ev a {
+  color: var(--pine);
+}
+.ev .fs-center .fs-reading:has(.fs-turn) {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+@media (max-width: 850px) {
+  .fs.ev .fs-center > div:not(.fs-pair) {
+    gap: 8px;
+  }
+  .fs.ev .fs-center > .ev-notice {
+    font-size: 14px;
+  }
+  .ev .ev-input select {
+    max-width: 32%;
+  }
+  .ev .fs-between {
+    flex-wrap: wrap;
+  }
+  .ev .fs-between > .ev-choice {
+    min-width: 66%;
+  }
+  .ev .ev-geo {
+    grid-template-columns: 44% 1fr;
+  }
+  .ev .fs-tabs {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .fs.ev section {
+    padding: 8px 10px;
+  }
+  .ev .fs-center .fs-reading:has(.fs-turn) {
+    grid-template-columns: 1fr;
+  }
+  .ev .ev-raw .fs-text {
+    font-size: 15px;
+  }
+  .ev .fs-text {
+    font-size: 17px;
+    line-height: 1.36;
+  }
+  .ev .ev-stats {
+    padding: 7px;
+    gap: 3px;
+    text-align: center;
+  }
+  .ev-stats strong {
+    font-size: 17px;
+  }
+  .fs.ev .ev-stats small {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .ev-table {
+    grid-template-columns: 2.1em 1fr 1fr;
+    gap: 5px;
+  }
+  .ev-table > button {
+    display: grid;
+    font-size: 14px;
+    justify-content: center;
+    padding: 4px 3px;
+    gap: 0;
+  }
+  .ev-gain {
+    grid-template-columns: 2.2em 1fr 3.2em;
+  }
+  .ev-chain {
+    gap: 5px;
+    justify-content: stretch;
+  }
+  .ev-chain b,
+  .ev-chain button {
+    font-size: 15px;
+    padding: 6px 4px;
+  }
+  .ev .ev-grades {
+    justify-content: space-between;
+  }
+  .ev .ev-reading section {
+    gap: 0;
+  }
+  .ev .ev-reading .fs-turn button {
+    padding: 3px 8px;
+  }
+  .ev label input[type="file"] {
+    max-width: 72%;
+  }
+}
+@media (min-width: 851px) and (max-height: 760px) {
+  .fs.ev .fs-center > div:not(.fs-pair) {
+    gap: 7px;
+  }
+  .fs.ev section {
+    padding: 0.4em 0.8em;
+  }
+  .ev .fs-text {
+    font-size: 1.07em;
+  }
+}
+.ev .ev-input textarea {
+  flex: 1;
+  resize: none;
+  line-height: 1.34;
+  padding: 0.35em;
+}
+.slide-body > tool-family:has(.ev),
+tool-family:has(.ev) > lesson-lab {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+.fs.ev .ev-stats strong {
+  color: #fff;
+}
+.ev .ev-stats > div {
+  text-align: center;
+}
+.ev .fs-center .ev-notice {
+  line-height: 1.3;
+}
+.ev .ev-raw .fs-text {
+  overflow-wrap: anywhere;
+}
+.ev .fs-center .fs-line small {
+  overflow-wrap: anywhere;
+}

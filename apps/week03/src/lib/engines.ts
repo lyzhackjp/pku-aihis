@@ -9,12 +9,12 @@ let lucivy: any,
   edgeIds = new Map();
 const dyn = (url: string) => import(/* @vite-ignore */ url);
 let fulltextQueue: Promise<any> = Promise.resolve();
-export function fulltext(query: string, regex = false) {
+export function fulltext(query: string, regex = false, timing?: (build: number | null, search: number) => void) {
   const docs = state.docs,
     version = state.version;
   const job = fulltextQueue
     .catch(() => {})
-    .then(() => fulltextOnce(query, regex, docs, version));
+    .then(() => fulltextOnce(query, regex, docs, version, timing));
   fulltextQueue = job;
   return job;
 }
@@ -23,13 +23,15 @@ async function fulltextOnce(
   regex: boolean,
   docs: any[],
   version: number,
+  timing?: (build: number | null, search: number) => void,
 ) {
   if (version !== state.version) throw Error("语料已切换，旧查询已取消");
   if (!crossOriginIsolated)
     throw Error(
       "浏览器尚未进入跨源隔离。请刷新一次，或使用附带隔离响应头的本地服务。",
     );
-  if (indexVersion !== version) {
+  const start = performance.now(), rebuild = indexVersion !== version;
+  if (rebuild) {
     if (lucivy) lucivy.terminate();
     const { Lucivy } = await dyn(
       new URL("assets/vendor/lucivy-wasm/js/lucivy.js", document.baseURI).href,
@@ -58,10 +60,12 @@ async function fulltextOnce(
       throw Error("语料已切换，旧建库结果不用于新语料");
     indexVersion = version;
   }
+  const ready = performance.now();
   const results = await index.search(
     { type: "contains", field: "body", value: query, regex },
     { highlights: true, fields: true, limit: 20 },
   );
+  timing?.(rebuild ? ready - start : null, performance.now() - ready);
   return results
     .map((r: any) => ({
       ...r,

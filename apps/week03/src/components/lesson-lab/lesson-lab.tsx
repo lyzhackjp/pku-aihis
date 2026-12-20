@@ -1,3 +1,4 @@
+import { EvidenceSteps } from "./evidence-steps";
 import { SearchSteps } from "./search-steps";
 import { FirstSteps } from "./first-steps";
 import { Fragment, Component, h, Prop, State, Listen, Element } from "@stencil/core";
@@ -31,9 +32,10 @@ import {
   parseAction,
   citationCheck,
 } from "../../lib/model-client";
-@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css"] })
+@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css", "evidence-steps.css"] })
 export class LessonLab {
   @Element() host: HTMLElement;
+  private evidenceSteps?: EvidenceSteps;
   private intro?: FirstSteps;
   private searchSteps?: SearchSteps;
   private epoch = 0;
@@ -43,10 +45,12 @@ export class LessonLab {
   @State() responseMeta: any = null;
   @Listen("model-config-change", { target: "window" }) modelChanged() {
     this.modelName = modelLabel();
+    this.evidenceSteps?.changeModel();
     if (["D13", "D24"].includes(this.demoId)) this.invalidateFlow();
   }
   disconnectedCallback() {
     this.searchSteps?.cancel();
+    this.evidenceSteps?.cancel();
     this.modelAbort?.abort();
   }
   @State() lastSearch: any = null;
@@ -133,6 +137,7 @@ export class LessonLab {
     this.busy = false;
     this.intro?.resetCorpus();
     this.searchSteps?.resetCorpus();
+    this.evidenceSteps?.resetCorpus();
     this.selected = 0;
     this.reviewSource = false;
     this.lastSearch = null;
@@ -3729,6 +3734,10 @@ export class LessonLab {
     if (/^D0[5-9]$/.test(this.demoId)) {
       this.searchSteps ??= new SearchSteps(this.host, this.demoId, this.sparse);
       return this.searchSteps.view();
+    }
+    if (/^D1[0-4]$/.test(this.demoId)) {
+      this.evidenceSteps ??= new EvidenceSteps(this.host, this.demoId, this.tool);
+      return this.evidenceSteps.view();
     }
     let body;
     if (["D11", "D12"].includes(this.demoId))

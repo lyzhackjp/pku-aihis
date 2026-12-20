@@ -66,6 +66,7 @@ export class ToolFamily {
   private queryOptions: string[] = [];
   private controller: AbortController;
   async componentWillLoad() {
+    if (this.demoId === "D14") return;
     try {
       const [tools, corpus] = await Promise.all([
         fetch("assets/data/tools.json"),
@@ -147,6 +148,7 @@ export class ToolFamily {
     }
   }
   render() {
+    if (this.demoId === "D14") return <lesson-lab demoId={this.demoId} />;
     if (!this.tools)
       return <p role="status">{this.error || "载入课堂示例…"}</p>;
     const f = families[this.demoId],

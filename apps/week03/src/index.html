@@ -39,29 +39,31 @@
 观察：缺席一路的贡献为零。查两路原分，回到片段
 运行边界：浏览器按名次实时融合，未运行交叉编码器重排
 失败时：编码失败时只列关键词一路，改用已存查询。"><lesson-lab demo-id="D09"></lesson-lab><div slot="footer">D09 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D10" header-title="检索效果怎样判断" kicker="D10 / 教案 2.3" theme="light" notes="目的：检索效果怎样判断
-操作：人工标相关等级，计算P@k和nDCG
-观察：未判断状态、相关总集不足则不报真实召回率
-运行边界：浏览器实时
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D10"></lesson-lab><div slot="footer">D10 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D11" header-title="Lucivy全文与正则" kicker="D11 / 教案 3.1" theme="light" notes="目的：Lucivy全文与正则
-操作：导入JSONL，建立索引，提交词项和正则查询
-观察：实际WASM状态、构建耗时、命中原页；无字面片段的扫描说明
-运行边界：浏览器真实WASM
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D11"></lesson-lab><div slot="footer">D11 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D12" header-title="EdgeVec向量近邻" kicker="D12 / 教案 3.1" theme="light" notes="目的：EdgeVec向量近邻
-操作：导入同模型向量，构建索引并查询
-观察：实际WASM、维数一致、L2归一化与距离方向
-运行边界：浏览器真实WASM
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D12"></lesson-lab><div slot="footer">D12 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D13" header-title="一次RAG的全部可见环节" kicker="D13 / 教案 3.2" theme="light" notes="目的：一次RAG的全部可见环节
-操作：选候选、删改上下文、调用生成或检查保存结果
-观察：检索/上下文/生成模式独立标识，逐项证据
-运行边界：网页＋可选本地模型适配器
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D13"></lesson-lab><div slot="footer">D13 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D14" header-title="知识库产品：从材料到问答" kicker="D14 / 教案 3.3" theme="light" notes="目的：知识库产品：从材料到问答
-衔接：承接D13：刚才拆开了RAG，现在看这些环节如何组成一个产品。
-操作：看AnythingLLM的一次实际回答，再打开它使用的片段
-观察：分清导入、检索与回答，检查回答是否有依据
-讲解顺序：这一类解决什么→看一次实际例子→布置课后任选一种工具尝试。课堂不展开接口与配置细节。
-运行边界：保存结果来自本机应用原有27条课堂库；顶部追加语料不自动更新应用库。本机重跑使用应用当前配置。
-失败时：保留错误提示，明确切换到保存示例，不把旧结果说成刚刚运行。"><tool-family demo-id="D14"></tool-family><div slot="footer">D14 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D15" header-title="搜索引擎：先找出候选材料" kicker="D15 / 教案 3.3" theme="light" notes="目的：搜索引擎：先找出候选材料
+衔接：从两路名次转到人工判断。
+操作：固定问题，给片段分级，再标一条前五以外的相关材料
+观察：比较实际与理想前五，未判暂计零，全库判完且有相关项才显示召回率
+运行边界：浏览器实算 BM25 与指标，判断由人填写
+失败时：理想增益为零时不报 nDCG。先标一条直接相关再看。"><lesson-lab demo-id="D10"></lesson-lab><div slot="footer">D10 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D11" header-title="Lucivy全文与正则" kicker="D11 / 教案 3.1" theme="light" notes="目的：Lucivy全文与正则
+衔接：判断了相关性，再追查引擎如何找到这条。
+操作：先查宗教，再试宗[教敎]，从一条返回读到原段
+观察：核对返回条数、来源、建库和查询时间
+运行边界：Lucivy 4.3.0 浏览器 WASM 实算
+失败时：错式换回全文。隔离未就绪先刷新，再查本机服务。"><lesson-lab demo-id="D11"></lesson-lab><div slot="footer">D11 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D12" header-title="EdgeVec向量近邻" kicker="D12 / 教案 3.1" theme="light" notes="目的：EdgeVec向量近邻
+衔接：从字面命中转向同一批材料的向量近邻。
+操作：运行近邻，调建图或查询宽度，再与精确前五对读
+观察：核同库覆盖与重合数，点编号比较余弦和平方距离
+运行边界：EdgeVec 0.9.0 浏览器 WASM，预存向量或浏览器编码
+失败时：编码失败时换已存查询。只有正文的材料可用全文检索。"><lesson-lab demo-id="D12"></lesson-lab><div slot="footer">D12 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D13" header-title="一次RAG的全部可见环节" kicker="D13 / 教案 3.2" theme="light" notes="目的：一次RAG的全部可见环节
+衔接：把取回的片段交给生成器时，哪些进入了请求？
+操作：从前三条移出一条，组装请求。查回答编号，再看缺引回放
+观察：分开看检索候选、选入材料、实际请求与回答引用
+运行边界：浏览器教学 BM25，按需调用本机模型或已配置的 API，另有三份预存结果
+失败时：请求失败后查记录，切回放核对原例，不能据编号推断支持。"><lesson-lab demo-id="D13"></lesson-lab><div slot="footer">D13 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D14" header-title="知识库产品：从材料到问答" kicker="D14 / 教案 3.3" theme="light" notes="目的：知识库产品：从材料到问答
+衔接：从一次请求转到工作区，比较全文检索、向量近邻与问答的职责。
+操作：对读 AnythingLLM 保存回答与所附四条来源，按需重跑
+观察：辨别工作区、检索与回答，核神社崇拜一段能说明什么
+运行边界：原库 27 条的应用回放，另可用本机应用当前配置重跑
+失败时：重跑失败要主动打开保存示例。浏览器追加材料不会自动进入应用库。"><tool-family demo-id="D14"></tool-family><div slot="footer">D14 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D15" header-title="搜索引擎：先找出候选材料" kicker="D15 / 教案 3.3" theme="light" notes="目的：搜索引擎：先找出候选材料
 衔接：承接知识库产品：搜索引擎提供候选，问答还需要选择上下文和生成。
 操作：保持同一查询，切换Elasticsearch、OpenSearch和Tantivy，读前三条候选
 观察：比较命中的材料，不横比不同引擎的原始分数

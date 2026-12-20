@@ -380,7 +380,7 @@ export class FirstSteps {
       >
         <div class="fs-between">
           <strong>
-            {d ? "原文回查 · 工作转录" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
+            {d ? "原文回查 · 工作转录" : start === 10 ? "概念表 · 第三周 D10–D14" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
           </strong>
           <button autoFocus onClick={() => this.dialog.close()}>
             返回 Esc
@@ -414,8 +414,8 @@ export class FirstSteps {
             <h2>{word[0]}</h2>
             <strong>{word[1]}</strong>
             <p>{word[2]}</p>
-            <a href={"#D0" + n} onClick={() => this.dialog.close()}>
-              本组初见 D0{n} · 教案 {sections[n-start]} →
+            <a href={"#D" + String(n).padStart(2, "0")} onClick={() => this.dialog.close()}>
+              本组初见 D{String(n).padStart(2, "0")} · 教案 {sections[n-start]} →
             </a>
           </div>
         )}
