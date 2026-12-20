@@ -84,31 +84,26 @@
 观察：进度有重复。模型提出的关系要回到原句核对。
 运行边界：课堂检索适配的保存记录与可选本机重跑
 失败时：重跑失败请主动查保存例。单次模型计划与多轮检索分开。"><lesson-lab demo-id="D23"></lesson-lab><div slot="footer">D23 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D24" header-title="Agentic RAG / ReAct" kicker="D24 / 教案 5.1" theme="light" notes="目的：Agentic RAG / ReAct
-操作：让模型提出工具调用并由执行器校验
-观察：实际调用、参数、返回、终止理由；错误可见
-运行边界：网页＋本地模型适配器
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D24"></lesson-lab><div slot="footer">D24 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D25" header-title="PaSa" kicker="D25 / 教案 5.2" theme="light" notes="目的：PaSa
-操作：查看论文搜索/选择过程并准备本地运行
-观察：原库、依赖、材料接入和不能浏览器独立运行的边界
-运行边界：本地代码库；网页步骤
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D25"></lesson-lab><div slot="footer">D25 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D26" header-title="PaperQA2" kicker="D26 / 教案 5.2" theme="light" notes="目的：PaperQA2
-操作：搜索→证据整理→答案→引文扩展
-观察：全文可用性与证据引用、缺料出口
-运行边界：本地代码库；网页步骤
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D26"></lesson-lab><div slot="footer">D26 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D27" header-title="RAGChecker与DeepResearch Bench" kicker="D27 / 教案 5.2" theme="light" notes="目的：RAGChecker与DeepResearch Bench
-操作：标注一个主张的支持关系并查看评测输入
-观察：人工判断与模型评判分开，开发集与测试集分开
-运行边界：浏览器人工检查；评测本地方案
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D27"></lesson-lab><div slot="footer">D27 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D28" header-title="井上的宗教、神道与国民道德" kicker="D28 / 教案 6.1—6.2" theme="light" notes="目的：井上的宗教、神道与国民道德
-操作：从教师研究问题出发检索、过滤时期文体、检查反例
-观察：真实原页、文章边界、否定与范围；无预设标准答案
-运行边界：真实语料浏览器检索
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D28"></lesson-lab><div slot="footer">D28 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D29" header-title="章太炎与井上的概念比较" kicker="D29 / 教案 6.3" theme="light" notes="目的：章太炎与井上的概念比较
+操作：依次看搜索、读取和结束。试引已读和未读的编号。
+观察：搜索返回候选，读取才见正文。查三性一语能支持多大范围。
+运行边界：三轮保存例、手动试引和可选模型循环
+失败时：检查编号、重复动作与四轮预算。缺料则保留缺口。"><lesson-lab demo-id="D24"></lesson-lab><div slot="footer">D24 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D25" header-title="PaSa" kicker="D25 / 教案 5.2" theme="light" notes="目的：PaSa
+操作：对照两次搜索，选一条原文，先自己判断去留。
+观察：按次计数与按编号去重不同。再看选择器留下几条。
+运行边界：PaSa 原调度接课堂库，保存记录与本机重跑
+失败时：未核实的引文不扩展。可按编号查轨迹。"><lesson-lab demo-id="D25"></lesson-lab><div slot="footer">D25 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D26" header-title="PaperQA2" kicker="D26 / 教案 5.2" theme="light" notes="目的：PaperQA2
+操作：将信仰一语与摘要对读，模拟缺件，再核回答的引文。
+观察：片段编号可以定位。摘要里的引号仍须回到工作转录。
+运行边界：PaperQA 的 Docs 流程，课堂节录保存例与本机重跑
+失败时：缺正文先补件，内部标识另查对应。"><lesson-lab demo-id="D26"></lesson-lab><div slot="footer">D26 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D27" header-title="RAGChecker与DeepResearch Bench" kicker="D27 / 教案 5.2" theme="light" notes="目的：RAGChecker与DeepResearch Bench
+操作：分别判断两句，再看模型的拆句与评分，另读报告对照。
+观察：检索覆盖参照主张，回答仍可能加进无据的事件。
+运行边界：两项课堂单题，人工试判与模型评测分列
+失败时：先查原段，调试后的评价另用独立题。"><lesson-lab demo-id="D27"></lesson-lab><div slot="footer">D27 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D28" header-title="井上的宗教、神道与国民道德" kicker="D28 / 教案 6.1—6.2" theme="light" notes="目的：井上的宗教、神道与国民道德
+操作：分别检索宗教和宗敎，换年份与文体，记下判断的限度。
+观察：比较段数、说话者、原页和同来源节录，再找反例。
+运行边界：浏览器实时 BM25 与人工判断
+失败时：空结果先查字形。换库或刷新前导出笔记。"><lesson-lab demo-id="D28"></lesson-lab><div slot="footer">D28 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D29" header-title="章太炎与井上的概念比较" kicker="D29 / 教案 6.3" theme="light" notes="目的：章太炎与井上的概念比较
 操作：在整卷背景中查宗教及关联用语，保存可比与不可比处
 观察：字面相同、语义接近、概念等值和影响关系分开
 运行边界：真实语料浏览器检索

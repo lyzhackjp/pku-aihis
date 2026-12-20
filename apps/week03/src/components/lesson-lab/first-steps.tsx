@@ -384,7 +384,7 @@ export class FirstSteps {
       >
         <div class="fs-between">
           <strong>
-            {d ? "原文回查 · 工作转录" : this.lexicon.pages ? "概念表 · 第三周 D15–D23" : start === 10 ? "概念表 · 第三周 D10–D14" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
+            {d ? "原文回查 · 工作转录" : start === 24 ? "概念表 · 第三周 D24–D28" : this.lexicon.pages ? "概念表 · 第三周 D15–D23" : start === 10 ? "概念表 · 第三周 D10–D14" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
           </strong>
           <button autoFocus onClick={() => this.dialog.close()}>
             返回 Esc

@@ -1,3 +1,5 @@
+import { ClaimCheck } from "./claim-check";
+import { canFinish } from "../../lib/claim-check";
 import { Inquiry } from "./inquiry";
 import { EvidenceSteps } from "./evidence-steps";
 import { SearchSteps } from "./search-steps";
@@ -33,9 +35,10 @@ import {
   parseAction,
   citationCheck,
 } from "../../lib/model-client";
-@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css", "evidence-steps.css", "inquiry.css"] })
+@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css", "evidence-steps.css", "inquiry.css", "claim-check.css"] })
 export class LessonLab {
   @Element() host: HTMLElement;
+  private claims?: ClaimCheck;
   private inquiry?: Inquiry;
   private apps: any;
   private evidenceSteps?: EvidenceSteps;
@@ -50,12 +53,14 @@ export class LessonLab {
     this.modelName = modelLabel();
     this.evidenceSteps?.changeModel();
     this.inquiry?.changeModel();
+    this.claims?.changeModel();
     if (["D13", "D24"].includes(this.demoId)) this.invalidateFlow();
   }
   disconnectedCallback() {
     this.searchSteps?.cancel();
     this.evidenceSteps?.cancel();
     this.inquiry?.cancel();
+    this.claims?.cancel();
     this.modelAbort?.abort();
   }
   @State() lastSearch: any = null;
@@ -145,6 +150,7 @@ export class LessonLab {
     this.searchSteps?.resetCorpus();
     this.evidenceSteps?.resetCorpus();
     this.inquiry?.resetCorpus();
+    this.claims?.resetCorpus();
     this.selected = 0;
     this.reviewSource = false;
     this.lastSearch = null;
@@ -514,12 +520,8 @@ export class LessonLab {
           const readIds = observations
             .filter((o) => o.action.tool === "read")
             .map((o) => o.result.id);
-          if (!readIds.length) throw Error("模型尚未读取证据，不能完成回答");
-          const cited = [
-            ...String(action.answer).matchAll(/\[((?:JP|ZT)[\w-]+)\]/g),
-          ].map((x) => x[1]);
-          if (!cited.length || cited.some((id) => !readIds.includes(id)))
-            throw Error("回答缺少已读ID引用或引用了未读材料；请检查模型输出。");
+          const reason = canFinish(action.answer, readIds);
+          if (reason) throw Error(reason);
           this.answer = String(action.answer || "");
           this.responseMeta = { ...response, text: undefined };
           this.logs = [...this.logs, { runId, turn, event: "stopped" }];
@@ -3749,6 +3751,10 @@ export class LessonLab {
     if (["D15", "D18", "D21", "D22", "D23"].includes(this.demoId)) {
       this.inquiry ??= new Inquiry(this.host, this.demoId, this.apps, this.output);
       return this.inquiry.view();
+    }
+    if (/^D2[4-8]$/.test(this.demoId)) {
+      this.claims ??= new ClaimCheck(this.host, this.demoId, this.tool);
+      return this.claims.view();
     }
     let body;
     if (["D11", "D12"].includes(this.demoId))

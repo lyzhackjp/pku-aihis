@@ -1,0 +1,164 @@
+/* 候选，未经教师确认。第三周 D24–D28。 */
+.cc .fs-center {
+  max-width: 1180px;
+  gap: 0.55em;
+}
+.cc .cc-count {
+  display: flex;
+  align-items: stretch;
+  gap: 0.65em;
+  color: var(--pine);
+}
+.cc .cc-count > * {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+  border-top: 2px solid var(--pine);
+  background: #e3efea;
+  padding: 0.5em 0.75em;
+  font-size: 1em;
+}
+.cc .cc-count b {
+  font-size: 1.75em;
+  font-variant-numeric: tabular-nums;
+}
+.cc .fs-center section {
+  min-height: auto;
+  padding: 1.8vh 1.6vw;
+  gap: 1vh;
+}
+.cc .fs-decision .fs-turn {
+  color: white;
+}
+.cc .fs-decision button[aria-pressed="true"] {
+  background: #ffddab;
+  color: #40321e;
+}
+.cc .fs-center .fs-text {
+  font-size: clamp(21px, 1.65vw, 28px);
+  line-height: 1.47;
+  color: inherit;
+}
+.cc .fs-center .fs-line > :is(input, select, textarea) {
+  flex: 1;
+}
+.cc .fs-center textarea {
+  width: 100%;
+  resize: none;
+  font: inherit;
+  padding: 0.45em 0.65em;
+}
+.cc .fs-center .fs-line > button,
+.cc .fs-center .fs-between > button {
+  flex: none;
+}
+.cc .cc-notice {
+  color: var(--rust);
+  font-weight: 600;
+}
+.cc .fs-center button:disabled {
+  opacity: 0.57;
+  cursor: default;
+}
+.cc .fs-center input[hidden] {
+  display: none;
+}
+.cc .cc-ids {
+  flex-wrap: wrap;
+}
+.cc .fs-center a {
+  color: var(--pine);
+  font-weight: 650;
+}
+@media (max-height: 760px) and (min-width: 851px) {
+  .cc .fs-center > div:not(.fs-pair),
+  .cc .fs-center section,
+  .cc .fs-reading {
+    gap: 6px;
+  }
+  .cc .fs-center section {
+    padding: 10px 20px;
+  }
+  .cc .fs-center .fs-reading:has(.fs-turn) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+@media (max-width: 850px) {
+  .cc .fs-center .fs-text {
+    font-size: 18px;
+    line-height: 1.42;
+  }
+  .cc .fs-center section {
+    padding: 9px 11px;
+    gap: 6px;
+  }
+  .cc .cc-count {
+    gap: 6px;
+  }
+  .cc .cc-count > * {
+    font-size: 15px;
+    gap: 2px;
+    padding: 5px 3px;
+    flex-direction: column;
+  }
+  .cc .cc-count b {
+    font-size: 1.4em;
+  }
+  .cc .fs-tabs button {
+    padding: 5px 7px;
+  }
+  .cc .fs-center > div:not(.fs-pair),
+  .cc .fs-reading {
+    gap: 6px;
+  }
+  .cc .fs-center .fs-between {
+    flex-wrap: wrap;
+  }
+  .cc .fs-center .fs-line > button {
+    padding: 4px 6px;
+  }
+  .cc .fs-center .fs-line > select {
+    padding: 4px 3px;
+  }
+  .cc .fs-center textarea {
+    font: inherit;
+    line-height: 1.4;
+  }
+  .cc .fs-center .fs-turn {
+    justify-content: flex-end;
+  }
+  .cc .fs-center .cc-ids {
+    gap: 4px;
+  }
+  .cc .fs-center .cc-ids button {
+    font-size: 14px;
+    padding: 4px;
+  }
+  .slide-page:has(.cc) .slide-title {
+    font-size: 20px !important;
+  }
+}
+.cc .fs-center .fs-decision b,
+.cc .fs-center .cc-count button[aria-pressed="true"] b {
+  color: #fff;
+}
+.cc .fs-center .fs-decision p {
+  color: inherit;
+}
+.cc .fs-center .cc-count button[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
+@media (max-width: 850px) {
+  .cc .fs-center .fs-line > select[aria-label="年份"] {
+    flex: 1.18;
+  }
+  .cc .fs-center .fs-line > select[aria-label="文体"] {
+    flex: 0.91;
+  }
+}
