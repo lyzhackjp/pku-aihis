@@ -1,25 +1,62 @@
-# pku-aihis
+# 人工智能赋能历史研究与写作
 
-《人工智能赋能历史研究与写作》的网页演示源码与协作仓库。第三周包含29页“检索与证据”演示；第四周采用助教知识组织原则版与方案B补充，共32页；第五周为24页“知识库检索与有依据的生成”演示。第四周默认书库仅包含助教原有四份公开课堂材料，教师德教包、未刊稿与填写记录仅在本地导入。
+候选，未经教师确认 · 北京大学历史学系 · 2026 年秋季
 
-教师已确认将原D14—D20合为“知识库产品、搜索引擎、向量数据库”三页。页面对应及核验见[简化版说明](docs/week03/tool-families-preview.md)；无需修改源码的本地／线上语料操作见[导入说明](apps/week03/src/assets/guides/corpus-import.md)。
+[打开课程](https://lyzhackjp.github.io/pku-aihis/) · [导入自己的材料](https://lyzhackjp.github.io/pku-aihis/material-importer/) · [教师准备](#教师准备) · [开发维护](#开发维护)
 
-主线课堂入口部署到 **[第三周](https://lyzhackjp.github.io/pku-aihis/week03/)**；另有 **[第四周](https://lyzhackjp.github.io/pku-aihis/week04/)**、**[第五周](https://lyzhackjp.github.io/pku-aihis/week05/)**、**[第六周](https://lyzhackjp.github.io/pku-aihis/week06/)**、**[第七周](https://lyzhackjp.github.io/pku-aihis/week07/)** 与 **[通用导入页](https://lyzhackjp.github.io/pku-aihis/material-importer/)**。各周的发布说明登记检查范围，实际发布以 [Publish classroom](https://github.com/lyzhackjp/pku-aihis/actions/workflows/pages.yml) 的成功部署为准。
+从下表点讲题进入课堂，点页数查看放映次序。建议用浏览器从课程网址打开。要把文献片段送回课件，先从支持导入的那一周打开“文献导入”或“材料导入”，再选文件、校对题名和页码。单独打开导入页也可在本机导出。
 
-## 本地使用
+## 课堂目录
 
-使用 `.node-version` 中的 Node 24.19.0 和 pnpm 11.19.0：
+<!-- published-weeks:start -->
+
+共 **12 周、323 页**，另有[通用材料导入页](https://lyzhackjp.github.io/pku-aihis/material-importer/)。
+
+| 周次与课堂入口 | 页数与页表 | 运行条件 | 随站材料 | 本机另备 | 主线版本依据 |
+|---|---:|---|---|---|---|
+| [第三周 · 检索与证据](https://lyzhackjp.github.io/pku-aihis/week03/) | [29](docs/week03/page-map.json) | 自由查询需编码器 | 27 条节录与预计算结果 | 追加语料、重跑服务 | [2580682](https://github.com/lyzhackjp/pku-aihis/commit/2580682) |
+| [第四周 · 文献整理、学术阅读与个人知识系统](https://lyzhackjp.github.io/pku-aihis/week04/) | [32](docs/week04/page-map.json) | 书库与识读用 WASM | 四份 PDF、书库子集、OCR 模型 | D31 德教包 | [580abc3](https://github.com/lyzhackjp/pku-aihis/commit/580abc3) |
+| [第五周 · 知识库检索与有依据的生成](https://lyzhackjp.github.io/pku-aihis/week05/) | [24](docs/week05/page-map.json) | 现场生成需模型 | 三种节录与图示 | 德教全文、教师原件 | [77879cb](https://github.com/lyzhackjp/pku-aihis/commit/77879cb) |
+| [第六周 · 文从何来](https://lyzhackjp.github.io/pku-aihis/week06/) | [25](docs/week06/page-map.json) | 识读前先做环境检查 | 《史德》页影与识读回放 | 另选页影与课堂包 | [c9d599c](https://github.com/lyzhackjp/pku-aihis/commit/c9d599c) |
+| [第七周 · 条目重构、实体识别与结构化输出](https://lyzhackjp.github.io/pku-aihis/week07/) | [30](docs/week07/page-map.json) | 现场抽取需模型 | 录文、历表与抽取示例 | CBDB 查询记录 | [0979c15](https://github.com/lyzhackjp/pku-aihis/commit/0979c15) |
+| [第八周 · 数字人文方法与人工智能](https://lyzhackjp.github.io/pku-aihis/week08/) | [26](docs/week08/page-map.json) | 在线底图另需配置 | 亲属网、句对与文本 | 王珪记录、日记与 JBDB 材料 | [944e542](https://github.com/lyzhackjp/pku-aihis/commit/944e542) |
+| [第九周 · 历史人物模拟、历史共情与历史仿真](https://lyzhackjp.github.io/pku-aihis/week09/) | [28](docs/week09/page-map.json) | 现场对话需模型 | 公开录文与书目 | 课堂录文、回放与截图 | [35bc878](https://github.com/lyzhackjp/pku-aihis/commit/35bc878) |
+| [第十周 · 人工智能辅助文献阅读](https://lyzhackjp.github.io/pku-aihis/week10/) | [23](docs/week10/page-map.json) | 现场分析需模型 | 电报两本、《教育勅語》成文 | 研究节录、草案与回放 | [c98b7b4](https://github.com/lyzhackjp/pku-aihis/commit/c98b7b4) |
+| [第十一周 · 人工智能辅助论文写作](https://lyzhackjp.github.io/pku-aihis/week11/) | [23](docs/week11/page-map.json) | 文献导入需允许弹窗 | 练习草稿、修订样稿、刊本节选 | 课堂回放、答案与原页 | [2bebb33](https://github.com/lyzhackjp/pku-aihis/commit/2bebb33) |
+| [第十二周 · 从研究痛点到工具](https://lyzhackjp.github.io/pku-aihis/week12/) | [28](docs/week12/page-map.json) | 浏览器可看回放 | 开发记录与 D25 构造示例 | D25 可选跨周记录 | [221bb8e](https://github.com/lyzhackjp/pku-aihis/commit/221bb8e) |
+| [第十三周 · 定制属于你自己的机器学习模型](https://lyzhackjp.github.io/pku-aihis/week13/) | [24](docs/week13/page-map.json) | D23 用 HTTP 或 HTTPS | 字图、训练统计、CNN 示例 | 无需教师包 | [a870d67](https://github.com/lyzhackjp/pku-aihis/commit/a870d67) |
+| [第十四周 · 从研究到写作：一篇历史论文的人机协同流程](https://lyzhackjp.github.io/pku-aihis/week14/) | [31](docs/week14/page-map.json) | 浏览器可看统计 | 公开导出与裁决统计 | 草稿、笔记、评审与回应 | [9a32247](https://github.com/lyzhackjp/pku-aihis/commit/9a32247) |
+
+<!-- published-weeks:end -->
+
+第一、二周尚无发布入口。第十五周为交流讨论。周表沿用演示题名，第三周讲义题为《从学术检索到检索增强生成》，第六周为《历史文档识读与版面理解》。合并页的旧号不另计。末列链接到引入该周或修订课件的主线提交。全站发布记录及各版差异见[发布沿革](docs/ci-and-release.md#发布沿革)。
+
+## 教师准备
+
+1. 课前从课堂入口走一遍准备使用的操作。需要跨窗传递材料时允许本站弹窗。浏览器、域名或端口变化后，先核对导入记录是否仍在。
+2. 各周随站材料可直接查看。本机包按周单独导入，未载入时部分页面只显示示例或待运行提示。第十一周公开版没有课堂回放，第十二周 D25 可先用构造示例。文献导入和课堂包导入各有入口。
+3. 现场调用另查模型、联网条件及所选材料的使用范围。课前保存的输出与现场结果分开讲。未刊稿、教师包、个人记录和模型凭据不得放入公开目录。论文工作台保留在独立的 `workbench` 分支。
+
+## 开发维护
+
+[贡献流程](CONTRIBUTING.md) · [构建与发布核查](docs/ci-and-release.md) · [来源许可](docs/third-party-notices.md) · [通用导入器](apps/material-importer/README.md)
+
+以 [published-weeks.json](published-weeks.json) 限定组站范围。[课程目录](scripts/release-catalog.mjs) 提供首页题名与表内说明，页数按各周页表计算。调整后在仓库根运行，写入命令只改上方周表。
 
 ```sh
-cd apps/week03
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm test
-pnpm run check
-pnpm build
-cd ../..
-node scripts/build-site.mjs
+node scripts/release-catalog.mjs --write
+node scripts/release-catalog.mjs
+```
+
+完整预演按[检查工作流](.github/workflows/check.yml)逐周构建，再组装整站。第十一周随周构建内嵌导入页，最后重建独立导入页。只改一周时，可在对应的 `apps/weekNN` 测试和构建。组站需要其余各周的产物。部署须另获授权。
+
+## 第三周的本地服务与语料
+
+第三周的[课堂设计](docs/week03/design.md)和[工具合并说明](docs/week03/tool-families-preview.md)对应当前页表。追加语料见[导入说明](apps/week03/src/assets/guides/corpus-import.md)。完成整站构建后，可从仓库根运行本机桥接。模型与数据库另按[本地课堂说明](apps/week03/src/assets/guides/local-runtime.md)准备。
+
+```sh
 python3 local/start-classroom.py
-# 教师已配置应用环境时，使用该环境的Python运行完整课堂：
+# 已配置完整应用环境时改用
 python3 local/start-full-classroom.py
 ```
 
@@ -27,7 +64,7 @@ python3 local/start-full-classroom.py
 
 方向键翻页，课程地图选择页面，P打开演讲者窗口，B关闭动效。文字框内方向键正常编辑；按钮空格保持激活操作。右上角“语料库管理”可多选带records的JSON或JSONL，按卷追加到已有库；同编号同正文去重，配套向量补齐已有文本，冲突批次不写入。刷新恢复默认库。自由查询优先读取本机已下载的MiniLM；未连接本机编码器时，浏览器首次下载约118MB模型。已存查询与向量排序无需下载模型。
 
-## 实际功能与边界
+### 第三周的功能与边界
 
 - 浏览器真实执行：OpenCC、正则Worker、教学BM25、精确余弦、RRF、人工判断指标、Lucivy全文、EdgeVec近邻。
 - 已在本机计算：27条史料片段与9条文本查询的384维嵌入；7张原页和4条CLIP查询；48张崩字图的768维特征。模型、数据与预计算程序见 [local/PRECOMPUTE.md](local/PRECOMPUTE.md)。
@@ -44,33 +81,8 @@ Leymore另经[课堂内容复核](docs/week03/leymore-content-review.md)，仅23
 
 新语料已完成[本地检索与出处回查验收](docs/week03/corpus-runtime-verification.md)。原JSONL可做关键词、全文检索；向量、混合和近邻检索使用另行计算的配套JSON。来源面板提供章节／页码与本地核验原件入口，RAG按当前语料编号检查引用并回查。外部应用数据库不随语料库管理追加自动更新。当前总量和向量覆盖量分别展示；具体追加规则及验收见[追加导入](docs/week03/append-import.md)。
 
-## 助教接续
+## 早期版本记录
 
-第四讲为[31页Stencil课件](apps/week04/README.md)，23个案例页通过示意图切换同一套Patchouli工作台，D21以实体卡片盒演示Markdown笔记，所有交互UI复用patchouli-app组件及原图标，PDF与书库共用应用区域，PDF可编辑原生边界框树；征引提供MLA、APA、Chicago和《世界历史》的真实CSL样式，讲解标注按钮和弹出内容已移除，课后可导入自己的PDF持续使用；逐页改进见[工作台复核](docs/week04/workbench-review.md)。包含直接从桌面数据库抽取的唯一原生子集（4题录、353页、4PDF）、RapidOCR修订链、API模型接入与SQLite双向回读；见[原生子集验收](docs/week04/native-subset.md)。本轮只进行本地构建与全站预演，不部署；检查范围见[接续验收](docs/week04/completion.md)。
-实现与受测边界见 [第四讲技术验收](docs/week04/browser-port.md)；PPT skill 已原样复制到项目 `.agents/skills/guizang-ppt-skill`。
-
-[逐页设计](docs/week03/page-map.json) · [开发方案](docs/week03/design.md) · [课程制作skill](.agents/skills/history-demo-courseware/SKILL.md) · [贡献流程](CONTRIBUTING.md) · [发布流程](docs/ci-and-release.md) · [来源许可](docs/third-party-notices.md)
-
-短期分支 → PR → `build-week03`检查 → Squash合并 → 主线手动发布。发布周次由published-weeks.json维护，组装全站，不能覆盖掉旧周次。助教加入后再根据实际账号配置审阅职责，不预填虚构CODEOWNERS。
-
-本次直观化改造与验收见[2026-09-23更新](docs/week03/visual-update.md)，独立检查见[助教复核](docs/week03/ta-visual-review.md)。
-
-第四讲现随仓库提供四份预置PDF、原生SQLite子集及所需原核心源码；普通克隆不再依赖教师的桌面文献库。安装Node24、pnpm和.NET SDK10后，按[第四讲运行说明](apps/week04/README.md)执行安装、构建与预览，构建会自动准备OCR。
-
-## 第四周与分支职责
-
-正式第四周见 [方案B教案](docs/week04/lesson-ta-option-b.md) 与 [发布说明](docs/week04/formal-release.md)。`feat/week04-ta-slides-pending-revision`保留助教版的修改历史；`第四周教案教师原稿`冻结教师原演示，供日后复用；`feat/week04-agent-sidebar`仅承载Agent填写试验，不进入正式课件。第三周、通用导入器及共享模块继续由main维护。
-
-第四周需要.NET 10与浏览器WASM工具链，首次构建自动编译原核心、下载三份固定哈希的OCR模型。默认四份PDF和原生SQLite经明确白名单发布；其他PDF、ZIP和私有输入不进入站点。正式课件的D31仅提供研究链和本机文件导入入口，不预装德教内容。
-
-## 第五周
-
-教师2026-10-14预览确认并授权合并、发布。第五周沿用共用模型接入与通用导入页，包含实际语义切分、相似度、图检索、六类阅读与可恢复的贯穿流程。德教全量仅在本机自行导入；三份教师PDF和MiniLM权重不随站点发布。运行与检验边界见[第五周发布说明](docs/week05/formal-release.md)及[十三项修复验收](docs/week05/fixes-20261014.md)。
-
-## 第六周
-
-教师2026-10-22授权推送当前分支、合入main并发布。第六周“文从何来”含25个实体页，保留D00—D25全部26个旧链接，D13跳转到D12。公开1926年《史德》页影、实际OCR保存回放、左右分栏交互与本机材料导入入口随站点提供；教师材料包只在本机。发布范围、验收与模型运行边界见[第六周发布说明](docs/week06/formal-release.md)。
-
-## 第七周
-
-教师2026-10-29授权全面检查后合入main并发布。第七周“条目重构、实体识别与结构化输出”含30个实体页，D13、D15旧链接跳转到合并页。CBDB以外的材料随站点公开；CBDB记录由教师课堂导入并显示引注。页内可接云端API、本机Ollama或浏览器内小模型做现场抽取。见[第七周发布说明](docs/week07/formal-release.md)。
+- 2026-09-23 第三周的[直观化改造](docs/week03/visual-update.md)与[助教复核](docs/week03/ta-visual-review.md)记录当时的验证范围。
+- 2026-10-06 第四周 31 页本的[工作台复核](docs/week04/workbench-review.md)、[原生子集](docs/week04/native-subset.md)与[预演](docs/week04/completion.md)保留备查。10 月 7 日正式版增加 D31，见[方案 B](docs/week04/lesson-ta-option-b.md)及[发布说明](docs/week04/formal-release.md)。教师原稿与 Agent 试验各留独立分支。
+- 2026-10-15 第五周合并 D07 后为 24 页，见[周内记录](apps/week05/README.md)与[早期修复](docs/week05/fixes-20261014.md)。第六、七周分别见[识读与版面](docs/week06/formal-release.md)和[条目抽取](docs/week07/formal-release.md)。

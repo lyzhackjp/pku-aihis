@@ -1,6 +1,6 @@
-# 第九周 · 历史人物模拟、历史共情与历史仿真（测试原型）
+# 第九周 · 历史人物模拟、历史共情与历史仿真
 
-候选，未经教师确认。2026-11-11。28 页（D00—D27）全部有原型组件：第一批 15 页（P0 与概念页）D00、D01、D05、D07、D08、D09、D11、D12、D13、D14、D17、D18、D22、D23、D27；第二批 13 页（P1、P2）D02、D03、D04、D06、D10、D15、D16、D19、D20、D21、D24、D25、D26（`w09-labs3.js`）。依赖课前运行记录的格子在没有记录时显示"待课前运行"。页表、数据结构与第一步待决事项见 [docs/week09](../../docs/week09/)。分支 `week9`（自 `week8` 拉出），未合并 main，不在 `published-weeks.json` 中，未部署。
+候选，未经教师确认。当前[课堂入口](https://lyzhackjp.github.io/pku-aihis/week09/)共 [28 页](../../docs/week09/page-map.json)，已列入整站构建。见[发布沿革](../../docs/ci-and-release.md#发布沿革)。
 
 ## 打开
 
@@ -38,3 +38,9 @@ python3 apps/week09/scripts/verify_week09.py apps/week09/prototype <输出目录
 2026-11-11 设计复查：改动与理由见 `docs/week09/design-review-20261111.md`。单元测试 24/24；浏览器 70/70（`docs/week09/verification/20261111-review/`）。课前接口记录由 `scripts/run_preclass.mjs` 生成（清单 R-1、R-3、R-3b、R-4、R-5、R-6、R-8、R-9），存教师本机，不入库。
 
 2026-11-12：接入课程通用导入页（`apps/material-importer`）。顶栏"文献导入"打开 `prototype/importer/`（构建产物，不入 Git；`scripts/build_importer.sh` 构建并复制，需 Node>=22 与 pnpm），握手与第五至八周相同（`PKU_IMPORT_READY`／`PKU_PROJECT`，`pku-history-project/v1`）。送回的正文片段在接收时由导入者声明成文时间、层次与可否送模型（默认不可送），成为史料包，在 D09、D12 选用。网页版课前记录与 Neuronpedia 课前截图经 `build_packs.py` 并入本机材料包。浏览器验收 80/80（含导入握手、拒收、刷新后保留）；另在云端用真实构建的导入页走通一次"读入文本—送回—声明—接收"。
+
+## 初版记录
+
+以下按开发时点保存。当前发布范围见页首。
+
+候选，未经教师确认。2026-11-11。28 页（D00—D27）全部有原型组件：第一批 15 页（P0 与概念页）D00、D01、D05、D07、D08、D09、D11、D12、D13、D14、D17、D18、D22、D23、D27；第二批 13 页（P1、P2）D02、D03、D04、D06、D10、D15、D16、D19、D20、D21、D24、D25、D26（`w09-labs3.js`）。依赖课前运行记录的格子在没有记录时显示"待课前运行"。页表、数据结构与第一步待决事项见 [docs/week09](../../docs/week09/)。分支 `week9`（自 `week8` 拉出），未合并 main，不在 `published-weeks.json` 中，未部署。

@@ -52,7 +52,12 @@ test('演示③(b)：8 处修订，修订者为工具名，正文修订与计划
   assert.deepEqual([...new Set(r.edits.map((e) => e.author))], ['word-paper-tracked-reviser']);
   for (const p of plan) assert.ok(r.edits.some((e) => e.removed === p.old && e.added === p.new), p.old);
   assert.ok(r.edits.every((e) => !e.in_footnote));
-  assert.deepEqual(fs.readFileSync(path.join(REV, '演示3b_输入副本.docx')), fs.readFileSync(path.join(COURSE, '第十一周/练习材料/教学构造草稿.docx')));
+  // 原稿曾改用带周次的文件名。两名并存时分别比对，避免异本被忽略。
+  const originals = ['教学构造草稿.docx', '第十一周 教学构造草稿.docx']
+    .map(name => path.join(COURSE, '第十一周/练习材料', name)).filter(file => fs.existsSync(file));
+  assert.ok(originals.length, '找不到练习材料甲原稿');
+  const copy = fs.readFileSync(path.join(REV, '演示3b_输入副本.docx'));
+  for (const file of originals) assert.ok(copy.equals(fs.readFileSync(file)), '演示输入与原稿不符');
 });
 
 test('书稿一节（D13 本机预置）：无邮箱、无边界外材料，修订者为"作者"', { skip }, async () => {

@@ -1,8 +1,6 @@
-# 第七周 · 条目重构、实体识别与结构化输出（测试原型）
+# 第七周 · 条目重构、实体识别与结构化输出
 
-候选，未经教师确认。2026-10-28。30 页（D00—D31，D13、D15 为合并页的别名）、30 条概念、净教学 172 分钟。依据第七周讲义（2026-10-27 修订版，md5 e435885d；讲义不入库）。设计、页表、逐页内容与验收见 [docs/week07](../../docs/week07/)。
-
-本目录是**无构建测试原型**，供教师逐页审阅；尚未移植为 Stencil 工程，也不在 `published-weeks.json` 中，CI 与 Pages 发布都不涉及它。教师确认后按 `.agents/skills/history-demo-courseware/references/stencil-port.md` 移植。
+候选，未经教师确认。当前[课堂入口](https://lyzhackjp.github.io/pku-aihis/week07/)共 [30 页](../../docs/week07/page-map.json)，已列入整站构建。见[发布沿革](../../docs/ci-and-release.md#发布沿革)。
 
 ## 打开
 
@@ -75,3 +73,11 @@ python3 apps/week07/scripts/verify_week07.py http://localhost:8765/prototype/ind
 ## 发布构建
 
 `apps/week07` 是无依赖的 pnpm 包：`pnpm test`（源码级检查）→ `pnpm build`（语法检查、复制原型、内嵌导入页到 `www/pku-aihis/week07/`）→ `pnpm run check`（产物检查；设 `WEEK07_LOCAL_PACK=<week07-pack.json>` 时另与本机 CBDB 记录逐段比对）。全站由 `scripts/build-site.mjs` 组装，Pages 只从 main 手动发布。发布说明见 `docs/week07/formal-release.md`。
+
+## 初版记录
+
+以下按开发时点保存。当前发布范围见页首。
+
+候选，未经教师确认。2026-10-28。30 页（D00—D31，D13、D15 为合并页的别名）、30 条概念、净教学 172 分钟。依据第七周讲义（2026-10-27 修订版，md5 e435885d；讲义不入库）。设计、页表、逐页内容与验收见 [docs/week07](../../docs/week07/)。
+
+本目录是**无构建测试原型**，供教师逐页审阅；尚未移植为 Stencil 工程，也不在 `published-weeks.json` 中，CI 与 Pages 发布都不涉及它。教师确认后按 `.agents/skills/history-demo-courseware/references/stencil-port.md` 移植。

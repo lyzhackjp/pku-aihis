@@ -4,26 +4,23 @@ import {
   writeFile,
   readFile,
   readdir,
-  stat,
   rm,
 } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
-const root = path.resolve(import.meta.dirname, ".."),
-  site = path.join(root, "site");
-const releases = JSON.parse(
-  await readFile(path.join(root, "published-weeks.json")),
-);
+import {root, releases, weekTitles} from './release-catalog.mjs';
+import {allowCopy} from './release-checks.mjs';
+const site = path.join(root, 'site');
 await rm(site, { recursive: true, force: true });
 await mkdir(site, { recursive: true });
 for (const week of releases.weeks) {
   if (!/^week\d{2}$/.test(week)) throw Error("Invalid week");
-  await cp(
-    path.join(root, "apps", week, "www", "pku-aihis", week),
-    path.join(site, week),
-    { recursive: true, filter: (s) => !s.endsWith(".map") && !s.split(path.sep).some(p=>["local-only","private","inputs"].includes(p)) &&
-      !(week === 'week04' && /[/\\]seed[/\\]/.test(s)) },
-  );
+  const source = path.join(root, 'apps', week, 'www', 'pku-aihis', week);
+  await cp(source, path.join(site, week), {
+    recursive: true,
+    filter: file => allowCopy(source, file) &&
+      !(week === 'week04' && path.relative(source, file).split(path.sep).includes('seed')),
+  });
   if (week === 'week04') {
     const sourceDir=path.join(root,'apps/week04/src/assets/seed');
     const seed=JSON.parse(await readFile(path.join(sourceDir,'native-seed.json')));
@@ -33,23 +30,10 @@ for (const week of releases.weeks) {
     }
   }
 }
-const weekTitles = {
-  week03: "第三周 · 检索与证据",
-  week04: "第四周 · 文献整理、学术阅读与个人知识系统",
-  week05: "第五周 · 知识库检索与有依据的生成",
-  week06: "第六周 · 文从何来",
-  week07: "第七周 · 条目重构、实体识别与结构化输出",
-  week08: "第八周 · 数字人文方法与人工智能",
-  week09: "第九周 · 历史人物模拟、历史共情与历史仿真",
-  week10: "第十周 · 人工智能辅助文献阅读",
-  week11: "第十一周 · 人工智能辅助论文写作",
-  week12: "第十二周 · 从研究痛点到工具",
-  week13: "第十三周 · 定制属于你自己的机器学习模型",
-  week14: "第十四周 · 从研究到写作：一篇历史论文的人机协同流程",
-};
 for (const tool of releases.tools || []) {
   if (tool !== 'material-importer') throw Error('Unapproved public tool');
-  await cp(path.join(root,'apps',tool,'dist'),path.join(site,tool),{recursive:true,filter:s=>!s.endsWith('.map')});
+  const source = path.join(root, 'apps', tool, 'dist');
+  await cp(source, path.join(site, tool), {recursive: true, filter: file => allowCopy(source, file)});
 }
 await writeFile(
   path.join(site, "index.html"),
@@ -70,10 +54,11 @@ async function walk(p) {
     const f = path.join(p, e.name);
     if (e.isDirectory()) await walk(f);
     else {
-      const rel = path.relative(site, f);
-      if(/\.(sqlite|db)$/i.test(rel)&&rel.replaceAll('\\','/')!=='week04/assets/seed/'+nativeSeed.database.path)
+      const rel = path.relative(site, f).split(path.sep).join('/');
+      if (!e.isFile()) throw Error('Non-regular release file ' + rel);
+      if(/\.(sqlite|db)$/i.test(rel)&&rel!=='week04/assets/seed/'+nativeSeed.database.path)
         throw Error('Unexpected database '+rel);
-      if (/\.(pdf|docx|typ|onnx|safetensors|zip|env|py)$/i.test(rel) && !allowedPDFs.has(rel.replaceAll("\\","/")) && !allowedModels.has(rel.replaceAll("\\","/")))
+      if (/\.(pdf|docx|typ|onnx|safetensors|zip|env|py)$/i.test(rel) && !allowedPDFs.has(rel) && !allowedModels.has(rel))
         throw Error("Non-public asset " + rel);
       const b = await readFile(f);
       const sha256=createHash("sha256").update(b).digest("hex");

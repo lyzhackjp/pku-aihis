@@ -1,5 +1,9 @@
 # 第四讲：文献整理、学术阅读与个人知识系统
 
+候选，未经教师确认。当前[课堂入口](https://lyzhackjp.github.io/pku-aihis/week04/)共 [32 页](../../docs/week04/page-map.json)，已列入整站构建。见[发布沿革](../../docs/ci-and-release.md#发布沿革)。D31 提供贯穿练习与本机材料入口。
+
+## 2026-10-06 预演记录
+
 31页（D00—D30），对应教案v1.9与[已确认任务文档](../../docs/week04/metamorpho-aquaman-bishop.md)。使用项目内guizang-ppt-skill与第三周Stencil外壳，没有运行初始化器覆盖输入工程。
 
 工具页本身就是Patchouli浏览器工作台，参照原AXAML三栏布局；不存在教学／工具双模式。31页理念通过右侧示意图与对应操作呈现。逐页充实见[工作台复核](../../docs/week04/workbench-review.md)。
@@ -34,10 +38,9 @@ pnpm build
 # preview已经启动时：
 pnpm check:browser
 dotnet run --project native-probe/NativeProbe.csproj -c Release -- artifacts/export.sqlite
-cd ../..
-node scripts/build-site.mjs
-node scripts/check-public.mjs
 ```
+
+整站组装需先备齐所有周次与独立导入器，详见[构建说明](../../docs/ci-and-release.md)。
 
 实际检查见[接续验收](../../docs/week04/completion.md)。截图、完整日志、SQLite和ZIP只留本机artifacts/，不入公开仓库。
 
@@ -56,7 +59,7 @@ node scripts/check-public.mjs
 
 书库数据保存在同一来源的IndexedDB，独立Markdown及Turtle草稿保存在localStorage并可单独下载；迁移这些草稿时使用下载文件。
 
-验收：`pnpm check:browser`检查全文PDF导入、持久保存、去重、恢复及31页导航；`pnpm check:ocr`用实际扫描PDF检查OCR、旧修订、取消与续做；`pnpm check:native`逐表比较原生子集并验证桌面双向回读。使用整站服务时设置`WEEK04_URL=http://127.0.0.1:8776/week04/`。
+预演时的检查范围见下文。`pnpm check:browser`检查全文PDF导入、持久保存、去重、恢复及31页导航；`pnpm check:ocr`用实际扫描PDF检查OCR、旧修订、取消与续做；`pnpm check:native`逐表比较原生子集并验证桌面双向回读。使用整站服务时设置`WEEK04_URL=http://127.0.0.1:8776/week04/`。
 
 D05按题录编辑器与实体关系图联动：点击条目显示书库，点击字段与元数据显示编辑题录，点击附件显示文件关联；查看原件在当前页进入PDF工作台，可退出回到上一界面，结构化责任者、日期及其他字段一次保存，题录切换保留编辑草稿。`pnpm check:d05`验证实体与键盘操作、草稿、保存与刷新、原有ID及附件关系，以及三种投影尺寸。
 
