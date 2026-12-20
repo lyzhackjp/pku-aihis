@@ -17,14 +17,13 @@ fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n');
 // 概念讲解表 → glossary.json（首次出现页取自页表 concepts）
 execFileSync(process.execPath, [path.join(skillDir, 'typ-concepts-to-md.mjs'), path.join(weekDir, '概念讲解表.typ'), path.join(docs, 'page-map.json'), docs], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(skillDir, 'assemble-prototype.mjs'), proto], { stdio: 'inherit' });
-// 同一组件用在两页（D07、D12）：按页给 mode
+// D07 沿用划分组件，D12 单独比较适配结果。
 const f = path.join(proto, 'index.html');
 let html = fs.readFileSync(f, 'utf8');
 html = html
-  .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w13.css">')
+  .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w13.css">\n<link rel="stylesheet" href="w13-d12.css">')
   .replace('<script src="data/data.js"></script>', '<script src="data/data.js"></script>\n<script src="data/w13-data.js"></script>\n<script src="data/w13-ndl.js"></script>\n<script src="data/w13-aug.js"></script>')
-  .replace(/(<deck-slide slide-id="D07"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="split"></w13-train>')
-  .replace(/(<deck-slide slide-id="D12"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="adapt"></w13-train>');
+  .replace(/(<deck-slide slide-id="D07"[^>]*>)<w13-train><\/w13-train>/, '$1<w13-train mode="split"></w13-train>');
 // 右上角与备注里显示五档运行性质（页表 tier）；页表 mode 仍按课程技能的检查词表写，只供 check-page-map
 const tierOf = Object.fromEntries(pages.filter((p) => p.tier).map((p) => [p.id, p.tier]));
 const escA = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

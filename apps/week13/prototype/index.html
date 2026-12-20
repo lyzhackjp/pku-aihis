@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="week09-base.css">
 <link rel="stylesheet" href="w09.css">
 <link rel="stylesheet" href="w13.css">
+<link rel="stylesheet" href="w13-d12.css">
 <script src="data/data.js"></script>
 <script src="data/w13-data.js"></script>
 <script src="data/w13-ndl.js"></script>
@@ -14,6 +15,7 @@
 <script src="w13-labs1.js"></script>
 <script src="w13-labs2.js"></script>
 <script src="w13-labs3.js"></script>
+<script src="w13-d12.js"></script>
 <script src="w13-labs4.js"></script>
 <script src="w13-labs5.js"></script>
 <script src="w13-labs6.js"></script>
@@ -58,9 +60,9 @@
 <deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 3.3" header-title="偏好优化与强化学习" transition="讲完训练的层次，下一节在浏览器与 Mac 上动手。" theme="light" layout="diagram" mode="实际计算（奖励与优势）＋预存回放（识读输出，B3、B6）＋教学构造（把四个模型当作一组）" notes="目的：把三种方法归到&quot;奖励从哪里来&quot;一个问题上。
 范例引导：只讲到能判断自己任务有没有可验证奖励为止，不做强化学习实操。
 机制背景：A_i=(r_i−mean)/std；GRPO 不需要价值模型。"><w13-reward></w13-reward><div slot="footer">D11 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
-<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 3.4、4.1" header-title="在浏览器里训练：四种适配，学新的、忘旧的" transition="浏览器里看清了原理，到 Mac 上训练一个真正的模型。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练：TF.js WebGL；无 WebGL 时纯 JavaScript）" notes="目的：亲手看到&quot;改得越多、忘得越多&quot;。
-范例引导：先预测哪种做法忘得最多。
-机制背景：学习率统一为 0.001；LoRA 只训练 A、B 两个小矩阵，原权重不动。"><w13-train mode="adapt"></w13-train><div slot="footer">D12 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧</div></deck-slide>
+<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 3.4、4.1" header-title="认得新书，还认得旧书吗？" transition="下一页把单字分类换成传文抽取。" theme="light" layout="workbench" mode="实际计算 · 浏览器训练与教师机记录" notes="目的：给新书做识读，还得继续录入旧书。两边的成绩都要报。
+范例引导：先选只训末层，再选 LoRA 第一全连接层秩 2。请大家在教师机三次均值里找一对参数更多、旧书退步却更少的结果，再看本次是否相同。
+机制背景：每种做法从同一基础模型起步，以旧书适配前准确率减去适配后准确率。层和方法也在变，终点成绩看不出学习速度。"><w13-adapt></w13-adapt><div slot="footer">D12 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧</div></deck-slide>
 <deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 教案 4.2" header-title="微调前后：王珪传抽取与くずし字识读" transition="学会读一次微调，再看别的训练工具。" theme="light" layout="flow4" mode="预存回放（教师 Mac 实跑 B2、B4、B6）" notes="目的：把六步落到两次真实的微调上。
 范例引导：先看分数，再回到一段原文，让学生判断哪些错改掉了。
 机制背景：验证损失在第 200 步后不降，取那一份适配器；早停。"><w13-finetune></w13-finetune><div slot="footer">D13 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑤</div></deck-slide>

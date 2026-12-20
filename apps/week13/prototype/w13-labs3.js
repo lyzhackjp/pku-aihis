@@ -168,16 +168,17 @@
     tensors(d) { if (!d._t) d._t = { X: tf.tensor4d(d.X, [d.N, 32, 32, 1]), Y: tf.oneHot(tf.tensor1d(d.Y, 'int32'), d.nc) }; return d._t; },
     async train(net, d, idx, { epochs, lr, bs, seed, onEpoch, stop }) {
       const T = this.tensors(d); const opt = tf.train.adam(lr); const vars = net.train.map((k) => net.P[k]); const r = rng(seed);
-      for (let e = 0; e < epochs; e++) {
+      try { for (let e = 0; e < epochs; e++) {
         if (stop()) break; const t0 = performance.now(); const order = shuffle(idx, r); let tot = 0;
         for (let s = 0; s < order.length; s += bs) {
+          if (stop()) return;
           const ix = tf.tensor1d(order.slice(s, s + bs), 'int32');
           const l = opt.minimize(() => tf.losses.softmaxCrossEntropy(tf.gather(T.Y, ix), this.logits(net, tf.gather(T.X, ix))), true, vars);
           tot += (await l.data())[0] * Math.min(bs, order.length - s); l.dispose(); ix.dispose();
         }
         await onEpoch(e, tot / order.length, (performance.now() - t0) / 1000); await tf.nextFrame();
       }
-      opt.dispose();
+      } finally { opt.dispose(); }
     },
     async acc(net, d, idx) {
       const T = this.tensors(d); let ok = 0;
@@ -189,6 +190,15 @@
   /* ---------- 引擎二：纯 JS，后台线程（Blob 线程，file:// 下也能开） ---------- */
   function workerMain() {
     const C = self.PureCNN; let stop = false;
+    // D12 每段只取一个实际训练的张量，记录其中变化最大的一项。
+    const probe = (net) => {
+      const key = [...net.trainable].at(-1), w = net.P[key], before = w.slice();
+      return () => {
+        let i = 0;
+        for (let j = 1; j < w.length; j++) if (Math.abs(w[j]-before[j]) > Math.abs(w[i]-before[i])) i = j;
+        return {key, i, before:before[i], after:w[i]};
+      };
+    };
     const setTrain = (net, m) => { if (m === 'full') return; if (m === 'last') { net.trainable = new Set(['fc2.w', 'fc2.b']); return; } if (m.startsWith('lora')) { const [, layer, r] = m.split('_'); C.addLoRA(net, layer, +r.slice(1), 11); net.trainable = new Set([layer + '.A', layer + '.B']); } };
     async function train(net, X, Y, idx, epochs, lr, bs, seed, tag) {
       const opt = C.makeAdam(net, lr); const r = C.rng(seed);
@@ -203,11 +213,12 @@
           for (let e = 0; e < m.epochs && !stop; e++) { const t0 = performance.now(); const l = C.trainEpoch(net, opt, X, Y, sp.tr, m.bs, r); const sec = (performance.now() - t0) / 1000; self.postMessage({ type: 'epoch', tag, e, loss: l, sec, val: C.accuracy(net, X, Y, sp.va) }); }
         }
       } else if (m.cmd === 'adapt') {
-        const sp = m.split; const base = C.makeNet(nc, m.seed); await train(base, X, Y, sp.oldTrain, m.baseEpochs, m.lr, m.bs, m.seed + 1, 'base');
-        const bo = C.accuracy(base, X, Y, sp.oldTest), bn = C.accuracy(base, X, Y, sp.newTest); self.postMessage({ type: 'base', old: bo, new: bn });
+        const sp = m.split; const base = C.makeNet(nc, m.seed), change = probe(base); await train(base, X, Y, sp.oldTrain, m.baseEpochs, m.lr, m.bs, m.seed + 1, 'base');
+        const bo = C.accuracy(base, X, Y, sp.oldTest), bn = C.accuracy(base, X, Y, sp.newTest); self.postMessage({ type: 'base', old: bo, new: bn, update: change() });
         for (const [meth] of m.methods) { if (stop) break; const net = C.cloneNet(base); setTrain(net, meth); const nt = meth === 'none' ? 0 : C.countTrainable(net);
+          const check = meth === 'none' ? null : probe(net);
           if (meth !== 'none') await train(net, X, Y, sp.adapt, m.adaptEpochs, m.lr, 32, m.seed + 2, meth);
-          self.postMessage({ type: 'method', meth, trainable: nt, old: C.accuracy(net, X, Y, sp.oldTest), new: C.accuracy(net, X, Y, sp.newTest) }); }
+          self.postMessage({ type: 'method', meth, update: check?.(), trainable: nt, old: C.accuracy(net, X, Y, sp.oldTest), new: C.accuracy(net, X, Y, sp.newTest) }); }
       }
       self.postMessage({ type: 'done', stopped: stop });
     };
@@ -237,7 +248,7 @@
       const s = this.s; const run = this.run = { phase: 'loading', curves: { book: [], random: [] }, methods: [], stopped: false, t0: performance.now() }; this.render();
       try {
         const d = await getData(s.set); run.d = d; run.engine = await pickEngine(s.engine); run.ep = EP[run.engine.kind]; run.phase = 'running'; this.render();
-        if (this.mode === 'split') await this.goSplit(run, d, s); else await this.goAdapt(run, d, s);
+        await this.goSplit(run, d, s);
         run.phase = run.stopped ? 'stopped' : 'done';
       } catch (err) { run.phase = 'error'; run.err = err.message; }
       run.total = (performance.now() - run.t0) / 1000; this.render();
@@ -251,29 +262,6 @@
       } else {
         await new Promise((ok) => { run.resolve = ok; const w = run.worker = makeWorker(); w.onmessage = (ev) => { const m = ev.data; if (m.type === 'epoch') { run.curves[m.tag].push({ e: m.e + 1, loss: m.loss, sec: m.sec, val: m.val }); this.render(); } if (m.type === 'done') { w.terminate(); ok(); } };
           w.postMessage({ cmd: 'split', X: d.X, Y: d.Y, nc: d.nc, split: sp, epochs: run.ep.split, lr: 1e-3, bs: 64, seed: s.seed }); });
-      }
-    }
-    async goAdapt(run, d, s) {
-      const sp = splitAdapt(d, s.group, s.shots, s.seed); run.sizes = { oldTrain: sp.oldTrain.length, oldTest: sp.oldTest.length, adapt: sp.adapt.length, newTest: sp.newTest.length }; run.base = null;
-      if (run.engine.kind === 'webgl') {
-        const base = TF.init(d.nc, 100 + s.seed); run.curves.base = [];
-        await TF.train(base, d, sp.oldTrain, { epochs: run.ep.base, lr: 1e-3, bs: 64, seed: s.seed + 1, stop: () => run.stopped, onEpoch: async (e, loss, sec) => { run.curves.base.push({ e: e + 1, loss, sec }); this.render(); } });
-        run.base = { old: await TF.acc(base, d, sp.oldTest), new: await TF.acc(base, d, sp.newTest) }; this.render();
-        for (const [meth] of METHODS) { if (run.stopped) break; const net = TF.clone(base); net.train = [];
-          if (meth === 'full') net.train = Object.keys(base.P); else if (meth === 'last') net.train = ['fc2.w', 'fc2.b']; else if (meth.startsWith('lora')) { const [, layer, r] = meth.split('_'); TF.addLoRA(net, layer, +r.slice(1), 11); net.train = [layer + '.A', layer + '.B']; }
-          const nt = TF.count(net); run.cur = meth; this.render();
-          if (meth !== 'none') await TF.train(net, d, sp.adapt, { epochs: run.ep.adapt, lr: 1e-3, bs: 32, seed: s.seed + 2, stop: () => run.stopped, onEpoch: async () => {} });
-          run.methods.push({ meth, trainable: nt, old: await TF.acc(net, d, sp.oldTest), new: await TF.acc(net, d, sp.newTest) }); TF.dispose(net); this.render(); }
-        TF.dispose(base); run.cur = null;
-      } else {
-        run.curves.base = [];
-        await new Promise((ok) => { run.resolve = ok; const w = run.worker = makeWorker(); w.onmessage = (ev) => { const m = ev.data;
-          if (m.type === 'epoch' && m.tag === 'base') run.curves.base.push({ e: m.e + 1, loss: m.loss, sec: m.sec });
-          if (m.type === 'epoch' && m.tag !== 'base') run.cur = m.tag;
-          if (m.type === 'base') run.base = { old: m.old, new: m.new };
-          if (m.type === 'method') run.methods.push(m);
-          if (m.type === 'done') { run.cur = null; w.terminate(); ok(); } this.render(); };
-          w.postMessage({ cmd: 'adapt', X: d.X, Y: d.Y, nc: d.nc, split: sp, methods: METHODS, baseEpochs: run.ep.base, adaptEpochs: run.ep.adapt, lr: 1e-3, bs: 64, seed: s.seed }); });
       }
     }
     controls() {
@@ -293,7 +281,7 @@
       const t = r.total ? `，共 ${r.total.toFixed(0)} 秒` : ''; const why = r.engine?.why ? `（${esc(r.engine.why)}，改用纯 JavaScript）` : '';
       return `<p class="sub">${esc(r.engine?.label || '')}${why}｜${r.phase === 'running' ? '训练中' : r.phase === 'stopped' ? '已停止' : '完成'}${t}</p>`;
     }
-    render() { return this.mode === 'split' ? this.renderSplit() : this.renderAdapt(); }
+    render() { return this.renderSplit(); }
     renderSplit() {
       const r = this.run; const s = this.s; const ref = (s.set === 'codh' ? D.split.codh : D.split.glyph);
       const refBook = ref.by_book.filter((x) => x.val_book === ref.books[s.group]).map((x) => x.val_acc); const refRand = ref.random.filter((x) => x.fold === s.group).map((x) => x.val_acc); const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
@@ -314,34 +302,7 @@
       c3 += `<div class="adv card"><p>浏览器里默认训练 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），比 Mac 上的 25 轮少，所以分数会低一些；两种划分的差别照样看得出来。B10 实测（Mac Chrome）：WebGL 每轮 ${D.browser_ref.filter((x) => x.impl === 'tfjs-webgl').at(-1)?.steady_mean.toFixed(2)} 秒，纯 JS ${D.browser_ref.filter((x) => x.impl === 'pure').at(-1)?.steady_mean.toFixed(1)} 秒，Mac 上 PyTorch ${ref.sec_per_epoch.toFixed(2)} 秒。</p></div>`;
       this.outCols([c1, h, c3]);
     }
-    renderAdapt() {
-      const r = this.run; const s = this.s; const ref = D.adapt_ref[s.set]; const S = SETS[s.set];
-      const c1 = `<p>先用其余${S.unit}训练一个"基础模型"，再拿"新"${S.unit}每个字 ${s.shots} 张图去适配，比较四种做法：<b>不训练、全参数微调、只训最后一层、加 LoRA</b>。看两个数：新${S.unit}认得多好，旧${S.unit}还认得多少（忘了多少）。</p>${this.controls()}${this.status()}`;
-      let h = r ? '' : `<div class="card"><p>点左栏"开始训练"。先训练基础模型，再依次用四种做法适配；每做完一种，表里添一行。</p><p class="sub">默认基础 ${EP.webgl.base} 轮、适配 ${EP.webgl.adapt} 轮（WebGL），教师 Mac 的 Chrome 上约 70 秒。</p></div>`;
-      if (r) {
-        if (r.curves?.base?.length && !r.base) h += `<p>基础模型训练中：第 ${r.curves.base.length}/${r.ep?.base} 轮，损失 ${r.curves.base.at(-1).loss.toFixed(3)}</p>`;
-        if (r.base) {
-          const rows = METHODS.map(([k, lab]) => ({ k, lab, m: r.methods.find((x) => x.meth === k) }));
-          const names = S.names || (s.set === 'codh' ? D.split.codh.books : D.split.glyph.books); const refName = S.names ? S.names[D.split.glyph.books.indexOf(ref.new_book)] || ref.new_book : ref.new_book; const same = names[s.group] === refName;
-          h += `<p>基础模型：旧${S.unit} ${pct(r.base.old)}，新${S.unit} ${pct(r.base.new)}。${r.cur ? `正在适配：${esc(METHODS.find((x) => x[0] === r.cur)?.[1])}……` : ''}</p>
-            <table class="items"><tr><th>做法</th><th class="num">可训练参数</th><th class="num">新${S.unit}</th><th></th><th class="num">旧${S.unit}</th><th class="num">忘了</th><th class="num adv-cell">Mac 上 PyTorch：新／旧／忘</th></tr>
-            ${rows.map(({ k, lab, m }) => { const p = ref.summary[k]; return `<tr><td>${esc(lab)}</td><td class="num">${m ? num(m.trainable) : '…'}</td><td class="num">${m ? pct(m.new) : '…'}</td><td>${m ? bar(m.new, 'good') : ''}</td><td class="num">${m ? pct(m.old) : '…'}</td><td class="num ${m && r.base.old - m.old > 0.05 ? 'bad' : ''}">${m ? ((r.base.old - m.old) * 100).toFixed(1) + ' 点' : '…'}</td><td class="num adv-cell">${p && same ? `${pct(p.new_acc)}／${pct(p.old_acc)}／${(p.forget * 100).toFixed(1)}` : '—'}</td></tr>`; }).join('')}</table>${same ? '' : `<p class="sub adv">Mac 上 PyTorch 那次的"新"${S.unit}是 ${esc(refName)}；选它才能并列对照。</p>`}
-            <p class="sub">适配 ${r.ep?.adapt} 轮，学习率都是 0.001（与 B7b 相同，否则比的是学习率而不是方法）。用 ${num(r.sizes.adapt)} 张适配，新${S.unit}另 ${num(r.sizes.newTest)} 张、旧${S.unit} ${num(r.sizes.oldTest)} 张评分。</p>`;
-        }
-      }
-      let c3 = '';
-      const ms = r?.methods || []; const get = (k) => ms.find((x) => x.meth === k);
-      if (r?.base && ms.length) {
-        const fg = (m) => ((r.base.old - m.old) * 100);
-        const best = [...ms].sort((a, b) => b.new - a.new)[0]; const least = [...ms].filter((m) => m.meth !== 'none').sort((a, b) => fg(a) - fg(b))[0];
-        c3 += `<p>新${S.unit}学得最好：<b>${esc(METHODS.find((x) => x[0] === best.meth)?.[1])}</b>（${pct(best.new)}）</p>${least ? `<p>旧${S.unit}忘得最少：<b>${esc(METHODS.find((x) => x[0] === least.meth)?.[1])}</b>（${fg(least).toFixed(1)} 点）</p>` : ''}
-          ${get('full') ? `<p>全参数改了 ${num(get('full').trainable)} 个参数，忘了 ${fg(get('full')).toFixed(1)} 点${ms.filter((m) => m.meth.startsWith('lora')).length ? `；LoRA 只改 ${ms.filter((m) => m.meth.startsWith('lora')).map((m) => num(m.trainable)).join('、')} 个` : ''}。</p>` : ''}`;
-      } else c3 += '<p class="sub">训练完以后，这里比出"新的学得最好"与"旧的忘得最少"各是哪一种。</p>';
-      const P = ref.summary; c3 += `<p>教师 Mac 上 PyTorch（${esc(ref.new_book)}，每字 ${ref.shots} 张）：全参数忘 ${(P.full.forget * 100).toFixed(1)} 点，只训最后一层 ${(P.last.forget * 100).toFixed(1)} 点，LoRA ${(Math.min(P.lora_fc1_r2.forget, P.lora_fc1_r4.forget) * 100).toFixed(1)}—${(Math.max(P.lora_fc1_r2.forget, P.lora_fc1_r4.forget) * 100).toFixed(1)} 点。改的参数越多，新的学得越快，旧的也忘得越多。</p>`;
-      c3 += `<div class="adv card"><p>Mac 上 PyTorch 的结果是 3 个种子的平均（${esc(D.sources.adapt[s.set === 'codh' ? 0 : 1])}，新${S.unit}＝${esc(ref.new_book)}，每字 ${ref.shots} 张）。浏览器里只跑一个种子，基础模型轮数也可能更少，数字不会逐位相同；要看的是排序：改的参数越多，新的学得越快，旧的也忘得越多；LoRA 只改两个小矩阵，忘得少。</p></div>`;
-      this.outCols([c1, h, c3]);
-    }
   }
   reg('w13-train', Train);
-  window.W13.train = { getData, splitByGroup, splitAdapt, TF, makeWorker, EP, pickEngine, SETS, pureSrc: pureFactory.toString() };  // EP 供测试时把轮数调小
+  window.W13.train = { METHODS, getData, splitByGroup, splitAdapt, TF, makeWorker, EP, pickEngine, SETS, pureSrc: pureFactory.toString() };  // EP 供测试时把轮数调小
 })();

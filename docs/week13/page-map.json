@@ -427,11 +427,11 @@
   "minutes": 14,
   "anchor": "3.4 遗忘；4.1 LoRA；@fig-lora；@fig-four-adapt",
   "layout": "workbench",
-  "title": "在浏览器里训练：四种适配，学新的、忘旧的",
-  "question": "给\"新书\"每字 15 张图，全参数、只训最后一层、LoRA，各学到多少、忘了多少？",
-  "transition": "浏览器里看清了原理，到 Mac 上训练一个真正的模型。",
-  "student_operation": "选新书，点\"开始训练\"：先训基础模型，再依次适配。",
-  "observable_output": "六种做法的新书、旧书准确率与遗忘点数，与 Mac 上 PyTorch 结果并列。",
+  "title": "认得新书，还认得旧书吗？",
+  "question": "只训末层和加 LoRA，哪种办法让旧书少认错几个字？",
+  "transition": "下一页把单字分类换成传文抽取。",
+  "student_operation": "对照只训末层和首个全连接层的秩 2 LoRA。把每字 15 张改成 5 张，再训练一次。",
+  "observable_output": "四类做法列成六行。对照可训练参数、新旧准确率与旧书下降的百分点，分读本次成绩和教师机三次均值。",
   "lesson_evidence": "讲义 3.4、4.1；C-03（B7b、B9）",
   "mode": "浏览器实时（TF.js WebGL；无 WebGL 时纯 JavaScript）",
   "status": "prototype",
@@ -445,9 +445,9 @@
    "合并"
   ],
   "notes": {
-   "purpose": "亲手看到\"改得越多、忘得越多\"。",
-   "guide": "先预测哪种做法忘得最多。",
-   "mechanism": "学习率统一为 0.001；LoRA 只训练 A、B 两个小矩阵，原权重不动。"
+   "purpose": "给新书做识读，还得继续录入旧书。两边的成绩都要报。",
+   "guide": "先选只训末层，再选 LoRA 第一全连接层秩 2。请大家在教师机三次均值里找一对参数更多、旧书退步却更少的结果，再看本次是否相同。",
+   "mechanism": "每种做法从同一基础模型起步，以旧书适配前准确率减去适配后准确率。层和方法也在变，终点成绩看不出学习速度。"
   },
   "footer": "D12 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧",
   "steps": [
@@ -455,10 +455,10 @@
    "训练与适配",
    "比较新旧"
   ],
-  "component": "w13-train",
+  "component": "w13-adapt",
   "through": "训练",
   "demo": "⑧",
-  "tier": "实际计算（在本浏览器里当场训练：TF.js WebGL；无 WebGL 时纯 JavaScript）"
+  "tier": "实际计算 · 浏览器训练与教师机记录"
  },
  {
   "id": "D13",
