@@ -104,21 +104,19 @@
 观察：比较段数、说话者、原页和同来源节录，再找反例。
 运行边界：浏览器实时 BM25 与人工判断
 失败时：空结果先查字形。换库或刷新前导出笔记。"><lesson-lab demo-id="D28"></lesson-lab><div slot="footer">D28 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D29" header-title="章太炎与井上的概念比较" kicker="D29 / 教案 6.3" theme="light" notes="目的：章太炎与井上的概念比较
-操作：在整卷背景中查宗教及关联用语，保存可比与不可比处
-观察：字面相同、语义接近、概念等值和影响关系分开
-运行边界：真实语料浏览器检索
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D29"></lesson-lab><div slot="footer">D29 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D30" header-title="图像转成描述再检索" kicker="D30 / 教案 7.1" theme="light" notes="目的：图像转成描述再检索
-操作：对比OCR、人工标注与模型描述的命中
-观察：来源类型与模型运行状态可见，漏描/误描可检查
-运行边界：网页；视觉描述可由本地适配器生成
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D30"></lesson-lab><div slot="footer">D30 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D31" header-title="文字直接寻找图像" kicker="D31 / 教案 7.2" theme="light" notes="目的：文字直接寻找图像
-操作：选择共同空间的图文向量并检索
-观察：同一多模态模型及维数；真实输出与失效状态
-运行边界：网页预计算搜索；阿里API由本地适配器调用
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D31"></lesson-lab><div slot="footer">D31 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D32" header-title="以图搜图：崩字近邻" kicker="D32 / 教案 7.2" theme="light" notes="目的：以图搜图：崩字近邻
-操作：基于助教崩字demo选图块并查看相似图块
-观察：数据集出处、原字标签、误邻居与模型特征
-运行边界：尽可能浏览器模型；否则本地提取向量后网页搜索
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D32"></lesson-lab><div slot="footer">D32 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide></deck-container></template></body></html>
+操作：分查宗教和宗敎，选两段对读，再查模型所引编号。
+观察：章太炎怎样检验定义？井上在解释什么？传播还要另找依据。
+运行边界：本机检索、预存向量和可选模型比较
+失败时：缺查询向量时查原字。空组照记，换库前导出笔记。"><lesson-lab demo-id="D29"></lesson-lab><div slot="footer">D29 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D30" header-title="图像转成描述再检索" kicker="D30 / 教案 7.1" theme="light" notes="目的：图像转成描述再检索
+操作：在《建立宗教論》查黄色，比较四种文字与页影。
+观察：图上可见的颜色，哪一份描述写了？再核文字方向。
+运行边界：浏览器分词、工作转录、人工描述与两组模型保存例
+失败时：缺描述先回原图。新答单列，不写入检索库。"><lesson-lab demo-id="D30"></lesson-lab><div slot="footer">D30 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D31" header-title="文字直接寻找图像" kicker="D31 / 教案 7.2" theme="light" notes="目的：文字直接寻找图像
+操作：从黄色标注换到日文双页，再看同一幅图的位置。
+观察：实际编码的是英文提示。名次回答图文接近程度，仍要读图。
+运行边界：CLIP 预存图文向量，浏览器按余弦排序
+失败时：缺查询向量时停止排序，恢复后查原图。"><lesson-lab demo-id="D31"></lesson-lab><div slot="footer">D31 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D32" header-title="以图搜图：崩字近邻" kicker="D32 / 教案 7.2" theme="light" notes="目的：以图搜图：崩字近邻
+操作：选一块崩字，先猜第一近邻是否同字，再揭开原标签。
+观察：排除查询图块本身，按相似度取邻居。核对训练集原行。
+运行边界：Shikiji 预存特征，浏览器按余弦排序
+失败时：缺特征则查样本和出处。保留异字近邻。"><lesson-lab demo-id="D32"></lesson-lab><div slot="footer">D32 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide></deck-container></template></body></html>

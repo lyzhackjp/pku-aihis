@@ -198,11 +198,13 @@ export class FirstSteps {
       </button>
     );
   }
+  protected remember?(): void;
   protected pager(key: string, n: number, unit = "段") {
     if (n <= 1) return null;
     const i = choiceIndex(this.pos[key], n);
     const go = (step: number) => {
       this.pos[key] = (i + step + n) % n;
+      this.remember?.();
       this.paint();
     };
     return (
@@ -384,7 +386,7 @@ export class FirstSteps {
       >
         <div class="fs-between">
           <strong>
-            {d ? "原文回查 · 工作转录" : start === 24 ? "概念表 · 第三周 D24–D28" : this.lexicon.pages ? "概念表 · 第三周 D15–D23" : start === 10 ? "概念表 · 第三周 D10–D14" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
+            {d ? "原文回查 · 工作转录" : start === 29 ? "概念表 · 第三周 D29–D32" : start === 24 ? "概念表 · 第三周 D24–D28" : this.lexicon.pages ? "概念表 · 第三周 D15–D23" : start === 10 ? "概念表 · 第三周 D10–D14" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
           </strong>
           <button autoFocus onClick={() => this.dialog.close()}>
             返回 Esc

@@ -1,3 +1,4 @@
+import { ImageReading } from "./image-reading";
 import { ClaimCheck } from "./claim-check";
 import { canFinish } from "../../lib/claim-check";
 import { Inquiry } from "./inquiry";
@@ -35,9 +36,10 @@ import {
   parseAction,
   citationCheck,
 } from "../../lib/model-client";
-@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css", "evidence-steps.css", "inquiry.css", "claim-check.css"] })
+@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css", "evidence-steps.css", "inquiry.css", "claim-check.css", "image-reading.css"] })
 export class LessonLab {
   @Element() host: HTMLElement;
+  private pictures?: ImageReading;
   private claims?: ClaimCheck;
   private inquiry?: Inquiry;
   private apps: any;
@@ -54,6 +56,7 @@ export class LessonLab {
     this.evidenceSteps?.changeModel();
     this.inquiry?.changeModel();
     this.claims?.changeModel();
+    this.pictures?.changeModel();
     if (["D13", "D24"].includes(this.demoId)) this.invalidateFlow();
   }
   disconnectedCallback() {
@@ -61,6 +64,7 @@ export class LessonLab {
     this.evidenceSteps?.cancel();
     this.inquiry?.cancel();
     this.claims?.cancel();
+    this.pictures?.cancel();
     this.modelAbort?.abort();
   }
   @State() lastSearch: any = null;
@@ -128,12 +132,6 @@ export class LessonLab {
         this.tool = tools[this.demoId];
         if (this.tool.default_query) this.query = this.tool.default_query;
       }
-      if (["D30", "D31", "D32"].includes(this.demoId))
-        this.images = await (await fetch("assets/data/multimodal.json")).json();
-      if (this.demoId === "D30")
-        this.visionExamples = (
-          await (await fetch("assets/data/model-examples.json")).json()
-        ).examples.filter((x) => x.demo_id === "D30");
       if (this.demoId === "D22")
         this.output = await (await fetch("assets/data/citations.json")).json();
       this.ready = true;
@@ -151,6 +149,7 @@ export class LessonLab {
     this.evidenceSteps?.resetCorpus();
     this.inquiry?.resetCorpus();
     this.claims?.resetCorpus();
+    this.pictures?.resetCorpus();
     this.selected = 0;
     this.reviewSource = false;
     this.lastSearch = null;
@@ -3755,6 +3754,10 @@ export class LessonLab {
     if (/^D2[4-8]$/.test(this.demoId)) {
       this.claims ??= new ClaimCheck(this.host, this.demoId, this.tool);
       return this.claims.view();
+    }
+    if (["D29", "D30", "D31", "D32"].includes(this.demoId)) {
+      this.pictures ??= new ImageReading(this.host, this.demoId);
+      return this.pictures.view();
     }
     let body;
     if (["D11", "D12"].includes(this.demoId))

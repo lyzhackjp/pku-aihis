@@ -1,0 +1,210 @@
+/* 候选，未经教师确认。第三周最后四页。 */
+.ir .fs-center {
+  max-width: 1160px;
+  gap: 1vh;
+}
+.ir .fs-center section {
+  min-height: 0;
+  padding: 1.6vh 1.5vw;
+  gap: 1.1vh;
+}
+.ir .fs-center .fs-line > :is(input, select, textarea) {
+  flex: 1;
+}
+.ir .fs-center textarea {
+  width: 100%;
+  font: inherit;
+  resize: none;
+}
+.ir .fs-center button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.ir .fs-center input[hidden] {
+  display: none;
+}
+.ir .fs-center a {
+  color: var(--pine);
+  font-weight: 600;
+}
+.ir .fs-center .fs-text {
+  font-size: clamp(20px, 1.65vw, 28px);
+  line-height: 1.47;
+}
+.ir .ir-split,
+.ir .ir-twins {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+  gap: 2vw;
+}
+.ir .ir-twins {
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+}
+.ir .ir-twins b {
+  font-size: 1.24em;
+}
+.ir .ir-twins img,
+.ir .ir-print img {
+  display: block;
+  width: 100%;
+  height: 30vh;
+  object-fit: contain;
+}
+.ir .ir-twins img {
+  height: 23vh;
+}
+.ir .ir-print,
+.ir .ir-list {
+  display: grid;
+  gap: 1.1vh;
+  text-align: center;
+  justify-items: stretch;
+}
+.ir .ir-print select {
+  width: 100%;
+  max-width: 100%;
+}
+.ir .ir-list button,
+.ir .ir-math {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65em 1em;
+  gap: 0.55em;
+}
+.ir .ir-list button b {
+  flex: none;
+}
+.ir .ir-math {
+  background: #e2efea;
+  color: var(--pine);
+  justify-content: space-evenly;
+}
+.ir .ir-bar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 6em 1fr 8em;
+  gap: 1em;
+}
+.ir .ir-bar div {
+  background: #deebe6;
+}
+.ir .ir-bar i {
+  display: block;
+  background: var(--pine);
+  height: 0.8em;
+}
+.ir .ir-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.6em;
+}
+.ir .ir-tiles img {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  height: 14vh;
+}
+.ir .ir-order {
+  display: flex;
+  gap: 6px;
+}
+.ir .ir-order button {
+  flex: 1;
+}
+.ir .ir-alert {
+  color: var(--rust);
+  font-weight: 600;
+}
+.ir .fs-center .fs-between > button,
+.ir .fs-center .fs-line > button {
+  flex: none;
+}
+.ir .fs-center .fs-reading {
+  gap: 6px;
+}
+@media (max-height: 760px) and (min-width: 851px) {
+  .ir .fs-center > div:not(.fs-pair),
+  .ir .fs-center section,
+  .ir .ir-list {
+    gap: 6px;
+  }
+  .ir .ir-list button {
+    padding: 0.45em 0.8em;
+  }
+  .ir .ir-tiles img {
+    height: 12vh;
+  }
+}
+@media (max-width: 850px) {
+  .ir .fs-center .fs-text {
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  .ir .fs-center > div:not(.fs-pair),
+  .ir .fs-center section,
+  .ir .fs-center .fs-pair,
+  .ir .ir-list,
+  .ir .ir-print,
+  .ir .ir-split {
+    gap: 6px;
+  }
+  .ir .fs-center section {
+    padding: 8px 10px;
+  }
+  .ir .ir-split {
+    grid-template-columns: 1fr;
+  }
+  .ir .ir-print img {
+    height: 17vh;
+  }
+  .ir .ir-twins img {
+    height: 19vh;
+  }
+  .ir .ir-twins b {
+    font-size: 1.05em;
+  }
+  .ir .ir-list button,
+  .ir .ir-math {
+    padding: 6px 10px;
+  }
+  .ir .ir-bar {
+    grid-template-columns: 5em 1fr 6.5em;
+    gap: 0.45em;
+  }
+  .ir .ir-tiles {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .ir .ir-tiles img {
+    height: 10vh;
+  }
+  .ir .ir-order button {
+    padding: 4px;
+  }
+  .ir .fs-center button {
+    min-height: 32px;
+  }
+}
+
+.ir .ir-list button[aria-pressed="true"] b,
+.ir .ir-list button[aria-pressed="true"] span {
+  color: white;
+}
+.ir .ir-list button[aria-pressed="true"] {
+  background: #075651;
+}
+.ir .ir-list button:not([aria-pressed]) {
+  justify-content: center;
+}
+@media (max-width: 850px) {
+  .ir .fs-pair section {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .ir .fs-pair .fs-text {
+    line-height: 1.35;
+  }
+}
