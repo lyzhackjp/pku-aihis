@@ -22,8 +22,8 @@
     return [lng + dLng, lat + dLat];
   }
   const okCoord = (p) => Number.isFinite(p?.lng) && Number.isFinite(p?.lat) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 && p.lng !== 0 && p.lat !== 0;
-  function fitBox(pts, pad = 1.5, min = 6) {
-    const v = pts.filter(okCoord); if (!v.length) return [100, 18, 125, 45];
+  function fitBox(pts, pad = 1.5, min = 6, valid = okCoord) {
+    const v = pts.filter(valid); if (!v.length) return [100, 18, 125, 45];
     let x0 = Math.min(...v.map((p) => p.lng)), x1 = Math.max(...v.map((p) => p.lng)), y0 = Math.min(...v.map((p) => p.lat)), y1 = Math.max(...v.map((p) => p.lat));
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, sx = Math.max(min, x1 - x0 + 2 * pad), sy = Math.max(min * 0.7, y1 - y0 + 2 * pad);
     return [cx - sx / 2, cy - sy / 2, cx + sx / 2, cy + sy / 2];
@@ -56,7 +56,7 @@
   }
   function mapSvg(points, { w = 520, h = 380, bbox = null, labels = true, arrows = [], key = '', alpha = 0.85, dot = 4, coast = true } = {}) {
     if (SITE.public) coast = false; MAPS.set(key, points);
-    const B = bbox || fitBox(points); const [x0, y0, x1, y1] = B; const td = TDT();
+    const B = bbox || fitBox(points, 1.5, 6, key === 'd18' ? W.geo18.valid : okCoord); const [x0, y0, x1, y1] = B; const td = TDT();
     let P, kmPx, tiles = '';
     if (td.tk) {
       // 先在 0 级（256 像素见全球）的墨卡托坐标中求范围，再取能放下范围的级别；整数级别取瓦片，小数部分用来放大瓦片
@@ -78,7 +78,7 @@
     if (td.tk) coast = false;
     const scs = coast && y0 < 20 && x1 > 108 && x0 < 122;
     const lines = coast ? (PUB().basemap?.coast || []).filter((l) => l.some(([a, b]) => a >= x0 - 2 && a <= x1 + 2 && b >= y0 - 2 && b <= y1 + 2)).map((l) => `<polyline points="${l.map(([a, b]) => P(a, b).map((v) => v.toFixed(1)).join(',')).join(' ')}"/>`).join('') : '';
-    const pts = points.filter(okCoord).map((p) => { const [x, y] = P(p.lng, p.lat); return `<g class="mpt" data-pt="${esc(p.id ?? '')}">${p.r_km ? `<circle class="err" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(2, p.r_km * kmPx).toFixed(1)}"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.size || dot}" fill="${p.color || '#164ec7'}" fill-opacity="${alpha}" ${p.ring ? 'stroke="#a33" stroke-width="2"' : ''}><title>${esc(p.label || '')} ${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}</title></circle>${labels && p.label ? `<text x="${(x + 6).toFixed(1)}" y="${(y - 5).toFixed(1)}">${esc(p.label)}</text>` : ''}</g>`; }).join('');
+    const pts = points.filter(key === 'd18' ? W.geo18.valid : okCoord).map((p) => { const [x, y] = P(p.lng, p.lat); return `<g class="mpt" data-pt="${esc(p.id ?? '')}">${p.r_km ? `<circle class="err" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(2, p.r_km * kmPx).toFixed(1)}"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.size || dot}" fill="${p.color || '#164ec7'}" fill-opacity="${alpha}" ${p.ring ? 'stroke="#a33" stroke-width="2"' : ''}><title>${esc(p.label || '')} ${(key==='d18'?[p.lng,p.lat]:[p.lat,p.lng]).map(v=>v.toFixed(3)).join(', ')}</title></circle>${labels && p.label ? `<text x="${(x + 6).toFixed(1)}" y="${(y - 5).toFixed(1)}">${esc(p.label)}</text>` : ''}</g>`; }).join('');
     const arr = arrows.filter(([a, b]) => okCoord(a) && okCoord(b)).map(([a, b, c]) => { const [xa, ya] = P(a.lng, a.lat), [xb, yb] = P(b.lng, b.lat); return `<line x1="${xa.toFixed(1)}" y1="${ya.toFixed(1)}" x2="${xb.toFixed(1)}" y2="${yb.toFixed(1)}" stroke="${c || '#a33'}" stroke-width="1.6" marker-end="url(#ah${key})"/>`; }).join('');
     // 比例尺：取 50、100、200、500、1000 公里中最接近图宽四分之一的（墨卡托下按图中心纬度计）
     const sc = [50, 100, 200, 500, 1000].reduce((a, b) => (Math.abs(b * kmPx - w / 4) < Math.abs(a * kmPx - w / 4) ? b : a));
@@ -368,41 +368,7 @@
 
   /* ================= D18 大语言模型提取地点 ================= */
   const nrm = (s) => String(s || '').replace(/[，。、；：「」『』（）\s…]/g, '').replace(/吴/g, '吳').replace(/庆/g, '慶');
-  class GeoLlmLab extends Lab {
-    defaults() { return { tol: '50', mode: 'fixed', sel: '' }; }
-    render() {
-      const run0 = PUB().runs?.['geo_qwen3-4b']; const T = (W.Mat.text('songshi_w7')?.text || '') + '\n\n' + (W.Mat.text('practice2')?.text || '');
-      if (!run0) { rerender(this, '<p class="sub">公开材料载入中，或课前尚未运行。</p>'); return; }
-      const run = this._live?.parsed ? { ...run0, parsed: this._live.parsed, model: { key: this._live.via }, date: this._live.date, calls: [{ seconds: this._live.seconds }], live: true } : run0;
-      const places = (run.parsed?.places || []).map((p, i) => ({ ...p, i, inText: T.includes(p.name), quoteOk: p.quote && nrm(T).includes(nrm(p.quote)) }));
-      const ref = gazetteerRef(); const tol = Number(this.s.tol); if (!Object.keys(ref).length && !this._asked) { this._asked = true; ensureTG().then(() => this.render()); }
-      for (const p of places) { const r = ref[p.name] || Object.values(ref).find((x) => x.item.q.includes(p.name)) || Object.values(ref).find((x) => p.name.includes(x.item.name)); if (r) p.refName = r.item.name; p.ref = r; p.dist = r && Number.isFinite(+p.lat) && Number.isFinite(+p.lng) ? hav([+p.lng, +p.lat], [r.lng, r.lat]) : null; p.lim = this.s.mode === 'self' ? Number(p.radius_km) || 0 : tol; p.hit = p.dist != null && p.dist <= p.lim; }
-      let hl = esc(T); for (const p of [...places].sort((a, b) => b.name.length - a.name.length)) if (p.inText) hl = hl.split(esc(p.name)).join(`<mark>${esc(p.name)}</mark>`);
-      const col1 = `<div class="srcbox small-src">${hl}</div><p class="sub">黄底：模型列出的地名。原文为《宋史·王珪传》较长选段与练习材料二。</p>`;
-      const col2 = `<div class="geo-cards">${places.map((p) => `<div data-geo="${p.i}" class="geo-card ${String(p.i) === this.s.sel ? 'on' : ''} ${p.inText ? '' : 'bad'}">
-          <p><b>${esc(p.name)}</b> <span class="tag">${esc(p.kind || '')}</span>${p.inText ? '' : ' <span class="tag warn">原文中找不到这个写法</span>'}</p>
-          <p class="small">引句“${esc(p.quote || '')}”${p.quoteOk ? '' : ' <span class="nil">（原文中找不到）</span>'}</p>
-          <p class="sub">${esc(p.modern || p.today || '')}｜${f2(+p.lat, 2)}, ${f2(+p.lng, 2)}｜自报误差 ${esc(p.radius_km ?? '—')} 公里</p></div>`).join('')}</div>
-        <p class="sub">${esc(run.model?.key)}（${esc(run.model?.file)}），${esc(run.date)}，用时 ${run.calls?.[0]?.seconds} 秒；温度 0。提示词要求逐字照抄引句、给出误差半径（照 His-Geo 的设计）。</p>
-        <details><summary>提示词</summary><pre class="code">${esc(run.prompt?.split('史料：')[0] || '')}</pre></details>${liveBar(this)}${run.live ? '<p class="note-box small">当前显示的是刚才现场运行的结果（浏览器实时），不是保存的记录；温度 0 也不保证每次相同。</p>' : ''}`;
-      const pts = [...places.filter((p) => Number.isFinite(+p.lat)).map((p) => ({ id: 'm' + p.i, lng: +p.lng, lat: +p.lat, label: p.name, r_km: this.s.mode === 'self' ? Number(p.radius_km) || 0 : 0, color: '#b06d00' })),
-        ...Object.entries(ref).map(([n, r]) => ({ id: 'r' + n, lng: r.lng, lat: r.lat, label: '', color: '#164ec7', size: 3 }))];
-      const arrows = places.filter((p) => p.ref && p.dist != null).map((p) => [{ lng: p.ref.lng, lat: p.ref.lat }, { lng: +p.lng, lat: +p.lat }, p.hit ? '#2c6a3a' : '#a33']);
-      const col3 = `${mapSvg(pts, { key: 'd18', w: 360, h: 320, labels: true, arrows })}<p class="sub">橙点：模型给的坐标；蓝点：${pageLink('D16')} 选定的 CHGIS 记录；箭头从参照指向模型（绿：容限内；红：超出）。</p>`;
-      const scored = places.filter((p) => p.ref && p.dist != null), hits = scored.filter((p) => p.hit).length;
-      const curve = [5, 10, 20, 50, 100, 200, 500].map((t) => [t, scored.filter((p) => p.dist <= t).length]);
-      const missed = D16_ITEMS.filter((it) => !places.some((p) => p.name.includes(it.name) || it.q.includes(p.name))).map((it) => it.name);
-      const nonPlace = places.filter((p) => /封号|爵号/.test(p.kind || '') || /^(延安|岐)/.test(p.name));
-      const col4 = `<p>${seg('mode', [['fixed', '固定容限'], ['self', '用模型自报的误差半径']], this.s.mode)}</p>
-        ${this.s.mode === 'fixed' ? `<p>容限 <input type="range" min="5" max="500" step="5" data-k="tol" value="${esc(this.s.tol)}"> <b>${esc(this.s.tol)} 公里</b></p>` : ''}
-        <p class="okbox">有参照坐标可比的 ${scored.length} 个地名中，${hits} 个在容限内（${scored.length ? f2((hits / scored.length) * 100, 0) : '—'}%）。</p>
-        <table class="steps small curve"><tr><th>容限（公里）</th>${curve.map(([t]) => `<th>${t}</th>`).join('')}</tr><tr><td>算对</td>${curve.map(([, n]) => `<td>${n}／${scored.length}</td>`).join('')}</tr></table>
-        <table class="steps small"><tr><th>地名（对到 D16 的）</th><th>距参照（公里）</th></tr>${scored.sort((a, b) => a.dist - b.dist).map((p) => `<tr class="${p.hit ? 'ok' : 'bad'}"><td>${esc(p.name)}${p.refName && p.refName !== p.name ? '（' + esc(p.refName) + '）' : ''}</td><td>${f2(p.dist, 0)}</td></tr>`).join('')}</table>
-        ${missed.length ? `<p class="note-box">模型漏掉的史料地名：${missed.map(esc).join('、')}。</p>` : ''}<p class="sub">同一批结果，容限从 10 公里放到 100 公里，“算对”的数目就不同：分数取决于评价规则。${nonPlace.length ? `封号中的地名（${nonPlace.map((p) => esc(p.name)).join('、')}）模型也给了坐标；它们在原文里不指地点。` : ''}参照本身来自 CHGIS 的治所点，不等于史料所指的范围（讲义 4.3）。</p>`;
-      rerender(this, flowShell(pageById('D18'), [{ title: '原文', body: col1 }, { title: '抽取', body: col2 }, { title: '上图', body: col3 }, { title: '计分', body: col4 }]));
-    }
-    init() { this.addEventListener('click', (e) => { const r = e.target.closest('[data-geo]'); if (r) { this.s.sel = r.dataset.geo; this.save(); } const x = e.target.dataset.rerun; if (x === 'back') { this._live = null; this._liveErr = ''; this.render(); } else if (x) liveRerun(this, PUB().runs?.['geo_qwen3-4b'], 'places', e.target); }); }
-  }
+  const GeoLlmLab = W.geo18.component({ Lab, hav, mapSvg, TDT, gazetteerRef, items: D16_ITEMS, lenientJSON, ensureTG });
   register('geollm-lab', GeoLlmLab);
 
   /* ================= D19 智能体做空间分析：网页地图 ================= */

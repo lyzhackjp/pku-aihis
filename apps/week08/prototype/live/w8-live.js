@@ -43,12 +43,12 @@ fetch(new URL('./vendor/api-presets.json', import.meta.url)).then((r) => r.json(
 const apiPersist = () => { try { const { apiKey, test, msg, ...keep } = A; localStorage.setItem(AKEY, JSON.stringify(keep)); localStorage.setItem('w8/engine', A.engine); } catch { /* ignore */ } emit(); };
 const apiReady = () => !!A.model.trim() && !!A.baseUrl.trim() && (!!A.apiKey.trim() || isLocalUrl(A.baseUrl));
 const apiLabel = () => `${PRESETS.find((x) => x.id === A.preset)?.label || A.preset} · ${A.model || '待填型号'}`;
-async function apiChat(messages, { maxTokens = 2048, json = false } = {}) {
+async function apiChat(messages, { maxTokens = 2048, json = false, signal } = {}) {
   if (!apiReady()) throw new Error('请先在“模型接入”中填写服务地址、型号和 Key（本机服务可不填 Key）');
   const built = API.buildRequest({ ...A, coordinates: 'pixel-xywh' }, messages, { maxTokens });
   if (A.protocol !== 'anthropic') { if (json) built.body.response_format = { type: 'json_object' }; if (!/^kimi-k3/i.test(built.body.model) && !(A.preset === 'deepseek' && built.body.model === 'deepseek-flash')) built.body.temperature = 0; }
   const clean = (v) => API.redact(v, [A.apiKey]); const t0 = performance.now();
-  let r; try { r = await fetch(built.url, { method: 'POST', headers: built.headers, body: JSON.stringify(built.body), signal: AbortSignal.timeout(isLocalUrl(A.baseUrl) ? 1800000 : 600000), redirect: 'error', credentials: 'omit' }); }
+  let r; try { r = await fetch(built.url, { method: 'POST', headers: built.headers, body: JSON.stringify(built.body), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(isLocalUrl(A.baseUrl) ? 1800000 : 600000)]) : AbortSignal.timeout(isLocalUrl(A.baseUrl) ? 1800000 : 600000), redirect: 'error', credentials: 'omit' }); }
   catch (e) { throw new Error(clean(`${e.message}（${isLocalUrl(A.baseUrl) ? '本机服务是否已启动（tools/local-llm/serve.sh）？' : '多为跨域被拒或网络不通'}）`)); }
   const raw = clean(await r.text()); if (!r.ok) throw new Error(API.apiErrorMessage(r.status, raw, A));
   let parsed; try { parsed = JSON.parse(raw); } catch { throw new Error('API 回复不是合法 JSON'); }
@@ -91,6 +91,18 @@ const W8Live = {
   /* 生成：模型接入中选“API 或本机服务”时走 API，否则用浏览器内 Qwen3。返回 {text, seconds, via}。 */
   engine: () => (A.engine === 'api' && apiReady() ? 'api' : 'browser'),
   engineLabel: () => (A.engine === 'api' && apiReady() ? 'API：' + apiLabel() : '浏览器内 Qwen3-0.6B'),
+  // D18 单独持有取消信号。不终止别页的请求。
+  async chatGeo(messages, signal) {
+    if (A.engine === 'api' && apiReady()) return apiChat(messages, {maxTokens:2048, json:true, signal});
+    if (qcall0.busy()) throw Error('请等其他生成任务结束。');
+    const call = workerClient('./browser-worker.js');
+    const stop = () => call.terminate();
+    signal.addEventListener('abort', stop, {once:true});
+    try {
+      const r = await call({op:'qwen-gen',key:'qwen3-0.6b',messages,max_new_tokens:1024});
+      return {text:r.text ?? r.reply ?? String(r),seconds:r.seconds,via:'浏览器内 Qwen3-0.6B'};
+    } finally { signal.removeEventListener('abort',stop); call.terminate(); }
+  },
   async chat(messages, { maxTokens = 1536, json = false } = {}) {
     if (A.engine === 'api' && apiReady()) return apiChat(messages, { maxTokens, json });
     const r = await qcall({ op: 'qwen-gen', key: 'qwen3-0.6b', messages, max_new_tokens: Math.min(maxTokens, 1024) }, (d) => { S.msg['qwen3-0.6b'] = d.partial ? `生成中：${d.tokens} 词元` : d.progress; emit(); });

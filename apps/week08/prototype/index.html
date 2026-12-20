@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="week08.css">
 <link rel="stylesheet" href="week08-d06.css">
 <link rel="stylesheet" href="week08-d12.css">
+<link rel="stylesheet" href="week08-d18.css">
 <script src="data/site.js"></script>
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
@@ -14,6 +15,7 @@
 <script src="week08-d12.js"></script>
 <script src="week08-labs2.js"></script>
 <script src="week08-labs3.js"></script>
+<script src="week08-d18.js"></script>
 <script src="week08-labs4.js"></script>
 <!-- 浏览器内模型与通用导入页握手（ES 模块；须经 HTTP 打开：本机服务或 GitHub Pages）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w8-live.js"></script>
@@ -74,9 +76,9 @@
 <deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 4.2" header-title="QGIS 与数字地图工具" transition="对账后的表可以交给 QGIS；本页先看坐标参照系怎样改变点的位置。" theme="light" layout="flow4" mode="浏览器实时（坐标转换与符号化）＋静态内容（QGIS 流程表）＋本机截图（教师电脑实际操作，2026-11-04，本机材料包）" notes="目的：知道坐标参照系。
 范例引导：只演示偏移。
 机制背景：用 D16 选定的坐标：下载 CSV 供 QGIS 加载；WGS 84→GCJ-02 用公开实现中通行的加偏公式演示偏移量；按字段着色；出图检查六项。QGIS 逐步截图为教师电脑上的实际操作（含 CHGIS 坐标，只在本机材料包；打印布局一张待重做）。"><qgis-lab></qgis-lab><div slot="footer">D17 · 浏览器实时＋静态内容；QGIS 功能表据讲义 @fig-qgis-flow。</div></deck-slide>
-<deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 4.3" header-title="大语言模型提取地点：距离容限怎样改变得分" transition="大模型可以从文字中抽地点并给坐标；得分取决于怎样算“对”。" theme="light" layout="flow4" mode="保存结果回放（本地 Qwen3-4B 对公开文本的一次实际抽取）＋浏览器实时（按距离容限计分；可用 API、本机服务或浏览器内模型现场再跑一次）" notes="目的：模型结果要回原文。
-范例引导：拖容限。
-机制背景：提示要求列出地名、原文引句、今地、坐标与误差半径（照 His-Geo）；页面检查原文中有无此写法、引句能否找到；参照为 D16 选定的 CHGIS 记录；固定容限或模型自报误差两种计分。封号中的地名（延安郡王、岐國公）单独提示。"><geollm-lab></geollm-lab><div slot="footer">D18 · 保存结果回放＋浏览器实时；抽取由本地 Qwen3-4B-Instruct-2507 在课前环境实际运行，参照据 CHGIS TGAZ。</div></deck-slide>
+<deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 4.3" header-title="坐标没动，为什么得分变了？" transition="从传文里的地名，到模型给出的坐标，中间隔着哪些判断？" theme="light" layout="diagram" mode="预存抽取或现场重跑 · 浏览器实时计分" notes="目的：区分引句核对、位置判断和距离计分。
+范例引导：先让学生指出两点各从哪里来，再问原句可否证明坐标。读“請立延安郡王為太子”，延安可列进王珪的行程吗？
+机制背景：公开包 Qwen3-4B-Instruct-2507 留下 13 行。测试点只改纬度，按球面距离不超过容限计入。成都華陽按包含关系配到成都。换 D16 则用选定的地名库点，缺有效参照回表，分母为空时不报百分比。自报半径只取有效值。引句、地名分别核读。此比例不能作 His-Geo 的 F1。"><geollm-lab></geollm-lab><div slot="footer">D18 · 讲义 4.3　案例 C-19　｜　《宋史》卷三一二王珪传、王珪《華陽集》卷五十一　｜　预存抽取据 2026 年 11 月 3 日本机记录。</div></deck-slide>
 <deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 教案 4.4" header-title="智能体做空间分析：网页地图与审图号" transition="让智能体画一张网页地图很容易；检查它要看四件事。" theme="light" layout="flow4" mode="浏览器实时（底图为天地图标准地图，有审图号；密钥由教师申请，只在本机材料包与发布构建中，不入 Git；无密钥时本机版为 Natural Earth 海岸线示意，公开版不画底图）" notes="目的：能检查一张网页地图。
 范例引导：交换经纬度。
 机制背景：默认点表为王裕华神宗朝官员及亲属的籍贯坐标（2,106 人）；“表格 N 行，地图 N 点”；交换经纬度后越界点计数；同一坐标上叠放的点计数（开封 338 人）；另有 Pleiades 罗马时代意大利圆形剧场、族群两张公开点表（带位置精度字段）；可下载一个 Leaflet 网页（内含离线海岸线，可换 CARTO 联网底图；OpenStreetMap 瓦片拒绝 file:// 打开的网页，故不用；无审图号，只供练习）。"><webmap-lab></webmap-lab><div slot="footer">D19 · 浏览器实时；点表据王裕华 2022 复制数据（CC0）与 Pleiades（CC BY 3.0），底图：天地图标准地图（审图号 GS（2026）4921号）；无密钥时本机版为 Natural Earth 海岸线示意（北纬 20° 以南不画），公开版不画底图。</div></deck-slide>

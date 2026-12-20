@@ -224,7 +224,7 @@ async def main():
         n_all = await pg.locator('svg.mapsvg').count(); n_tdt = await pg.locator('svg.mapsvg.tdtmap').count()
         check('有天地图密钥时，已画出的地图都用天地图作底并标审图号', not TDK or (n_all > 0 and n_all == n_tdt), f'{n_tdt}/{n_all}')
         await pg.select_option(S('D19') + ' select[data-k="mat"]', 'wang2022-shenzong'); await pg.wait_for_timeout(300)
-        await go('D18'); t = await txt('D18'); check('D18 抽取结果为卡片；有“现场再跑一次”', await pg.locator(S('D18') + ' .geo-card').count() >= 10 and '现场再跑一次' in t)
+        await go('D18'); t = await txt('D18'); check('D18 可选地名并回读，保留现场重跑', await pg.locator(S('D18') + ' [name=place18] option').count() >= 10 and '抽取记录' in t)
         # D14—D22（第三批）
         await go('D14'); await pg.wait_for_timeout(2500); t = await txt('D14')
         check('D14 王裕华神宗朝网随机删 20% 边，前五名表与保留比例', '原排名前五' in t and '平均每次保留原前五中的' in t, re.findall(r'平均每次[^。]*', t))
@@ -240,7 +240,7 @@ async def main():
         offs = [int(x) for x in re.findall(r'\t(\d{3})(?:\n|$)', t)]
         check('D17 WGS 84 误叠 GCJ-02：各点偏移数百米', len(offs) >= 5 and all(200 <= x <= 900 for x in offs), offs[:8])
         await go('D18'); await pg.wait_for_timeout(800); t = await txt('D18')
-        check('D18 模型抽取表、上图与计分（容限滑块）', '有参照坐标可比的' in t and '容限' in t and 'qwen3-4b' in t.lower(), re.findall(r'有参照坐标可比的[^。]*', t))
+        check('D18 选中点坐标、容限与来源', '模型点' in t and '容限' in t and 'Qwen3' in t, re.findall(r'相距 [0-9.]+ 公里', t))
         await go('D19'); t = await txt('D19')
         check('D19 王裕华点表：表格 2106 行，地图 2106 点；开封叠放', '表格 2106 行，地图 2106 点' in t and '叠在' in t)
         await pg.click(S('D19') + ' [data-set="swap:true"]'); await pg.wait_for_timeout(500); t = await txt('D19')
