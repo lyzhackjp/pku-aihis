@@ -1,3 +1,5 @@
+import {resolveUri,UriResolution} from '../shared/uri';
+import {addressProblem,difference,pageAddress,fieldSections} from '../../lib/records';
 import {parts,hitPart} from '../../lib/opening';
 import {displayCreator,editableCreator} from '../../lib/creator-name';
 import { Component, h, State, Element, Prop, Watch, Method, Event as StencilEvent, EventEmitter } from '@stencil/core';
@@ -115,6 +117,10 @@ export class PatchouliApp {
     const changed=this.item?.item_id!==item?.item_id;
     if(changed&&this.item&&!replaced)this.cacheTools();
     this.item=item||null;
+    if(this.opening&&this.lesson!=='D04'){
+      if(replaced||changed){this.page=1;this.docIndex=0;this.historyId='';this.person=0;this.valuePage=0;this.fullPage=0;this.segment=0;}
+      if(replaced){this.clearTarget('');this.step=0;this.view='library';this.readerDocument='';}
+    }
     if(replaced&&this.opening){this.hitIndex=0;this.extractIndex=-1;this.address=false;this.itemPage=0;this.titlePart=0;}
     if(replaced||restore){Object.assign(this,{...this.session.library});Object.assign(this,{...this.session.search});}
     this.libraryItems=lib.items({...this.session.library,query:this.filter});
@@ -122,6 +128,7 @@ export class PatchouliApp {
     this.identifiers=item?lib.rows('select * from item_identifiers where item_id=?',[item.item_id]):[];
     this.totals={items:this.items.length,documents:lib.rows('select count(*) n from document_instances')[0].n,searchUnits:lib.rows("select count(*) n from search_units where status='current'")[0].n};
     if(!item)return;
+    if(this.opening&&this.lesson!=='D04'&&this.view==='reader'&&!this.docs.some(v=>v.document_instance_id===this.readerDocument))this.view=this.previousView;
     if(!force&&!restore&&!changed&&!replaced&&(this.dirty||this.busy))return;
     const fields=Object.fromEntries(['item_type',...Object.keys(fieldLabels)].map(key=>[key,item[key]||'']));
     const creators=lib.rows('select * from item_creators where item_id=? order by sequence_index',[item.item_id]);
@@ -131,7 +138,10 @@ export class PatchouliApp {
     const issued=parts?.map((value:number,index:number)=>index?String(value).padStart(2,'0'):String(value)).join('-')||date?.literal||item.date||'';
     this.baseline={fields,creators:creators.map(creator=>({...creator})),issued};
     const draft=!force&&this.drafts.get(item.item_id)||this.baseline;
+    const saved=this.baseline;
+    if(this.opening&&this.lesson!=='D04')this.baseline=undefined;
     this.fields={...draft.fields};this.creators=draft.creators.map(creator=>({...creator}));this.issued=draft.issued;
+    this.baseline=saved;
     if(changed||replaced){this.message='';this.error=false;this.log='';}
   }
   private openEvidence = (event:CustomEvent) => { if(!this.active)return;try{const uri=new URL(event.detail),match=uri.pathname.match(/^\/([^/]+)\/page-(\d+)\.md$/);if(uri.protocol!=='patchouli:'||uri.hostname!=='texts'||!match)return;void this.navigate({page:'reader',documentId:match[1],pageNumber:Number(match[2]),revisionId:uri.searchParams.get('rev')||'',evidenceUri:event.detail});}catch{/* Unrelated events are ignored. */} };
@@ -177,7 +187,7 @@ export class PatchouliApp {
     }));
   }
   private returnFromReader() { if(this.externalReturn){this.patchouliReturn.emit();return;}this.view=this.previousView;this.readerDocument='';this.evidenceUri='';requestAnimationFrame(()=>{
-      if(this.opening)this.el.querySelector<HTMLElement>('.op-source,.grid-title')?.focus({preventScroll:true});
+      if(this.opening)this.el.querySelector<HTMLElement>(this.lesson==='D04'?'.op-source,.grid-title':'.rec-work nav [aria-pressed=true]')?.focus({preventScroll:true});
       const pane=this.el.querySelector('.mds-form-scroll,.work-main') as HTMLElement;if(pane)pane.scrollTop=this.previousScroll;}); }
   private movePage(page:number) { if(this.opening)this.evidenceUri='';const count=liveLibrary.getLibrary().pages(this.readerDocument).length;this.readerPage=Math.max(1,Math.min(count,Number(page)||1));this.readerRevision=''; }
   private async act(fn:()=>Promise<any>) {this.busy=true;this.log='';try{await fn();this.log='已保存到当前SQLite';this.refresh();}catch(error){this.log=error.message;}finally{this.busy=false;}}
@@ -306,7 +316,7 @@ export class PatchouliApp {
   @State() address=false;
   @State() itemPage=0;
   @State() titlePart=0;
-  private get opening(){return !!this.el.closest('deck-slide[slide-id="D04"]');}
+  private get opening(){return ['D04','D05','D06','D08'].includes(this.lesson);}
   private browse(index:number){
     this.itemPage=index;
     this.titlePart=0;
@@ -381,6 +391,244 @@ export class PatchouliApp {
       </article>:<p role="status">{this.log||(this.searched?(this.query.trim()?'当前正文无命中。换词或改用子串，再核对文字识读情况。':'请先输入检索词。'):'全库检索已保存的正文，最多返回 100 个文本块。题录筛选不限制检索范围。')}</p>}
     </section>;
   }
+  // §1.1–1.3 use the same database, selection, drafts and reader as D04.
+  @State() step=0;
+  @State() editKey='status';
+  @State() person=0;
+  @State() detailKey='literal';
+  @State() valuePage=0;
+  @State() docIndex=0;
+  @State() page=1;
+  @State() historyId='';
+  @State() uriInput='';
+  @State() outcome:UriResolution;
+  @State() problem='';
+  private get lesson(){return this.el.closest('deck-slide')?.getAttribute('slide-id');}
+  private get selectedDoc(){return this.docs[this.docIndex];}
+  private get readFile(){return !!liveLibrary.getLibrary()?.files[this.selectedDoc?.file_asset_id];}
+  private openAt(doc:any,page=1,rev='',uri=''){
+    if(!liveLibrary.getLibrary()?.files[doc?.file_asset_id])return;
+    void this.navigate({page:'reader',documentId:doc.document_instance_id,pageNumber:page,revisionId:rev,evidenceUri:uri});
+    requestAnimationFrame(()=>this.el.querySelector<HTMLElement>('[aria-label="返回上一界面"]')?.focus({preventScroll:true}));
+  }
+  private clearTarget(value:string){
+    this.uriInput=value;this.outcome=null;this.problem='';
+  }
+  private checkAddress(){
+    const uri=this.uriInput.trim(),lib=liveLibrary.getLibrary();
+    this.problem=addressProblem(uri);
+    this.outcome=null;
+    if(this.problem)return;
+    const result=resolveUri(lib,uri);
+    if(result.error){
+      const level=result.steps.at(-1).level;
+      this.problem=level+'未匹配。请核对'+({文档:'文档 ID 和当前书库',页:'PDF 页序',修订:'该页所属的 rev',文本块:'该修订所属的 box'}[level]||'地址')+'。';
+      return;
+    }
+    this.outcome=result;this.step=2;
+    requestAnimationFrame(()=>this.el.querySelector<HTMLElement>('.rec-work nav [aria-pressed=true]')?.focus({preventScroll:true}));
+  }
+  private trail(){
+    if(this.step===0)return this.results();
+    if(this.step===1){
+      const hit=this.hits[Math.min(this.hitIndex,this.hits.length-1)];
+      return <section class="op-pane">
+        <div class="op-line"><b>证据 URI</b>
+          <button disabled={!hit} onClick={()=>this.clearTarget(hit.uri)}>带入当前命中</button></div>
+        <textarea aria-label="证据URI" spellcheck={false} placeholder="粘贴含 rev 的正文地址" value={this.uriInput}
+          onInput={(e:any)=>this.clearTarget(e.target.value)}/>
+        <div class="op-line"><button class="op-source" onClick={()=>this.checkAddress()}>解析</button>
+          <button onClick={()=>this.clearTarget('')}>清空地址</button></div>
+        {this.problem?<p role="alert">{this.problem}</p>:<small>从检索结果带入或粘贴地址，核对文档、页、修订与文本块。</small>}
+      </section>;
+    }
+    const r=this.outcome;
+    if(!r)return <section class="op-pane"><p>先解析一条证据地址，再看它能带你回到哪里。</p>
+      <button onClick={()=>this.step=1}>输入地址</button></section>;
+    const docId=new URL(r.uri).pathname.split('/')[1];
+    const lib=liveLibrary.getLibrary();
+    const doc=lib.rows('select * from document_instances where document_instance_id=?',[docId])[0];
+    const ready=!!lib.files[doc?.file_asset_id];
+    return <section class="op-pane">
+      <b>解析链 · 已在本库找到{r.boxId?'文本块':'整页'}</b>
+      <dl class="rec-path">{[['文档',docId],['PDF 序',r.pageIndex],['修订',r.revisionId],['文本块',r.boxId||'未指定，核整页']].map(([key,value])=>
+        <div><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+      <button class="op-source" disabled={!ready} onClick={()=>this.openAt(doc,r.pageIndex,r.revisionId,r.uri)}>核对原页 · PDF {r.pageIndex}</button>
+      <small>{ready?'请对照页影、工作文本与上下文，再判断原话能否支持引文。':'地址可定位，原件未绑定。请先取得对应文件。'}</small>
+    </section>;
+  }
+  @State() showTitle=false;
+  @State() fullPage=0;
+  @State() segment=0;
+  private draftRows:string[]=[];
+  private draftKey='';
+  private textField(key:string,label:string){
+    const text=String((key==='issued'?this.issued:this.fields[key])||'');
+    const id=this.selected+'/'+key;
+    // Keep the current segment stable while the cursor is inside it.
+    if(id!==this.draftKey||this.draftRows.join('')!==text){
+      this.draftKey=id;this.draftRows=fieldSections(text);
+    }
+    const rows=this.draftRows,i=Math.min(this.segment,rows.length-1);
+    return <div>
+      {rows.length>1&&<div class="op-line">
+        <button disabled={i===0} onClick={()=>this.segment=i-1}>上段</button>
+        <small>全文 {i+1} / {rows.length}</small>
+        <button disabled={i===rows.length-1} onClick={()=>this.segment=i+1}>下段</button>
+      </div>}
+      <textarea aria-label={label} value={rows[i]}
+        placeholder={key==='issued'?'年、年-月或年-月-日':key==='status'?'如 已扫读摘要，未通读':'待核，未知可留空'}
+        onInput={(e:any)=>{
+          this.message='';rows[i]=e.target.value;
+          if(key==='issued')this.issued=rows.join('');else this.update(key,rows.join(''));
+        }}
+        onBlur={()=>{if(fieldSections(rows[i]).length>1){
+          this.draftRows=[...rows.slice(0,i),...fieldSections(rows[i]),...rows.slice(i+1)];
+          this.fields={...this.fields};
+        }}}/>
+    </div>;
+  }
+  private chooser(){
+    const doc=this.selectedDoc;
+    return <div class="op-line">
+      <select aria-label="当前题录" disabled={this.busy} onChange={(e:any)=>selectItem(e.target.value)}>
+        {this.items.map((t,i)=>{
+          const label=parts(t.title,18);
+          return <option selected={t.item_id===this.selected} value={t.item_id}>{i+1} · {label[0]||'题名待补'}{label.length>1?'…':''}</option>;
+        })}
+      </select>
+      <button aria-pressed={String(this.showTitle)} onClick={()=>{this.fullPage=0;this.showTitle=!this.showTitle;}}>{this.showTitle?'收起题名':'完整题名'}</button>
+      {this.docs.length>1&&<select aria-label="当前附件" onChange={(e:any)=>{this.docIndex=+e.target.value;this.page=1;this.historyId='';}}>
+        {this.docs.map((v,i)=><option selected={doc===v} value={i}>{i+1} · {v.file_name||v.title}</option>)}</select>}
+    </div>;
+  }
+  private files(){
+    const doc=this.selectedDoc;
+    if(!doc)return <p role="status">所选条目没有附件。请换一条带原件的题录。</p>;
+    return <div class="rec-files">
+      <b>{doc.file_name||'文件名待查'}</b>
+      <dl class="rec-path">
+        <div><dt>条目 ID</dt><dd>{this.selected}</dd></div>
+        <div><dt>文档 ID</dt><dd>{doc.document_instance_id}</dd></div>
+        <div><dt>BLAKE3</dt><dd>{doc.full_blake3||'文件指纹待核'}</dd></div>
+      </dl>
+      <small>{this.readFile?'文档 ID 指认挂接的这份文档，文件指纹据字节内容计算。':'文件未绑定，须另取原件。'}</small>
+    </div>;
+  }
+  private oneField(){
+    const key=this.editKey;
+    const labels={status:fieldLabels.status,title:'题名',creators:'责任者',issued:'出版日期',item_type:'文献类型',...fieldLabels};
+    const index=Math.min(this.person,this.creators.length-1),creator=this.creators[index];
+    const change=(v:any)=>{this.creators=this.creators.map((c,i)=>i===index?{...c,...v}:c);this.message='';};
+    const keys={literal:'原样',family:'姓',given:'名',particles:'姓名前缀',suffix:'后缀'};
+    const inputs=key==='creators'?<div class="rec-creator">
+      <div class="op-line">
+        <select aria-label="选择责任者" disabled={!creator} onChange={(e:any)=>this.person=+e.target.value}>
+          {this.creators.map((v,i)=><option value={i} selected={index===i}>{i+1} · {displayCreator(v)||'待填'}</option>)}
+        </select>
+        <button onClick={()=>{this.person=this.creators.length;this.creators=[...this.creators,{role:'author',literal:''}];}}>添加</button>
+        <button disabled={!creator} onClick={()=>{this.person=0;this.creators=this.creators.filter((_,i)=>index!==i);}}>移除</button>
+      </div>
+      {creator&&<div class="op-line">
+        <select aria-label="责任者角色" onChange={(e:any)=>change({role:e.target.value})}>
+          {Object.entries({...roles,[creator.role]:roles[creator.role]||creator.role}).map(([k,v])=><option value={k} selected={k===creator.role}>{v}</option>)}</select>
+        <select aria-label="姓名分栏" onChange={(e:any)=>this.detailKey=e.target.value}>
+          {Object.entries(keys).map(([k,v])=><option value={k} selected={k===this.detailKey}>{v}</option>)}</select>
+        <input aria-label="姓名值" value={creator[this.detailKey]||''} placeholder="待填"
+          onInput={(e:any)=>change({literal:'',[this.detailKey]:e.target.value})}/>
+      </div>}
+      <small>原样优先显示。改写分栏时清空原样，保留其余分栏。</small>
+    </div>:key==='item_type'?<select aria-label="文献类型" onChange={(e:any)=>this.update(key,e.target.value)}>
+      {Object.entries({...types,[this.fields[key]]:types[this.fields[key]]||this.fields[key]}).map(([k,v])=>
+        <option selected={this.fields[key]===k} value={k}>{v}</option>)}</select>:
+      this.textField(key,labels[key]);
+    const csl=liveLibrary.getLibrary().csl().find(v=>v.id===this.selected);
+    const saved=key==='status'?this.item.status:JSON.stringify(csl?.[({creators:'author',pages:'page',item_type:'type',publication_title:'container-title',place:'publisher-place'}[key]||key)]);
+    const lines=parts(saved||'未著录',98),j=Math.min(this.valuePage,lines.length-1);
+    return <div class="rec-fields">
+      <div class="op-line">
+        <select disabled={this.busy} aria-label="选择字段" onChange={(e:any)=>{this.editKey=e.target.value;this.valuePage=0;this.segment=0;this.draftKey='';}}>
+          {Object.entries(labels).map(([k,v])=><option value={k} selected={key===k}>{v}</option>)}</select>
+        <small>{key} · {key==='creators'?'列表':key==='issued'?'日期':'文字'}</small>
+      </div>
+      {this.step===1?<fieldset disabled={this.busy}>{inputs}</fieldset>:<div aria-live="polite">
+        <div class="op-line"><b>{key==='status'?'库内进度 · 独立于 CSL':key==='creators'?'已存 CSL · 作者':'已存 CSL · 字段值'}</b>
+          {lines.length>1&&<button onClick={()=>this.valuePage=(j+1)%lines.length}>续读 {j+1}/{lines.length}</button>}</div>
+        <p class="rec-value">{lines[j]}</p></div>}
+      <div class="op-line">
+        <button class="op-source" disabled={this.busy||!this.dirty} onClick={()=>void this.save()}>保存题录</button>
+        <button disabled={this.busy||!this.dirty} onClick={()=>this.discard()}>撤销草稿</button>
+        <button disabled={!this.readFile||this.busy} onClick={()=>this.openAt(this.selectedDoc)}>查看原件</button>
+      </div>
+      <small role="status">{this.message||(this.dirty?'有未保存的改动。保存将写入这条题录的全部草稿。':'请据原件核对出版日期与责任者，未知项留空。')}</small>
+    </div>;
+  }
+  private recordPane(){
+    if(!this.item)return <p>书库暂无可用题录，请先导入材料。</p>;
+    if(this.lesson==='D05'&&this.step===0)return this.listView();
+    const files=this.lesson==='D05'?this.step===3:this.step===1;
+    const title=parts(this.item.title,145),k=Math.min(this.fullPage,Math.max(0,title.length-1));
+    return <section class="op-pane">
+      {this.chooser()}
+      {this.showTitle?<article aria-live="polite">
+        <p>{title[k]||'题名待补'}</p>
+        {title.length>1&&<button onClick={()=>this.fullPage=(k+1)%title.length}>续读题名 {k+1}/{title.length}</button>}
+      </article>:files?<div class="rec-fields">{this.files()}
+        <button class="op-source" disabled={!this.readFile} onClick={()=>this.openAt(this.selectedDoc,this.lesson==='D08'?this.page:1)}>查看原件</button>
+      </div>:this.lesson==='D05'?this.oneField():this.versions()}
+    </section>;
+  }
+  private versions(){
+    const lib=liveLibrary.getLibrary(),doc=this.selectedDoc;
+    if(!this.step)return <div class="rec-fields">
+      <div class="op-pair"><div><small>出版日期 · 已著录</small><p>{this.baseline.issued||'待核'}</p></div>
+        <div><small>版次 · 已著录</small><p>{this.item.edition||'待核'}</p></div></div>
+      <p>{this.item.publication_title||this.item.publisher||'出版来源待核'}</p>
+      <small>成文、出版、扫描、修改分开记。版次空缺时先核对首页和版权页。</small>
+      <button class="op-source" disabled={!this.readFile} onClick={()=>this.openAt(doc)}>核对首页</button>
+    </div>;
+    if(!doc)return <p>所选条目没有文档实例，无法定位页码。</p>;
+    const id=doc.document_instance_id,pages=lib.pages(id);
+    if(!pages.length)return <p>尚未登记页面。</p>;
+    const page=pages[this.page-1];
+    const revisions=lib.rows("select * from document_tree_revisions where page_id=? and status='committed' order by committed_at desc",[page.page_id]);
+    const current=revisions.find(r=>r.is_current);
+    const old=revisions.filter(r=>!r.is_current);
+    const previous=old.find(r=>r.tree_revision_id===this.historyId)||old[0];
+    const uri=(r:any)=>pageAddress(id,this.page,r?.tree_revision_id);
+    const choosePage=(page:number)=>{this.page=page;this.historyId='';};
+    const other=lib.rows("select distinct p.page_index from pages p join document_tree_revisions r on p.page_id=r.page_id where p.document_instance_id=? and r.status='committed' and r.is_current=0 order by p.page_index",[id]);
+    const diff=current&&previous?difference(lib.fetch(uri(previous)).text,lib.fetch(uri(current)).text):null;
+    const row=(r:any,i:number)=>r&&<div class="rec-revision">
+      <div class="op-line"><b>{i?'当前':'历史'} · {r.tree_revision_id.slice(0,6)}</b><small>{r.committed_at?.slice(0,10)||'提交日待核'}</small>
+        <button class="op-source" disabled={!this.readFile} onClick={()=>this.openAt(doc,this.page,r.tree_revision_id)}>读{i?'当前':'历史'}</button></div>
+      {this.step===3?<code class="op-uri">{uri(r)}</code>:diff&&<p>{diff[i][0]}<mark>{diff[i][1]==='\n'?'〔换行〕':diff[i][1]===' '?'〔空格〕':diff[i][1]}</mark>{diff[i][2]}</p>}
+    </div>;
+    return <div class="rec-fields rec-revs">
+      <div class="op-line"><label>PDF 序 <input aria-label="选择页序" type="number" min="1" max={pages.length} value={this.page}
+        onChange={(e:any)=>{choosePage(Math.max(1,Math.min(pages.length,Math.trunc(+e.target.value)||1)));e.target.value=this.page;}}/></label>
+        <select aria-label="有历史修订的页" disabled={!other.length} onChange={(e:any)=>{if(e.target.value)choosePage(+e.target.value);}}>
+          <option value="" selected={!other.some(r=>r.page_index+1===this.page)}>{other.length?'选有旧稿的页':'本件无旧稿'}</option>
+          {other.map(r=><option value={r.page_index+1} selected={r.page_index+1===this.page}>有旧稿 · PDF {r.page_index+1}</option>)}</select>
+      </div>
+      {old.length>1&&<select aria-label="比较哪次历史修订" onChange={(e:any)=>this.historyId=e.target.value}>
+        {old.map(r=><option value={r.tree_revision_id} selected={r===previous}>{r.committed_at} · {r.tree_revision_id.slice(0,6)}</option>)}</select>}
+      {row(previous,0)}{row(current,1)}
+      <small>{!current?'此页无当前修订。':this.step===3?'整页地址保留 rev。印刷页码须据页影另核。':!previous?'此页只有当前修订，可换页或换题录。':diff?'对读第一处文字差异，含空白与换行。日期为提交日。':'两次提交的工作文字相同。请核查版面与分块。'}</small>
+      {!this.readFile&&<small>未绑定原件，暂不能读 PDF。</small>}
+    </div>;
+  }
+  private recordLesson(){
+    if(this.view==='reader')return this.layers();
+    const trail=this.lesson==='D06';
+    const tabs=trail?['全文检索','证据定位','原页核对']:this.lesson==='D05'?['条目','字段','元数据','附件']:['出版版本','文件副本','文字修订','引文位置'];
+    return <div class={'rec-work rec-step-'+this.step}>
+      <nav aria-label="观察步骤">{tabs.map((t,i)=>
+        <button disabled={this.busy} aria-pressed={String(i===this.step)} onClick={()=>{this.showTitle=false;this.step=i;}}>
+          <small>0{i+1}</small><b>{t}</b></button>)}</nav>
+      {trail?this.trail():this.recordPane()}
+    </div>;
+  }
   private layers(){
     if(this.view==='reader'){
       const count=liveLibrary.getLibrary().pages(this.readerDocument).length;
@@ -402,7 +650,7 @@ export class PatchouliApp {
     const lib=liveLibrary.getLibrary();
     if(!lib&&this.opening&&liveLibrary.getState()==='error')return <p role="alert">书库未能启动。请核对顶部提示，关闭同一书库的其他窗口后刷新。</p>;
     if(!lib)return <p class="mds-loading">书库启动中…</p>;
-    if(this.opening)return this.layers();
+    if(this.opening)return this.lesson==='D04'?this.layers():this.recordLesson();
     const bound=this.docs.some(doc=>!!lib.files[doc.file_asset_id]);
     const status=this.log||(this.error?this.message:this.pdfEditing?'边界框编辑中':this.dirty?'有未保存的更改':this.message)||(this.processing?'PDF处理进行中':'');
     return <div class={{'mds-app-pane':true,'patchouli-app':true,'pa-temporary':this.temporary}} popover={this.temporary?'manual':undefined} data-page={this.view}>

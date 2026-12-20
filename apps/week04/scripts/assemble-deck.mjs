@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises';
-const revisedNotes={D06:'目的：从检索结果取得证据地址并回到所用原话。范例引导：复制一条命中的URI，再输入解析，观察原页高亮和鼠标提示。机制背景：沿持久化的文档、页、修订与文本块关系定位，引用保持所用版本。',D07:'目的：理解充分性和必要性由本次需求决定。范例引导：沿元需求、子需求、字段名到表单，悬停和点击字段，讨论少录与多录的后果。机制背景：示例选择姓名、出版日期和征引页码；需求改变时字段集合也随之调整。',D09:'目的：区分作品、表达、载体表现与单件。范例引导：沿《资本论》的任一语言分支观察表达、出版版本与藏本。机制背景：用户提供的图包含一项作品、四种表达、四项载体表现与四件藏本。'};
+const revisedNotes={};
 Object.assign(revisedNotes,{D10:'目的：辨明同一文献的身份层，并区分正文与可重建索引。范例引导：点击复制PDF、重新扫描、换版与校对四种变化，查看题录、文档实例、文件哈希和内容修订的关系，再查看实际FTS内容、行号映射与fts5vocab词项位置，执行重建后切换前后快照。机制背景：由已提交正文重建派生层；正文单元身份与证据地址保留，FTS行号重新分配。',D16:'目的：理解可演化的结构。范例引导：逐次加入来源笔记与关系入口，观察材料核心保持稳定。机制背景：新问题通过追加记录展开，示例独立于文献管理器。',D11:'目的：区分出版来源、取得原件与衍生关系。范例引导：点击衍生说明，在本页左侧Markdown模板中填写来历与理由。机制背景：右侧示意图保持可点，独立草稿可下载并回查原页。',D15:'目的：区分集合、标签与工作状态的职责。范例引导：分别点击集合与主题标签，在各自侧栏筛选同一书库。机制背景：四篇预置文献各有四至五个标签，共同标签可聚合多篇文献。',D26:'目的：沿原页、OCR、校对和历史回查观察加工链。范例引导：点击各节点进入PDF正文、OCR队列确认、边界框树编辑与历史修订。机制背景：切换节点保留未提交草稿；图始终可点，保存后提交新修订。',D18:'目的：理解筛选、抽取、释义、概括、比较与验证六种阅读任务。范例引导：在聊天输入框旁选择预置提示词，修改并发送，观察不同任务的结果；继续追问并回查引用。机制背景：自由提示、多轮消息与真实配置模型相连；find、fetch、cite采用桌面渐进式探索语义，先浏览题录与目录，再以短词检索局部并取得证据；本机会话和精确原页相连。',D25:'目的：理解SKOS怎样分离概念、名称和关系。范例引导：切换基本思想、编辑词表、力导向预览；补充历史异称或概念后观察图的变化。机制背景：N3解析Turtle；D3从同一RDF构造图；prefLabel每语言至多一个，related不能与上下位范围相冲突。',D27:'目的：区分交换、同步与可恢复备份。范例引导：生成ZIP，在独立空库恢复并核验原件与数据库。机制背景：教学实验复用库操作，SQLite与PDF分别核验。'});
 for(const id of ['D17','D19','D20','D22','D23','D24','D28'])revisedNotes[id]='目的：把当前研究步骤落实为可继续的记录。范例引导：在独立Markdown编辑器中填写模板与理由，自由增删栏目，预览、下载并沿有效证据URI回查。机制背景：草稿由本机保存；书库、题录与原文身份继续由真实文献管理操作维护。';
 const transitions=JSON.parse(await fs.readFile('../../docs/week04/transitions.json','utf8'));
@@ -54,6 +54,12 @@ for(const id of ["D10","D16","D18","D27"])body[id]='<standalone-lab page-id="'+i
 body.D25=live('skos-lab');
 body.D07=live('requirements-lab');body.D09='<mermaid-diagram diagram="capital"></mermaid-diagram>';
 const slides=pages.map(p=>{
+ if(/^D0[5-9]$/.test(p.id)){
+   const id=p.id;
+   revisedNotes[id]=p.notes;
+   const content=p.workspace?live('patchouli-app'):'';
+   return `<deck-slide slide-id="${id}" header-title="${esc(p.title)}" kicker="${id} / ${esc(p.section)}" theme="light" notes="${esc(p.notes)}">${content}</deck-slide>`;
+ }
  // Preserve authored notes and source blocks when the existing layout already
  // matches. D21 is regenerated for the newly selected physical card-box layout.
  if(existingSlides.has(p.id)&&(!diagramPages.has(p.id)||(p.id!=='D21'&&existingSlides.get(p.id).includes(body[p.id])))){retainedIds.add(p.id);return existingSlides.get(p.id);}

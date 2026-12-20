@@ -1,9 +1,12 @@
-// 候选，未经教师确认。只在第四周导言五页调用。
+// 候选，未经教师确认。第四周导言、文献记录与版本。
+import {exercise,requirements,capital} from './records';
 import {h} from '@stencil/core';
 import {needs,eras,principles,laws,groups,terms} from '../../lib/opening';
 import glossary from '../../assets/data/glossary.json';
+const labels={'字段名、字段值与类型':'字段','证据 URI 与修订定位':'证据 URI','状态与就绪条件':'就绪条件','充分、必要与简约':'充分与必要','物理页与印刷页码':'两种页码','对象标识与UUID':'UUID','作品／表达／载体表现／单件':'四层实体'};
+const sources=['§1.1 · 实时书库，保存只写本机','§1.1 · 实时检索，定位后仍须核读','§1.2 · 教学构造，试删字段只影响本页','§1.3 · 页序从 1 起，印页另核','§1.4 · 据 IFLA（1998）与原课件图，教学示意'];
 const dictionary=glossary.categories.flatMap(c=>c.terms).filter(t=>Object.hasOwn(terms,t.term));
-export const initial={index:0,aspect:0,extra:false,term:'',entry:'',opener:null as HTMLElement|null};
+export const initial={...exercise,index:0,aspect:0,extra:false,term:'',entry:'',opener:null as HTMLElement|null};
 type Selection=typeof initial;
 
 export function opening(id:string, title:string, s:Selection, set:(p:Partial<Selection>)=>void, el:HTMLElement){
@@ -25,12 +28,12 @@ export function opening(id:string, title:string, s:Selection, set:(p:Partial<Sel
   };
   const entry=dictionary.find(t=>t.term===s.entry);
   const lookup=<div class="op-lookup">
-    <div class="op-words">{groups[n].map(word=><button aria-pressed={String(s.term===word)} onClick={()=>set({term:s.term===word?'':word})}>{word}</button>)}
+    <div class="op-words">{groups[n].map(word=><button aria-pressed={String(s.term===word)} onClick={()=>set({term:s.term===word?'':word})}>{labels[word]||word}</button>)}
       <button onClick={e=>open(s.term||groups[n][0],e.currentTarget as HTMLElement)}>概念表 ↗</button></div>
     <div class="op-brief" aria-live="polite">{s.term?<span>{terms[s.term]} <button onClick={e=>open(s.term,e.currentTarget as HTMLElement)}>完整词条</button></span>:
-      <span>{['讲义导言 · 今天的阅读，下一次还能用吗？','导言 · 学术阅读的处境与三重需求','导言 · 据讲义及原课件概括，右项为课堂对照','导言 · 八条原则与附录二，例子为教学构造','导言 · 演示 1　PDF 页序从 1 起算'][n]}</span>}</div>
-    <dialog class="op-dict" aria-label="导言概念表" onKeyDown={e=>e.stopPropagation()} onClose={()=>set({entry:'',opener:null})}>
-      <div class="op-line"><b>第四周 · 导言概念表</b><button onClick={()=>el.querySelector<HTMLDialogElement>('dialog.op-dict').close()}>返回原处</button></div>
+      <span>{['讲义导言 · 今天的阅读，下一次还能用吗？','导言 · 学术阅读的处境与三重需求','导言 · 据讲义及原课件概括，右项为课堂对照','导言 · 八条原则与附录二，例子为教学构造','导言 · 演示 1　PDF 页序从 1 起算'][n]||sources[n-5]}</span>}</div>
+    <dialog class="op-dict" aria-label={n<5?'导言概念表':'文献记录概念表'} onKeyDown={e=>e.stopPropagation()} onClose={()=>set({entry:'',opener:null})}>
+      <div class="op-line"><b>第四周 · {n<5?'导言':'文献记录'}概念表</b><button onClick={()=>el.querySelector<HTMLDialogElement>('dialog.op-dict').close()}>返回原处</button></div>
       <select aria-label="换读词条" onChange={(e:any)=>open(e.target.value)}>{dictionary.map(t=><option value={t.term} selected={t.term===s.entry}>{t.term}</option>)}</select>
       {entry&&<article><h2>{entry.term}</h2><p>{entry.definition}</p>
         <small>第四讲概念解释附录 · 沿用附录首讲页</small>
@@ -67,10 +70,12 @@ export function opening(id:string, title:string, s:Selection, set:(p:Partial<Sel
           <h2>{p[1]}</h2><p>{p[2]}</p>
           {compare(p[4],p[5],'原记录','试改一处')}</div>}
     </div>;
+    if(n===7)return requirements(i,s,set,pick);
+    if(n===9)return capital(i,s.aspect,s.extra,pick,aspect=>set({aspect,extra:false}),()=>set({extra:!s.extra}));
     return <div class="op-live"><slot/></div>;
   };
   return <section class={'opening op-'+id} aria-label={title}>
-    {n!==0&&<header><small>第四讲　/　{n===4?'演示 1':'导言'}</small><h1>{n===2?<span>找书、辨书、引书：<span>两千年的基础设施</span></span>:title}</h1></header>}
+    {n!==0&&<header><small>第四讲　/　{n>=5?['1.1','演示 2','1.2','1.3','1.4'][n-5]:n===4?'演示 1':'导言'}</small><h1>{n===2?<span>找书、辨书、引书：<span>两千年的基础设施</span></span>:title}</h1></header>}
     {body()}{lookup}
   </section>;
 }
