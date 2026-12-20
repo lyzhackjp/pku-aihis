@@ -89,3 +89,9 @@ test('直接删词、空格及来源页起搜均按原位置退回',()=>{
     assert.deepEqual(edit(blank,''),s);
   }
 });
+test('课堂目录先读左列再读右列，窄屏用原顺序',()=>{
+  assert.deepEqual(data.weeks.map(x=>x.w),Array.from({length:12},(_,i)=>String(i+3).padStart(2,'0')));
+  assert.match(html,/@media\(min-width:881px\)\{\.weeks\{grid-auto-flow:column\}\}/);
+  assert.match(html,/@media\(max-width:880px\)\{[^@]*\.weeks\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.doesNotMatch(html,/tabindex="[1-9]/);
+});
