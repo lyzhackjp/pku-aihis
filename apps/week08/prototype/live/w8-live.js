@@ -60,12 +60,26 @@ const cos = (u, v) => u.reduce((s, x, i) => s + x * v[i], 0);
 const W8Live = {
   status: () => S,
   /* 句对余弦：每句单独编码（向量已 L2 归一，点积即余弦）。 */
+  embeddingSpecs: EMB,
+  chooseEmbedding(key) {
+    if (!Object.hasOwn(EMB, key)) return;
+    S.embKey = key;
+    try { localStorage.setItem('w8/embKey', key); } catch {}
+    emit();
+  },
+  stopPairs() {
+    ecall.terminate();
+    S.emb = {};
+    for (const key of Object.keys(EMB)) delete S.msg['emb-' + key];
+    emit();
+  },
   async pairCos(pairs, key = S.embKey) {
+    if (ecall.busy()) throw Error('请等顶栏的句向量载入完成后再试。');
     const texts = [...new Set(pairs.flat())];
     const r = await ecall({ op: 'emb-run', key, texts }, (d) => { S.msg['emb-' + key] = d.progress; emit(); });
     S.emb[key] = r.info; S.msg['emb-' + key] = `已载入；上次编码 ${texts.length} 句，${r.seconds} 秒`; emit();
     const V = new Map(texts.map((t, i) => [t, r.vectors[i]]));
-    return { model: `${EMB[key].label}（${r.info.dtype}，${r.info.pooling} 池化，浏览器内 ${new Date().toISOString().slice(0, 10)}）`, cos: pairs.map(([a, b]) => +cos(V.get(a), V.get(b)).toFixed(4)), seconds: r.seconds };
+    return { info: r.info, model: `${EMB[key].label}（${r.info.dtype}，${r.info.pooling} 池化，浏览器内 ${new Date().toISOString().slice(0, 10)}）`, cos: pairs.map(([a, b]) => +cos(V.get(a), V.get(b)).toFixed(4)), seconds: r.seconds };
   },
   /* GLiNER 零样本实体识别：只给候选与字符位置，判断由人做。 */
   async ner(text, labels, threshold = 0.3) {
@@ -118,7 +132,7 @@ function panel() {
     (k === 'emb' ? loadEmb(v) : k === 'gliner' ? loadGliner() : loadQwen(v)).catch(() => {});
   });
   shade.addEventListener('change', (e) => {
-    if (e.target.matches('[data-emb-pick]')) { S.embKey = e.target.value; localStorage.setItem('w8/embKey', S.embKey); emit(); }
+    if (e.target.matches('[data-emb-pick]')) { W8Live.chooseEmbedding(e.target.value); }
     if (e.target.matches('[data-eng]')) { A.engine = e.target.value; apiPersist(); }
     const f = e.target.dataset.af; if (f) { if (f === 'preset') { const p = PRESETS.find((x) => x.id === e.target.value); if (p) Object.assign(A, { preset: p.id, baseUrl: p.id === 'local' ? 'http://127.0.0.1:8090/v1' : p.baseUrl, protocol: p.protocol, model: p.id === 'local' ? 'qwen3-4b-instruct-2507' : p.model || '' }); } else A[f] = e.target.value; A.test = null; A.msg = ''; apiPersist(); }
   });

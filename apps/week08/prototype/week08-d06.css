@@ -1,0 +1,166 @@
+/* 第八周 D06 候选，未经教师确认。仅本页显示时调整外壳。 */
+.deck-shell:has(deck-slide.current[slide-id=D06]) {
+  background:#f8f7f2; color:#1d2a39; --color-paper:#f8f7f2;
+  --color-accent:#124bbd; --color-border:#c3cbd4;
+}
+.deck-shell:has(deck-slide.current[slide-id=D06]) .deck-top {gap:9px;flex-wrap:wrap}
+.deck-shell:has(deck-slide.current[slide-id=D06]) .brand {color:#143b7e}
+.deck-shell:has(deck-slide.current[slide-id=D06]) :is(.deck-top,.deck-nav) button {border-color:transparent}
+.deck-shell:has(deck-slide.current[slide-id=D06]) :is(.deck-top,.deck-nav) button:hover {border-color:currentColor}
+deck-slide[slide-id=D06] {
+  --serif:"Songti SC","STSong","Noto Serif CJK SC",serif;
+  --blue:#124bbd; --muted:#465b72;
+  .slide-page {padding:clamp(12px,2vh,22px) 3.6vw 10px;}
+  .slide-header {display:flex;align-items:baseline;gap:20px;padding:0 0 12px;margin:0;border-bottom:1px solid #9faaba}
+  .slide-kicker {font:bold 14px/1.4 ui-monospace,monospace}
+  .slide-title {font:700 clamp(26px,2.45vw,40px)/1.2 var(--serif)}
+  .slide-transition {display:none}
+  .slide-mode {position:static;margin-left:auto;background:none;border:0;color:var(--muted);font-size:14px;padding:0}
+  .slide-footer {color:#586679;font-size:13px;margin-top:10px}
+  .slide-body {overflow:auto;scrollbar-gutter:auto}
+}
+deck-slide[slide-id=D06] sim-lab {
+  display:grid;grid-template-rows:auto minmax(min-content,1fr) auto;flex:1 0 auto;
+  line-height:1.5;font-size:clamp(16px,1.19vw,20px);font-variant-numeric:tabular-nums;
+  min-width:0;max-width:100%;padding:0 4px 4px;overflow-wrap:anywhere;
+  :is(button,select,input) {border-radius:4px;max-width:100%;font-size:inherit}
+  :is(button,select){padding:5px 10px;color:var(--blue);border:1px solid #bcc8da;background:#fff}
+  button:hover {color:#0f3e9a;border-color:var(--blue);background:#eff4ff}
+  :focus-visible {outline:3px solid #b4680d;outline-offset:2px}
+  .s-toolbar,.s-line,.s-preset,.s-answer {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+  .s-toolbar {padding:clamp(9px,1.65vh,17px) 0;font-size:.94em}
+  .s-toolbar label {display:flex;align-items:center;gap:12px;max-width:100%;min-width:0;white-space:nowrap}
+  .s-toolbar select {color:inherit;font-weight:600;background:transparent}
+  .s-toolbar [data-live] {color:#526174;font-size:.86em}
+  .s-space {flex:1}
+  .s-stage {display:grid;grid-template-columns:minmax(0,1.57fr) minmax(370px,1fr);border-block:1px solid #bac4cf}
+  .s-text,.s-control {display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:clamp(14px,2.25vh,26px) 2.4vw;gap:10px}
+  .s-text {padding-left:.4vw}
+  .s-text .s-line b {color:#435674;font-weight:600;letter-spacing:.05em;font-size:.9em}
+  .s-line {justify-content:space-between}
+  .s-line button:not([data-do=run],[data-do=cancel],[data-do=use],[data-do=back]) {border:0;background:none;padding:4px 2px}
+  .s-line button:hover {text-decoration:underline;text-underline-offset:.2em}
+  .s-poems {display:grid;gap:clamp(8px,2.3vh,28px);margin-block:auto}
+  .s-poems>div {display:grid;align-items:center;grid-template-columns:29% minmax(0,1fr);gap:2%}
+  .s-author {font-size:clamp(15px,1.2vw,22px);line-height:1.55;color:#3b5069;text-wrap:balance;padding-right:6px}
+  .s-verse {display:flex;flex-wrap:wrap;font:600 clamp(22px,min(calc(26vw / var(--len)),8.5vh),90px)/1.24 var(--serif);gap:.05em}
+  /* 教学构造 TC02 的十四字在狭屏按七字折行。 */
+  @media(max-width:1160px) {
+    .s-verse:has(>:nth-child(14):last-child) {max-width:8.7em}
+  }
+  .s-verse>* {display:inline-flex;align-items:center;justify-content:center;min-width:1.18em;white-space:pre}
+  .s-verse mark {color:#95380e;background:linear-gradient(transparent 7%,#ffe4b3 7% 93%,transparent 93%)}
+  .s-read {font-size:clamp(17px,1.38vw,23px);line-height:1.65;border-left:3px solid #a85b24;padding-left:1em;max-width:38em}
+  .s-control {background:#e9eff8;border-left:1px solid #c2cfe0;gap:9px}
+  .s-control .s-line {font-weight:600}
+  .s-values {display:grid;grid-template-columns:1fr auto 1fr;align-items:end;text-align:center;font-family:Arial,sans-serif}
+  .s-values strong {display:block;font-size:clamp(42px, min(4.8vw,7.4vh),80px);line-height:1.13;letter-spacing:-.035em}
+  .s-values small {font-size:.93em;color:var(--muted)}
+  .s-values strong.s-missing {font-size:1.3em;line-height:2}
+  .s-values>span {font-size:2em;color:#56697e}
+  .s-values>div:last-child strong {color:var(--blue)}
+  input[type=range] {accent-color:var(--blue);padding:0;height:27px;cursor:pointer;margin:0;width:min(100%,350px);vertical-align:middle}
+  #sim-th {width:100%}
+  .s-preset {gap:8px}
+  .s-preset button {padding:4px 13px;font-weight:bold}
+  .s-preset span {margin-left:auto;color:#384e6c;font-size:.9em}
+  .s-result {display:flex;gap:14px;align-items:center;padding-top:.5em;border-top:1px solid #b8c6da}
+  .s-result b {font-size:1.36em}
+  .s-no {color:#963613}
+  .s-yes {color:#136252}
+  .s-rule {font-size:.93em;color:#344761;min-height:1.55em}
+  .s-overview>.s-line {margin:clamp(8px,1.55vh,16px) 0;gap:22px}
+  h2 {font-size:1.18em}
+  [data-summary] {margin-right:auto}
+  .s-strip {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px;padding:3px;max-height:32vh;overflow-y:auto}
+  .s-strip button {border:1px solid #c6ced7;padding:5px 2px;display:grid;gap:1px;line-height:1.24;color:#243446;background:#fffefa}
+  .s-strip .s-out{background:#e9e8e4;color:#5c5953}
+  .s-strip button:hover {border-color:var(--blue)}
+  .s-strip button[aria-pressed=true] {background:#e4edff;box-shadow:inset 0 0 0 2px var(--blue);border-color:var(--blue);color:#103f9b}
+  .s-strip span {font:.85em ui-monospace,Menlo,monospace}
+  .s-strip strong {font-size:1.26em}
+  .s-strip small {font-size:.8em;color:#405c54}
+  .s-strip .s-out small {color:#95380e}
+  dialog {color:inherit;width:min(880px,94vw);max-width:94vw;max-height:88dvh;border:1px solid #8f9eaf;padding:0 clamp(16px,2.5vw,34px) 28px;background:#fffefa;line-height:1.7}
+  dialog::backdrop {background:#14233c88}
+  dialog header {display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fffefa;position:sticky;top:0;padding-block:15px;border-bottom:1px solid #c5cdd7;margin-bottom:1em;z-index:1}
+  dialog header button {flex-shrink:0}
+  dialog :is(p,h3,details,.s-line) {margin:.8em 0}
+  dialog summary {cursor:pointer;color:var(--blue);padding:6px 0}
+  dialog svg {display:block;max-width:100%;margin:8px auto}
+  .s-source,.s-sets,.s-ops {display:flex;flex-wrap:wrap;gap:6px}
+  .s-source p,.s-sets>* {flex:1;background:#eef3fa;padding:12px;margin:0}
+  .s-source strong {font:600 1.65em/1.7 var(--serif)}
+  .s-muted {color:var(--muted);font-size:.9em}
+  .s-sets b,.s-ops span {background:#ffebc7}
+  .s-ops span {padding:3px 9px}
+  .s-scroll {overflow:auto;max-height:46vh}
+  table {border-collapse:collapse;font-size:.94em}
+  th,td {padding:6px 10px;min-width:40px;text-align:center;border:1px solid #c7cfd7;white-space:nowrap}
+  td.diff {color:#9d390f;background:#fff0ce}
+  form label {display:flex;align-items:center;gap:12px;margin:10px 0}
+  form input {flex:1}
+  .s-answer {justify-content:space-between;padding:6px 0;border-bottom:1px solid #d7dce2}
+  .s-ledger button {display:grid;grid-template-columns:12% 34% 42% 12%;text-align:left;align-items:center;width:100%;color:inherit;border:0;border-bottom:1px solid #c5cdd7}
+  .s-ledger .s-changed {background:#ffebc7}
+  .s-ledger button b:last-child {color:#933c14}
+  .s-ledger button:hover {color:var(--blue);background:#eef3fc}
+}
+@media(max-width:1170px) {
+  .deck-shell:has(deck-slide.current[slide-id=D06]) {grid-template-rows:auto minmax(0,1fr) auto}
+  .deck-shell:has(deck-slide.current[slide-id=D06]) .deck-top {padding:6px 14px;gap:5px}
+  .deck-shell:has(deck-slide.current[slide-id=D06]) .deck-name {display:none}
+  .deck-shell:has(deck-slide.current[slide-id=D06]) .deck-nav {padding:7px 14px}
+  deck-slide[slide-id=D06] .slide-page {padding-inline:2vw}
+  deck-slide[slide-id=D06] sim-lab .s-preset button {padding:5px 8px}
+}
+@media(max-width:940px) {
+  deck-slide[slide-id=D06] .slide-header {display:block}
+  deck-slide[slide-id=D06] .slide-mode {display:none!important}
+  deck-slide[slide-id=D06] sim-lab {
+    .s-stage {grid-template-columns:minmax(0,1fr)}
+    .s-control {border-left:none;border-top:1px solid #c2cfe0}
+    .s-text {padding-inline:4px}
+    .s-verse {font-size:clamp(18px,calc(47vw / var(--len)),56px)}
+    .s-strip {grid-template-columns:repeat(6,minmax(0,1fr));max-height:none}
+    .s-overview>.s-line {gap:6px 12px}
+  }
+}
+@media(max-width:760px) {
+  .deck-shell:has(deck-slide.current[slide-id=D06]) {
+    grid-template-rows:auto 1fr auto;
+    .deck-top {font-size:12px;gap:4px;padding:7px 10px}
+    .deck-top button {padding:5px 6px}
+    .deck-nav {position:static}
+  }
+  deck-slide[slide-id=D06] {
+    .slide-page {padding:10px 13px;min-height:0}
+    .slide-kicker {font-size:12px}
+    .slide-title {font-size:clamp(20px,5.9vw,26px)}
+    .slide-header {padding-bottom:8px}
+    .slide-body {overflow:visible}
+    sim-lab {
+      .s-toolbar {gap:5px;padding:8px 0}
+      .s-toolbar label {flex:1 0 66%;gap:4px}
+      .s-toolbar select {width:0;flex:1}
+      .s-toolbar button {font-size:14px;padding:6px}
+      .s-space {flex-basis:100%;height:0}
+      .s-text,.s-control {padding:10px;gap:8px}
+      .s-text {padding-inline:2px}
+      .s-poems {gap:12px}
+      .s-poems>div {grid-template-columns:31% minmax(0,1fr)}
+      .s-author {font-size:13px}
+      .s-verse {font-size:clamp(18px,calc(45vw / var(--len)),46px)}
+      .s-read {font-size:16px;line-height:1.55;padding-left:10px}
+      .s-rule {font-size:14px}
+      .s-strip {grid-template-columns:repeat(4,minmax(0,1fr))}
+      .s-overview h2 {flex-basis:100%}
+      .s-preset {gap:5px}
+      .s-preset span {font-size:13px}
+      .s-sets,.s-source {display:grid}
+      .s-ledger button {grid-template-columns:23% 54% 23%}
+      .s-ledger button>span:nth-child(3) {grid-area:2/1/3/4;font-size:14px}
+    }
+  }
+}
+@media(prefers-reduced-motion:reduce) {deck-slide[slide-id=D06] * {transition:none!important;animation:none!important}}

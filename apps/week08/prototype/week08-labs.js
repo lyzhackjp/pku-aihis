@@ -1,4 +1,4 @@
-/* 第八周页面组件（一）：D00、D01、D04、D06、D08、D09。依赖 deck-core.js（window.Deck）与 week08-core.js（window.W8）。
+/* 第八周页面组件（一）：D00、D01、D04、D08、D09。依赖 deck-core.js（window.Deck）与 week08-core.js（window.W8）。
  * 每页的数据都从“材料”读入：预置材料只是材料下拉框中的选项，使用者导入的表格走同一条路。 */
 (() => {
   'use strict';
@@ -149,62 +149,7 @@
   }
   register('source-lab', SourceLab);
 
-  /* ================= D06 相似度与阈值 ================= */
-  class SimLab extends Lab {
-    defaults() { return { mat: 'chengning-t2', score: 'model', th: '0.9', sel: 'CN03', a: '', b: '', n: '1', showDP: false };
-    }
-    rowsOf(m) { return (m?.rows || []).map((r) => ({ ...r })); }
-    render() {
-      const m = this.mat(this.s.mat), rows = this.rowsOf(m);
-      if (this.s.a && this.s.b) rows.push({ id: 'MINE', a: this.s.a, b: this.s.b, label: '我输入的句对' });
-      const emb = store.get('w8/emb', {}); // 浏览器内模型的结果：{模型: {句对编号: 余弦}}
-      const ek = Object.keys(emb)[0];
-      const n = Number(this.s.n) || 1;
-      for (const r of rows) { r.jac = W.jaccard(r.a, r.b, n); r.lev = W.levenshtein(r.a, r.b); r.lcs = W.lcsRatio(r.a, r.b); r.cos = emb[ek]?.[r.a + '|' + r.b]; }
-      const noModel = rows.every((r) => r.model == null); const sc = this.s.score === 'model' && noModel ? 'lcs' : this.s.score;
-      const scoreOf = (r) => sc === 'model' ? r.model : sc === 'cos' ? r.cos : sc === 'lev' ? r.lev.sim : sc === 'lcs' ? r.lcs.r : r.jac.j;
-      const th = Number(this.s.th);
-      const sel = rows.find((r) => r.id === this.s.sel) || rows[0];
-      const table = `<table class="steps simtable"><tr><th>句甲</th><th>句乙</th><th>字 ${n}-gram 杰卡德</th><th>1−编辑距离／较长句字数</th><th>2×LCS／总字数</th><th>论文“编辑距离”栏</th><th>论文模型分</th><th>浏览器内余弦</th></tr>
-        ${rows.map((r) => { const v = scoreOf(r), kept = v != null && v >= th; return `<tr data-row="${esc(r.id)}" class="${r.id === sel?.id ? 'on' : ''} ${v == null ? '' : kept ? '' : 'out'}"><td class="src-line small">${esc(r.a)}</td><td class="src-line small">${esc(r.b)}</td><td>${f2(r.jac.j)}</td><td class="${r.paper_edit != null && Math.abs(r.paper_edit - r.lev.sim) > 0.015 ? 'diff' : ''}">${f2(r.lev.sim)}</td><td class="${r.paper_edit != null && Math.abs(r.paper_edit - r.lcs.r) > 0.015 ? 'diff' : ''}">${f2(r.lcs.r)}</td><td>${r.paper_edit == null ? '—' : f2(r.paper_edit)}</td><td>${r.model == null ? '—' : f2(r.model)}</td><td>${r.cos == null ? '—' : f2(r.cos)}</td></tr>`; }).join('')}</table>
-        <p class="sub">灰色行为按所选分数低于阈值、被排除的句对；红底为与论文原值不同的现场计算。论文“编辑距离”一栏数值在 0—1 之间、字面全异为 0，实为一种相似度：${(() => { const pr = rows.filter((r) => r.paper_edit != null), a = pr.filter((r) => Math.abs(r.paper_edit - r.lcs.r) <= 0.015).length, d = pr.filter((r) => Math.abs(r.paper_edit - r.lev.sim) > 0.015); return `${pr.length} 组中有 ${a} 组与“2×最长公共子序列／两句总字数”（python-Levenshtein 的 ratio）相同；按“1−编辑距离／较长句字数”算，有 ${d.length} 组不同（${d.map((r) => esc(r.a)).join('、')}），因为两句共有的字次序相反或错位，替换操作救不回来。`; })()}同叫“编辑距离”，算法不同，数值就不同。</p>${m?.id === 'topic-only' ? '<p class="note-box small">这一组从字面全同排到字面全异：后三组一个字也不相同，所以字面分数都是 0，这正是要看的——字面方法看不见“题材相近”，只有语义模型（第四栏的浏览器内余弦）可能给它们高分；而第四组字面分数不为 0，两句却毫无关系。点任一行看说明。</p>' : ''}`;
-      const det = sel ? (() => { const L = sel.lev; return `<p class="src-line">${esc(sel.a)}　｜　${esc(sel.b)}</p>
-        <p>共有字：${L.A.filter((c) => L.B.includes(c)).map(esc).join('、') || '无'}；编辑距离 ${L.d}（较长句 ${Math.max(L.A.length, L.B.length)} 字），1−距离／字数 = ${f2(L.sim)}；最长公共子序列 ${sel.lcs.lcs} 字，2×${sel.lcs.lcs}／${sel.lcs.total} = ${f2(sel.lcs.r)}</p>
-        <p class="ops">${L.ops.map(([o, x, y]) => `<span class="op op-${o === '=' ? 'eq' : o === '~' ? 'sub' : o === '-' ? 'del' : 'ins'}" title="${o === '=' ? '相同' : o === '~' ? '替换' : o === '-' ? '删除' : '插入'}">${esc(x || '∅')}→${esc(y || '∅')}</span>`).join('')}</p>
-        ${sel.note ? `<p class="sub">${esc(sel.note)}</p>` : ''}
-        <details ${this.s.showDP ? 'open' : ''} data-dp><summary>进阶：编辑距离的动态规划表逐格</summary><table class="dp"><tr><th></th><th>∅</th>${L.B.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${L.D.map((row, i) => `<tr><th>${i ? esc(L.A[i - 1]) : '∅'}</th>${row.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>
-          <p class="sub">D[i][j] = min(上格＋1〔删除〕，左格＋1〔插入〕，左上格＋（两字相同 0，不同 1）〔替换〕)；右下角即编辑距离。</p></details>`; })() : '';
-      // 精确率与召回率（进阶）：以论文判为相似（含 0.88 一例）为“是”，教学构造的题材相近组为“否”
-      const pos = (r) => /化用/.test(r.label || ''), lab = rows.filter((r) => r.label && r.id !== 'MINE');
-      const pr = [0.5, 0.6, 0.7, 0.8, 0.85, 0.88, 0.9, 0.92].map((t) => { const pred = lab.filter((r) => { const v = scoreOf(r); return v != null && v >= t; }); const tp = pred.filter(pos).length, P = pred.length ? tp / pred.length : null, R = lab.filter(pos).length ? tp / lab.filter(pos).length : null; return [t, P, R]; });
-      const prBox = `<details data-pr><summary>进阶：在标好对错的小样本上定阈值（精确率、召回率，回扣第七周）</summary><p class="sub">样本：当前材料与另选材料合并时更有意义；当前只用本表中带标签的行（“化用”为是）。</p>
-        <table class="steps"><tr><th>阈值</th><th>精确率</th><th>召回率</th></tr>${pr.map(([t, P, R]) => `<tr><td>${t}</td><td>${P == null ? '—' : f2(P)}</td><td>${R == null ? '—' : f2(R)}</td></tr>`).join('')}</table></details>`;
-      const live = window.W8Live ? `<p><button class="small" data-emb="1">用浏览器内嵌入模型算余弦</button> <span class="sub">${ek ? '已算：' + esc(ek) : '模型在顶栏“模型接入”中课前载入；首次需下载约 100 MB'}</span></p>` : '<p class="sub">浏览器内模型需经本机服务或 GitHub Pages 打开（file:// 下不载入）。</p>';
-      rerender(this, `${W.matSelect('pairs', this.s.mat)}${flowShell(pageById('D06'), [
-        { title: '选句对', body: `${table}<p class="sub">自己输入一对：<input data-ki="a" value="${esc(this.s.a)}" placeholder="句甲" size="10"> <input data-ki="b" value="${esc(this.s.b)}" placeholder="句乙" size="10"> <button class="small" data-set="sel:MINE">加入</button></p>` },
-        { title: '三种相似度', body: det + `<p>字切分：${seg('n', [['1', '按字'], ['2', '按二字串']], this.s.n)}</p>` },
-        { title: '拖动阈值', body: `<p>按哪一种分数筛选：${seg('score', [['model', '论文模型分'], ['cos', '浏览器内余弦'], ['lev', '1−编辑距离／字数'], ['lcs', '2×LCS／总字数'], ['jac', '杰卡德']], sc)}</p>${noModel && this.s.score === 'model' ? '<p class="sub">这份材料没有论文模型分，暂按“2×LCS／总字数”筛选。</p>' : ''}
-          <p>阈值 <input type="range" min="0" max="1" step="0.01" value="${esc(this.s.th)}" data-k="th"> <b>${f2(th)}</b></p>
-          <p class="okbox">保留 ${rows.filter((r) => { const v = scoreOf(r); return v != null && v >= th; }).length} ／ ${rows.filter((r) => scoreOf(r) != null).length} 组。${sc === 'model' ? '论文取 0.9：“落霞沉绿绮／余霞散成绮”0.88 被排除，而仇兆鳌注杜正引谢朓此句。' : ''}</p>${live}
-          <p class="sub">浏览器内余弦用的是通用中文或多语句向量模型（见“模型接入”），不是论文所用的 BERT-CCPoem；数值不可与表 2 直接比，只看排序与阈值的作用。</p>` },
-        { title: '小样本定阈值', body: prBox + `<p class="sub">阈值是研究者的选择：先在一个标好对错的小样本上看精确率与召回率随阈值怎样变化，再决定。</p>` },
-      ])}`);
-    }
-    init() {
-      this.addEventListener('click', async (e) => {
-        const r = e.target.closest('[data-row]'); if (r) { this.s.sel = r.dataset.row; this.save(); }
-        if (e.target.dataset.emb) {
-          const m = this.mat(this.s.mat), rows = this.rowsOf(m); if (this.s.a && this.s.b) rows.push({ a: this.s.a, b: this.s.b });
-          e.target.disabled = true; e.target.textContent = '计算中…';
-          try { const res = await window.W8Live.pairCos(rows.map((x) => [x.a, x.b])); const emb = store.get('w8/emb', {}); const k = res.model; emb[k] = { ...(emb[k] || {}) }; rows.forEach((x, i) => { emb[k][x.a + '|' + x.b] = res.cos[i]; }); store.set('w8/emb', { [k]: emb[k] }); this.s.score = 'cos'; this.save(); }
-          catch (err) { e.target.disabled = false; e.target.textContent = '失败：' + String(err.message || err).slice(0, 80); }
-        }
-      });
-      this.addEventListener('toggle', (e) => { if (e.target.matches('[data-dp]')) { this.s.showDP = e.target.open; store.set(this.key, this.s); } }, true);
-    }
-    onInput(k) { if (k === 'a' || k === 'b') { /* 输入后点“加入”再重算 */ } }
-  }
-  register('sim-lab', SimLab);
+  /* D06 见 week08-d06.js。 */
 
   /* ================= D08 网络建模：边表、矩阵、方向、查重 ================= */
   /* D08 由简到繁的教学构造例子（人名均为虚构的甲乙丙……；“讲义”两例即讲义 @fig-adj、@fig-toy） */
