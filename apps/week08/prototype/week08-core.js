@@ -19,7 +19,9 @@
   const emit = () => { document.querySelectorAll('[data-needs-pack]').forEach((n) => { try { n.packChanged?.(); } catch (e) { console.error(n.tagName, e); try { n.innerHTML = `<p class="nil">本页出错：${String(e.message || e).replace(/[<&]/g, '')}。可在顶栏“备注”旁按 Esc 换页，或清除本页记忆后刷新。</p>`; } catch { /* ignore */ } } }); document.dispatchEvent(new CustomEvent('w8-pack')); };
   function validateLocal(p) {
     if (!p || p.format !== 'pku-aihis-week08-pack') throw new Error('不是第八周本机材料包（format 字段不符）');
-    if (!p.materials || typeof p.materials !== 'object') throw new Error('材料包缺少 materials');
+    const dict = v => !!v && typeof v === 'object' && !Array.isArray(v);
+    if (!dict(p.materials) || !Object.values(p.materials).every(dict)) throw new Error('materials 应为按编号登记的材料表');
+    if (p.extra != null && !dict(p.extra)) throw new Error('extra 应为对象');
     return p;
   }
   let BASE = null;
@@ -69,7 +71,19 @@
     if (!e.target.matches('[data-pack-file]')) return;
     const f = e.target.files[0]; if (!f) return; e.target.value = '';
     const err = e.target.closest('.pack-gate,.pack-bar,.import-panel')?.querySelector('.pack-err');
-    try { await Pack.importFile(f); if (err) err.hidden = true; } catch (x) { if (err) { err.hidden = false; err.textContent = '导入失败：' + x.message + '（原有数据未改动）'; } }
+    try { await Pack.importFile(f); if (err) err.hidden = true; } catch (x) {
+      const msg = '导入失败：' + (x instanceof SyntaxError ? '请检查 JSON 格式' : x.message) + '（原有数据未改动）';
+      if (err) { err.hidden = false; err.textContent = msg; }
+      else {
+        const dlg = document.createElement('dialog');
+        dlg.setAttribute('aria-label', '导入失败');
+        dlg.innerHTML = '<p style="max-width:30em;margin-bottom:1em"></p><button>关闭</button>';
+        dlg.querySelector('p').textContent = msg;
+        dlg.querySelector('button').onclick = () => dlg.close();
+        dlg.onclose = () => dlg.remove();
+        document.body.append(dlg); dlg.showModal();
+      }
+    }
   });
   const CBDB_CITE = 'China Biographical Database（中國歷代人物傳記資料庫，CBDB），CBDB BJ 20260602，CC BY-NC-SA 4.0';
   function packBar() {
@@ -77,12 +91,12 @@
     const span = document.createElement('span'); span.className = 'pack-bar';
     const draw = () => {
       const n = Object.keys(USER).length;
-      span.innerHTML = (LOCAL ? `<span class="pack-ok" title="${esc(CBDB_CITE)}">本机材料包已导入${LOCAL._persisted ? '' : '（未能写入浏览器存储，刷新后需重导）'}</span> <button class="small" data-pack-clear>移除</button>`
-        : `<label class="pack-btn small">导入本机材料包<input type="file" accept=".json" data-pack-file hidden></label>`)
+      span.innerHTML = (LOCAL ? `<span class="pack-ok" title="${esc(CBDB_CITE)}">已导入${LOCAL._persisted ? '' : '（未能写入浏览器存储，刷新后需重导）'}</span> <button class="small" data-pack-clear>移除</button>`
+        : '') + `<button class="small" data-pack-select>${LOCAL ? '换包' : '导入本机材料包'}</button><input type="file" accept=".json" data-pack-file hidden>`
         + ` <button class="small" data-open-import>导入表格${n ? `（已有 ${n} 份）` : ''}</button>`;
     };
     draw(); document.addEventListener('w8-pack', draw);
-    span.addEventListener('click', (e) => { if (e.target.matches('[data-pack-clear]')) Pack.clear(); if (e.target.matches('[data-open-import]')) Importer.open(); });
+    span.addEventListener('click', (e) => { if (e.target.matches('[data-pack-select]')) span.querySelector('[data-pack-file]').click(); if (e.target.matches('[data-pack-clear]')) Pack.clear(); if (e.target.matches('[data-open-import]')) Importer.open(); });
     top.insertBefore(span, top.querySelector('[data-act="presenter"]'));
   }
 

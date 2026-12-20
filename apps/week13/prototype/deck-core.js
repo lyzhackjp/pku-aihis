@@ -194,7 +194,13 @@
       this.channel = new BroadcastChannel(CHANNEL);
       this.channel.onmessage = (e) => { if (e.data.type === 'STATE') { this.id = e.data.id; this.synced = Date.now(); this.render(); } };
       this.channel.postMessage({ type: 'REQUEST' });
-      setInterval(() => { if (this.run) this.sec++; this.render(); }, 1000);
+      // 停页讲解时也核实观众屏是否仍在，六秒未收到回应才显示等待。
+      this.pulse = setInterval(() => {
+        if (!this.isConnected) { clearInterval(this.pulse); this.channel.close(); return; }
+        if (this.run) this.sec++;
+        if (!this.synced || Date.now() - this.synced >= 2500) this.channel.postMessage({ type: 'REQUEST' });
+        this.render();
+      }, 1000);
       this.addEventListener('click', (e) => {
         const a = e.target.closest('[data-act]')?.getAttribute('data-act'); if (!a) return;
         const i = DATA.pages.findIndex((p) => p.id === this.id);
