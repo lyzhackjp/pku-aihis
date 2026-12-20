@@ -119,5 +119,11 @@ table.w9-score td:first-child{min-width:10em}table.w9-score select{max-width:8em
 /* 课前截图：栏内一列缩略图，点开看大图 */
 .w9-shots{grid-template-columns:1fr 1fr;gap:8px}.w9-shots figure{margin:0;font-size:12px;line-height:1.4}.w9-shots img{cursor:zoom-in;border:1px solid #cbd2d7;width:100%}
 .w9-shots figcaption .sub{font-size:11px}
+.w9-shots figure{min-width:0;overflow-wrap:anywhere}
+.w9-shots button{display:block;width:100%;padding:0;border:0;background:none}
+.w9-shots button:focus-visible{outline:3px solid #164ec7;outline-offset:1px}
+.w9-shots button img{display:block}
+dialog.w9-zoom{padding:0;border:0;max-width:96vw;max-height:96vh}
+dialog.w9-zoom::backdrop{background:#17221b88}
 .w9-zoom figure{margin:0;background:#fff;padding:10px;max-width:94vw;max-height:94vh;overflow:auto}.w9-zoom img{max-width:90vw;max-height:82vh;display:block}.w9-zoom figcaption{font-size:14px;padding-top:6px}
 @media (min-width:1101px){deck-slide[slide-id="D11"] .flow-grid{grid-template-columns:.9fr .9fr 1.5fr .8fr}}

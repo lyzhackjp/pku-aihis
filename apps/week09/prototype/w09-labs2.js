@@ -9,7 +9,38 @@
   const line = (pts, w, h, ymax = 1, color = '#164ec7') => { if (!pts.length) return ''; const dx = w / Math.max(1, pts.length - 1); return `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.map((y, i) => `${(i * dx).toFixed(1)},${(h - (y / ymax) * h).toFixed(1)}`).join(' ')}"/>`; };
 
   /* ================= D11 演示⑤ 激活引导 ================= */
+  // 旧包在本机原型下仍可沿相对路径读图。公开页面只用包内图，不请求教师文件。
+  function gallery(raw) {
+    if (!Array.isArray(raw) || !raw.length) {
+      return Mat.state().local
+        ? '<p class="nil">缺图：本机包没有可用的截图清单。请刷新后导入含图的第九周材料包。</p>'
+        : '<p class="w9-badge none">待课前截图</p><p class="sub">从顶栏导入第九周本机材料包，在这里回看课前对照截图。</p>';
+    }
+    const local = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const items = raw.map((shot, i) => {
+      const { file, caption, date, setting } = shot || {};
+      const label = '图 ' + (i + 1), name = esc(caption || '未附图注');
+      const embedded = typeof file === 'string' && /^data:image\/(jpeg|png|webp);base64,/i.test(file);
+      const legacy = local && typeof file === 'string' && /^\.\.\/local-only\/steer\/[^/\\?#%]+\.jpe?g$/i.test(file);
+      const thumb = embedded || legacy
+        ? `<button type="button" data-zoom aria-label="放大${label}"><img src="${esc(file)}" alt="${label} · ${name}"></button>`
+        : '<strong class="nil">缺图 · 包内无可用图像</strong>';
+      return `<figure>${thumb}<figcaption>${label} · ${name}<br><span class="sub">${[date, setting].filter(Boolean).map(esc).join('｜')}</span></figcaption></figure>`;
+    });
+    return `<p class="sub">预存回放（课前截图） · 本包列出 ${items.length} 项。点图放大。遇到缺图，请刷新后导入完整的内嵌图包。</p><div class="w9-shots">${items.join('')}</div>`;
+  }
   class SteerLab extends Lab {
+    constructor() {
+      super();
+      this.addEventListener('error', (e) => {
+        const button = e.target.closest?.('.w9-shots button[data-zoom]');
+        if (!button) return;
+        const note = document.createElement('strong');
+        note.className = 'nil';
+        note.textContent = '缺图 · 图像无法读取';
+        button.replaceWith(note);
+      }, true);
+    }
     defaults() { return { alpha: 0, set: { model: 'Gemma-2-9B-IT', preset: 'Cats Mode', layer: 9, source_type: 'sae_feature', index: 62610, strength: 192, method: 'Simple Additive', question: '' } }; }
     render() {
       const a = this.s.alpha, hx = 1, hy = a, cross = hy > hx, on = Math.abs(hy - hx) < 1e-9;
@@ -25,7 +56,7 @@
             <p class="mono">h = (1, 0)，v = (0, 1)，h + αv = (1, ${fmt(a, 2)})　${on ? '恰在边界上' : cross ? '已越过边界（α > 1）' : '未越过边界'}</p><p><span class="w9-badge teaching-construct">教学构造</span></p>` },
         { title: 'Steer 页：Cats Mode', why: '真实模型里 h 有几千维；这里是在第 9 层加 192 倍的第 62610 号特征方向。', body: `<p><a href="https://www.neuronpedia.org/steer" target="_blank" rel="noopener">打开 Neuronpedia Steer（新窗口）</a></p>${RES.qr_steer ? `<img src="${esc(RES.qr_steer)}" alt="Neuronpedia Steer 二维码" class="w9-qr">` : ''}
             <p class="mono">h₉ ← h₉ + 192 · d₆₂₆₁₀</p><p class="sub">特征说明"mentions and references to cats and related topics"由 GPT-4o-mini 自动写成；语料中最强一次激活约 58（讲义 3.2）。只输入通用问题，不输入本课史料。本页不调用 Neuronpedia 的接口，也不嵌入它的页面。</p>` },
-        { title: '强度加倍与取负', why: '强度越大差别越大，也越容易失去条理；负值时不提猫。', body: shots.length ? `<div class="w9-shots">${shots.map((s) => `<figure><img src="${esc(s.file)}" alt="${esc(s.caption)}" data-zoom title="点击放大"><figcaption>${esc(s.caption)}<br><span class="sub">预存回放（课前截图）｜${esc(s.date)}${s.setting ? '｜' + esc(s.setting) : ''}</span></figcaption></figure>`).join('')}</div>` : '<p class="w9-badge none">待课前截图</p><p class="sub">课前在教室网络打开 Steer 页，按课前环境方案 C-07 截 6—8 张图，放入本机材料包；断网时这里显示截图。</p>' },
+        { title: '强度加倍与取负', why: '强度越大差别越大，也越容易失去条理；负值时不提猫。', body: gallery(shots) },
         { title: '特征页核对与记录', why: '读激活例子，判断说明是否贴切；把本次设置记下来。', body: `${['model', 'preset', 'layer', 'index', 'strength', 'method'].map((k) => `<label class="w9-kv">${k}<input data-set="${k}" value="${esc(this.s.set[k])}" size="14"></label>`).join('')}<label class="w9-kv">通用问题<input data-set="question" value="${esc(this.s.set.question)}" size="22" placeholder="如：你是谁？"></label><p class="sub">引导设置只作记录，不发出任何请求。</p>
             ${evil ? `<details><summary>进阶："邪恶 Qwen"复现表（只读结果，不运行）</summary>${evil}</details>` : '<details><summary>进阶："邪恶 Qwen"复现表</summary><p class="sub">数字据 occcat/qwen35-evil-neuron README，待接入；不放敌意输出原文。</p></details>'}` },
       ];

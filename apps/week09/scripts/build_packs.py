@@ -50,13 +50,35 @@ kinds = json.load(open(os.path.join(ROOT, 'docs/week09/schemas/importer-kinds.w0
 with open(os.path.join(APP, 'prototype/data/w09-kinds.js'), 'w', encoding='utf-8') as f:
     f.write('/* 由 scripts/build_packs.py 据 docs/week09/schemas/importer-kinds.w09.json 生成。 */\nwindow.W9_KINDS = ' + json.dumps(kinds, ensure_ascii=False) + ';\n')
 
+def embed_shot(shot, number):
+    """只把本周截图目录中的 JPEG 写进本机包。缺图仍保留原位置和题注。"""
+    import base64
+    from pathlib import Path
+    out = dict(shot) if isinstance(shot, dict) else {}
+    file = out.get('file') or ''
+    if isinstance(file, str) and file.startswith('data:image/jpeg;base64,'):
+        return out
+    ref = out.get('path') or file
+    folder = Path(APP) / 'local-only' / 'steer'
+    if isinstance(ref, str) and ref.startswith('../local-only/steer/') and '\x00' not in ref:
+        path = (Path(APP) / 'prototype' / ref).resolve()
+        if path.parent == folder and path.suffix.lower() in ('.jpg', '.jpeg') and path.is_file():
+            raw = path.read_bytes()
+            if raw.startswith(b'\xff\xd8') and raw.endswith(b'\xff\xd9'):
+                return dict(out, path=ref, file='data:image/jpeg;base64,' + base64.b64encode(raw).decode('ascii'))
+    print(f'D11 第 {number} 项缺图或不是有效的本机 JPEG，保留图注。', file=sys.stderr)
+    out['file'] = ''
+    return out
+
 replays = []
 local_resources = {}  # 课前截图清单等（只进本机包）
 if runs_dir and os.path.isdir(runs_dir):
     for fn in sorted(glob.glob(os.path.join(runs_dir, '**', '*.json'), recursive=True)):
         if any(part.startswith('_') for part in os.path.relpath(fn, runs_dir).split(os.sep)): continue  # 以 _ 开头的子目录是已替换的旧记录，留档不回放
         j = json.load(open(fn, encoding='utf-8'))
-        if os.path.basename(fn) == 'R10_manifest.json': local_resources['steer_shots'] = j['shots']; continue  # Neuronpedia 课前截图清单
+        if os.path.basename(fn) == 'R10_manifest.json':
+            local_resources['steer_shots'] = [embed_shot(x, i) for i, x in enumerate(j['shots'], 1)]
+            continue
         for r in (j if isinstance(j, list) else [j]):
             s = json.dumps(r)
             assert 'apiKey' not in s and 'Bearer ' not in s, fn

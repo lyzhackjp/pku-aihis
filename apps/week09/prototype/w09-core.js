@@ -270,10 +270,16 @@
   });
   /* 截图点开放大（课前截图在栏内只是缩略图） */
   document.addEventListener('click', (e) => {
-    const im = e.target.closest('img[data-zoom]'); if (!im) return;
-    const shade = document.createElement('div'); shade.className = 'model-shade w9-zoom';
-    shade.innerHTML = `<figure><img src="${esc(im.getAttribute('src'))}" alt="${esc(im.alt)}"><figcaption>${esc(im.alt)}　<button data-x="close">关闭</button></figcaption></figure>`;
-    shade.addEventListener('click', () => shade.remove()); document.body.append(shade);
+    const im = e.target.closest('.w9-shots button[data-zoom]')?.querySelector('img');
+    if (!im?.naturalWidth) return;
+    const shade = document.createElement('dialog');
+    shade.className = 'w9-zoom';
+    shade.setAttribute('aria-label', im.alt);
+    shade.innerHTML = `<figure><img src="${esc(im.getAttribute('src'))}" alt="${esc(im.alt)}"><figcaption>${esc(im.alt)}　<button autofocus>关闭</button></figcaption></figure>`;
+    shade.addEventListener('click', () => shade.close());
+    shade.addEventListener('close', () => shade.remove(), { once: true });
+    document.body.append(shade);
+    shade.showModal();
   });
   document.addEventListener('click', (e) => { if (e.target.dataset?.x === 'resetbase') { MS.base = {}; store.set('model-base', {}); emit('w9-model'); } });
 
