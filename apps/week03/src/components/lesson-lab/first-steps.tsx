@@ -123,9 +123,9 @@ export class FirstSteps {
   constructor(
     private host: HTMLElement,
     private id: string,
-    private lexicon = { words, sections, start: 0 },
+    private lexicon: {words:string[][];sections:string[];start:number;pages?:string[]} = { words, sections, start: 0 },
   ) {
-    this.page = Number(id.slice(1)) - this.lexicon.start;
+    this.page = lexicon.pages ? lexicon.pages.indexOf(id) : Number(id.slice(1)) - this.lexicon.start;
     this.term = this.page * 2;
     if (this.lexicon.start) return;
     try {
@@ -236,7 +236,10 @@ export class FirstSteps {
       </div>
     );
   }
-  private open(d?: Doc) {
+  protected location(d: Doc) {
+    return sourceLocation(d);
+  }
+  protected open(d?: Doc) {
     this.inspect = d;
     if (!d) this.term = this.brief < 0 ? 2 * this.page : this.brief;
     this.pos.source = 0;
@@ -354,14 +357,15 @@ export class FirstSteps {
   protected modal() {
     const {words,sections,start} = this.lexicon;
     const d = this.inspect,
-      n = start + Math.floor(this.term / 2),
+      slot = Math.floor(this.term / 2),
+      n = this.lexicon.pages ? Number(this.lexicon.pages[slot].slice(1)) : start + slot,
       word = words[this.term];
     const detail = d
       ? [
           d.author || "作者待核",
           d.title,
           d.id,
-          sourceLocation(d),
+          this.location(d),
           d.status,
         ].join(" · ")
       : "";
@@ -380,7 +384,7 @@ export class FirstSteps {
       >
         <div class="fs-between">
           <strong>
-            {d ? "原文回查 · 工作转录" : start === 10 ? "概念表 · 第三周 D10–D14" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
+            {d ? "原文回查 · 工作转录" : this.lexicon.pages ? "概念表 · 第三周 D15–D23" : start === 10 ? "概念表 · 第三周 D10–D14" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
           </strong>
           <button autoFocus onClick={() => this.dialog.close()}>
             返回 Esc
@@ -415,7 +419,7 @@ export class FirstSteps {
             <strong>{word[1]}</strong>
             <p>{word[2]}</p>
             <a href={"#D" + String(n).padStart(2, "0")} onClick={() => this.dialog.close()}>
-              本组初见 D{String(n).padStart(2, "0")} · 教案 {sections[n-start]} →
+              本组初见 D{String(n).padStart(2, "0")} · 教案 {sections[slot]} →
             </a>
           </div>
         )}

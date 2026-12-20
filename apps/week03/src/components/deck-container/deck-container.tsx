@@ -37,7 +37,15 @@ export class DeckContainer {
       if (e.data.type === "REQUEST") this.sync();
       if (e.data.type === "NAV") this.go(e.data.id);
     };
-    this.go(location.hash.slice(1) || "D00");
+    // The directory bridge may already have normalized an old tool fragment.
+    this.openFragment(performance.getEntriesByType("navigation")[0]?.name);
+  }
+  private openFragment(url?: string) {
+    const page = location.hash.slice(1);
+    const original = url && new URL(url).hash.slice(1);
+    const isTool = (page === "D15" && ["D16", "D17"].includes(original))
+      || (page === "D18" && ["D19", "D20"].includes(original));
+    this.go(isTool ? original : page || "D00");
   }
   disconnectedCallback() {
     this.channel?.close();
@@ -84,10 +92,16 @@ export class DeckContainer {
   private go(id: string | number) {
     // Preserve links from the detailed edition; page IDs elsewhere stay stable.
     const aliases = { D16: "D15", D17: "D15", D19: "D18", D20: "D18" };
-    if (typeof id === "string") id = aliases[id] || id;
+    const tool = typeof id === "string" && aliases[id] ? id : "";
+    if (tool) id = aliases[tool];
     const i =
       typeof id === "number" ? id : this.titles.findIndex((s) => s.id === id);
     if (i < 0 || i >= this.slides.length) return;
+    if (tool) {
+      const lab = this.slides[i].querySelector("tool-family");
+      lab?.setAttribute("data-tool", tool);
+      lab?.dispatchEvent(new CustomEvent("week03-tool", {detail: tool}));
+    }
     this.current = i;
     this.slides.forEach((s, j) => {
       s.style.display = i === j ? "block" : "none";
@@ -96,8 +110,8 @@ export class DeckContainer {
     this.overview = false;
     this.sync();
   }
-  @Listen("hashchange", { target: "window" }) hash() {
-    this.go(location.hash.slice(1));
+  @Listen("hashchange", { target: "window" }) hash(event: HashChangeEvent) {
+    this.openFragment(event.newURL);
   }
   @Listen("keydown", { target: "window" }) key(e: KeyboardEvent) {
     if (e.isComposing) return;

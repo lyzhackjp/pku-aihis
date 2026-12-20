@@ -64,32 +64,26 @@
 观察：辨别工作区、检索与回答，核神社崇拜一段能说明什么
 运行边界：原库 27 条的应用回放，另可用本机应用当前配置重跑
 失败时：重跑失败要主动打开保存示例。浏览器追加材料不会自动进入应用库。"><tool-family demo-id="D14"></tool-family><div slot="footer">D14 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D15" header-title="搜索引擎：先找出候选材料" kicker="D15 / 教案 3.3" theme="light" notes="目的：搜索引擎：先找出候选材料
-衔接：承接知识库产品：搜索引擎提供候选，问答还需要选择上下文和生成。
-操作：保持同一查询，切换Elasticsearch、OpenSearch和Tantivy，读前三条候选
-观察：比较命中的材料，不横比不同引擎的原始分数
-讲解顺序：这一类解决什么→看一次实际例子→布置课后任选一种工具尝试。课堂不展开接口与配置细节。
-运行边界：保存结果来自本机应用原有27条课堂库；顶部追加语料不自动更新应用库。本机重跑使用应用当前配置。
-失败时：保留错误提示，明确切换到保存示例，不把旧结果说成刚刚运行。"><tool-family demo-id="D15"></tool-family><div slot="footer">D15 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D18" header-title="向量数据库：查找相近片段" kicker="D18 / 教案 3.3" theme="light" notes="目的：向量数据库：查找相近片段
-衔接：承接搜索引擎：换一种查找关系，仍然要保留出处并检查原文。
-操作：切换Chroma、Qdrant和Milvus Lite，查看候选并回读原文
-观察：注意距离与相似度的方向；同维度不代表模型兼容
-讲解顺序：这一类解决什么→看一次实际例子→布置课后任选一种工具尝试。课堂不展开接口与配置细节。
-运行边界：保存结果来自本机应用原有27条课堂库；顶部追加语料不自动更新应用库。本机重跑使用应用当前配置。
-失败时：保留错误提示，明确切换到保存示例，不把旧结果说成刚刚运行。"><tool-family demo-id="D18"></tool-family><div slot="footer">D18 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D21" header-title="相关反馈与检索日志" kicker="D21 / 教案 4.1" theme="light" notes="目的：相关反馈与检索日志
-操作：判断相关性，运行Rocchio或手动改查询
-观察：每轮查询、证据新增、问题漂移可见
-运行边界：浏览器实时
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D21"></lesson-lab><div slot="footer">D21 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D22" header-title="引文滚雪球" kicker="D22 / 教案 4.2" theme="light" notes="目的：引文滚雪球
-操作：导入真实引文关系，沿参考与被引扩展
-观察：边的出处、收录缺口；不将相似边当引文
-运行边界：网页；在线API需访问条件
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D22"></lesson-lab><div slot="footer">D22 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D23" header-title="Deep Research" kicker="D23 / 教案 4.2" theme="light" notes="目的：Deep Research
-操作：分解问题、搜索、阅读、提出缺口和停止
-观察：dzhng实现的工具边界；固定规则与模型决定分开
-运行边界：网页讲解；本地代码库方案
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。
-模型入口：右上角模型接入；本页模型实跑与示例。先说明当前是新运行还是保存示例，再对照上下文与原页。"><lesson-lab demo-id="D23"></lesson-lab><div slot="footer">D23 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D24" header-title="Agentic RAG / ReAct" kicker="D24 / 教案 5.1" theme="light" notes="目的：Agentic RAG / ReAct
+操作：保留“宗教”，将第二栏切到 OpenSearch，比较前三条。
+观察：看第二名换成了哪段，再查原文。不同引擎的分数不能直接比。
+运行边界：同库保存例与可选本机查询
+失败时：核对工具和查询，主动打开保存例。"><tool-family demo-id="D15"></tool-family><div slot="footer">D15 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D18" header-title="向量数据库：查找相近片段" kicker="D18 / 教案 3.3" theme="light" notes="目的：向量数据库：查找相近片段
+操作：固定同一片段，比较 Chroma 和 Milvus Lite 的读数。
+观察：查度量、方向和片段编号，回原文检查相近之处。
+运行边界：同库保存例与可选本机查询
+失败时：选随课已编码问题，服务不可用时查保存例。"><tool-family demo-id="D18"></tool-family><div slot="footer">D18 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D21" header-title="相关反馈与检索日志" kicker="D21 / 教案 4.1" theme="light" notes="目的：相关反馈与检索日志
+操作：试标一条相关或无关，改变权重，比较名次后写下继续或停止的理由。
+观察：对照同一片段的两次余弦。新进前五的片段还需核读。
+运行边界：Rocchio 浏览器实算，模型另试
+失败时：自由查询无法编码时改用已存查询。"><lesson-lab demo-id="D21"></lesson-lab><div slot="footer">D21 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D22" header-title="引文滚雪球" kicker="D22 / 教案 4.2" theme="light" notes="目的：引文滚雪球
+操作：从一篇论文查参考文献，再反查哪些论文引过同一篇。
+观察：核脚注和原刊页。未收录的边不能证明无人引用。
+运行边界：随课脚注记录或本机导入
+失败时：缺少出处则保留旧图。无正文时按定位回原件。"><lesson-lab demo-id="D22"></lesson-lab><div slot="footer">D22 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D23" header-title="Deep Research" kicker="D23 / 教案 4.2" theme="light" notes="目的：Deep Research
+操作：比较原问与第六条进度，回日记检查追问的根据，再决定是否继续。
+观察：进度有重复。模型提出的关系要回到原句核对。
+运行边界：课堂检索适配的保存记录与可选本机重跑
+失败时：重跑失败请主动查保存例。单次模型计划与多轮检索分开。"><lesson-lab demo-id="D23"></lesson-lab><div slot="footer">D23 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D24" header-title="Agentic RAG / ReAct" kicker="D24 / 教案 5.1" theme="light" notes="目的：Agentic RAG / ReAct
 操作：让模型提出工具调用并由执行器校验
 观察：实际调用、参数、返回、终止理由；错误可见
 运行边界：网页＋本地模型适配器

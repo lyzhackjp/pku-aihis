@@ -1,3 +1,4 @@
+import { Inquiry } from "./inquiry";
 import { EvidenceSteps } from "./evidence-steps";
 import { SearchSteps } from "./search-steps";
 import { FirstSteps } from "./first-steps";
@@ -32,9 +33,11 @@ import {
   parseAction,
   citationCheck,
 } from "../../lib/model-client";
-@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css", "evidence-steps.css"] })
+@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css", "evidence-steps.css", "inquiry.css"] })
 export class LessonLab {
   @Element() host: HTMLElement;
+  private inquiry?: Inquiry;
+  private apps: any;
   private evidenceSteps?: EvidenceSteps;
   private intro?: FirstSteps;
   private searchSteps?: SearchSteps;
@@ -46,11 +49,13 @@ export class LessonLab {
   @Listen("model-config-change", { target: "window" }) modelChanged() {
     this.modelName = modelLabel();
     this.evidenceSteps?.changeModel();
+    this.inquiry?.changeModel();
     if (["D13", "D24"].includes(this.demoId)) this.invalidateFlow();
   }
   disconnectedCallback() {
     this.searchSteps?.cancel();
     this.evidenceSteps?.cancel();
+    this.inquiry?.cancel();
     this.modelAbort?.abort();
   }
   @State() lastSearch: any = null;
@@ -114,6 +119,7 @@ export class LessonLab {
         ].includes(this.demoId)
       ) {
         const tools = await (await fetch("assets/data/tools.json")).json();
+        this.apps = tools;
         this.tool = tools[this.demoId];
         if (this.tool.default_query) this.query = this.tool.default_query;
       }
@@ -138,6 +144,7 @@ export class LessonLab {
     this.intro?.resetCorpus();
     this.searchSteps?.resetCorpus();
     this.evidenceSteps?.resetCorpus();
+    this.inquiry?.resetCorpus();
     this.selected = 0;
     this.reviewSource = false;
     this.lastSearch = null;
@@ -3738,6 +3745,10 @@ export class LessonLab {
     if (/^D1[0-4]$/.test(this.demoId)) {
       this.evidenceSteps ??= new EvidenceSteps(this.host, this.demoId, this.tool);
       return this.evidenceSteps.view();
+    }
+    if (["D15", "D18", "D21", "D22", "D23"].includes(this.demoId)) {
+      this.inquiry ??= new Inquiry(this.host, this.demoId, this.apps, this.output);
+      return this.inquiry.view();
     }
     let body;
     if (["D11", "D12"].includes(this.demoId))

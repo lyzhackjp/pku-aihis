@@ -1,0 +1,188 @@
+/* 候选，未经教师确认。第三周 D15、D18 与 D21–23。 */
+.iq .fs-center > div:not(.fs-pair) {
+  gap: 1.45vh;
+}
+.iq .fs-center {
+  gap: 1vh;
+  max-width: 1150px;
+}
+.iq .fs-line > button,
+.iq .fs-line > small,
+.iq .fs-line > b,
+.iq .fs-line > strong {
+  flex: none;
+}
+.iq .fs-line > input {
+  flex: 1;
+}
+.iq textarea {
+  width: 100%;
+  resize: none;
+}
+.iq .iq-pair,
+.iq .iq-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1em;
+}
+.iq .iq-pair section {
+  padding: 1.6vh 1.4vw;
+  gap: 1vh;
+}
+.iq .iq-pair section + section {
+  border-color: var(--rust);
+}
+.iq .iq-pair button {
+  font-variant-numeric: tabular-nums;
+  border-inline-start: 5px solid #cdd6d5;
+}
+.iq .iq-pair .iq-same {
+  border-inline-start-color: #cf702e;
+}
+.iq .iq-pair b {
+  font-size: 1.52em;
+  color: var(--pine);
+  font-variant-numeric: tabular-nums;
+}
+.iq .iq-pair .fs-text {
+  font-size: 1.12em;
+}
+.iq .iq-table {
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 1vh 1vw;
+  align-items: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.iq .iq-table span,
+.iq .iq-table b {
+  background: white;
+  padding: 0.32em;
+  color: var(--pine);
+}
+.iq .iq-table .iq-new {
+  color: var(--rust);
+  background: #ffebd9;
+}
+.iq .iq-arrow,
+.iq .iq-formula {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  background: #e2efea;
+  border-block: 1px solid var(--rule);
+  padding: 0.8em;
+  color: var(--pine);
+  font-size: 1.16em;
+  gap: 0.7em;
+}
+.iq .iq-arrow span {
+  flex: none;
+  color: var(--rust);
+}
+.iq .iq-raw .fs-text {
+  font: 0.94em/1.45 monospace;
+  word-break: break-all;
+}
+.iq .iq-weight {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.iq .iq-weight input {
+  width: 100%;
+  accent-color: var(--pine);
+}
+.iq .iq-info {
+  color: #87370d;
+  font-weight: 600;
+}
+.iq button:disabled {
+  opacity: 0.6;
+}
+.iq .fs-center .fs-text {
+  white-space: normal;
+}
+.iq a {
+  color: var(--pine);
+  text-decoration: underline;
+}
+@media (max-width: 850px) {
+  .iq .fs-center > div:not(.fs-pair),
+  .iq .fs-center {
+    gap: 8px;
+  }
+  .iq .iq-pair {
+    gap: 8px;
+  }
+  .iq .iq-pair section {
+    padding: 10px 6px;
+    gap: 8px;
+  }
+  .iq .iq-pair small {
+    min-height: 42px;
+  }
+  .iq .iq-pair button {
+    padding: 6px 0;
+    letter-spacing: -0.015em;
+  }
+  .iq .iq-table button {
+    padding: 5px 0;
+  }
+  .iq .iq-arrow,
+  .iq .iq-formula {
+    font-size: 16px;
+    padding: 10px 4px;
+    gap: 5px;
+  }
+  .iq .iq-raw .fs-text {
+    font-size: 15px;
+  }
+  .iq .fs-center .fs-text {
+    font-size: 18px;
+  }
+  .iq .fs-between .fs-line {
+    flex: 1;
+  }
+  .iq .iq-pair .fs-text {
+    font-size: 17px;
+  }
+  .iq .fs-tabs button {
+    padding: 5px 10px;
+  }
+  .iq .fs-turn button {
+    padding: 5px 7px;
+  }
+}
+.slide-body > tool-family:has(.iq),
+tool-family:has(.iq) > lesson-lab {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+@media (min-width: 851px) {
+  .iq .fs-center .fs-reading:has(.fs-turn) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1em;
+  }
+  .iq .fs-center .fs-text {
+    font-size: 1.16em;
+    line-height: 1.5;
+  }
+  .iq .fs-center .iq-raw .fs-text {
+    font-size: 0.96em;
+  }
+  .iq .iq-arrow + .iq-pair section {
+    min-height: 13vh;
+  }
+  .iq .iq-arrow {
+    padding: 0.45em 0.8em;
+  }
+  .iq .fs-center section:has(.fs-reading + .fs-reading) {
+    padding-block: 1.2vh;
+    gap: 0.8vh;
+  }
+}
