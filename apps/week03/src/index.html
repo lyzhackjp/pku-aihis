@@ -1,24 +1,24 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第三周 · 检索与证据</title><link rel="stylesheet" href="build/week03.css"><script src="bootstrap.js" defer></script><script type="module" src="build/week03.esm.js"></script></head><body><div id="app"></div><template id="deck-template"><deck-container><deck-slide slide-id="D00" header-title="材料怎样进入答案" kicker="D00 / 教案 导入" theme="dark" notes="目的：材料怎样进入答案
-操作：沿同一问题查看候选、上下文和回答的区别
-观察：一条论断可以回到材料页
-运行边界：静态导览
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D00"></lesson-lab><div slot="footer">D00 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D01" header-title="原页、转录与来源记录" kicker="D01 / 教案 1.1" theme="light" notes="目的：原页、转录与来源记录
-操作：选择史料片段，对照一处原页图像与OCR转录，再切换出处表单与JSON
-观察：原页图像不重复显示；来源定位、原书页码和OCR核对状态分列
-运行边界：真实资料
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D01"></lesson-lab><div slot="footer">D01 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D02" header-title="规范化与OpenCC" kicker="D02 / 教案 1.2" theme="light" notes="目的：规范化与OpenCC
-操作：切换NFC/NFKC/OpenCC配置并查看差异
-观察：原文保留；改变的跨度可回查
-运行边界：浏览器实时
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D02"></lesson-lab><div slot="footer">D02 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D03" header-title="分词、停用词与分块" kicker="D03 / 教案 1.2" theme="light" notes="目的：分词、停用词与分块
-操作：切换字/词、保留/删除、块长与重叠；切换区间图与块卡片
-观察：记录边界、词项和块继承页码
-运行边界：浏览器实时
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D03"></lesson-lab><div slot="footer">D03 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D04" header-title="one-hot、词袋与TF-IDF" kicker="D04 / 教案 1.3" theme="light" notes="目的：one-hot、词袋与TF-IDF
-操作：选词查看词表位置、三条词袋次数与当前全库TF-IDF
-观察：N和df来自全部载入语料；逐条分值可查
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第三周 · 检索与证据</title><link rel="stylesheet" href="build/week03.css"><script src="bootstrap.js" defer></script><script type="module" src="build/week03.esm.js"></script></head><body><div id="app"></div><template id="deck-template"><deck-container><deck-slide slide-id="D00" header-title="材料怎样进入答案" kicker="D00 / 教案 导入" theme="light" notes="目的：材料怎样进入答案
+操作：切换《佛學演講》的截句与下文，再回查出处
+观察：同一条命中，读到哪里会改变判断
+运行边界：课堂节录与教学构造，未调用模型
+失败时：看五段路线，按定位查转录。"><lesson-lab demo-id="D00"></lesson-lab><div slot="footer">D00 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D01" header-title="原页、转录与来源记录" kicker="D01 / 教案 1.1" theme="light" notes="目的：原页、转录与来源记录
+操作：换片段，对读页影与转录，再切换表单和 JSON
+观察：PDF 页序、原书页码、言说和刊载时间分列
+运行边界：既有页影和工作转录
+失败时：缺图时核对定位，不据转录确认字形。"><lesson-lab demo-id="D01"></lesson-lab><div slot="footer">D01 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D02" header-title="规范化与OpenCC" kicker="D02 / 教案 1.2" theme="light" notes="目的：规范化与OpenCC
+操作：比较 NFC、NFKC 与 OpenCC 生成的检索副本
+观察：核原文和副本各自的码点区间
+运行边界：浏览器实时计算
+失败时：清空后重选示例，转换失败可先比较 NFC 和 NFKC。"><lesson-lab demo-id="D02"></lesson-lab><div slot="footer">D02 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D03" header-title="分词、停用词与分块" kicker="D03 / 教案 1.2" theme="light" notes="目的：分词、停用词与分块
+操作：切换词项，调整停用词、块长与重叠，对照区间和块文
+观察：删词只影响词项，块仍可定位到输入
+运行边界：浏览器实时计算
+失败时：恢复片段，缩短块长，查看相邻两块。"><lesson-lab demo-id="D03"></lesson-lab><div slot="footer">D03 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D04" header-title="one-hot、词袋与TF-IDF" kicker="D04 / 教案 1.3" theme="light" notes="目的：one-hot、词袋与TF-IDF
+操作：选词查独热位置、三条计数与全库权重，回查命中原文
+观察：用当前全库的 N 和 df 验算每条 TF-IDF
 运行边界：浏览器实时教学计算
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D04"></lesson-lab><div slot="footer">D04 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D05" header-title="从上下文学习到句子嵌入" kicker="D05 / 教案 1.3" theme="light" notes="目的：从上下文学习到句子嵌入
+失败时：没有可选词时换一条文字记录。"><lesson-lab demo-id="D04"></lesson-lab><div slot="footer">D04 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D05" header-title="从上下文学习到句子嵌入" kicker="D05 / 教案 1.3" theme="light" notes="目的：从上下文学习到句子嵌入
 操作：对照CBOW/Skip-gram目标、负采样与真实句向量
 观察：构造训练目标与实算向量分开标识；SPLADE机制单列
 运行边界：构造机制＋真实模型输出

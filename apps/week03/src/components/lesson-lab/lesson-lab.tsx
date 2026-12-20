@@ -1,3 +1,4 @@
+import { FirstSteps } from "./first-steps";
 import { Fragment, Component, h, Prop, State, Listen, Element } from "@stencil/core";
 import {
   state,
@@ -10,16 +11,11 @@ import {
 import {
   bm25,
   tokenize,
-  count,
   cosine,
   rankVectors,
   rrf,
-  tfidfForTerm,
   metrics,
-  chunks,
   rocchio,
-  parseStopwords,
-  filterStopwords,
 } from "../../lib/math";
 import { fulltext, vectorSearch, embed } from "../../lib/engines";
 import { sourceLocation, sourceWebURL, localOriginalURL } from "../../lib/provenance";
@@ -34,9 +30,10 @@ import {
   parseAction,
   citationCheck,
 } from "../../lib/model-client";
-@Component({ tag: "lesson-lab", shadow: false })
+@Component({ tag: "lesson-lab", shadow: false, styleUrl: "first-steps.css" })
 export class LessonLab {
   @Element() host: HTMLElement;
+  private intro?: FirstSteps;
   private regexDiagramPattern: string | null = null;
   private epoch = 0;
   private modelAbort: AbortController;
@@ -84,19 +81,10 @@ export class LessonLab {
   @State() phase = 0;
   @State() k1 = 1.2;
   @State() b = 0.75;
-  @State() size = 180;
-  @State() overlap = 30;
   @State() tokMode = "bigram";
-  @State() stopwords = "の、に、を、は、と、が";
-  @State() dropStopwords = true;
   @State() c = 60;
   @State() qrels: any = {};
-  @State() normalized = "";
-  @State() sourceView: "form" | "json" = "form";
   @State() reviewSource = false;
-  @State() chunkView: "chart" | "cards" = "chart";
-  @State() tfidfShowAll = false;
-  @State() config = "NFKC";
   @State() replacement = "$1";
   @State() savedQuery = 0;
   @State() tool: any = null;
@@ -124,8 +112,6 @@ export class LessonLab {
   @State() hnswM = 16;
   @State() hnswBuild = 100;
   @State() hnswSearch = 50;
-  private d04BagVersion = -1;
-  private d04Bags: Record<string, number>[] = [];
   async componentWillLoad() {
     try {
       await loadCorpus();
@@ -169,6 +155,7 @@ export class LessonLab {
     this.responseMeta = null;
     this.epoch++;
     this.busy = false;
+    this.intro?.resetCorpus();
     this.selected = 0;
     this.reviewSource = false;
     this.lastSearch = null;
@@ -184,9 +171,6 @@ export class LessonLab {
     this.sparseOpen = false;
     this.phase = 0;
     this.answer = "";
-    this.normalized = "";
-    this.d04BagVersion = -1;
-    this.tfidfShowAll = false;
     this.message = `语料已更新：${state.docs.length}条；其中${state.docs.filter(d=>d.vector?.length).length}条有兼容向量。修改只在当前页面内存中生效；选择API运行时会发送选中的片段。`;
   }
   private doc() {
@@ -195,8 +179,7 @@ export class LessonLab {
   private select(d: Doc) {
     this.selected = state.docs.indexOf(d);
     this.text = d.text;
-    this.normalized = "";
-    if (["D02", "D04", "D06"].includes(this.demoId)) this.output = null;
+    if (this.demoId === "D06") this.output = null;
   }
   private invalidateFlow() {
     this.modelAbort?.abort();
@@ -299,55 +282,6 @@ export class LessonLab {
       )
     );
   }
-  private sourceRecord(d = this.doc()) {
-    if (!d) return <p class="lab-note">当前没有可显示的来源记录。</p>;
-    const fields = [
-      { label: "片段编号", value: d.id },
-      { label: "篇名", value: d.title },
-      { label: "作者", value: d.author || "作者待核" },
-      { label: "来源编号", value: d.source_id },
-      { label: "页码／可靠定位", value: sourceLocation(d) },
-      { label: "年份（原记录字段）", value: d.year },
-      { label: "日期与版本说明", value: d.date_note, multiline: true },
-      { label: "文本角色", value: d.text_role || d.role },
-      { label: "核对状态", value: d.status, multiline: true },
-      { label: "原始文件", value: d.source_file || d.raw_file },
-      { label: "转录文件", value: d.text_file },
-      { label: "转录字符区间", value: d.start_char != null && d.end_char != null ? `${d.start_char}–${d.end_char}（右端不含）` : "" },
-      { label: "OCR方式", value: d.ocr_engine },
-      { label: "节录范围", value: d.selection, multiline: true },
-      { label: "来源网址说明", value: d.source_url_note, multiline: true },
-      { label: "向量状态", value: d.vector?.length ? `${d.vector.length}维，详见向量页` : "未附向量" },
-    ].filter((f) => f.value !== undefined && f.value !== null && f.value !== "");
-    const raw = { ...d, text: undefined, vector: d.vector ? `${d.vector.length}维，详见向量页` : undefined };
-    return (
-      <div class="source-record" data-source-id={d.id}>
-        <div class="lab-toolbar source-view-switch" role="group" aria-label="来源记录显示方式">
-          <button aria-pressed={this.sourceView === "form"} onClick={() => (this.sourceView = "form")}>表单</button>
-          <button aria-pressed={this.sourceView === "json"} onClick={() => (this.sourceView = "json")}>JSON</button>
-        </div>
-        {this.sourceView === "form" ? (
-          <div class="flow-field" role="group" aria-label="出处与处理记录表单">
-            {fields.map((f) => (
-              <label class="flow-field-row">
-                <span>{f.label}</span>
-                {f.multiline ? <textarea readOnly rows={3} value={String(f.value)} /> : <input readOnly value={String(f.value)} />}
-              </label>
-            ))}
-            {sourceWebURL(d) && <a href={sourceWebURL(d)} target="_blank" rel="noreferrer">打开来源页面 ↗</a>}
-            {localOriginalURL(d, location.hostname) && <a href={localOriginalURL(d, location.hostname)} target="_blank" rel="noreferrer">打开本地核验原件 ↗</a>}
-          </div>
-        ) : <pre class="source-json">{JSON.stringify(raw, null, 2)}</pre>}
-      </div>
-    );
-  }
-  private wordBags() {
-    if (this.d04BagVersion !== state.version) {
-      this.d04Bags = state.docs.map((doc) => count(tokenize(doc.text, "word")));
-      this.d04BagVersion = state.version;
-    }
-    return this.d04Bags;
-  }
   private list(hits = this.results) {
     return (
       <div>
@@ -390,29 +324,6 @@ export class LessonLab {
   private async importFile(file: File) {
     if (!file) return;
     await this.run(() => importCorpusFile(file));
-  }
-  private async normalize() {
-    await this.run(async () => {
-      if (this.config === "NFC" || this.config === "NFKC")
-        this.normalized = this.text.normalize(this.config as any);
-      else {
-        const mod = await import(
-          new URL("assets/vendor/opencc-js/dist/esm/full.js", document.baseURI)
-            .href
-        );
-        const convert = mod.Converter({
-          from: this.config === "s2t" ? "cn" : "tw",
-          to: this.config === "s2t" ? "tw" : "cn",
-        });
-        this.normalized = convert(this.text);
-      }
-      this.output = {
-        rule: this.config,
-        before: [...this.text].length,
-        after: [...this.normalized].length,
-        offset_mapping: "未生成逐字映射；仅保留原片段与页定位。",
-      };
-    });
   }
   private async regex() {
     await this.run(async () => {
@@ -735,477 +646,6 @@ export class LessonLab {
   private foundation() {
     const id = this.demoId,
       d = this.doc();
-    if (id === "D01")
-      return this.flowShell([
-        {
-          title: "原页图像 · 当前片段",
-          why: "保留一处原页图像供对照；转录和出处跟随同一片段编号。",
-          body: (
-            <div>
-              {this.chooser()}
-              <p class="source-line">当前片段：{d?.id || "待选择"} · {sourceLocation(d || {})}</p>
-              {d?.image ? (
-                <img class="page-image" src={d.image} alt={`${d.title}原页节录`} />
-              ) : (
-                <p class="lab-note">当前记录未附原页图像，可按来源定位回查原件。</p>
-              )}
-              <p class="lab-note">
-                当前 {state.docs.length} 条 ·{" "}
-                {state.local ? "课堂节录＋本机追加" : "公开课堂节录"}
-                。整卷语料请在顶部“语料库管理”中导入；本页用于对照原页、转录与出处。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "OCR转录 · 转录文本与状态",
-          why: "OCR把像素识别成字符，也会识错、漏行。",
-          body: (
-            <div>
-              {d ? (
-                <div class="panel">
-                  <span class="mode">{d.status || "工作转录待核"}</span>
-                  <p class="paper-text">{d.text}</p>
-                </div>
-              ) : (
-                <p class="lab-note">尚无片段。</p>
-              )}
-              <p class="lab-note">
-                正文、编注、转引分别记录；本条定位：{sourceLocation(d || {})}。可在右侧回查来源与本地核验原件。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "片段编号 · 出处与处理记录",
-          why: "表单与原始JSON呈现同一条记录，可直接切换核对字段。",
-          body: this.sourceRecord(d),
-        },
-        {
-          title: "出处回查 · 定位状态链",
-          why: "从篇名、定位和片段编号回查文本；工作转录尚不是定本。",
-          body: (
-            <div>
-              <div class="ex-runtime">
-                <span>{d?.title}</span>
-                <b>→</b>
-                <span>{sourceLocation(d || {})}</span>
-                <b>→</b>
-                <span>片段 {d?.id}</span>
-                <b>→</b>
-                <span>{[...(this.text || "")].length}字符</span>
-              </div>
-              <p class="lab-note">
-                片段编号连回篇名、来源定位与字符数；对照第1列图像检查转录，必要时再打开完整原件。
-              </p>
-            </div>
-          ),
-        },
-      ]);
-    if (id === "D02") {
-      const before = [...(this.text || "")],
-        after = [...this.normalized];
-      const ruleExplanation = {
-        NFC: "NFC 把规范等价的字符合成为标准形式，例如可组合的基字与附加符号；不会把全角字母一概折成半角。",
-        NFKC: "NFKC 除规范等价外，还会折叠全角、圈号等兼容形式；检索可能更容易匹配，但版式差异可能丢失。",
-        s2t: "s2t 使用 OpenCC-js 的 cn→tw 规则，把简体字词转换为繁体副本；它不负责日文旧字体通用转换。",
-        t2s: "t2s 使用 OpenCC-js 的 tw→cn 规则，把繁体字词转换为简体副本；原记录仍保持不变。",
-      }[this.config] || "选择规则，查看它如何处理当前文本的副本。";
-      return this.flowShell([
-        {
-          title: "原文 · 待规范化输入",
-          why: "全角、组合字符和兼容字符可能占不同码位。",
-          body: (
-            <div>
-              {this.chooser()}
-              <textarea
-                aria-label="待规范化原文"
-                rows={8}
-                value={this.text}
-                onInput={(e: any) => {this.text = e.target.value; this.output = null; this.normalized = "";}}
-              />
-            </div>
-          ),
-        },
-        {
-          title: "Unicode规范化与字形转换 · 规则配置",
-          why: "选定一种规则，只处理原文副本；下方说明随当前规则改变。",
-          body: (
-            <div>
-              <div class="lab-toolbar">
-                <select
-                  aria-label="规范化规则"
-                  ref={(el) => {
-                    if (el) el.value = String(this.config);
-                  }}
-                  onChange={(e: any) => {this.config = e.target.value; this.normalized="";this.output=null;}}
-                >
-                  {["NFC", "NFKC", "s2t", "t2s"].map((x) => (
-                    <option>{x}</option>
-                  ))}
-                </select>
-                <button onClick={() => this.normalize()}>选择副本 →</button>
-              </div>
-              <p class="lab-note">
-                当前选择：{this.config}。{ruleExplanation} 点击「选择副本」后在右侧查看处理结果。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "处理结果 · 副本文本",
-          why: "当前规则只写入处理后的副本；原文仍保留在左侧。",
-          body: (
-            <div>
-              <p class="paper-text">{this.normalized || "请点击「选择副本」生成当前规则的处理结果。"}</p>
-              {this.output && <p class="source-line">已按 {this.output.rule} 生成副本：原文 {this.output.before} 字，副本 {this.output.after} 字。{this.output.offset_mapping}</p>}
-              <p class="lab-note">
-                原记录保持不变。没有跨度映射时，只返回片段和页，不能沿用旧字符偏移高亮。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "保留对照 · 转换前后差异",
-          why: "原文保留，转换结果另存；不要把处理后的字形当作原刊字形。",
-          body: (
-            <div>
-              {this.normalized ? (
-                <div>
-                  <div>
-                    <b>转换前</b>
-                    <p class="ex-preview">
-                      {before.map((c, i) => (
-                        <span class={after[i] !== c ? "ex-changed" : ""}>{c}</span>
-                      ))}
-                    </p>
-                  </div>
-                  <div>
-                    <b>转换后 · {this.config}</b>
-                    <p class="ex-preview">
-                      {after.map((c, i) => (
-                        <span class={before[i] !== c ? "ex-changed" : ""}>{c}</span>
-                      ))}
-                    </p>
-                    <small>
-                      按字符位置标出不同；发生合并或长度变化后，后续高亮是位置差异，不能逐项理解成替换对应。
-                    </small>
-                  </div>
-                </div>
-              ) : (
-                <p class="lab-note">
-                  请点击「选择副本」；这里会按字符位置标出处理前后的差异。
-                </p>
-              )}
-            </div>
-          ),
-        },
-      ]);
-    }
-    if (id === "D03") {
-      const stops = parseStopwords(this.stopwords),
-        rawToks = tokenize(this.text, this.tokMode),
-        filtered = filterStopwords(rawToks, stops, this.dropStopwords),
-        toks = filtered.kept,
-        removedUnique = [...new Set(filtered.removed)],
-        len = [...this.text].length,
-        pieces = chunks(
-          this.text,
-          this.size,
-          Math.min(this.overlap, this.size - 1),
-        );
-      return this.flowShell([
-        {
-          title: "连续文字 · 文本输入",
-          why: "检索器不能直接把整本书当一个词。",
-          body: (
-            <div>
-              {this.chooser()}
-              <textarea
-                aria-label="待切分原文"
-                rows={9}
-                value={this.text}
-                onInput={(e: any) => (this.text = e.target.value)}
-              />
-              <p class="lab-note">
-                当前 {len} 字符；编辑原文后，右侧词项、区间图与块卡片实时重算。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "停用词表",
-          why: "停用词不能一概删除否定与称谓；先确认表内词在史料中的功能。",
-          body: (
-            <div>
-              <textarea
-                aria-label="停用词表，用空格、顿号或换行分隔"
-                rows={6}
-                value={this.stopwords}
-                onInput={(e: any) => (this.stopwords = e.target.value)}
-              />
-              <label class="flow-check">
-                <input
-                  type="checkbox"
-                  checked={this.dropStopwords}
-                  onChange={(e: any) => (this.dropStopwords = e.target.checked)}
-                />{" "}
-                从词项中删除表内词
-              </label>
-              <p class="lab-note">
-                原 {rawToks.length} 项 → 保留 {toks.length} 项，移除{" "}
-                {filtered.removed.length} 项。匹配依赖分词方式：单字逐字命中，Intl词切分按词命中，连续双字只命中两字组合。
-              </p>
-              {this.dropStopwords && removedUnique.length > 0 && (
-                <div>
-                  <p class="lab-note">实际被移除的词项：</p>
-                  {removedUnique.slice(0, 30).map((t) => (
-                    <span class="chip removed">{t}</span>
-                  ))}
-                </div>
-              )}
-            </div>
-          ),
-        },
-        {
-          title: "分词面板与词项效果",
-          why: "切分方式改变词项边界，右侧数量和词项随选择实时变化。",
-          body: (
-            <div>
-              <div class="controls">
-                <label>
-                  词项划分{" "}
-                  <select
-                    ref={(el) => {
-                      if (el) el.value = String(this.tokMode);
-                    }}
-                    onChange={(e: any) => (this.tokMode = e.target.value)}
-                  >
-                    <option value="char">单字</option>
-                    <option value="bigram">连续双字</option>
-                    <option value="word">Intl词切分</option>
-                  </select>
-                </label>
-              </div>
-              <p class="lab-note">
-                当前 {toks.length} 项，下示前 {Math.min(50, toks.length)} 项。
-              </p>
-              {toks.slice(0, 50).map((t) => (
-                <span class="chip">{t}</span>
-              ))}
-            </div>
-          ),
-        },
-        {
-          title: "分块与重叠",
-          why: "块长决定每次检索和生成能看到多少上下文；重叠减轻边界截断，也增加重复片段和索引体积。",
-          body: (
-            <div>
-              <div class="controls">
-                <label>
-                  块长 {this.size}{" "}
-                  <input
-                    type="range"
-                    min="60"
-                    max="300"
-                    step="20"
-                    value={this.size}
-                    onInput={(e: any) => (this.size = +e.target.value)}
-                  />
-                </label>
-                <label>
-                  重叠 {this.overlap}{" "}
-                  <input
-                    type="range"
-                    min="0"
-                    max="50"
-                    step="10"
-                    value={this.overlap}
-                    onInput={(e: any) => (this.overlap = +e.target.value)}
-                  />
-                </label>
-              </div>
-              <p class="ex-formula">
-                每次前进 = 块长 − 重叠 = {this.size} − {this.overlap} ={" "}
-                {this.size - this.overlap} 字符；{len}字符 → {pieces.length}块
-              </p>
-              <div class="lab-toolbar flow-view-switch" role="group" aria-label="分块结果显示方式">
-                <button aria-pressed={this.chunkView === "chart"} onClick={() => (this.chunkView = "chart")}>区间图</button>
-                <button aria-pressed={this.chunkView === "cards"} onClick={() => (this.chunkView = "cards")}>分块结果</button>
-              </div>
-              {this.chunkView === "chart" ? <div>
-              <svg
-                viewBox={`0 0 700 ${Math.min(5, pieces.length) * 25 + 20}`}
-                role="img"
-                aria-label="实际切块区间与重叠"
-              >
-                <text x="0" y="14">
-                  原文字符位置：0 → {len}
-                </text>
-                {pieces.slice(0, 5).map((p, i) => (
-                  <g>
-                    <rect
-                      x={80 + (p.start / (len || 1)) * 580}
-                      y={23 + i * 25}
-                      width={((p.end - p.start) / (len || 1)) * 580}
-                      height="16"
-                      fill="#cad8f4"
-                    />
-                    {i > 0 && (
-                      <rect
-                        x={80 + (p.start / (len || 1)) * 580}
-                        y={23 + i * 25}
-                        width={
-                          (Math.min(this.overlap, p.end - p.start) /
-                            (len || 1)) *
-                          580
-                        }
-                        height="16"
-                        fill="#b05618"
-                      />
-                    )}
-                    <text x="0" y={35 + i * 25}>
-                      {p.start}–{p.end}
-                    </text>
-                  </g>
-                ))}
-              </svg>
-              <small>
-                蓝色为完整块，橙色为与上一块重复的部分；仅画前5块，区间右端不含。
-              </small>
-              </div> : <div>
-              <h2>{pieces.length} 个块 · 保留同一来源</h2>
-              {pieces.map((p) => (
-                <div class="evidence-card">
-                  <div class="source-line">
-                    字符 {p.start}—{p.end} · {sourceLocation(d)}
-                  </div>
-                  <p>{p.text}</p>
-                </div>
-              ))}
-              </div>}
-            </div>
-          ),
-        },
-      ]);
-    }
-    if (id === "D04") {
-      const docs = [d, ...state.docs.filter((x) => x.id !== d.id).slice(0, 2)],
-        allBags = this.wordBags(),
-        bags = docs.map((x) => allBags[state.docs.indexOf(x)]),
-        terms = Object.keys(bags[0]).slice(0, 14);
-      return this.flowShell([
-        {
-          title: "选词",
-          why: "词表是一排固定格子。",
-          body: (
-            <div>
-              {this.chooser()}
-              <p class="lab-note">
-                one-hot：一个词占一个位置；词袋：按位置累加次数；TF-IDF：再乘集合中的区分权重。
-              </p>
-              <div class="panel">
-                {terms.map((t, i) => (
-                  <button
-                    class="chip"
-                    onClick={() => {
-                      this.tfidfShowAll = false;
-                      this.output = {
-                        word: t,
-                        terms,
-                        documents: docs.map(d=>d.id),
-                        one_hot: terms.map((_, j) => (j === i ? 1 : 0)),
-                        counts: bags.map((x) => x[t] || 0),
-                        ...tfidfForTerm(state.docs, allBags, t),
-                      };
-                    }}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-              {this.output && <details><summary>查看词项与向量原始数据</summary><pre>{JSON.stringify(this.output, null, 2)}</pre></details>}
-            </div>
-          ),
-        },
-        {
-          title: "是否出现 · one-hot位置",
-          why: "One-hot只选一个词的位置；文档多热表示可亮多个格。",
-          body: (
-            <div>
-              {this.output ? (
-                <div class="ex-runtime">
-                  {this.output.one_hot.map((v, i) => (
-                    <span class={v ? "done" : ""}>
-                      <small>{this.output.terms?.[i]}</small>
-                      <br />
-                      <b>{v}</b>
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p class="lab-note">点击左列任一词，这里亮出它在词表中的唯一位置。</p>
-              )}
-              <small>这个词只占一格；换一个词，亮格随之移动到另一个位置。</small>
-            </div>
-          ),
-        },
-        {
-          title: "计数 · 三篇词袋次数",
-          why: "词袋把词序丢掉，只留下各词次数。",
-          body: (
-            <div>
-              {this.output ? (
-                this.flowBars(
-                  this.output.counts.map((tf, i) => ({
-                    label: this.output.documents?.[i] || `D${i + 1}`,
-                    value: tf,
-                    note: `出现${tf}次`,
-                  })),
-                )
-              ) : (
-                <p class="lab-note">点击左列任一词，这里显示它在三篇文档中的词袋次数。</p>
-              )}
-              <p>词袋不保存先后顺序。把句中词顺序交换，计数仍可能完全一样。</p>
-            </div>
-          ),
-        },
-        {
-          title: "全库逆文档频率 · TF-IDF",
-          why: "IDF和每条记录的TF-IDF均按当前载入的全部语料计算；删减语料后重新选词会重算。",
-          body: (
-            <div>
-              {this.output ? (
-                <div>
-                  <p class="ex-formula">
-                    词“{this.output.word}”：N={this.output.n}，df={this.output.df}；IDF = ln((1+N)/(1+df))+1 = {this.output.idf.toFixed(3)}；每条 TF-IDF = 该条词频 × IDF。
-                  </p>
-                  {this.flowBars(
-                    this.output.rows.slice(0, 8).map((row) => ({
-                      label: row.id,
-                      value: row.value,
-                      note: `${row.tf}次 × ${this.output.idf.toFixed(3)}`,
-                    })),
-                  )}
-                  <p class="lab-note">当前语料 {this.output.n} 条中，{this.output.df} 条含该词；按 TF-IDF 从高到低显示命中记录，零分记录未列出。这里使用 Intl 词切分后的次数，不做文长归一化。</p>
-                  <table class="flow-table">
-                    <thead><tr><th>记录</th><th>词频</th><th>TF-IDF</th></tr></thead>
-                    <tbody>
-                      {this.output.rows.slice(0, this.tfidfShowAll ? undefined : 12).map((row) => (
-                        <tr><td>{row.id} · {row.title}</td><td>{row.tf}</td><td>{row.value.toFixed(3)}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {this.output.rows.length > 12 && <button onClick={() => (this.tfidfShowAll = !this.tfidfShowAll)}>{this.tfidfShowAll ? "只看前12条" : `查看全部${this.output.rows.length}条命中`}</button>}
-                </div>
-              ) : (
-                <p class="lab-note">点击左列任一词，这里按当前载入的全部 {state.docs.length} 条记录计算IDF与每条TF-IDF。</p>
-              )}
-            </div>
-          ),
-        },
-      ]);
-    }
     if (id === "D05") {
       const tokens = tokenize(this.text, "word").slice(0, 16),
         center = Math.min(this.phase, tokens.length - 1),
@@ -5002,41 +4442,12 @@ export class LessonLab {
   }
   render() {
     if (!this.ready) return <p>{this.message || "载入可核验的课堂片段…"}</p>;
+    if (/^D0[0-4]$/.test(this.demoId)) {
+      this.intro ??= new FirstSteps(this.host, this.demoId);
+      return this.intro.view();
+    }
     let body;
-    if (this.demoId === "D00")
-      body = (
-        <div class="hero-lab">
-          <div>
-            <p class="eyebrow">WEEK 03 / RETRIEVAL & EVIDENCE</p>
-            <div class="hero-title">
-              找到一段文字，
-              <br />
-              还没有找到答案。
-            </div>
-            <p class="hero-lead">
-              从材料进入机器，到证据进入论证。
-              <br />
-              每一步都留下可以回查的中间结果。
-            </p>
-            <span class="mode">真实语料 · 可操作的检索 · 逐页来源</span>
-          </div>
-          <div>
-            {[
-              "材料怎样变成数据",
-              "为什么这一段排在前面",
-              "一次检索怎样接到回答",
-              "多轮研究与工具选择",
-              "史学判断与多模态",
-            ].map((x, i) => (
-              <div class="hero-path">
-                {x}
-                <span>0{i + 1} →</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    else if (["D01", "D02", "D03", "D04", "D05"].includes(this.demoId))
+    if (this.demoId === "D05")
       body = this.foundation();
     else if (["D06", "D07", "D08", "D09", "D11", "D12"].includes(this.demoId))
       body = this.retrieval();

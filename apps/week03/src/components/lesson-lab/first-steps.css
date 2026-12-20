@@ -1,0 +1,578 @@
+/* 候选，未经教师确认。只匹配导入至 D04。 */
+.slide-page:has(.fs) {
+  background: #f8f7f2;
+  color: #192f34;
+  padding: 1.6vh 4vw !important;
+  --pine: #08615d;
+  --ink: #142e34;
+  --rule: #b8c9c3;
+  --rust: #9a461b;
+}
+.slide-page:has(.fs) .slide-header {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.5em;
+  margin: 0 0 1.3vh !important;
+  padding: 0 0 1.3vh;
+  border-color: var(--rule);
+}
+.slide-page:has(.fs) .slide-title {
+  font-size: clamp(24px, 2.15vw, 36px) !important;
+  font-weight: 650;
+  color: var(--ink);
+}
+.slide-page:has(.fs) .slide-kicker {
+  color: var(--pine);
+  margin: 0;
+  letter-spacing: 0.06em;
+  font-size: 15px;
+}
+.slide-page:has(.fs) .slide-footer {
+  color: #4e615f;
+  font-size: 13px !important;
+  margin-top: 6px !important;
+}
+.slide-body:has(.fs) > lesson-lab {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+.fs {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1vh;
+  font-size: clamp(17px, 1.42vw, 23px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.fs * {
+  min-width: 0;
+}
+.fs button,
+.fs select,
+.fs input,
+.fs textarea {
+  padding: 0.35em 0.7em;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: white;
+  color: var(--ink);
+  max-width: 100%;
+  font-size: 0.91em;
+  line-height: 1.4;
+  min-height: 34px;
+}
+.fs select {
+  width: min(30vw, 25em);
+  cursor: pointer;
+}
+.fs button:hover,
+.fs a:hover {
+  border-color: var(--pine);
+  color: var(--pine);
+  background: #e1f0ea;
+}
+.fs button[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+  border-color: var(--pine);
+}
+.fs :focus-visible {
+  outline: 3px solid #b35415;
+  outline-offset: 2px;
+}
+.fs .fs-line,
+.fs-between,
+.fs-turn {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.fs-between {
+  justify-content: space-between;
+}
+.fs-turn {
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  color: var(--pine);
+}
+.fs-turn button {
+  font-size: 1em;
+  padding: 0.15em 0.5em;
+}
+.fs-tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 600;
+}
+.fs-tabs button[aria-pressed="true"] {
+  background: transparent;
+  color: var(--pine);
+}
+.fs .fs-center {
+  align-self: center;
+  width: 100%;
+  max-width: 1390px;
+  margin: auto;
+  display: grid;
+  gap: 1em;
+}
+.fs-center > div:not(.fs-pair),
+.fs section,
+.fs-entry,
+.fs-chart,
+.fs-score,
+.fs-reading,
+.fs-empty {
+  display: grid;
+  gap: 1.35vh;
+  align-content: center;
+}
+.fs small,
+.fs .fs-note,
+.fs-help {
+  font-size: 0.89em;
+  color: #445e60;
+  line-height: 1.48;
+}
+.fs small {
+  color: var(--pine);
+  font-weight: 650;
+  letter-spacing: 0.025em;
+}
+.fs h2 {
+  font-size: 1.43em;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+.fs .fs-text {
+  font:
+    500 clamp(22px, 1.85vw, 31px)/1.55 "Songti SC",
+    STSong,
+    serif;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.fs .fs-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6vw;
+}
+.fs section,
+.fs-empty,
+.fs-image {
+  background: white;
+  padding: 2.4vh 2vw;
+  border-top: 3px solid var(--pine);
+  min-height: 21vh;
+}
+.fs .fs-decision {
+  background: #123e41;
+  color: white;
+  border-color: #123e41;
+}
+.fs .fs-decision small {
+  color: #ffcc9a;
+}
+.fs mark,
+.fs del {
+  background: #ffe2bc;
+  color: #70330d;
+}
+.fs-image {
+  text-align: center;
+  padding: 1vh;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--pine);
+  font-size: 0.88em;
+}
+.fs-image img {
+  object-fit: contain;
+  width: 100%;
+  height: 32vh;
+}
+.fs-facts > div,
+.fs-route a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.2em;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.3em;
+}
+.fs-route a {
+  color: var(--pine);
+  font-size: 1.1em;
+  justify-content: start;
+}
+.fs-route span {
+  font: 600 0.93em monospace;
+  color: var(--rust);
+}
+.fs-lex {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding-top: 1vh;
+  min-height: 60px;
+}
+.fs-lex button {
+  background: transparent;
+  color: var(--pine);
+}
+.fs-lex > .fs-line {
+  flex: none;
+}
+.fs-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 0.4em;
+}
+.fs-help button {
+  flex: none;
+}
+.fs-dialog {
+  color: var(--ink);
+  background: #f8f7f2;
+  padding: 3vh 3vw;
+  width: min(1050px, 94vw);
+  max-width: 96vw;
+  max-height: 96dvh;
+  border: 0;
+  box-shadow: 0 15px 70px #001c2340;
+}
+.fs-dialog::backdrop {
+  background: #112e3ac7;
+}
+.fs-dialog > .fs-between {
+  margin-bottom: 2vh;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1vh;
+}
+.fs-dialog .fs-pair {
+  margin: 1.5vh 0;
+}
+.fs-dialog .fs-text {
+  font-size: 1.06em;
+}
+.fs-entry {
+  gap: 2vh;
+  padding: 2vh 0;
+}
+.fs-entry h2,
+.fs b,
+.fs strong {
+  color: var(--pine);
+}
+.fs-edit textarea {
+  resize: none;
+  height: 24vh;
+  line-height: 1.48;
+}
+.fs-edit button {
+  justify-self: start;
+}
+.fs-tokens,
+.fs-stop label,
+.fs-blocks label {
+  display: flex;
+  gap: 0.35em;
+  align-items: center;
+}
+.fs-tokens {
+  flex-wrap: wrap;
+}
+.fs-tokens > * {
+  padding: 0.2em 0.45em;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.fs-stop input[type="checkbox"] {
+  width: 1.15em;
+  height: 1.15em;
+  accent-color: var(--pine);
+}
+.fs-blocks input {
+  width: 19vw;
+  accent-color: var(--pine);
+  padding: 0;
+}
+.fs-blocks > .fs-line {
+  gap: 3em;
+}
+.fs-chart button,
+.fs-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 8em 1fr;
+  gap: 1em;
+  text-align: left;
+}
+.fs-row {
+  grid-template-columns: 12em 1fr 5em;
+  padding: 0.32em 0;
+  border-bottom: 1px solid var(--rule);
+}
+.fs-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fs-score {
+  gap: 0.4vh;
+}
+.fs-track,
+.fs-track i,
+.fs-track em {
+  display: block;
+  height: 1em;
+  position: relative;
+  background: #dce7e2;
+}
+.fs-track i {
+  background: #167771;
+}
+.fs-track em {
+  background: #ee995b;
+}
+.fs-hot {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4em;
+  margin-bottom: 1.6vh;
+}
+.fs-hot button {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+.fs-hot button b {
+  font: 600 1.25em monospace;
+  color: inherit;
+}
+.fs-hot button[aria-pressed="true"] b {
+  color: #ffdc9e;
+}
+@media (max-width: 850px) {
+  .deck-shell:has(deck-slide:not([style*="none"]) .fs) .deck-top {
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 4px;
+    overflow: visible;
+  }
+  .deck-shell:has(deck-slide:not([style*="none"]) .fs) .deck-top button {
+    padding: 6px 3px;
+    font-size: 13px;
+  }
+  .deck-shell:has(deck-slide:not([style*="none"]) .fs) .deck-top a {
+    font-size: 13px !important;
+  }
+  .slide-page:has(.fs) {
+    padding: 8px 14px !important;
+  }
+  .slide-page:has(.fs) .slide-header {
+    display: block;
+    margin-bottom: 6px !important;
+    padding-bottom: 6px;
+  }
+  .slide-page:has(.fs) .slide-kicker {
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+  .slide-page:has(.fs) .slide-title {
+    font-size: 22px !important;
+  }
+  .slide-page:has(.fs) .slide-footer {
+    font-size: 12px !important;
+  }
+  .fs {
+    font-size: 16px;
+    gap: 6px;
+    line-height: 1.4;
+  }
+  .fs button,
+  .fs input,
+  .fs select,
+  .fs textarea {
+    font-size: 15px;
+    padding: 5px 8px;
+  }
+  .fs .fs-tools,
+  .fs .fs-quote > .fs-between,
+  .fs .fs-norm > .fs-between {
+    flex-direction: column;
+    align-items: start;
+    gap: 7px;
+  }
+  .fs .fs-tools small {
+    display: none;
+  }
+  .fs .fs-line,
+  .fs-between {
+    gap: 6px;
+  }
+  .fs .fs-doc {
+    width: 100%;
+  }
+  .fs select {
+    width: 100%;
+    flex: 1;
+  }
+  .fs-doc button,
+  .fs-doc strong,
+  .fs-weight .fs-line span {
+    flex: none;
+  }
+  .fs-tabs button {
+    padding: 5px 9px;
+  }
+  .fs h2 {
+    font-size: 20px;
+  }
+  .fs .fs-pair {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .fs section,
+  .fs-empty,
+  .fs-image {
+    padding: 10px 12px;
+    min-height: auto;
+  }
+  .fs .fs-text {
+    font-size: 18px;
+    line-height: 1.48;
+  }
+  .fs-center > div:not(.fs-pair),
+  .fs section,
+  .fs-entry,
+  .fs-chart,
+  .fs-score,
+  .fs-reading,
+  .fs-empty {
+    gap: 8px;
+  }
+  .fs .fs-note,
+  .fs small,
+  .fs-help {
+    font-size: 14px;
+  }
+  .fs .fs-image {
+    padding: 6px;
+    grid-template-columns: 1fr 5em;
+    align-items: center;
+  }
+  .fs-image img {
+    height: 16vh;
+  }
+  .fs-lex {
+    display: block;
+    min-height: 99px;
+    padding-top: 6px;
+  }
+  .fs-help {
+    min-height: 52px;
+  }
+  .fs-dialog {
+    padding: 16px;
+  }
+  .fs-dialog .fs-text {
+    font-size: 17px;
+  }
+  .fs .fs-blocks > .fs-line {
+    justify-content: space-between;
+  }
+  .fs .fs-blocks input {
+    width: 23vw;
+  }
+  .fs-stop label:last-child {
+    flex: none;
+  }
+  .fs-stop label:first-child {
+    display: grid;
+    grid-template-columns: 4.1em 1fr;
+  }
+  .fs-track {
+    height: 1em;
+  }
+  .fs-row {
+    grid-template-columns: 9.1em 1fr 4.2em;
+    gap: 5px;
+  }
+  .fs-row button {
+    font-size: 14px;
+    padding: 5px 3px;
+  }
+  .fs-hot {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .fs-hot button {
+    gap: 0;
+    padding: 6px;
+  }
+}
+
+.fs-chart button[aria-pressed="true"] {
+  background: #e0eeeb;
+  color: var(--ink);
+  border-color: var(--pine);
+}
+.fs .fs-stop input:not([type="checkbox"]) {
+  width: 15em;
+}
+.fs section:has(.fs-tokens) {
+  align-content: center;
+}
+.fs .fs-decision h2 {
+  color: white;
+}
+.fs .fs-edit .fs-line {
+  flex-wrap: wrap;
+}
+@media (max-width: 850px) {
+  .fs .fs-stop input:not([type="checkbox"]) {
+    width: 100%;
+  }
+  .fs .fs-segment .fs-text {
+    font-size: 17px;
+  }
+  .fs .fs-segment section {
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .fs .fs-segment .fs-note {
+    font-size: 14px;
+  }
+  .fs .fs-segment .fs-tokens {
+    gap: 4px;
+  }
+  .fs .fs-segment .fs-tokens > * {
+    padding: 3px 5px;
+  }
+  .fs .fs-norm section {
+    padding: 8px 11px;
+    gap: 4px;
+  }
+  .fs .fs-help {
+    line-height: 1.35;
+  }
+}
+.fs-weight section .fs-text {
+  font:
+    normal 0.94em/1.45 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .fs-weight section .fs-text {
+    font-size: 15px;
+  }
+}
