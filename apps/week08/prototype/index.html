@@ -4,12 +4,14 @@
 <link rel="stylesheet" href="deck.css">
 <link rel="stylesheet" href="week08.css">
 <link rel="stylesheet" href="week08-d06.css">
+<link rel="stylesheet" href="week08-d12.css">
 <script src="data/site.js"></script>
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
 <script src="week08-core.js"></script>
 <script src="week08-labs.js"></script>
 <script src="week08-d06.js"></script>
+<script src="week08-d12.js"></script>
 <script src="week08-labs2.js"></script>
 <script src="week08-labs3.js"></script>
 <script src="week08-labs4.js"></script>
@@ -54,9 +56,9 @@
 <deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 3.4" header-title="比较结构：密度、度分布与零模型" transition="单看一张网很难判断形状的意义；把它与别的网、与随机网络放在一起比。" theme="light" layout="flow4" mode="浏览器实时（度保持重连生成零模型）" notes="目的：比较的前提是边的含义可比；结构影响要与零模型对照。
 范例引导：先看密度相同而结构不同的两张网，再生成随机网络。
 机制背景：零模型用度保持重连（双边交换），交换次数为边数的 10 倍；随机种子可设，结果可复现。"><compare-lab></compare-lab><div slot="footer">D11 · 浏览器实时；各网络来源见材料说明。</div></deck-slide>
-<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 3.4" header-title="同一个人，两种网络：王珪在 CBDB 与王裕华数据中" transition="同一个王珪，换一份材料，就换了一张网。" theme="light" layout="flow4" mode="浏览器实时（两份真实数据上的计算；王裕华数据 CC0 随课件发布，CBDB 课堂导入，未导入时用讲义附录的 30 行节录）＋教学构造（八人两网）" notes="目的：看到“位置”取决于材料与建网方式。
-范例引导：只念两份材料的“一条边是什么”。
-机制背景：亲属网的边表为 ego（官员）—target（亲属），编号为 CBDB 人物编号；王珪不是 ego，只在 11 行中作为 target 出现，本课未核这 11 条各为何种亲属。讲义“137 个节点之一”的说法与复制数据的结构不尽相合，已记入 STATE 请教师决定。"><two-net-lab></two-net-lab><div slot="footer">D12 · 浏览器实时＋教学构造；王裕华复制数据（CC0，2026-11-02 下载），CBDB 1845 号（课堂导入；公开版用讲义附录节录），八人两网为本课构造。</div></deck-slide>
+<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 3.4" header-title="同一个人，在两张网里各连着谁？" transition="两份材料各收哪些人，又收哪些关系？" theme="light" layout="diagram" mode="浏览器实时计算 · 可换教学构造" notes="目的：分清只收一人的往来与从一批官员重建亲属两种取数范围。
+范例引导：从王珪换到司馬光。请学生念出“被Y彈劾”的出处。左图的中心换了没有？再换李徽之，问右图能否给他记零。
+机制背景：右表只以 85 名官员为起点。王珪仅见于终点 11 行，各属何种亲属待核。另表 137 人，王珪序号 65，degree 为 15。两者取数范围待核。地方化程度为属性表照录，未复算。"><two-net-lab></two-net-lab><div slot="footer">D12 · 讲义 3.4、扩充乙〇、案例 C-07　｜　宋代例据 CBDB 1845 号与王裕华 2022 年复制数据。八人例为教学构造。</div></deck-slide>
 <deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 教案 3.4" header-title="赖家：从一条日记到人物与关系" transition="日本史的核心案例：夫妻二人的日记，在 JBDB 中各成一张网。" theme="light" layout="flow4" mode="浏览器实时（学生点选；可选浏览器内模型给候选）＋保存结果回放（JBDB 接口查询结果）；『梅颸日記』录文与影像只在本机导入，公开版用頼山陽『寛政九年日記』与 Pepys 日记" notes="目的：看到“把日记变成网络”每一步都是判断，且数据库收录有选择。
 范例引导：先投影录文（不投影页脚），请学生数出几个人、几种关系，再对照 JBDB。
 机制背景：JBDB 接口的实际地址为 app.jbdb.jp/api（SwaggerHub 所载 jbdb.jp 的证书只对 app.jbdb.jp 有效）。性别由学生据称呼判读，标“学生判读，未考证”。讲义已改用接口实数（R9）：按 cFemale 字段，『梅颸日記』所见 1,566 人中女性 169 人，『春水日記』2,497 人中女性 83 人（另有未标性别者）。"><diary-lab></diary-lab><div slot="footer">D13 · 浏览器实时＋保存结果回放；『梅颸日記』据『頼山陽全書』本（本机导入，不分发），JBDB 据 2026-11-02 接口查询；公开替代材料据 NDL 公开本『偉人日記』与 Project Gutenberg #4200。</div></deck-slide>
