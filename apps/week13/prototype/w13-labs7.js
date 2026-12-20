@@ -1,7 +1,7 @@
 /* 第十三周 D22：动手全流程｜候选，未经教师确认｜2026-12-08
    教师 2026-12-08 定：新加一页；教师在投影用的本机上演示固定流程，学生可以跟做；用中文形近字（公开字体合成），
    采集、标注、划分照固定方案一步步点，不做现场采集。八站：定任务 → 看数据 → 划分 → 训练 → 评估 → 适配 → 导出再考 → 模型卡。
-   计算一律用纯 JavaScript 后台线程（与 D07、D12 的后备引擎同一份经梯度检验的代码）：种子固定，用 Chrome 的电脑之间结果相同，学生跟做时可以对数。
+   计算一律用纯 JavaScript 后台线程（与 D07、D12 的后备引擎同一份经梯度检验的代码）：种子固定，按本机记录对数。C06 候选，未经教师确认。
    全部在本浏览器里完成，不联网、不上传。 */
 (() => {
   'use strict';
@@ -78,14 +78,14 @@
     for (let p = 0; p < 1024; p++) { const v = Math.round(255 * (1 - d.X[i * 1024 + p])); im.data[p * 4] = im.data[p * 4 + 1] = im.data[p * 4 + 2] = v; im.data[p * 4 + 3] = 255; }
     g.putImageData(im, 0, 0); const u = c.toDataURL(); imgCache.set(i, u); return u;
   }
-  const gimg = (d, i, cap = '') => `<figure class="w13-gl"><img src="${glyph(d, i)}" alt=""><figcaption>${cap}</figcaption></figure>`;
+  const gimg = (d, i, cap = '') => `<figure class="w13-gl"><button data-p="source" data-i="${i}" aria-label="查图 ${i} · ${d.groups[d.G[i]]} · ${d.chars[d.Y[i]]}"><img src="${glyph(d, i)}" alt=""></button><figcaption>${cap}</figcaption></figure>`;
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const accOf = (pred, idx, d) => { let ok = 0; idx.forEach((i, j) => { ok += pred[j] === d.Y[i]; }); return idx.length ? ok / idx.length : 0; };
-  const kb = (n) => (n / 1024).toFixed(0) + ' KB';
+  const kb = (n) => (n / 1024).toFixed(0) + ' KiB';
   const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
   const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  const now = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; };
+  const now = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2,'0')}`; };
 
   /* ---------- 可视化小工具 ---------- */
   const LNAME = [['c1', '卷积 1'], ['c2', '卷积 2'], ['c3', '卷积 3'], ['fc1', '全连接 1'], ['fc2', '全连接 2（输出）']];
@@ -141,27 +141,73 @@
   class Pipe extends Lab {
     get noFlow() { return true; }
     defaults() { return { step: 0 }; }
-    get activeStep() { return this.s.step; }
-    onStep(i) { this.set({ step: i }); }
-    badges() { return tier('实际计算', '在这台电脑的浏览器里当场训练、评估、适配、导出；纯 JavaScript 后台线程，种子固定，用 Chrome 的电脑之间结果相同') + ' <span class="sub">不联网、不上传</span>'; }
-    connectedCallback() { this.R = { log: [] }; this.rid = 0; this.cbs = {}; super.connectedCallback(); }
+    clean() { return this.defaults(); } // 权重和运行记录只在内存，刷新从第一站再来。
+    onStep(i) {
+      if (this.busy || i < 0 || i > 7) return;
+      this.s.step = i;
+      this.R.err = '';
+      this.render();
+      this.querySelector('h3').focus({preventScroll:true});
+      this.closest('.slide-body').scrollTop = 0;
+      this.querySelector('nav').scrollIntoView({block:'nearest'});
+    }
+    connectedCallback() {
+      if (this._init) return;
+      this.R = { log: [] }; this.rid = 0; this.cbs = {}; super.connectedCallback();
+    }
     disconnectedCallback() { if (this.w) this.w.terminate(); }
+    stop() {
+      if (!['train','adapt'].includes(this.busy) || !this.w) return;
+      this.w.terminate(); this.w = null;
+      const pending = Object.values(this.cbs); this.cbs = {};
+      for (const cb of pending) cb.bad(new Error('已停止。本次未完成的结果不计分，可重新开始。'));
+    }
+    async restore() {
+      if (this.w) return;
+      const {d, S, base} = this.R;
+      await this.call('load',{X:d.X,Y:d.Y,nc:d.nc});
+      await this.call('init',{seed:PLAN.seed,probes:S.probes});
+      if (base) await this.call('put',{id:'base',P:base.P,nc:d.nc});
+    }
     worker() {
       if (this.w) return this.w;
       const src = `(${TR().pureSrc})(self);\n(${pipeMain.toString()})();`; const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
       const w = this.w = new Worker(url); URL.revokeObjectURL(url);
       w.onmessage = (ev) => { const m = ev.data; const cb = this.cbs[m.rid]; if (!cb) return; if (m.progress) { cb.p && cb.p(m.progress); return; } delete this.cbs[m.rid]; if (m.err) cb.bad(new Error(m.err)); else cb.ok(m); };
-      w.onerror = (e) => { Object.values(this.cbs).forEach((cb) => cb.bad(new Error(e.message || '后台线程出错'))); this.cbs = {}; };
+      w.onerror = (e) => { w.terminate(); this.w = null; Object.values(this.cbs).forEach((cb) => cb.bad(new Error(e.message || '后台线程出错'))); this.cbs = {}; };
       return w;
     }
     call(cmd, o = {}, p) { return new Promise((ok, bad) => { const rid = ++this.rid; this.cbs[rid] = { ok, bad, p }; this.worker().postMessage({ cmd, rid, ...o }); }); }
-    async act(name, fn) { if (this.busy) return; this.busy = name; this.R.err = ''; this.render(); try { await fn(); } catch (err) { this.R.err = err.message; } this.busy = ''; this.render(); }
+    async act(name, fn) {
+      if (this.busy) return;
+      const R = this.R;
+      this.busy = name; R.err = ''; this.render();
+      try {
+        if (R.S && !this.w) await this.restore();
+        await fn();
+      } catch (err) {
+        if (name === 'train') { R.T = null; R.base = null; }
+        if (name === 'adapt') { R.A = null; R.pick = null; }
+        R.err = err.message || '本步未完成。';
+        this.note(`${this.page().steps[this.s.step]} · ${R.err}`);
+      } finally {
+        this.busy = ''; this.render();
+        if (!this.querySelector(':focus') && this.closest('deck-slide.current')) {
+          const b = this.querySelector('[data-p="'+name+'"]:enabled') || this.querySelector('[data-p="next"]') || this.querySelector('h3');
+          b.focus({preventScroll:true});
+        }
+      }
+    }
     note(t) { this.R.log.push(`${now()}　${t}`); }
     onClick(e) {
       const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; const k = b.dataset.p;
-      if (k === 'next') return this.set({ step: Math.min(7, this.s.step + 1) });
+      if (k === 'stop') return this.stop();
+      if (k === 'next' || k === 'go') return this.onStep(k === 'go' ? +b.dataset.i : this.s.step+1);
+      if (k === 'source') return this.source(+b.dataset.i);
+      if (k === 'bits') { this.bits = +b.dataset.i; this.render(); return; }
+      if (k === 'example') { this.R.X.focus = +b.dataset.i; this.render(); return; }
       if (k === 'playcalc') { const i = this.R.S.probes[this.pi || 0]; const ex = this.R.ex?.[this.mid + ':' + i]; if (!ex) return; return window.W13.calcPlay({ X: this.R.d.X, i, ex, chars: [...this.R.d.chars], lr: PLAN.lr, model: this.mid === 'base' ? `训练好的基础模型，第 ${this.R.T.best} 轮` : '随机初始的网络，还没训练' }); }
-      if (k === 'pick') { this.R.pick = b.dataset.m; return this.render(); }
+      if (k === 'pick' && !this.busy) { this.choose(b.dataset.m); return this.render(); }
       if (k === 'v4' || k === 'probe' || k === 'lay') {
         if (k === 'v4') this.v4 = b.dataset.v; if (k === 'probe') this.pi = +b.dataset.i; if (k === 'lay') this.lay = +b.dataset.l;
         if (['arch', 'calc'].includes(this.v4 || 'curve') && !this.busy && this.R.S) return this.act('ex', () => this.explain(this.mid, this.R.S.probes[this.pi || 0]));
@@ -169,7 +215,17 @@
       }
       const f = this['do_' + k]; if (f) this.act(k, () => f.call(this, b));
     }
+    cardComplete() { return !!(this.R.X?.q && this.R.claim?.trim()); }
     onInput(e) {
+      if (e.target.matches('[data-claim]')) {
+        this.R.claim = e.target.value;
+        // 只更新说明和站号，不替换正在组字的文本框。
+        this.querySelector('pre').textContent = this.cardMd();
+        const label = this.querySelector('nav [data-p="go"][data-i="7"] small');
+        const next = this.cardComplete() ? '✓ 08' : '08';
+        if (label.textContent !== next) label.textContent = next;
+        return;
+      }
       if (e.target.dataset.temp == null) return; const T = +e.target.value; const i = this.R.S.probes[this.pi || 0]; const ex = this.R.ex?.[this.mid + ':' + i]; if (!ex) return;
       const m = Math.max(...ex.z.map((v) => v / T)); const ee = ex.z.map((v) => Math.exp(v / T - m)); const t = ee.reduce((a, b) => a + b, 0); const p = ee.map((v) => v / t); const ch = [...this.R.d.chars];
       this.querySelector('[data-tempv]').textContent = T.toFixed(1); this.querySelector('[data-tempout]').innerHTML = this.tempOut(p, ex.y, ch);
@@ -188,19 +244,33 @@
     }
     onChange(e) {
       if (e.target.dataset.qbits != null) { const b = +e.target.value; this.qb = b; return this.act('qb', () => this.qtest(b)); }
-      const t = e.target.closest('[data-pfile]'); if (t && t.files[0]) { const fr = new FileReader(); fr.onload = () => this.act('reload', () => this.reloadText(fr.result, '从你选的文件载入')); fr.readAsText(t.files[0]); } }
+      if (e.target.matches('[data-example]')) { this.R.X.focus = +e.target.value; this.render(); return; }
+      if (e.target.matches('[data-pfile]') && e.target.files[0]) {
+        const file = e.target.files[0];
+        return this.act('reload', async () => {
+          if (file.size > 300000) throw new Error('文件过大。请选择本次下载的原件。');
+          const text = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+          await this.readSaved(text);
+        });
+      }
+    }
 
     /* ---- 各站动作 ---- */
     async do_load() {
-      const t0 = performance.now(); const d = this.R.d = await TR().getData(SET); await this.call('load', { X: d.X, Y: d.Y, nc: d.nc });
+      const t0 = performance.now(); const d = await TR().getData(SET);
+      if (d.N !== 3520 || d.chars !== GROUPS.join('') || d.Y.length !== d.N || d.G.length !== d.N) throw new Error('字图、标签或分组不全，请重新载入。');
+      await this.call('load', { X: d.X, Y: d.Y, nc: d.nc }); this.R.d = d;
       this.R.loadSec = (performance.now() - t0) / 1000; this.note(`载入 ${d.N} 张字图（校验 ${d.meta.sha256}）`);
     }
     async do_peek() { const d = this.R.d; this.R.peek = shuffle([...Array(d.N).keys()], rng(PLAN.seed + 2)).slice(0, 24); this.note('抽查 24 张标签'); }
-    async do_split() { const S = this.R.S = makeSplit(this.R.d); const ir = await this.call('init', { seed: PLAN.seed, probes: S.probes }); this.R.initC1 = ir.c1; this.R.initProbes = ir.probes; this.R.ex = {}; this.note(`划分：训练 ${S.train.length}、旧字体测试 ${S.oldTest.length}、验证 ${S.val.length}、适配 ${S.adapt.length}、新字体测试 ${S.newTest.length}`); }
+    async do_split() { const S = makeSplit(this.R.d);
+      const ids = ['train','val','oldTest','adapt','newTest'].flatMap(k => S[k]);
+      if (ids.length !== this.R.d.N || new Set(ids).size !== this.R.d.N ||
+        this.R.d.groups.some((_,g) => [...this.R.d.chars].some((_,y) => ids.filter(i => this.R.d.G[i] === g && this.R.d.Y[i] === y).length !== 80))) throw new Error('分组检查未通过，不能训练。'); const ir = await this.call('init', { seed: PLAN.seed, probes: S.probes }); this.R.S = S; this.R.initC1 = ir.c1; this.R.initProbes = ir.probes; this.R.ex = {}; this.note(`划分：训练 ${S.train.length}、旧字体测试 ${S.oldTest.length}、验证 ${S.val.length}、适配 ${S.adapt.length}、新字体测试 ${S.newTest.length}`); }
     async do_train() {
       const S = this.R.S; const T = this.R.T = { curve: [], t0: performance.now() };
       const res = await this.call('base', { train: S.train, val: S.val, trainSub: S.trainSub, probes: S.probes, epochs: PLAN.epochs, lr: PLAN.lr, bs: PLAN.bs, seed: PLAN.seed }, (pg) => { T.curve.push(pg); this.render(); });
-      T.best = res.bestEpoch; T.bestVal = res.best; T.sec = (performance.now() - T.t0) / 1000;
+      this.R.base = await this.call('get',{id:'base'}); T.best = res.bestEpoch; T.bestVal = res.best; T.sec = (performance.now() - T.t0) / 1000;
       this.R.E = null; this.R.A = null; this.R.X = null; this.R.ex = {};
       this.note(`训练 ${PLAN.epochs} 轮，用时 ${T.sec.toFixed(0)} 秒；第 ${T.best} 轮验证最好（${pct(T.bestVal)}），存下这一轮`);
     }
@@ -213,45 +283,115 @@
     async do_adapt() {
       const S = this.R.S; const A = this.R.A = { rows: [] };
       for (const [m, lab] of METHODS) {
-        A.cur = lab; this.render();
-        const r = await this.call('adapt', { from: 'base', id: m, meth: m, idx: S.adapt, epochs: PLAN.adaptEpochs, lr: PLAN.lr, bs: PLAN.adaptBs, seed: PLAN.seed + 3 }, () => {});
+        A.cur = lab; A.epoch = 0; this.render();
+        const r = await this.call('adapt', { from: 'base', id: m, meth: m, idx: S.adapt, epochs: PLAN.adaptEpochs, lr: PLAN.lr, bs: PLAN.adaptBs, seed: PLAN.seed + 3 }, ({e}) => { A.epoch = e; this.render(); });
         const E = await this.evalModel(m); A.rows.push({ m, lab, trainable: r.trainable, sec: r.sec, old: E.oldTest.acc, nw: E.newTest.acc, E, change: r.change, frozen: r.frozen }); this.render();
       }
       A.cur = null; const b0 = this.R.E;
-      const best = A.rows.slice().sort((a, b) => (b.nw - a.nw) || (b.old - a.old))[0]; this.R.pick = best.m;
+      const best = A.rows.slice().sort((a, b) => (b.nw - a.nw) || (b.old - a.old))[0]; this.R.pick = best.m; this.R.auto = best.m;
+      this.note(`默认选择${best.lab}。先比文楷，若同分再比宋、黑。两组都参与选法，未独立复测。`);
       this.note(`适配（每字 ${PLAN.shots} 张，${PLAN.adaptEpochs} 轮）：${A.rows.map((x) => `${x.lab} 新 ${pct(x.nw)}、旧 ${pct(x.old)}`).join('；')}；基础模型 新 ${pct(b0.newTest.acc)}、旧 ${pct(b0.oldTest.acc)}`);
     }
-    async do_export() {
-      const id = this.R.pick; const row = this.R.A.rows.find((x) => x.m === id); const g = await this.call('get', { id }); const d = this.R.d;
-      const P = merge(g); const text = toFile(P, d, 'float32', { method: row.lab, merged: !!g.lora.fc1, made: now() });
-      const X = this.R.X = { id, lab: row.lab, text, size: new Blob([text]).size, rows: [{ name: `训练后（${row.lab}，还在内存里）`, size: null, nw: row.nw, old: row.old, diff: null }] };
-      download(`我的字形模型_${id}.json`, text, 'application/json');
-      await this.reloadText(text, '导出的文件重新载入');
-      this.note(`导出 ${X.lab}（${g.lora.fc1 ? '已把 LoRA 合并进 fc1' : '不需要合并'}），${kb(X.size)}；重新载入再考`);
+    choose(method) {
+      const R = this.R;
+      if (method === R.pick || R.A?.rows.length !== METHODS.length || !R.A.rows.some(x=>x.m===method)) return;
+      R.pick = method; R.X = null; R.QB = {}; this.qb = 8; this.bits = 32; R.claim = ''; R.err = '';
+      this.note(`改选${R.A.rows.find(x=>x.m===method).lab}，清除上一做法的导出、复测与判断。`);
     }
-    async reloadText(text, name) {
-      const X = this.R.X; const f = fromFile(text); await this.call('put', { id: 'file', nc: f.nc, P: f.P }); const E = await this.evalModel('file');
-      const ref = this.R.A.rows.find((x) => x.m === X.id).E; const diff = ['oldTest', 'newTest'].reduce((a, k) => a + E[k].pred.reduce((s, v, j) => s + (v !== ref[k].pred[j]), 0), 0);
-      X.rows.push({ name: `${name}（${f.kind === 'int8' ? '8 位' : '32 位'}）`, size: new Blob([text]).size, nw: E.newTest.acc, old: E.oldTest.acc, diff, E });
+    async do_export() {
+      const {pick:id, A, d} = this.R;
+      const row = A.rows.find(x=>x.m===id);
+      const g = await this.call('get',{id});
+      const stamp = new Date().toISOString();
+      const text = toFile(merge(g),d,'float32',{method:row.lab,merged:!!g.lora.fc1,made:stamp,data:d.meta.sha256});
+      const X = { id, lab:row.lab, stamp, text, size:new Blob([text]).size,
+        rows:[{name:'适配后',nw:row.nw,old:row.old,E:row.E}], focus: this.R.S.oldTest.includes(370) ? 370 : this.R.S.oldTest[0] };
+      this.R.X = X; this.bits = 32;
+      this.note(`生成 32 位 · ${stamp} · ${row.lab} · ${X.size} 字节${g.lora.fc1?'，LoRA 已合并':''}。`);
+      this.do_save();
+      await this.do_memory();
+    }
+    do_save() {
+      const X = this.R.X;
+      download(`D22_${X.id}_32.json`,X.text,'application/json');
+      this.note('已请求下载 32 位文件，保存与否须手选核对。');
+    }
+    async checkText(text,key,name) {
+      const X = this.R.X;
+      const f = fromFile(text);
+      await this.call('put',{id:'file',nc:f.nc,P:f.P});
+      const E = await this.evalModel('file');
+      const ref = X.rows[0].E;
+      const diff = ['oldTest','newTest'].reduce((a,k)=>a+E[k].pred.reduce((s,v,j)=>s+(v!==ref[k].pred[j]),0),0);
+      const row = {key,name,size:new Blob([text]).size,nw:E.newTest.acc,old:E.oldTest.acc,diff,E};
+      X[key] = row; X.rows.push(row);
+      this.note(`${name} · ${X.lab} · ${X.stamp} · ${this.score(E)}。与适配后相比改读 ${diff} 张。`);
+      return row;
+    }
+    async do_memory() { await this.checkText(this.R.X.text,'mem','32 位内存'); }
+    async readSaved(text) {
+      const X = this.R.X;
+      if (!X || (text!==X.text && text!==X.q)) throw new Error('文件与本次导出不符。请重新选择原件。已有成绩保留。');
+      const low = text===X.q;
+      await this.checkText(text, low?'disk8':'disk32', low?'8 位手选':'32 位手选');
+      this.bits = low ? 8 : 32;
     }
     async do_quant() {
-      const X = this.R.X; const f = fromFile(X.text); const text = toFile(f.P, this.R.d, 'int8', { method: X.lab, made: now() }); X.q = text;
-      await this.reloadText(text, '量化后重新载入'); const last = X.rows[X.rows.length - 1];
-      this.note(`量化到 8 位：${kb(last.size)}，新字体 ${pct(last.nw)}、旧字体 ${pct(last.old)}，与导出前预测不同 ${last.diff} 张`);
+      const X = this.R.X;
+      const text = toFile(fromFile(X.text).P,this.R.d,'int8',{method:X.lab,made:X.stamp,data:this.R.d.meta.sha256});
+      await this.checkText(text,'eight','8 位内存');
+      X.q = text; this.bits = 8;
+      const diff = this.changed();
+      if (diff.length && !diff.some(x=>x.i===X.focus)) X.focus = diff[0].i;
     }
-    async do_dlq() { download(`我的字形模型_${this.R.X.id}_int8.json`, this.R.X.q, 'application/json'); }
-    async do_card() { download('模型卡_我的字形模型.md', this.cardMd(), 'text/markdown'); }
-    async do_log() { download('运行记录_动手全流程.json', JSON.stringify({ plan: PLAN, data: { set: SET, sha256: this.R.d?.meta.sha256 }, train: this.R.T?.curve, log: this.R.log }, null, 1), 'application/json'); }
+    do_dlq() {
+      const X = this.R.X;
+      download(`D22_${X.id}_8.json`,X.q,'application/json');
+      this.note('已请求下载 8 位文件，保存与否须手选核对。');
+    }
+    counts(E,k) { return this.R.S[k].reduce((n,i,j)=>n+(this.R.d.Y[i]===E[k].pred[j]),0); }
+    score(E) {
+      const n = this.counts(E,'newTest'), o = this.counts(E,'oldTest');
+      return `文楷 ${n}/${this.R.S.newTest.length}，宋黑 ${o}/${this.R.S.oldTest.length}，合计 ${n+o}/${this.R.S.newTest.length+this.R.S.oldTest.length}`;
+    }
+    examples() {
+      const {X,S,d} = this.R;
+      const first = X.disk32 || X.mem, last = X.disk8 || X.eight;
+      return ['oldTest','newTest'].flatMap(k=>S[k].map((i,j)=>{
+        const y = d.chars[d.Y[i]], a = d.chars[first.E[k].pred[j]], b = last ? d.chars[last.E[k].pred[j]] : null;
+        return {i,y,font:d.groups[d.G[i]],a,b,result:!b?'待量化':a===b?'未改读':a===y?'由对变错':b===y?'由错变对':'两次都错'};
+      }));
+    }
+    changed() { return this.examples().filter(x=>x.b && x.a!==x.b).sort((a,b)=>a.i-b.i); }
+    status() {
+      const X = this.R.X;
+      const steps = [['32 位内存','mem'],['32 位手选','disk32'],['8 位内存','eight'],['8 位手选','disk8']];
+      return [`32 位导出　${X?'已生成 · '+X.stamp:'未生成'}`,...steps.map(([name,key])=>
+        `${name}　${X?.[key]?this.score(X[key].E)+'，与适配后相比改读 '+X[key].diff+' 张':'未复测'}`)];
+    }
+    report() {
+      const {T,d,S,log,X,A,E,pick,auto,peek,initC1,QB} = this.R;
+      const scores = E => E && Object.fromEntries(['oldTest','newTest','val'].map(k=>[k,{correct:this.counts(E,k),pred:[...E[k].pred]}]));
+      return {status:'候选，未经教师确认',backend:'PureCNN · JavaScript Worker',plan:PLAN,
+        data:{set:SET,src:d.meta.src,sha256Prefix:d.meta.sha256,classes:d.chars,groups:d.groups},peek,split:S,
+        train:{seconds:T?.sec,best:T?.best,curve:T?.curve,initialKernel:initC1 && [...initC1]},
+        base:scores(E),adapt:A?.rows.map(({E,...item})=>({...item,scores:scores(E)})),auto,pick,
+        scope:'文楷优先，宋黑破同分。两组参与选法。没有独立复测。',
+        stamp:X?.stamp,checks:this.status(),rows:X?.rows.map(({E,...x})=>({...x,scores:scores(E)})),
+        focus:X?.focus,changed:X?.eight ? this.changed() : undefined,experiment:QB,log};
+    }
+    do_card() { download('D22_模型卡.md', this.cardMd(), 'text/markdown'); }
+    do_log() { download('D22_运行记录.json',JSON.stringify(this.report(),null,1),'application/json'); }
 
     get mid() { return this.R.T?.sec ? 'base' : 'init'; }
     async explain(id, i) { const key = id + ':' + i; this.R.ex = this.R.ex || {}; if (!this.R.ex[key]) this.R.ex[key] = await this.call('explain', { id, i }); return this.R.ex[key]; }
-    async do_lora() { const g = await this.call('get', { id: 'lora' }); const ex = await this.call('explain', { id: 'lora', i: this.R.S.probes[this.pi || 0] }); this.R.loraEx = { P: g.P, r: g.lora.fc1, ex }; }
+    async do_lora() { const g = await this.call('get', { id: 'lora' }); const ex = await this.call('explain', { id: 'lora', i: this.R.S.probes[0] }); this.R.loraEx = { P: g.P, r: g.lora.fc1, ex }; }
 
     /* ---- 第 4 站的四个视图 ---- */
     tabs4() { const v = this.v4 || 'curve'; return `<p class="w13-vtabs">${[['curve', '曲线'], ['param', '参数在变'], ['arch', '结构与激活'], ['calc', '一步怎么算']].map(([k, t]) => `<button data-p="v4" data-v="${k}" class="${v === k ? 'on' : ''}">${t}</button>`).join('')}</p>`; }
     probePick() { const d = this.R.d, S = this.R.S; return `<p class="w13-probes">看哪一张：${S.probes.map((i, q) => `<button data-p="probe" data-i="${q}" class="${(this.pi || 0) === q ? 'on' : ''}"><img src="${glyph(d, i)}" alt="">${d.chars[d.Y[i]]}</button>`).join('')}<span class="sub">（霞鹜文楷，模型没见过的字体）</span></p>`; }
     viewParam() {
-      const R = this.R, d = R.d, cv = R.T?.curve || []; const L = cv[cv.length - 1]; const ch = [...d.chars];
+      const R = this.R, d = R.d, cv = R.T?.curve || []; const L = cv[cv.length - 1]; const ch = [...(d?.chars || "")];
       if (!R.initC1) return '<div class="card"><p>先做第 3 站"划分"。</p></div>';
       const mx = Math.max(1e-9, ...cv.flatMap((x) => x.rel));
       const heat = `<table class="w13-lheat"><tr><th>这一轮改了多少</th>${cv.map((x) => `<th>${x.e}</th>`).join('')}<th>累计</th></tr>${LNAME.map(([, n], li) => `<tr><th>${n}</th>${cv.map((x) => `<td style="background:${div(x.rel[li], mx)}" title="第 ${x.e} 轮：${(x.rel[li] * 100).toFixed(1)}%">${(x.rel[li] * 100).toFixed(0)}</td>`).join('')}<td class="num">${L ? (L.cum[li] * 100).toFixed(0) + '%' : '—'}</td></tr>`).join('')}</table>
@@ -322,34 +462,91 @@
 
     quantBlock() {
       const X = this.R.X; if (!X) return ''; const QB = this.R.QB || {}; const b = this.qb || 8; const rows = Object.values(QB).sort((a, c) => c.bits - a.bits); const r0 = X.rows[0];
-      return `<div class="card w13-qb"><h4>位数实验：每个权重存成几位？</h4><p><input type="range" data-qbits min="2" max="8" step="1" value="${b}" ${this.busy ? 'disabled' : ''}> <b>${b} 位</b>${this.busy === 'qb' ? '　重新量化、重考中……' : '　松手即当场量化、重考'}</p>
+      return `<div class="card w13-qb"><h4>位数实验：每个权重存成几位？</h4><p><input aria-label="试算位数" name="qbits" type="range" data-qbits min="2" max="8" step="1" value="${b}" ${this.busy ? 'disabled' : ''}> <b>${b} 位</b>${this.busy === 'qb' ? '　重新量化、重考中……' : '　松手即当场量化、重考'}</p>
         <table class="items"><tr><th class="num">位数</th><th class="num">数据大小</th><th class="num">新字体</th><th class="num">旧字体</th><th class="num">与训练后不同</th></tr>
         <tr><td class="num">32（原样）</td><td class="num">${rows[0] ? kb(rows[0].f32) : '—'}</td><td class="num">${pct(r0.nw)}</td><td class="num">${pct(r0.old)}</td><td class="num">—</td></tr>
         ${rows.map((x) => `<tr class="${x.bits === b ? 'w13-hl' : ''}"><td class="num">${x.bits}</td><td class="num">${kb(x.size)}</td><td class="num">${pct(x.newTest)}</td><td class="num">${pct(x.oldTest)}</td><td class="num ${x.diff > 20 ? 'bad' : x.diff ? 'warn' : ''}">${x.diff} 张</td></tr>`).join('')}</table>
         ${rows.length > 1 ? lineChart([{ name: '新字体（文楷）', cls: 's1', pts: rows.map((x) => [x.bits, x.newTest]).sort((a, c) => a[0] - c[0]) }, { name: '旧字体', cls: 's3', pts: rows.map((x) => [x.bits, x.oldTest]).sort((a, c) => a[0] - c[0]) }], { h: 150, xlab: '位数', ylab: '正确率', ymin: 0, ymax: 1 }) : ''}
-        <p class="sub">每层的权重按最大绝对值等分成 2^(位数−1)−1 级再取整；偏置不动。"数据大小"按位数折算，不含文件格式的开销。试 8、4、3、2 位，看从哪一档开始认错一大片。</p></div>`;
+        <p class="sub">每层取最大绝对值 m，间距 s ＝ m ÷ (2^(位数−1) − 1)。把权重除以 s，取整后乘回 s。偏置保留 32 位。"数据大小"按位数折算，不含文件格式的开销。试 8、4、3、2 位，看从哪一档开始认错一大片。</p></div>`;
     }
 
     /* ---- 模型卡 ---- */
     cardMd() {
       const R = this.R, d = R.d, S = R.S, T = R.T, E = R.E, A = R.A, X = R.X; const row = A?.rows.find((x) => x.m === (X?.id || R.pick));
       const worst = row ? this.perChar(row.E.newTest.pred).sort((a, b) => a.acc - b.acc).slice(0, 3).map((x) => `${x.ch} ${pct(x.acc, 0)}`).join('、') : '';
-      const L = ['# 模型卡：中文形近字识别（第十三周动手全流程）', '', `生成：${now()}，本浏览器（纯 JavaScript，种子 ${PLAN.seed}）。候选，数字照本次运行填写。`, '',
+      const L = ['# 模型卡：中文形近字识别（第十三周动手全流程）', '', `生成：${now()}，本浏览器（纯 JavaScript，种子 ${PLAN.seed}）。候选，未经教师确认。以下为本机记录。`, '',
         `- **基座模型与版本**：从零训练的小卷积网络（3 层卷积＋2 层全连接，39,435 个参数，输入 32×32 灰度）；再用"${row?.lab || '—'}"适配到霞鹜文楷。`,
         `- **训练数据的来源与许可**：四种开源字体（思源宋体、思源黑体、霞鹜文楷、朱雀仿宋，均 SIL OFL 1.1）印出的 11 个形近字（${d?.chars || ''}），每字每字体 80 张，加小变形；共 ${d?.N || '—'} 张，校验 ${d?.meta.sha256 || '—'}。合成数据，不代表写本、刻本。`,
         '- **标签所依据的规范**：标签就是字本身，11 类；字体只记作组，不进标签；每张图一个字。',
         `- **数据怎样划分**：训练＝思源宋体、思源黑体每字 ${PLAN.trainPer} 张（${S?.train.length || '—'}）；验证＝朱雀仿宋整种（${S?.val.length || '—'}），只用来选轮次；新字体＝霞鹜文楷，每字 ${PLAN.shots} 张适配（${S?.adapt.length || '—'}），其余 ${S?.newTest.length || '—'} 张测试；旧字体测试＝宋、黑余下的 ${S?.oldTest.length || '—'} 张。`,
-        `- **成绩（按字体分列）**：基础模型 旧字体 ${pct(E?.oldTest.acc)}、仿宋（验证）${pct(E?.val.acc)}、文楷 ${pct(E?.newTest.acc)}；适配后 文楷 ${pct(row?.nw)}、旧字体 ${pct(row?.old)}。${X ? `导出（${kb(X.size)}）与 8 位量化后都重新考过，见运行记录。` : ''}`,
-        `- **已知会出错的情形**：文楷里最差的字：${worst || '—'}；适配后旧字体成绩下降（遗忘）；没见过的字体、手写、写本刻本都未测。`,
+        `- **比较成绩**　基础模型验证 ${pct(E.val.acc)}，${this.score(E)}。适配后${this.score(row.E)}。默认先比文楷，同分再比宋黑。两组成绩用于选法，未做独立复测。`,
+        `  文楷各字（每字 65 张）　${this.perChar(row.E.newTest.pred).map(x=>x.ch+' '+pct(x.acc)).join('、')}。`,
+        `- **已知会出错的情形**：文楷里最差的字：${worst || '—'}；旧字体较基础模型变化 ${((row.old-E.oldTest.acc)*100).toFixed(1)} 个百分点；其他字体、手写、写本刻本都未测。`,
         `- **训练配置与日志**：学习率 ${PLAN.lr}，批 ${PLAN.bs}，${PLAN.epochs} 轮取验证最好的第 ${T?.best || '—'} 轮；适配 ${PLAN.adaptEpochs} 轮，批 ${PLAN.adaptBs}。运行记录：本页"下载运行记录"。`, '',
-        '## 有限论断', '', row ? `在合成的霞鹜文楷字图上（每字 65 张测试），这个模型认 11 个形近字的正确率是 ${pct(row.nw)}；它没有在任何真实文献上测过。` : '（还没跑完）', ''];
+        '## 导出与同图复核','',...this.status().map(x=>'- '+x),
+        ...(X?.eight ? ['','两版改读 '+this.changed().length+' 张。图号从 0 起。',...this.changed().map(x=>`- 图 ${x.i}　${x.font}　标签 ${x.y}　32 位 ${x.a} → 8 位 ${x.b}（${x.result}）`)] : []),
+        '', '## 有限论断', '', R.claim?.trim() || '（待本人填写）', ''];
       return L.join('\n');
     }
     perChar(pred) { const d = this.R.d, S = this.R.S; return [...d.chars].map((ch, c) => { const ix = S.newTest.map((i, j) => [i, j]).filter(([i]) => d.Y[i] === c); return { ch, acc: ix.length ? ix.filter(([, j]) => pred[j] === c).length / ix.length : 0 }; }); }
 
     /* ---- 画面 ---- */
     btn(k, label, { need = true, primary = false } = {}) { const dis = !need || !!this.busy; return `<button data-p="${k}" class="${primary ? 'primary' : ''}" ${dis ? 'disabled' : ''}>${this.busy === k ? '进行中……' : esc(label)}</button>`; }
-    next(ok) { return this.s.step < 7 ? `<p class="w13-pnext">${ok ? `<button data-p="next">下一站 →</button>` : '<span class="sub">做完这一站再往下。</span>'}</p>` : ''; }
+    source(i) {
+      const {d,S,X} = this.R;
+      const set = Object.entries({train:'基础训练',val:'选轮次',oldTest:'旧字体比较',newTest:'新字体比较',adapt:'适配'}).find(([k])=>S?.[k].includes(i));
+      const q = document.createElement('dialog');
+      const before = document.activeElement;
+      q.setAttribute('aria-label','字图来源');
+      q.innerHTML = `<form method="dialog"><button autofocus>返回原处 · Esc</button></form>
+        <h2>图 ${i}　${d.groups[d.G[i]]} · ${d.chars[d.Y[i]]}</h2>
+        <img src="${glyph(d,i)}" alt="图 ${i} 的 32 × 32 灰度图">
+        <p>${set?.[1] || '尚未划分'} · 字体组 ${d.G[i]} · 标签 ${d.Y[i]}。编号从 0 起。</p>
+        ${X?.mem ? X.rows.map(row=>{const j=S[set[0]].indexOf(i),v=row.E[set[0]]?.pred[j];return v==null?'':`<div>${row.name}　${d.chars[v]} ${v===d.Y[i]?'✓':'×'}</div>`;}).join(''):''}
+        <p>第十三周 T-01 合成字形。字体许可 SIL OFL 1.1。用 render_glyphs.py 渲染并加小变形。查原数组时，按图号定位到同一行。</p>
+        <code>${esc(d.meta.src)} [${i}] · ${d.groups[d.G[i]]}/${d.chars[d.Y[i]]}/${String(i%80).padStart(3,"0")} · SHA-256 前缀 ${d.meta.sha256}</code><p>标签取造图用字。核读手稿时还须回到原页，参看上下文。</p>`;
+      q.addEventListener('close',()=>{q.remove();before?.focus({preventScroll:true});},{once:true});
+      this.append(q); q.showModal();
+    }
+    compare() {
+      const {d,S,X} = this.R;
+      if (!X?.mem) return '<p class="prompt">下载后，先查内存中的版本。手选本次文件，才能核对磁盘上的副本。</p>';
+      const diff = this.changed(), x = this.examples().find(r=>r.i===X.focus);
+      const n = diff.filter(r=>r.b===r.y).length, o = diff.filter(r=>r.a===r.y).length;
+      const list = diff.some(r=>r.i===x.i) ? diff : [x,...diff];
+      const read = (b,v,manual) => `<button data-p="bits" data-i="${b}" aria-pressed="${this.bits===b}" ${v?'':'disabled'}>
+        ${b} 位 · ${manual?'手选':v?'内存':'待测'}<strong>${v||'—'}</strong>${v?v===x.y?'✓ 对':'× 错':'待量化'}</button>`;
+      return `<div class="proof">
+        <button data-p="source" data-i="${x.i}">${x.font} · 图 ${x.i}<img alt="字图 ${x.i}" src="${glyph(d,x.i)}">查原图 · 标签 ${x.y}</button>
+        ${read(32,x.a,X.disk32)}${read(8,x.b,X.disk8)}</div>
+        <div class="verdict"><b>${this.bits} 位读作「${this.bits===8?x.b:x.a}」 · ${x.result}</b>
+        <label>查图 <select name="example" data-example>${list.map(t=>`<option value="${t.i}" ${x.i===t.i?'selected':''}>${t.i} · ${t.result}</option>`).join('')}</select></label></div>
+        ${X.q?`<p class="delta">两版共改读 <b>${diff.length}</b> 张　${o} 张改错，${n} 张改对，${diff.length-n-o} 张换了错字。</p>`:''}
+        <table class="items readings"><thead><tr><th>版本</th><th>大小</th><th>文楷</th><th>宋黑</th><th>共认对</th><th>较适配后改读</th></tr></thead>
+        <tbody>${X.rows.map(r=>{const a=this.counts(r.E,'newTest'),b=this.counts(r.E,'oldTest');return `<tr><td>${r.name}</td><td>${r.size?kb(r.size):'—'}</td><td>${a}/${S.newTest.length}</td><td>${b}/${S.oldTest.length}</td><td><b>${a+b}/${S.oldTest.length+S.newTest.length}</b></td><td>${r.diff??'—'}</td></tr>`;}).join('')}</tbody></table>
+        <details><summary>进阶 · 试算 2 至 8 位</summary>${this.quantBlock()}<p>这里只估算参数用量，不生成文件，也不计作文件复测。</p></details>`;
+    }
+    paint(st,L,Rt,ok) {
+      const R=this.R, T=R.T, X=R.X, p=this.page();
+      const done=[R.d,R.peek,R.S,T?.sec,R.E,R.pick,X?.q,this.cardComplete()];
+      const waiting=['train','adapt'].includes(this.busy);
+      const controls=`<nav aria-label="八站工作坊">${p.steps.map((t,i)=>`<button data-p="go" data-i="${i}" aria-current="${i===st?'step':'false'}" ${this.busy?'disabled':''}><small>${done[i]?'✓ ':''}${String(i+1).padStart(2,'0')}</small>${t}</button>`).join('')}</nav>`;
+      const html=`${controls}<div class="w13-pipe stage${st}"><section class="w13-pipe-l">
+        <h3 tabindex="-1">${p.steps[st]} <small>约 ${MIN[st]} 分钟</small></h3>
+        ${waiting?'<button data-p="stop">停止计算</button>':''}
+        ${R.err?`<p role="alert" class="bad">${esc(R.err)}</p>`:''}${L}
+        ${ok && st<7 && !this.busy?`<button data-p="next" class="primary">下一站 · ${p.steps[st+1]} →</button>`:''}
+        </section><section class="w13-pipe-r">${Rt}</section></div>
+        <footer>第十三周 · T-01　公开字体合成字图，SIL OFL 1.1　 /　纯 JavaScript 后台线程，种子 13　 /　刷新后从头开始</footer>`;
+      const el=document.activeElement, own=el && this.contains(el);
+      const opened=Array.from(this.querySelectorAll('details')).map(x=>x.open);
+      const ix=own ? [...this.querySelectorAll('[data-p]')].filter(z=>z.dataset.p===el.dataset.p).indexOf(el) : -1;
+      window.Deck.rerender(this,html);
+      if (this.lastStep===st) this.querySelectorAll('details').forEach((v,i)=>v.open=!!opened[i]);
+      this.lastStep=st;
+      if(ix>=0) Array.from(this.querySelectorAll('[data-p]')).filter(z=>z.dataset.p===el.dataset.p)[ix]?.focus({preventScroll:true});
+      if (this.busy) this.querySelectorAll('button[data-p=source]').forEach(b=>b.disabled=true);
+    }
     confusion(pred) {
       const d = this.R.d, S = this.R.S; const n = d.nc; const M = Array.from({ length: n }, () => new Array(n).fill(0));
       S.newTest.forEach((i, j) => { M[d.Y[i]][pred[j]]++; }); const ch = [...d.chars];
@@ -359,18 +556,20 @@
       const R = this.R, s = this.s, d = R.d; const st = s.step; let L = '', Rt = '', ok = false;
       const need = (x, t) => (x ? '' : `<p class="sub">先完成"${t}"。</p>`);
       if (st === 0) {
-        L = `<p><b>任务</b>：给一张 32×32 的字图，说出它是下面 11 个字里的哪一个。四组形近字：${GROUPS.map((g) => `<b class="w13-big1">${g}</b>`).join('　')}</p>
-          <p><b>评分</b>：正确率，按字体分列；最要紧的是<b>一种没见过的字体</b>上的成绩。</p>
-          <p class="sub">通用 OCR 当然认得这些印刷字。这一页借它把训练的每一步走一遍：换成你自己的材料，步骤相同。</p>
-          <p>${this.btn('load', '载入数据（本地，约 4.8 MB）', { need: !d, primary: true })}</p>${d ? `<p class="good">已载入 ${num(d.N)} 张，用时 ${R.loadSec.toFixed(1)} 秒。</p>` : ''}`;
-        Rt = `<table class="items"><tr><th>数据</th><td>中文合成字形：四种开源字体印出的 11 个形近字，每字每字体 80 张，渲染后加小变形（缩放、平移、±4° 旋转、笔画粗细、模糊、噪点）</td></tr>
-          <tr><th>字体与许可</th><td>思源宋体、思源黑体、霞鹜文楷、朱雀仿宋，均 SIL OFL 1.1</td></tr><tr><th>张数</th><td>4 种字体 × 11 字 × 80 张 ＝ 3,520 张</td></tr>
-          <tr><th>网络</th><td>3 层卷积＋2 层全连接，约 3.9 万个参数，与 D07、D12 同一个</td></tr><tr><th>在哪里算</th><td>本浏览器的后台线程（纯 JavaScript）。种子固定，<b>用 Chrome 的电脑算出的数一样</b>，跟做时可以对数（Safari、Firefox 可能差几张）</td></tr></table>
-          <p class="sub adv">数据由 runs/_lib/render_glyphs.py 生成（data/glyphs/README.md）；合成数据不代表写本、刻本的真实变化。</p>`;
+        L = `<h2>认对的总数一样，<br>校过的字还要重看吗？</h2>
+          <p>给模型一张字图，请它从 11 个字中选一个。先用宋体和黑体训练，再让它多认一种字体。</p>
+          <p>${d?`<b class="good">✓ 已载入 ${num(d.N)} 张</b> · ${R.loadSec.toFixed(1)} 秒`:this.btn('load','载入 3,520 张字图 · 约 4.8 MB',{primary:true})}</p>
+          <p class="sub">工作坊约 57 分钟。只用随课数据，计算留在本机。演示与记录均为候选，未经教师确认。</p>`;
+        Rt = `<div class="lead">${d?`<div class="welcome">${[370,2174].map(i=>gimg(d,i,`图 ${i} · ${d.groups[d.G[i]]} · ${d.chars[d.Y[i]]}`)).join('')}</div>`:
+          '<div class="pair" aria-label="戌与戍的排印示例">戌<span>戍</span></div>'}
+          <h4>${d?'点字图查来源，留意横和点的位置。':'一横，一点。换个字体，还分得清吗？'}</h4>
+          <p>${d?'32 × 32 灰度图 · 图号从 0 起':'排印示例 · 载入后对读两张合成图'}</p></div>
+          <div class="families">${GROUPS.map(g=>`<b>${g}</b>`).join('')}</div>
+          <p class="sub">思源宋体、思源黑体、霞鹜文楷、朱雀仿宋，每字每字体各 80 张。合成字的成绩不能推及写本或刻本。</p>`;
         ok = !!d;
       } else if (st === 1) {
         L = need(d, '定任务') + (d ? `<p><b>标签规范</b>（固定，照着检查）：</p><ol><li>标签就是字本身，11 类，按 ${esc(d.chars)} 的顺序编号 0—10。</li><li>每张图只有一个字，32×32，黑字白底。</li><li>字体只记作"组"，不进标签：模型不该知道字体。</li><li>合成时已加小变形，不再另做增强。</li></ol>
-          <p>${this.btn('peek', '抽查 24 张（固定的随机种子）')}</p><p class="sub">抽查：看图、看标签，一张一张对。合成数据标签不会错；自己的材料，这一步最费时也最要紧。</p>` : '');
+          <p>${this.btn('peek', '抽查 24 张（固定的随机种子）')}</p><p class="sub">抽查：看图、看标签，一张一张对。标签取造图时所用的字。点图可查字体、图号与分组。</p>` : '');
         if (d) {
           const first = (g, c) => { for (let i = 0; i < d.N; i++) if (d.G[i] === g && d.Y[i] === c) return i; return -1; };
           Rt = `<table class="w13-gtab"><tr><th></th>${d.groups.map((g) => `<th>${esc(g)}</th>`).join('')}<th class="num">张数</th></tr>${[...d.chars].map((ch, c) => `<tr><th>${ch}</th>${d.groups.map((g, gi) => `<td>${gimg(d, first(gi, c))}</td>`).join('')}<td class="num">${num([...Array(d.N).keys()].filter((i) => d.Y[i] === c).length)}</td></tr>`).join('')}</table>
@@ -379,15 +578,15 @@
         }
         ok = !!R.peek;
       } else if (st === 2) {
-        L = need(d, '定任务') + `<p><b>固定方案</b>：模型将来要认的是<b>没见过的字体</b>，所以按字体分，不按张随机分。</p>
+        L = need(d, '定任务') + `<p><b>固定方案</b>　先按字体分组，再在组内抽图。仿宋选轮次，文楷用来练习适配。</p>
           <table class="items"><tr><th>一份</th><th>用哪些</th><th>拿来做什么</th></tr>
           <tr><td>训练</td><td>思源宋体、思源黑体，每字每字体 ${PLAN.trainPer} 张</td><td>调参数</td></tr>
           <tr><td>验证</td><td>朱雀仿宋，整种</td><td>选练到第几轮</td></tr>
-          <tr><td>旧字体测试</td><td>宋、黑余下的每字每字体 16 张</td><td>看适配后忘了多少</td></tr>
-          <tr><td>新字体：适配</td><td>霞鹜文楷，每字 ${PLAN.shots} 张</td><td>第 6 站微调</td></tr>
-          <tr><td>新字体：测试</td><td>霞鹜文楷，每字其余 65 张</td><td>最后的成绩</td></tr></table>
-          <p>${this.btn('split', '按方案划分并检查', { need: !!d })}</p>
-          <p class="sub adv">旧字体测试与训练同字体，是按张随机抽的，所以偏乐观（D07 讲过）；它只用来量"遗忘"，不当成绩。</p>`;
+          <tr><td>旧字体测试</td><td>宋、黑每字每字体余下 16 张</td><td>量遗忘，同分时选法</td></tr>
+          <tr><td>文楷适配</td><td>霞鹜文楷，每字 ${PLAN.shots} 张</td><td>第 6 站微调</td></tr>
+          <tr><td>文楷测试</td><td>霞鹜文楷，每字其余 65 张</td><td>比较方法，优先选法</td></tr></table>
+          <p>${this.btn('split', '按方案划分并检查', { need: !!d && !R.S })}</p>
+          <p class="sub">新旧两份测试都参与选法。若要独立复测，须另留一份从未参与选择的材料。</p>`;
         if (R.S) {
           const S = R.S; const parts = [['train', '训练'], ['val', '验证'], ['oldTest', '旧字体测试'], ['adapt', '适配'], ['newTest', '新字体测试']];
           const cnt = (k, g) => S[k].filter((i) => d.G[i] === g).length; const all = parts.flatMap(([k]) => S[k]); const uniq = new Set(all).size === all.length;
@@ -405,7 +604,7 @@
           <p>${this.btn('train', '开始训练', { need: !!R.S && !T?.sec, primary: true })}</p>
           ${cv.length && !T.sec ? `<p>第 ${cv.length}／${PLAN.epochs} 轮……上一轮 ${cv[cv.length - 1].sec.toFixed(1)} 秒。</p>` : ''}
           ${T?.sec ? `<p class="good">${PLAN.epochs} 轮用时 ${T.sec.toFixed(0)} 秒。第 <b>${T.best}</b> 轮验证最好（${pct(T.bestVal)}），存下这一轮当"基础模型"。</p>` : ''}
-          <p class="sub">右边可以切换四个视图：<b>曲线</b>、<b>参数在变</b>（训练中逐轮刷新）、<b>结构与激活</b>、<b>一步怎么算</b>。</p><p class="sub">${T?.sec ? (T.best < PLAN.epochs ? `第 ${T.best} 轮以后验证集不再上升，训练集还在涨：再练下去就是在背训练集。` : `验证集到最后一轮还在涨，再多练几轮也许更好；本页固定 ${PLAN.epochs} 轮，为的是课上等得起。两条线之间的差距，就是没见过的字体带来的落差。`) : '边训边看：训练集上越来越准；验证集是一种没见过的字体，它涨得慢、会停，甚至回落。'}</p>`;
+          <p class="sub">每轮对照两条曲线。训练侧只抽查 300 张，验证侧用全部 880 张仿宋。12 轮结束后，保留验证正确率最高的一轮，同分取较早的一轮。</p>`;
         const v4 = this.v4 || 'curve';
         Rt = v4 === 'param' ? this.viewParam() : v4 === 'arch' ? this.viewArch() : v4 === 'calc' ? this.viewCalc() : cv.length ? lineChart([{ name: '训练集（抽 300 张）正确率', cls: 's3', pts: cv.map((x) => [x.e, x.tr]) }, { name: '验证集（朱雀仿宋）正确率', cls: 's1', pts: cv.map((x) => [x.e, x.val]) }], { ylab: '正确率', xlab: '轮', ymin: 0, ymax: 1, marks: T?.best ? [{ x: T.best, label: '存这一轮' }] : [] })
           + lineChart([{ name: '训练损失', cls: 's2', pts: cv.map((x) => [x.e, x.loss]) }], { h: 130, ylab: '损失', xlab: '轮', ymin: 0 }) : '<div class="card"><p>点左边"开始训练"，这里逐轮画出两条正确率曲线和损失曲线。</p></div>';
@@ -415,8 +614,8 @@
         const E = R.E;
         L = need(R.T?.sec, '训练') + `<p>拿存下的那一轮，在三份数据上各考一次：</p>
           <p>${this.btn('eval', '评估基础模型', { need: !!R.T?.sec, primary: true })}</p>
-          <p class="sub">验证集已经用来挑轮次，它的分数偏高一点，不能当最后的成绩。旧字体测试与训练同字体，也偏乐观。</p>
-          ${E ? `<p>新字体（霞鹜文楷）只有 <b>${pct(E.newTest.acc)}</b>：模型没见过这种字体。下一站拿每字 ${PLAN.shots} 张文楷去适配。</p>` : ''}`;
+          <p class="sub">仿宋已经用来挑轮次。宋体和黑体都在训练中见过。下面两组测试用来比较适配方法。</p>
+          ${E ? `<p>新字体（霞鹜文楷）认对 <b>${pct(E.newTest.acc)}</b>：模型没见过这种字体。下一站拿每字 ${PLAN.shots} 张文楷去适配。</p>` : ''}`;
         if (E) {
           const pc = this.perChar(E.newTest.pred); const errs = R.S.newTest.map((i, j) => [i, E.newTest.pred[j]]).filter(([i, p]) => p !== d.Y[i]).slice(0, 14);
           Rt = `<div class="w13-big"><div><span>旧字体测试（宋、黑）</span><b>${pct(E.oldTest.acc)}</b></div><div><span>验证（仿宋）</span><b>${pct(E.val.acc)}</b></div><div><span>新字体测试（文楷）</span><b>${pct(E.newTest.acc)}</b></div></div>
@@ -429,36 +628,36 @@
         const A = R.A, E = R.E;
         L = need(E, '评估') + `<p>只有每字 ${PLAN.shots} 张文楷（共 ${R.S ? R.S.adapt.length : 165} 张），从基础模型出发，三种做法各练 ${PLAN.adaptEpochs} 轮：</p>
           <ul><li><b>只训最后一层</b>：其余参数冻住</li><li><b>LoRA</b>：fc1 旁边加两个小矩阵（秩 4），只训它们</li><li><b>全参数微调</b>：所有参数都动</li></ul>
-          <p>${this.btn('adapt', '开始适配（三种依次）', { need: !!E && !A?.rows.length, primary: true })}</p>${A?.cur ? `<p>正在：${esc(A.cur)}……</p>` : ''}
-          <p class="sub">看两个数：新字体学会了多少，旧字体忘了多少。点表里一行，可以换成交出那一个；默认交出新字体最高的。</p>`;
+          <p>${this.btn('adapt', '开始适配（三种依次）', { need: !!E && !A?.rows.length, primary: true })}</p>${A?.cur ? `<p>正在计算 ${esc(A.cur)} · ${A.epoch}/30 轮</p>` : ''}
+          <p class="sub">先比文楷，同分再比宋黑。两组参与选法，不能据此报告独立复测成绩。点做法可以改选。改选会清空导出、复测与填写的判断。</p>`;
         if (A?.rows.length) {
           Rt = `<table class="items w13-pick-rows"><tr><th>做法</th><th class="num">可训练参数</th><th class="num">新字体（文楷）</th><th></th><th class="num">旧字体</th><th class="num">旧字体变化</th><th class="num adv-cell">用时</th></tr>
             <tr><td>基础模型（不适配）</td><td class="num">0</td><td class="num">${pct(E.newTest.acc)}</td><td>${bar(E.newTest.acc)}</td><td class="num">${pct(E.oldTest.acc)}</td><td class="num">—</td><td class="num adv-cell"></td></tr>
-            ${A.rows.map((x) => `<tr class="${R.pick === x.m ? 'w13-hl' : ''}" data-p="pick" data-m="${x.m}" style="cursor:pointer"><td>${R.pick === x.m ? '▶ ' : ''}${esc(x.lab)}</td><td class="num">${num(x.trainable)}</td><td class="num"><b>${pct(x.nw)}</b></td><td>${bar(x.nw, 'good')}</td><td class="num">${pct(x.old)}</td><td class="num ${x.old < E.oldTest.acc - 0.02 ? 'bad' : ''}">${((x.old - E.oldTest.acc) * 100).toFixed(1)} 个百分点</td><td class="num adv-cell">${x.sec.toFixed(1)} 秒</td></tr>`).join('')}</table>
-            <p>${A.rows.length === METHODS.length ? `每种做法都让新字体大有长进，代价是旧字体掉分：这就是"遗忘"（D12、讲义 3.4）。要交出哪一个，取决于以后主要读什么。` : ''}</p>`;
+            ${A.rows.map((x) => `<tr class="${R.pick === x.m ? 'w13-hl' : ''}"><td><button data-p="pick" data-m="${x.m}" aria-pressed="${R.pick===x.m}" ${this.busy?'disabled':''}>${R.pick===x.m?'✓ ':''}${esc(x.lab)}</button></td><td class="num">${num(x.trainable)}</td><td class="num"><b>${pct(x.nw)}</b></td><td>${bar(x.nw, 'good')}</td><td class="num">${pct(x.old)}</td><td class="num ${x.old < E.oldTest.acc - 0.02 ? 'bad' : ''}">${((x.old - E.oldTest.acc) * 100).toFixed(1)} 个百分点</td><td class="num adv-cell">${x.sec.toFixed(1)} 秒</td></tr>`).join('')}</table>
+            <p>${A.rows.length === METHODS.length ? `若还要校旧材料，你愿意在旧字体上少认对几张，换取文楷的进步？` : ''}</p>`;
           if (A.rows.length === METHODS.length) Rt += this.viewChange() + this.viewLora();
         } else Rt = '<div class="card"><p>点左边"开始适配"，这里逐行出结果。</p></div>';
         ok = !!(A && A.rows.length === METHODS.length);
       } else if (st === 6) {
-        const X = R.X; const row = R.A?.rows.find((x) => x.m === R.pick);
-        L = need(R.A?.rows.length === METHODS.length, '适配') + (row ? `<p>交出"<b>${esc(row.lab)}</b>"。每变一次形态，都拿同样的测试集重新考：</p>` : '') + `
-          <ol><li>${this.btn('export', '导出：合并后存成 .json 并下载', { need: !!row && !X, primary: true })}<br><span class="sub">${row?.m === 'lora' ? 'LoRA 先合并进 fc1，文件才能独立使用；' : '选 LoRA 时要先合并进 fc1；'}导出后马上从文件重新载入再考。</span></li>
-          <li>${this.btn('quant', '量化到 8 位，重新载入再考', { need: !!X && !X.q })}${X?.q ? ' ' + this.btn('dlq', '下载 8 位文件') : ''}</li>
-          <li class="adv">或者选一个模型文件载入再考：<input type="file" accept=".json" data-pfile ${X ? '' : 'disabled'}></li></ol>`;
-        Rt = X ? `<table class="items"><tr><th>形态</th><th class="num">大小</th><th class="num">新字体</th><th class="num">旧字体</th><th class="num">与训练后预测不同</th></tr>${X.rows.map((x) => `<tr><td>${esc(x.name)}</td><td class="num">${x.size ? kb(x.size) : '—'}</td><td class="num">${pct(x.nw)}</td><td class="num">${pct(x.old)}</td><td class="num ${x.diff ? 'warn' : ''}">${x.diff == null ? '—' : x.diff + ' 张'}</td></tr>`).join('')}</table>
-          <p>${X.rows.length > 2 ? `8 位文件小了约四分之三；${X.rows[2].diff ? `有 ${X.rows[2].diff} 张认得和原来不一样` : '这次每一张都认得一样'}。D17 的王珪传模型量化后格式坏了，这里是分数变化——<b>每一步之后都要再考一次</b>。` : '合并、存盘、再载入，预测应当一张不差；差了就说明导出出了问题。'}</p>
-          <p class="sub">文件里存的是每一层的数字（base64）和 11 个类别；不含训练数据。</p>${this.quantBlock()}` : '<div class="card"><p>导出、量化各一步，这里逐行比较大小与成绩。</p></div>';
+        const X = R.X, row = R.A?.rows.find(x=>x.m===R.pick);
+        L = !row ? need(false,'适配') : `<p><b>${esc(row.lab)}</b> · ${row.m==='lora'?'先合并 LoRA，再保存。':''}同一批 1,067 张，逐张比对。</p>
+          <p>${X ? this.btn('save','再下载 32 位') : this.btn('export','导出 32 位并在内存复测',{primary:true})}</p>
+          ${X && !X.mem?this.btn('memory','重试内存复测'):''}
+          ${X?.mem ? `<label class="file">手选本次下载的文件复测<input data-pfile type="file" accept=".json" ${this.busy?'disabled':''}></label>
+          <p>${X.q?this.btn('dlq','下载 8 位文件'):this.btn('quant','量化到 8 位并在内存复测',{primary:true})}</p>
+          <p class="sub">手选 32 位 ${X.disk32?'✓ 已核':'未核'}　·　手选 8 位 ${X.disk8?'✓ 已核':'未核'}<br>手选时逐字节核对原件。表中各行都用同一批图，未做独立复测。</p>`:''}`;
+        Rt = this.compare();
         ok = !!X?.q;
       } else {
-        L = need(R.X, '导出再考') + `<p>前七站的结果，自动填进一张模型卡（讲义结语的七项）。最后一句"有限论断"要自己写准：在什么材料上、做到什么程度、哪里没测过。</p>
-          <p>${this.btn('card', '下载模型卡（.md）', { need: !!R.A })} ${this.btn('log', '下载运行记录（.json）', { need: !!R.T })}</p>
-          <p class="sub">换成你自己的材料：第 1 站写你的任务，第 2 站换成你的标注，第 3 站按书、按作者或按卷宗分；其余几站照做。</p>`;
-        Rt = R.A ? `<pre class="srcbox w13-wrap w13-cardpre">${esc(this.cardMd())}</pre>` : '<div class="card"><p>做完前面几站，这里出模型卡。</p></div>';
-        ok = true;
+        L = (R.pick?`<p>哪些字改读了？在什么材料上还没试过？</p><label>我的有限论断<textarea data-claim name="claim" rows="3" placeholder="写下图号、判读和适用范围">${esc(R.claim||'')}</textarea></label>
+          <p>${this.btn('card','下载模型卡',{primary:true})}</p>`:need(false,'适配')) +
+          `<p>${this.btn('log','下载运行记录',{need:!!R.S})}</p>
+          <p class="back">${[2,4,6].map(i=>`<button data-p="go" data-i="${i}">回查${this.page().steps[i]}</button>`).join(' ')}</p>`;
+        Rt = `<h4>本次复核记录</h4><div class="review">${this.status().map(t=>`<div>${esc(t)}</div>`).join('')}</div>
+          <p>文楷和宋黑两组参与选法。要独立评估，还须另用一份没有参与选择的材料。</p>
+          ${R.pick?`<details><summary>看模型卡七项与改读清单</summary><pre class="srcbox w13-wrap">${esc(this.cardMd())}</pre></details>`:''}`;
       }
-      const chips = [['数据', d ? `${num(d.N)} 张` : ''], ['抽查', R.peek ? '24 张' : ''], ['划分', R.S ? '5 份' : ''], ['基础模型', R.T?.sec ? `第 ${R.T.best} 轮` : ''], ['评估', R.E ? `文楷 ${pct(R.E.newTest.acc, 0)}` : ''], ['适配', R.A?.rows.length === 3 ? `交出 ${R.A.rows.find((x) => x.m === R.pick)?.lab}` : ''], ['导出', R.X?.q ? '32 位＋8 位' : R.X ? '32 位' : ''], ['模型卡', R.A ? '可下载' : '']];
-      this.out(`<div class="w13-pipe"><section class="w13-pipe-l"><h3>${String(st + 1).padStart(2, '0')} ${esc(this.page().steps[st])} <span class="sub">约 ${MIN[st]} 分钟</span></h3>${L}${R.err ? `<p class="bad">出错：${esc(R.err)}</p>` : ''}${this.next(ok)}</section><section class="w13-pipe-r">${Rt}</section></div>
-        <p class="w13-chips">${chips.map(([k, v], i) => `<span class="${v ? 'on' : ''} ${i === st ? 'cur' : ''}" data-step="${i}" role="button">${String(i + 1).padStart(2, '0')} ${k}${v ? '：' + esc(v) : ''}</span>`).join('')}</p>`);
+      this.paint(st,L,Rt,ok);
     }
   }
   reg('w13-pipe', Pipe);

@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="w09.css">
 <link rel="stylesheet" href="w13.css">
 <link rel="stylesheet" href="w13-d12.css">
+<link rel="stylesheet" href="w13-d22.css">
 <script src="data/data.js"></script>
 <script src="data/w13-data.js"></script>
 <script src="data/w13-ndl.js"></script>
@@ -90,9 +91,9 @@
 <deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 课前" header-title="课前准备：在这台电脑上准备演示⑧" transition="准备好了，回到封面或直接去演示⑧。" theme="light" layout="workbench" mode="实际计算（检查、载入、预热、测速；不联网、不下载）" notes="目的：把演示⑧要用的东西在课前备好，课上不必等。
 范例引导：课前请学生打开本页点一次；慢的电脑把轮数减半。
 机制背景：WebGL 第一次计算要准备 GPU 程序，第一轮特别慢；预热只在网页打开期间有效。"><w13-prep></w13-prep><div slot="footer">D21 · 第十三讲 定制属于你自己的机器学习模型 · 课前准备</div></deck-slide>
-<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 工作坊" header-title="动手全流程：从一份数据到一张模型卡" transition="走完一遍；换成你自己的材料，步骤相同。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练、评估、适配、导出；纯 JavaScript，种子固定，同一种浏览器结果相同；不联网、不上传）" notes="目的：不回放，当场把一次训练从头到尾做一遍：定任务、看数据、划分、训练、评估、适配、导出再考、写模型卡。
-范例引导：约 57 分钟：①定任务 4 分（载入数据）②看数据 6 分（标签规范、抽查 24 张）③划分 5 分（为什么按字体分）④训练 9 分（教师 Mac 约半分钟；边训边讲验证曲线、存哪一轮）⑤评估 10 分（三份成绩为什么不同、混淆表、错例）⑥适配 9 分（三种做法、遗忘）⑦导出再考 8 分（合并 LoRA、重新载入、8 位量化，再考）⑧模型卡 6 分（有限论断）。学生跟做：先在 D21 做课前准备。
-机制背景：计算用 D07、D12 后备引擎同一份纯 JavaScript 代码，放在后台线程；种子固定，用 Chrome 的电脑之间结果相同（Safari、Firefox 可能差几张）。数据为四种 OFL 字体合成的 11 个形近字（3,520 张）。划分：宋、黑训练，仿宋验证，文楷当新字体（每字 15 张适配，其余测试）。"><w13-pipe></w13-pipe><div slot="footer">D22 · 第十三讲 定制属于你自己的机器学习模型 · 动手全流程</div></deck-slide>
+<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 工作坊" header-title="动手全流程 · 换了模型，哪些字要重校？" transition="把图号和判读写进模型卡，再说明哪些材料还没考过。" theme="light" layout="workbench" mode="实际计算 · 本机纯 JS · 种子 13" notes="目的：从一张“戌”字图出发，问合计数没有变时，能否沿用上一版的校订记录。按图号核对两版，再写下判断。
+范例引导：工作坊另计约 57 分钟。定任务 4 分，看数据 6 分，划分 5 分，训练 9 分，评估 10 分，适配 9 分，导出再考 8 分，模型卡 6 分。先只导出 32 位，直接去第八站看哪些项仍空。返回手选文件，再做 8 位量化。对读图 370 和 2174，以本机结果为准。
+机制背景：3,520 张公开字体合成字图，分五组。用仿宋选轮次。默认按文楷成绩、同分再按宋黑成绩选法。两组参与选择，文件重读只核一致性。若要独立评估，另留未参与选择的样本。D07、D12 的纯 JavaScript 引擎，实际耗时与输出按设备记录。"><w13-pipe></w13-pipe><div slot="footer">D22 · 第十三讲 定制属于你自己的机器学习模型 · 动手全流程</div></deck-slide>
 <deck-slide slide-id="D23" data-status="prototype" kicker="D23 / 补充" header-title="补充：CNN Explainer" transition="回到 D22，看我们自己训练的那个网络。" theme="light" layout="workbench" mode="实际计算（在本浏览器里用 CNN Explainer 自带的已训练网络当场前向；本地副本，不联网；需本机服务打开）" notes="目的：补充 D22：用一个成熟的公开工具，把卷积、ReLU、池化逐格画出来。
 范例引导：可选，5—10 分钟。先点一张图，再点 conv_1_1 的一个方块，看 3×3×3 的乘加；对照 D22 我们网络的第一层。
 机制背景：CNN Explainer gh-pages 提交 76879ce，MIT；d3 5.16.0、Bulma 0.8.0 本地化；TensorFlow.js 用 4.22.0；去掉一切外网请求。file:// 下不能运行，需本机服务。"><w13-cnnx></w13-cnnx><div slot="footer">D23 · 第十三讲 定制属于你自己的机器学习模型 · 补充：CNN Explainer</div></deck-slide>
