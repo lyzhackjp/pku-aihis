@@ -6,6 +6,8 @@ import {readdir, readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {read, releases, root, weekTitles, syncReadme} from './release-catalog.mjs';
 
+import {catalog, home as directoryHome, bridge, attach} from './directory/catalog.mjs';
+
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const importer = 'material-importer';
 const localOnly = /(^|\/)(?:local-only|private|inputs)(?:\/|$)/i;
@@ -66,7 +68,14 @@ export async function checkInventory(site, manifest) {
   await walk(site);
   assert(!pending.size, '清单文件未落地 ' + pending.keys().next().value);
   const home = await readFile(path.join(site, 'index.html'), 'utf8');
-  const links = [...home.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
+  const directory = await catalog();
+  assert(home === await directoryHome(directory), '首页目录、题名或顺序不符');
+  for (const week of directory.weeks) {
+    const html = await readFile(path.join(site, 'week' + week.w, 'index.html'), 'utf8');
+    assert(html.includes(bridge(week)), '周次返回入口或旧页号不同 ' + week.w);
+  }
+  const fallback = home.split('<noscript>')[1].split('</noscript>')[0];
+  const links = [...fallback.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
     .filter(m => !m[1].startsWith('https://')).map(m => [m[1], m[2]]);
   assert.deepEqual(links, [...names].map(id => [id + '/', (weekTitles[id] ?? '通用材料导入页') + ' →']), '首页目录、题名或顺序不符');
 }
@@ -131,7 +140,10 @@ export async function checkWeek11(site, files) {
   for (const file of expected) {
     assert(/^(?:(?:data|live)\/)?[\w.-]+\.(css|js)$/.test(file) || file === 'index.html' ||
       file === 'live/vendor/api.mjs' || /^assets\/(qr|word)\/[\w.-]+\.(svg|png)$/.test(file), 'week11 入口越界');
-    assert(actual.get(file) === sha(await readFile(path.join(root, source, file))), 'week11 缺件或内容不符 ' + file);
+    const bytes = await readFile(path.join(root, source, file));
+    const expectedBytes = file === 'index.html'
+      ? attach(bytes.toString('utf8'), (await catalog()).weeks.find(x => x.w === '11')) : bytes;
+    assert(actual.get(file) === sha(expectedBytes), 'week11 缺件或内容不符 ' + file);
   }
   console.log(`Week11: ${ids.length} pages, ${expected.size} public files, ${imports.size} importer files, no classroom replays`);
 }

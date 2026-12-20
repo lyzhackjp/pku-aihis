@@ -9,7 +9,7 @@ export const root = path.resolve(import.meta.dirname, '..');
 export const read = name => readFile(path.join(root, name), 'utf8');
 const base = 'https://lyzhackjp.github.io/pku-aihis/';
 const repo = 'https://github.com/lyzhackjp/pku-aihis/';
-const rows = {
+export const rows = {
   // 首页题名、运行条件、公开材料、本机另备、版本依据（引入或修订该周的主线提交）
   week03: ['第三周 · 检索与证据', '自由查询需编码器', '27 条节录与预计算结果', '追加语料、重跑服务', '2580682'],
   week04: ['第四周 · 文献整理、学术阅读与个人知识系统', '书库与识读用 WASM', '四份 PDF、书库子集、OCR 模型', 'D31 德教包', '580abc3'],
