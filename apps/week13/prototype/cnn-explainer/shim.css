@@ -3,4 +3,8 @@
 .fa-play-circle::before { content: "▶"; } .fa-pause-circle::before { content: "❚❚"; } .fa-info-circle::before { content: "ⓘ"; }
 .fa-link::before { content: "🔗"; } .fa-pen::before { content: "✎"; } .fa-upload::before { content: "⤒"; } .fa-eye::before { content: "◉"; }
 .fa-crosshairs::before { content: "⊕"; } .fa-palette::before { content: "◐"; } .fa-circle::before { content: "●"; }
-.w13-cnnx-note { position: fixed; right: 8px; bottom: 6px; z-index: 9999; font: 12px/1.4 -apple-system, "PingFang SC", sans-serif; color: #666; background: rgba(255,255,255,.92); padding: 3px 8px; border: 1px solid #ddd; border-radius: 4px; }
+/* D23 候选，未经教师确认。署名在文档起始处，随页面滚动。 */
+.w13-cnnx-note { position:static; padding:4px 14px; font:13px/1.45 system-ui,sans-serif; color:#41546d; background:#f8f7f2; text-align:center }
+@media (prefers-reduced-motion:reduce) {html,body {scroll-behavior:auto}}
+/* 本机系统字体比原装饰字体宽。让英文副题完整落在 510px 宽的原画框内。 */
+#svg-logo-tagline.svelte-qob9ex.svelte-qob9ex{font:17px Arial,sans-serif}

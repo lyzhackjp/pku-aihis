@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="w13.css">
 <link rel="stylesheet" href="w13-d12.css">
 <link rel="stylesheet" href="w13-d22.css">
+<link rel="stylesheet" href="w13-d23.css">
 <script src="data/data.js"></script>
 <script src="data/w13-data.js"></script>
 <script src="data/w13-ndl.js"></script>
@@ -22,6 +23,7 @@
 <script src="w13-labs6.js"></script>
 <script src="w13-labs7.js"></script>
 <script src="w13-labs8.js"></script>
+<script src="w13-d23.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
@@ -94,8 +96,8 @@
 <deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 工作坊" header-title="动手全流程 · 换了模型，哪些字要重校？" transition="把图号和判读写进模型卡，再说明哪些材料还没考过。" theme="light" layout="workbench" mode="实际计算 · 本机纯 JS · 种子 13" notes="目的：从一张“戌”字图出发，问合计数没有变时，能否沿用上一版的校订记录。按图号核对两版，再写下判断。
 范例引导：工作坊另计约 57 分钟。定任务 4 分，看数据 6 分，划分 5 分，训练 9 分，评估 10 分，适配 9 分，导出再考 8 分，模型卡 6 分。先只导出 32 位，直接去第八站看哪些项仍空。返回手选文件，再做 8 位量化。对读图 370 和 2174，以本机结果为准。
 机制背景：3,520 张公开字体合成字图，分五组。用仿宋选轮次。默认按文楷成绩、同分再按宋黑成绩选法。两组参与选择，文件重读只核一致性。若要独立评估，另留未参与选择的样本。D07、D12 的纯 JavaScript 引擎，实际耗时与输出按设备记录。"><w13-pipe></w13-pipe><div slot="footer">D22 · 第十三讲 定制属于你自己的机器学习模型 · 动手全流程</div></deck-slide>
-<deck-slide slide-id="D23" data-status="prototype" kicker="D23 / 补充" header-title="补充：CNN Explainer" transition="回到 D22，看我们自己训练的那个网络。" theme="light" layout="workbench" mode="实际计算（在本浏览器里用 CNN Explainer 自带的已训练网络当场前向；本地副本，不联网；需本机服务打开）" notes="目的：补充 D22：用一个成熟的公开工具，把卷积、ReLU、池化逐格画出来。
-范例引导：可选，5—10 分钟。先点一张图，再点 conv_1_1 的一个方块，看 3×3×3 的乘加；对照 D22 我们网络的第一层。
-机制背景：CNN Explainer gh-pages 提交 76879ce，MIT；d3 5.16.0、Bulma 0.8.0 本地化；TensorFlow.js 用 4.22.0；去掉一切外网请求。file:// 下不能运行，需本机服务。"><w13-cnnx></w13-cnnx><div slot="footer">D23 · 第十三讲 定制属于你自己的机器学习模型 · 补充：CNN Explainer</div></deck-slide>
+<deck-slide slide-id="D23" data-status="prototype" kicker="D23 / 补充" header-title="一格卷积怎么算？" transition="回到 D22 第四站，查看训练前后同一个卷积核的权重。" theme="light" layout="workbench" mode="实际计算 · 本机前向 · 权重固定" notes="目的：从一格算出一个中间值。请同学指回照片上的九个像素，说明还缺哪些证据才能判断写本中的一笔是否连写。
+范例引导：选看 5–10 分钟。先看披萨左上角的红通道，点一项核对原像素。合入绿、蓝两项小计与偏置。换成咖啡，问进入 ReLU 后两张图各留下多少。打开完整网络，另选披萨，点 conv_1_1 第一个方块，再点红通道。回 D22 第四站看权重更新。
+机制背景：课件用随附权重和 RGB 像素重算 TinyVGG 首层第一个通道。卷积核每次移动一格，不补边。内置工具启动时另从咖啡开始，用 TensorFlow.js 4.22.0 计算全网。两处都只做前向。用本机 HTTP 打开，若打不开，回 D22 讲灰度字图。"><w13-cnnx></w13-cnnx><div slot="footer">D23 · 第十三讲 定制属于你自己的机器学习模型 · 补充：CNN Explainer</div></deck-slide>
 </deck-container></template>
 </body></html>
