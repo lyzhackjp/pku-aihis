@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-html,body{margin:0;min-height:100%;background:#fff;color:#17335d;font:13px/1.5 system-ui,sans-serif}
+html,body{margin:0;height:100%;background:#fff;color:#17335d;font:15px/1.5 system-ui,sans-serif}
 #status{margin:0;padding:8px 10px;background:#f4f7fb;border-bottom:1px solid #d8dde3}
-#diagram{min-height:240px;overflow:auto;padding:8px;display:flex;align-items:center;scrollbar-width:thin}
+body{display:grid;grid-template-rows:auto 1fr}#diagram{min-height:0;min-width:0;justify-content:center;padding:8px;display:flex;align-items:center;scrollbar-width:thin}
 #diagram svg{max-width:none;flex:none}
 .error{color:#8b321a;background:#fff4ed!important}
-</style></head><body><p id="status">正在载入正则图示…</p><div id="diagram"></div>
+</style></head><body><p id="status">正在载入正则图示…</p><div role="button" tabindex="0" aria-label="分段放大" id="diagram"></div>
 <script src="vendor/regulex/regulex.js"></script>
 <script>
 const status=document.getElementById('status'),container=document.getElementById('diagram');
@@ -15,12 +15,26 @@ function fitDiagram(){
   if(!drawing)return;
   const {svg,width,height}=drawing;
   const available=container.clientWidth-16;
-  const fitWidth=Math.max(width,available);
+  const fitWidth=Math.min(width*1.8,available,width*(container.clientHeight-16)/height);
   svg.style.width=fitWidth+'px';
   svg.style.height=(height*fitWidth/width)+'px';
-  status.textContent=width>available?'图较长：在下方横向滚动查看完整结构；实际命中请看左侧高亮。':'结构图说明字符匹配路径；实际命中请看左侧高亮。';
+  status.textContent=fitWidth<width?'长图为全貌，点图分段放大。':'从左至右读匹配路径，点图可放大。';
 }
-new ResizeObserver(fitDiagram).observe(container);
+let part=0;
+function showPart(){
+  if(!drawing)return;
+  const {svg,width,height}=drawing;
+  const w=Math.max(1,(container.clientWidth-16)/1.35),h=Math.max(1,(container.clientHeight-16)/1.35);
+  const cols=Math.ceil(width/w),rows=Math.ceil(height/h);
+  part=(part+1)%(1+cols*rows);
+  if(!part){svg.setAttribute('viewBox','0 0 '+width+' '+height);fitDiagram();return;}
+  status.textContent='局部 '+part+' / '+cols*rows+' · 点图继续，末段回全图';
+  svg.setAttribute('viewBox',[(part-1)%cols*w,Math.floor((part-1)/cols)*h,w,h].join(' '));
+  svg.style.width=w*1.35+'px';svg.style.height=h*1.35+'px';
+}
+container.onclick=showPart;
+container.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPart()}};
+new ResizeObserver(()=>{if(!part)fitDiagram()}).observe(container);
 function chineseLabel(value){
   const decoded=value.replace(/\\u([0-9a-fA-F]{4})/g,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
   const labels={'RegExp:':'正则：','One of:':'任选其一：','None of:':'排除：','AnyCharExceptNewLine':'任意非换行字符','AnyChar':'任意字符','Digit':'数字','NonDigit':'非数字','Word':'单词字符','NonWord':'非单词字符','WhiteSpace':'空白字符','NonWhiteSpace':'非空白字符','Begin!':'开头','End!':'结尾','LineBegin!':'行首','LineEnd!':'行尾','WordBoundary!':'单词边界','NonWordBoundary!':'非单词边界','Followed by:':'后接：','Not followed by:':'后面不是：'};
@@ -37,10 +51,10 @@ function chineseLabel(value){
 window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='regex-diagram')return;
   const {pattern,flags}=event.data;
-  container.replaceChildren();drawing=null;status.classList.remove('error');
+  container.replaceChildren();drawing=null;part=0;status.classList.remove('error');
   if(!pattern){status.textContent='输入表达式后显示结构图。';return;}
   if(pattern.length>500){status.classList.add('error');status.textContent='表达式过长，图示限500字符；请缩短后重试。';return;}
-  if(pattern.includes('\\p{')||pattern.includes('\\P{')||pattern.includes('(?<')){status.classList.add('error');status.textContent='旧版图示器不支持此现代语法；左侧仍可运行浏览器JavaScript /gu匹配。';return;}
+  if(pattern.includes('\\p{')||pattern.includes('\\P{')||pattern.includes('(?<')){status.classList.add('error');status.textContent='旧版图示器不支持此现代语法；可返回运行 /gu 匹配。';return;}
   try{
     const regulex=require('regulex');
     const paper=regulex.Raphael(container,0,0);
@@ -52,7 +66,7 @@ window.addEventListener('message',event=>{
     if(width>0&&height>0){svg.setAttribute('viewBox',`0 0 ${width} ${height}`);drawing={svg,width,height};fitDiagram();}
   }catch(error){
     container.replaceChildren();status.classList.add('error');
-    status.textContent='此图示器无法解析当前规则：'+String(error.message||error)+'。左侧匹配仍由浏览器执行。';
+    status.textContent='图示器无法解析此规则。请返回核对浏览器匹配。';
   }
 });
 parent.postMessage({type:'regex-diagram-ready'},location.origin);

@@ -19,26 +19,26 @@
 观察：用当前全库的 N 和 df 验算每条 TF-IDF
 运行边界：浏览器实时教学计算
 失败时：没有可选词时换一条文字记录。"><lesson-lab demo-id="D04"></lesson-lab><div slot="footer">D04 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D05" header-title="从上下文学习到句子嵌入" kicker="D05 / 教案 1.3" theme="light" notes="目的：从上下文学习到句子嵌入
-操作：对照CBOW/Skip-gram目标、负采样与真实句向量
-观察：构造训练目标与实算向量分开标识；SPLADE机制单列
-运行边界：构造机制＋真实模型输出
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D05"></lesson-lab><div slot="footer">D05 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D06" header-title="布尔与正则表达式" kicker="D06 / 教案 2.1" theme="light" notes="目的：布尔与正则表达式
-操作：在面板上方设置匹配与替换规则，横向比较输入高亮、结构图和输出高亮
-观察：图示与浏览器匹配引擎分开；命中跨度、零命中和错误可见
-运行边界：浏览器实时匹配＋本地Regulex图示；旧图示器可能不支持新语法
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D06"></lesson-lab><div slot="footer">D06 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D07" header-title="BM25为何改变名次" kicker="D07 / 教案 2.2" theme="light" notes="目的：BM25为何改变名次
-操作：改变k1、b并展开每词得分
-观察：Lucene IDF约定、文档长度、得分明细
-运行边界：浏览器实时教学实现
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D07"></lesson-lab><div slot="footer">D07 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D08" header-title="余弦、L2与HNSW" kicker="D08 / 教案 2.2" theme="light" notes="目的：余弦、L2与HNSW
-操作：选择查询向量；比较精确扫描与近似结果
-观察：真实维数、度量、零向量错误、近似漏召回
-运行边界：浏览器真实搜索＋二维机制构造
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D08"></lesson-lab><div slot="footer">D08 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D09" header-title="混合检索与重排" kicker="D09 / 教案 2.2" theme="light" notes="目的：混合检索与重排
-操作：选择关键词/向量候选并调整RRF参数
-观察：各路名次、融合贡献、重排条件
-运行边界：浏览器实时
-失败时：保留错误提示，回到来源或本地指南，不把构造输出当实跑。"><lesson-lab demo-id="D09"></lesson-lab><div slot="footer">D09 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D10" header-title="检索效果怎样判断" kicker="D10 / 教案 2.3" theme="light" notes="目的：检索效果怎样判断
+操作：点选中心词，再对同一片段调节剪枝比例
+观察：区分词预测、整段坐标与词表权重。看保留数和点积是否一起变化
+运行边界：词预测为教学构造。稠密向量与文档稀疏权重预存，剪枝与点积现场算
+失败时：缺权重时换回随课片段。"><lesson-lab demo-id="D05"></lesson-lab><div slot="footer">D05 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D06" header-title="布尔与正则表达式" kicker="D06 / 教案 2.1" theme="light" notes="目的：布尔与正则表达式
+操作：切换两词的条件，选片段试规则，对照匹配与替换
+观察：逐处核捕获组与区间，另看结构图
+运行边界：浏览器布尔筛选与 /gu 匹配。图示器独立运行
+失败时：图示不支持时核匹配结果。坏规则还原，超时缩短输入。"><lesson-lab demo-id="D06"></lesson-lab><div slot="footer">D06 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D07" header-title="BM25为何改变名次" kicker="D07 / 教案 2.2" theme="light" notes="目的：BM25为何改变名次
+操作：固定查询与切分。调 b 或 k₁，点编号拆分得分
+观察：对读默认名次与现名次，核词频、片段长度及饱和曲线
+运行边界：浏览器计算教学 BM25，采用 Lucene 的 IDF 约定
+失败时：无命中时换词或复位。"><lesson-lab demo-id="D07"></lesson-lab><div slot="footer">D07 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D08" header-title="余弦、L2与HNSW" kicker="D08 / 教案 2.2" theme="light" notes="目的：余弦、L2与HNSW
+操作：运行近邻，比较两列前五条，再点候选看夹角
+观察：核重合条数，另在沙盘改变向量长度
+运行边界：预存或本机编码。精确余弦与 EdgeVec 实算。二维沙盘为教学构造
+失败时：编码失败换已存查询。零向量无方向。"><lesson-lab demo-id="D08"></lesson-lab><div slot="footer">D08 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D09" header-title="混合检索与重排" kicker="D09 / 教案 2.2" theme="light" notes="目的：混合检索与重排
+操作：固定查询，改变 c 和各路取回数，点编号查贡献
+观察：缺席一路的贡献为零。查两路原分，回到片段
+运行边界：浏览器按名次实时融合，未运行交叉编码器重排
+失败时：编码失败时只列关键词一路，改用已存查询。"><lesson-lab demo-id="D09"></lesson-lab><div slot="footer">D09 · 每项命中保留出处；模型分数不等于史实置信度。</div></deck-slide><deck-slide slide-id="D10" header-title="检索效果怎样判断" kicker="D10 / 教案 2.3" theme="light" notes="目的：检索效果怎样判断
 操作：人工标相关等级，计算P@k和nDCG
 观察：未判断状态、相关总集不足则不报真实召回率
 运行边界：浏览器实时

@@ -1,3 +1,4 @@
+import { SearchSteps } from "./search-steps";
 import { FirstSteps } from "./first-steps";
 import { Fragment, Component, h, Prop, State, Listen, Element } from "@stencil/core";
 import {
@@ -20,7 +21,7 @@ import {
 import { fulltext, vectorSearch, embed } from "../../lib/engines";
 import { sourceLocation, sourceWebURL, localOriginalURL } from "../../lib/provenance";
 import { evidenceMessages } from "../../lib/model-tasks";
-import { explanations, regexPresets } from "../../lib/explanations";
+import { explanations } from "../../lib/explanations";
 import {
   generate,
   getModelConfig,
@@ -30,11 +31,11 @@ import {
   parseAction,
   citationCheck,
 } from "../../lib/model-client";
-@Component({ tag: "lesson-lab", shadow: false, styleUrl: "first-steps.css" })
+@Component({ tag: "lesson-lab", shadow: false, styleUrls: ["first-steps.css", "search-steps.css"] })
 export class LessonLab {
   @Element() host: HTMLElement;
   private intro?: FirstSteps;
-  private regexDiagramPattern: string | null = null;
+  private searchSteps?: SearchSteps;
   private epoch = 0;
   private modelAbort: AbortController;
   @State() modelView = false;
@@ -45,28 +46,8 @@ export class LessonLab {
     if (["D13", "D24"].includes(this.demoId)) this.invalidateFlow();
   }
   disconnectedCallback() {
+    this.searchSteps?.cancel();
     this.modelAbort?.abort();
-  }
-  componentDidRender() {
-    if (this.demoId === "D06") {
-      this.updateRegexDiagram();
-      this.syncRegexInputScroll();
-    }
-  }
-  private updateRegexDiagram(force = false) {
-    if (!force && this.regexDiagramPattern === this.query) return;
-    const frame = this.host.querySelector<HTMLIFrameElement>(".regex-diagram");
-    if (!frame?.contentWindow) return;
-    this.regexDiagramPattern = this.query;
-    frame.contentWindow.postMessage({ type: "regex-diagram", pattern: this.query, flags: "gu" }, location.origin);
-  }
-  private syncRegexInputScroll() {
-    const input = this.host.querySelector<HTMLTextAreaElement>(".regex-input textarea");
-    const mirror = this.host.querySelector<HTMLElement>(".regex-input-mirror");
-    if (!input || !mirror) return;
-    mirror.style.width = `${input.clientWidth}px`;
-    mirror.scrollTop = input.scrollTop;
-    mirror.scrollLeft = input.scrollLeft;
   }
   @State() lastSearch: any = null;
   @Prop() demoId: string;
@@ -85,7 +66,6 @@ export class LessonLab {
   @State() c = 60;
   @State() qrels: any = {};
   @State() reviewSource = false;
-  @State() replacement = "$1";
   @State() savedQuery = 0;
   @State() tool: any = null;
   @State() logs: any[] = [];
@@ -102,9 +82,6 @@ export class LessonLab {
   @State() stages: any[] = [];
   @State() queryVector: number[] = [];
   @State() sparse: any = null;
-  @State() sparseOpen = false;
-  @State() prune = 0.1;
-  @State() regexIndex = 0;
   @State() negative: string[] = [];
   @State() alpha = 1;
   @State() beta = 0.75;
@@ -116,8 +93,7 @@ export class LessonLab {
     try {
       await loadCorpus();
       this.text = state.docs[0]?.text || "";
-      if (this.demoId === "D06") this.useRegex(0);
-      if (this.demoId === "D05") this.sparse = await (await fetch("assets/data/neural-sparse.json")).json();
+      if (this.demoId === "D05") this.sparse = await fetch("assets/data/neural-sparse.json").then(r => r.json()).catch(() => null);
       if (
         [
           "D14",
@@ -156,6 +132,7 @@ export class LessonLab {
     this.epoch++;
     this.busy = false;
     this.intro?.resetCorpus();
+    this.searchSteps?.resetCorpus();
     this.selected = 0;
     this.reviewSource = false;
     this.lastSearch = null;
@@ -168,7 +145,6 @@ export class LessonLab {
     this.feedback = [];
     this.negative = [];
     this.queryVector = [];
-    this.sparseOpen = false;
     this.phase = 0;
     this.answer = "";
     this.message = `语料已更新：${state.docs.length}条；其中${state.docs.filter(d=>d.vector?.length).length}条有兼容向量。修改只在当前页面内存中生效；选择API运行时会发送选中的片段。`;
@@ -179,7 +155,6 @@ export class LessonLab {
   private select(d: Doc) {
     this.selected = state.docs.indexOf(d);
     this.text = d.text;
-    if (this.demoId === "D06") this.output = null;
   }
   private invalidateFlow() {
     this.modelAbort?.abort();
@@ -324,60 +299,6 @@ export class LessonLab {
   private async importFile(file: File) {
     if (!file) return;
     await this.run(() => importCorpusFile(file));
-  }
-  private async regex() {
-    await this.run(async () => {
-      const worker = new Worker(
-        new URL("assets/regex-worker.js", document.baseURI),
-      );
-      this.output = await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          worker.terminate();
-          reject(Error("正则运行超过1秒，已中止。请缩短输入或简化模式。"));
-        }, 1000);
-        worker.onmessage = (e) => {
-          clearTimeout(timer);
-          worker.terminate();
-          e.data.error ? reject(Error(e.data.error)) : resolve(e.data);
-        };
-        worker.postMessage({
-          text: this.text.slice(0, 20000),
-          pattern: this.query,
-          replacement: this.replacement,
-        });
-      });
-    });
-  }
-  private useRegex(index: number) {
-    this.regexIndex = index;
-    const p = regexPresets[index];
-    this.query = p.pattern;
-    this.replacement = p.replacement;
-    this.output = null;
-  }
-  private regexResult() {
-    if (!this.output?.matches) return <p>选择规则后点击“匹配”。原文命中的部分将在这里高亮。</p>;
-    const nodes = []; let at = 0;
-    for (const m of this.output.matches) {
-      nodes.push(this.text.slice(at, m.index));
-      nodes.push(<mark title={`UTF-16偏移${m.index}；捕获组：${m.captures.join(' / ') || '无'}`}>{m.text || '∅'}</mark>);
-      at = m.index + m.text.length;
-    }
-    nodes.push(this.text.slice(at));
-    return <div><p class="ex-preview">{nodes}</p><p>命中 {this.output.matches.length} 处{this.output.truncated?'（达到300条显示上限）':''}。黄色是整个匹配；捕获组见第3列。</p>{this.output.matches.slice(0,8).map((m,i)=><div class="ex-capture"><b>#{i+1} {m.text || '空匹配'}</b><span> → {m.captures.length?m.captures.map((c,j)=>`$${j+1}=${c}`).join('；'):'没有捕获组'}</span></div>)}<h3>替换后的副本</h3><p class="ex-preview">{this.output.replacement_preview}</p></div>;
-  }
-  private sparseView() {
-    const d=this.doc(), record=this.sparse?.records.find(x=>x.id===d.id&&x.input_text===this.text);
-    if(!record)return <p>当前文本没有配套的真实稀疏输出；请切回原始课堂片段，或用附带脚本重新编码。</p>;
-    const max=record.weights[0]?.weight||1, kept=record.weights.filter(x=>x.weight>max*this.prune);
-    const q=this.sparse.queries.find(x=>x.text===this.query)||this.sparse.queries[0];
-    const products=q.weights.map(x=>({...x,document_weight:kept.find(y=>y.token_id===x.token_id)?.weight||0}));
-    return <div class="sparse-live"><label>剪枝比例 {this.prune.toFixed(2)} <input aria-label="稀疏剪枝阈值" type="range" min="0" max="0.9" step="0.05" value={this.prune} onInput={(e:any)=>this.prune=+e.target.value}/></label><p class="ex-formula">保留条件：权重 &gt; 最大权重 × 比例 = {max.toFixed(3)} × {this.prune.toFixed(2)} = {(max*this.prune).toFixed(3)}</p><p>{record.weights.length} 个非零词项 → {kept.length} 个保留（其中{kept.filter(x=>!x.in_input).length}个不在输入token序列）。展示权重最高的16项。</p><div class="ex-bars">{record.weights.slice(0,16).map(x=><div class={'ex-bar-row '+(x.weight<=max*this.prune?'pruned':'')}><span>{x.token}<small>{x.in_input?'原文词项':'模型扩展'}</small></span><span class="ex-track"><i style={{width:`${100*x.weight/max}%`}}/></span><b>{x.weight.toFixed(3)}</b></div>)}</div><label>点积查询 <select aria-label="稀疏查询" onChange={(e:any)=>this.query=e.target.value}>{this.sparse.queries.map(x=><option value={x.text} selected={x.text===q.text}>{x.text}</option>)}</select></label><p class="ex-formula">稀疏点积 = Σ 查询IDF × 文档模型权重 = {products.reduce((sum,x)=>sum+x.weight*x.document_weight,0).toFixed(4)}</p>{products.map(x=><span class="ex-chip">{x.token}：{x.weight.toFixed(2)} × {x.document_weight.toFixed(3)}</span>)}<p class="lab-note">doc-only模型：文档经过神经网络；查询使用上游配套IDF。剪枝和点积在页面实时计算，文档权重由本机模型预计算，未用手工数值。</p><details><summary>模型、版本与计算来源</summary><p>{this.sparse.model} · {(this.sparse.parameters/1e6).toFixed(1)}M · {this.sparse.revision}</p><p>log(1+ReLU(max位置(logit)))；{this.sparse.vocabulary_size}维词表。PyTorch {this.sparse.torch} / Transformers {this.sparse.transformers} / CPU float32。</p><a href={this.sparse.source} target="_blank" rel="noreferrer">原模型与实现 ↗</a><p>这是SPLADE式稀疏聚合机制的多语言实现，不是NAVER SPLADE检查点；权重不是史学概念重要性的人工标注。</p></details></div>;
-  }
-  private updateBM25() {
-    this.results=bm25(state.docs,this.query,{k1:this.k1,b:this.b,mode:this.tokMode});
-    this.lastSearch={query:this.query,scope:this.author,version:state.version};
-    if(!this.results.some(x=>x.id===this.doc()?.id)&&this.results[0])this.select(state.docs.find(d=>d.id===this.results[0].id));
   }
   private applyFeedback() {
     return this.run(async()=>{
@@ -643,104 +564,6 @@ export class LessonLab {
       this.output = await r.json();
     });
   }
-  private foundation() {
-    const id = this.demoId,
-      d = this.doc();
-    if (id === "D05") {
-      const tokens = tokenize(this.text, "word").slice(0, 16),
-        center = Math.min(this.phase, tokens.length - 1),
-        v = d.vector || [];
-      return this.flowShell([
-        {
-          title: "预测训练任务",
-          why: "CBOW由上下文猜中心词；Skip-gram由中心词猜上下文。本页只展示任务关系。",
-          body: (
-            <div>
-              {this.chooser()}
-              <h2>从预测任务到文本表示</h2>
-              <div class="panel">
-                {tokens.map((t, i) => (
-                  <button
-                    class={"chip " + (i === center ? "selected" : "")}
-                    onClick={() => (this.phase = i)}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-              <div class="ex-runtime"><b>CBOW</b><span>{tokens.slice(Math.max(0,center-2),center).concat(tokens.slice(center+1,center+3)).join(' / ')}</span><b>→</b><span>预测中心：{tokens[center]}</span></div>
-              <div class="ex-runtime"><b>Skip-gram</b><span>中心：{tokens[center]}</span><b>→</b><span>分别预测：{tokens.slice(Math.max(0,center-2),center).concat(tokens.slice(center+1,center+3)).join(' / ')}</span></div>
-              <p class="lab-note">
-                点击词改变中心位置。这是训练任务的构造示意，未在本页训练Word2vec。负例来自噪声抽样，不是反义词或历史反证。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "编码当前片段 · 稠密向量",
-          why: "本列384维是MiniLM实际编码；各维没有固定历史概念名称。",
-          body: (
-            <div>
-              <h2>实际段落的稠密向量</h2>
-              <span class="mode">
-                {v.length
-                  ? `${state.local ? "导入向量（配置由文件声明）" : "真实模型离线预计算"} · ${v.length}维`
-                  : "本条尚无向量"}
-              </span>
-              <svg viewBox="0 0 500 190" role="img" aria-label="向量坐标值">
-                <line x1="0" y1="95" x2="500" y2="95" stroke="#aaa" />
-                {v.slice(0, 100).map((x, i) => (
-                  <line
-                    x1={i * 5}
-                    x2={i * 5}
-                    y1="95"
-                    y2={95 - x * 500}
-                    stroke="#164ec7"
-                    stroke-width="3"
-                  />
-                ))}
-              </svg>
-              <p class="lab-note">图中仅画前{Math.min(100,v.length)}个坐标：横向是维度序号，竖线向上为正、向下为负；余弦计算会使用全部{v.length}维。</p>
-              <details><summary>嵌入模型与配置</summary><pre>{JSON.stringify(state.manifest.embedding, null, 2)}</pre></details>
-              <p class="lab-note">
-                一维不对应一个固定历史概念；双塔可预计算文档，交叉编码器则逐对联合读取问题与候选。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "词表权重 · 神经稀疏表示",
-          why: "此处采用OpenSearch多语言稀疏编码器，按词表输出模型权重，允许扩展原文没有的词项。",
-          body: (
-            <div class="panel">
-              <button onClick={() => (this.sparseOpen = !this.sparseOpen)}>看神经稀疏表示</button>
-              {this.sparse && (
-                <p class="lab-note">
-                  SPLADE式稀疏聚合机制的多语言实现 · {this.sparse.model} · {(this.sparse.parameters/1e6).toFixed(1)}M参数 · {this.sparse.vocabulary_size}维词表。文档权重由本机模型预计算，未用手工数值；剪枝与点积在页面实时计算。
-                </p>
-              )}
-            </div>
-          ),
-        },
-        {
-          title: "剪枝保留 · 阈值与点积",
-          why: "提高阈值会删除小权重；留下的词项参与稀疏点积。模型权重不是出现次数。",
-          body: (
-            <div>
-              {this.sparseOpen ? (
-                this.sparseView()
-              ) : (
-                <p class="lab-note">
-                  点击左列「看神经稀疏表示」，在这里展开当前片段的词表权重；调节剪枝比例，观察扩展词项是否被删去。
-                </p>
-              )}
-            </div>
-          ),
-        },
-      ]);
-    }
-    return null;
-  }
   @State() geoSandbox = false;
   @State() geoAngle = 35;
   @State() geoMagnitude = 1;
@@ -839,551 +662,8 @@ export class LessonLab {
       ),
     };
   }
-  private regexInputNodes() {
-    if (!this.output?.matches) return this.text;
-    const nodes = [];
-    let at = 0;
-    for (const m of this.output.matches) {
-      nodes.push(this.text.slice(at, m.index));
-      if (m.text) nodes.push(<mark>{m.text}</mark>);
-      at = m.index + m.text.length;
-    }
-    nodes.push(this.text.slice(at));
-    return nodes;
-  }
-  private regexMatchView() {
-    if (!this.output?.matches)
-      return <p>点击“运行匹配与替换”后，命中处会直接在输入框内高亮。</p>;
-    return <div>
-      <p>命中 {this.output.matches.length} 处{this.output.truncated ? "（达到300条显示上限）" : ""}。黄色是整个匹配。</p>
-      {!this.output.matches.length && <p>命中 0 处：当前表达式没有匹配到原文。检查方括号、转义与全半角写法。</p>}
-    </div>;
-  }
-  private regexCaptureView() {
-    if (!this.output?.matches)
-      return <p>运行匹配后，这里逐条列出每个匹配保存的捕获组。</p>;
-    if (!this.output.matches.length) return <p>命中 0 处，没有可列出的捕获组。</p>;
-    return (
-      <div>
-        {this.output.matches.slice(0, 8).map((m, i) => (
-          <div class="ex-capture">
-            <b>
-              #{i + 1} {m.text || "空匹配"}
-            </b>
-            <span>
-              {" → "}
-              {m.captures.length
-                ? m.captures.map((c, j) => `$${j + 1}=${c}`).join("；")
-                : "没有捕获组"}
-            </span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  private regexReplaceView() {
-    if (!this.output?.matches)
-      return <p>运行匹配后，这里显示替换后的副本预览。</p>;
-    return (
-      <div>
-        <p class="ex-preview">{this.output.replacement_spans?.map((part) => part.changed ? <mark>{part.text || "∅"}</mark> : part.text) || this.output.replacement_preview}</p>
-        {!this.output.matches.length && <p>命中 0 处，副本与原文一致。</p>}
-      </div>
-    );
-  }
   private retrieval() {
     const id = this.demoId;
-    if (id === "D06")
-      return <div class="regex-lab">
-        <div class="regex-intro">
-          <h2>字符规则工作台</h2>
-          <p>布尔 AND／OR／NOT 组合检索条件；这里用正则表达式逐处匹配字符结构，并预览替换后的副本。</p>
-        </div>
-        <div class="regex-controls">
-          <label>表达式范例
-            <select aria-label="正则预设" ref={el=>{if(el)el.value=String(this.regexIndex)}} onChange={(e:any)=>this.useRegex(+e.target.value)}>
-              {regexPresets.map((p,i)=><option value={i}>{p.name}</option>)}
-            </select>
-          </label>
-          <label>匹配什么
-            <input aria-label="正则表达式" maxLength={500} value={this.query} onInput={(e:any)=>{this.query=e.target.value;this.output=null;}} />
-          </label>
-          <label>替换什么
-            <input aria-label="替换表达式" value={this.replacement} onInput={(e:any)=>{this.replacement=e.target.value;this.output=null;}} />
-          </label>
-          <button disabled={this.busy} onClick={()=>this.regex()}>运行匹配与替换</button>
-        </div>
-        <div class="lab-toolbar">
-          <button onClick={()=>this.useRegex((this.regexIndex+1+Math.floor(Math.random()*(regexPresets.length-1)))%regexPresets.length)}>随机换一个范例</button>
-          <button onClick={()=>navigator.clipboard.writeText(this.query).then(()=>this.message='已复制当前表达式').catch(()=>this.message='复制未获浏览器允许；可选中文本框手动复制')}>复制当前表达式</button>
-        </div>
-        <p class="regex-rule-note">{regexPresets[this.regexIndex].pattern===this.query?regexPresets[this.regexIndex].why:"当前是自定义表达式；图示随规则变化。"} <span class="mode">JavaScript /gu · 浏览器实时</span></p>
-        <div class="regex-display-grid">
-          <section class="regex-panel">
-            <h3>输入内容 <small>黄色＝匹配处</small></h3>
-            {this.chooser()}
-            <div class="regex-input">
-              <div class="regex-input-mirror" aria-hidden="true">{this.regexInputNodes()}</div>
-              <textarea value={this.text} aria-label="正则测试原文" onInput={(e:any)=>{this.text=e.target.value;this.output=null;}} onScroll={()=>this.syncRegexInputScroll()} />
-            </div>
-            {this.regexMatchView()}
-          </section>
-          <section class="regex-panel">
-            <h3>匹配示意图 <small>表达式结构</small></h3>
-            <iframe class="regex-diagram" title="正则表达式结构图" src="assets/regex-diagram.html" onLoad={()=>this.updateRegexDiagram(true)} />
-            <p class="lab-note">图示使用 <a href="https://github.com/CJex/regulex" target="_blank" rel="noreferrer">Regulex</a>；参考 <a href="https://lzltool.cn/RegexVisualizer" target="_blank" rel="noreferrer">LZL工具页面</a>。匹配由独立的 JavaScript /gu 引擎执行；旧版图示器不支持的语法会明确提示，不影响匹配。</p>
-            {this.regexCaptureView()}
-          </section>
-          <section class="regex-panel">
-            <h3>输出内容 <small>黄色＝替换处</small></h3>
-            {this.regexReplaceView()}
-            <p class="lab-note">替换只生成副本，不改动左侧原文。未设捕获组时不要使用 $1。</p>
-          </section>
-        </div>
-      </div>;
-    if (id === "D07") {
-      const fmt = (x: number, digits = 3) =>
-          Number.isFinite(x) ? x.toFixed(digits) : "—",
-        r = this.results.find((x) => x.id === this.doc()?.id),
-        p = r?.parts?.find((x) => x.tf > 0),
-        len = r ? r.length / (r.avg || 1) : 1,
-        curve = (tf: number, k1 = this.k1, b = this.b) =>
-          (p.idf * tf * (k1 + 1)) / (tf + k1 * (1 - b + b * len)),
-        ymax = p ? Math.max(p.idf * 4, 0.001) : 1,
-        xmax = p ? Math.max(12, p.tf + 2) : 12,
-        pts = (k1: number, b: number) =>
-          Array.from({ length: 81 }, (_, i) => {
-            const tf = (i * xmax) / 80;
-            return `${38 + (tf / xmax) * 270},${135 - (curve(tf, k1, b) / ymax) * 110}`;
-          }).join(" ");
-      return this.flowShell([
-        {
-          title: "查询与命中",
-          why: "没有命中的词项贡献为0。",
-          body: (
-            <div>
-              <span class="mode">浏览器实时计算 · 教学BM25</span>
-              {this.querybar(
-                <button
-                  disabled={this.busy || !this.query}
-                  onClick={() => this.search()}
-                >
-                  BM25排序
-                </button>,
-              )}
-              {this.list()}
-            </div>
-          ),
-        },
-        {
-          title: "IDF 与得分明细",
-          why: "IDF衡量词项在当前库中有多稀少。",
-          body: (
-            <div>
-              {!r && (
-                <p>运行BM25并点击一个命中项，这里分解每个查询词项的稀有度与贡献。</p>
-              )}
-              {r && (
-                <div>
-                  <p class="ex-formula">
-                    总分 {fmt(r.score)} = Σ 各词项贡献（{r.parts.map((x) => x.term).join("、")}）
-                  </p>
-                  {this.flowBars(
-                    r.parts.map((x) => ({
-                      label: x.term,
-                      value: x.value,
-                      note: `IDF ${fmt(x.idf)} × tf ${x.tf}（df ${x.df}）`,
-                    })),
-                  )}
-                  <p class="lab-note">
-                    只列查询词项；未命中词项贡献为0，不显示为条。选中项 {r.id} ·
-                    本段词项数 L={r.length} · 库均 avgL={fmt(r.avg, 1)}。
-                  </p>
-                  <details>
-                    <summary>选中项原始分值数据</summary>
-                    <pre>{JSON.stringify(r, null, 2)}</pre>
-                  </details>
-                </div>
-              )}
-            </div>
-          ),
-        },
-        {
-          title: "词频饱和",
-          why: "k1决定饱和的快慢；k1小，第一次命中就占较大比重。",
-          body: (
-            <div>
-              <div class="controls">
-                <label>
-                  k1 = {this.k1}{" "}
-                  <input
-                    type="range"
-                    min=".1"
-                    max="3"
-                    step=".1"
-                    value={this.k1}
-                    onInput={(e: any) => {
-                      this.k1 = +e.target.value;
-                      this.updateBM25();
-                    }}
-                  />
-                </label>
-              </div>
-              {p ? (
-                <div>
-                  <svg
-                    viewBox="0 0 340 173"
-                    role="img"
-                    aria-label="当前词项的BM25词频饱和曲线"
-                  >
-                    <line x1="38" y1="135" x2="315" y2="135" stroke="#999" />
-                    <line x1="38" y1="135" x2="38" y2="20" stroke="#999" />
-                    <polyline
-                      points={pts(1.2, 0.75)}
-                      fill="none"
-                      stroke="#888"
-                      stroke-dasharray="5 4"
-                      stroke-width="2"
-                    />
-                    <polyline
-                      points={pts(this.k1, this.b)}
-                      fill="none"
-                      stroke="#164ec7"
-                      stroke-width="3"
-                    />
-                    <circle
-                      cx={38 + (p.tf / xmax) * 270}
-                      cy={135 - (curve(p.tf) / ymax) * 110}
-                      r="6"
-                      fill="#b05618"
-                    />
-                    <text x="42" y="16">
-                      词项“{p.term}”的分数贡献
-                    </text>
-                    <text x="0" y="28">{fmt(ymax, 1)}</text>
-                    <text x="20" y="139">0</text>
-                    <text x="100" y="166">词频 tf →（0至{xmax}）</text>
-                    <text x="42" y="151">橙点：当前 tf={p.tf}</text>
-                  </svg>
-                  <small>
-                    蓝线：当前参数；灰虚线：k1=1.2、b=0.75。纵轴固定，便于看出分数变化。
-                  </small>
-                </div>
-              ) : (
-                <p>先运行BM25，再选择命中项。曲线将以当前片段的长度和第一个命中词项计算。</p>
-              )}
-              <p class="lab-note">k1越小，曲线越早变平：多重复几次的额外收益越小。</p>
-            </div>
-          ),
-        },
-        {
-          title: "长度校正",
-          why: "b=0不校正长度；b=1充分按相对长度校正，同词频的长文会受更大惩罚。",
-          body: (
-            <div>
-              <div class="controls">
-                <label>
-                  b = {this.b}{" "}
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step=".05"
-                    value={this.b}
-                    onInput={(e: any) => {
-                      this.b = +e.target.value;
-                      this.updateBM25();
-                    }}
-                  />
-                </label>
-              </div>
-              {p && r ? (
-                <div>
-                  <div class="ex-formula">
-                    IDF × tf(k1+1) / [tf + k1(1−b+b·L/avgL)]
-                  </div>
-                  <p>
-                    {fmt(p.idf)} × {p.tf} × ({fmt(this.k1, 1)}+1) / [{p.tf}+
-                    {fmt(this.k1, 1)}×(1−{fmt(this.b, 2)}+{fmt(this.b, 2)}×
-                    {r.length}/{fmt(r.avg, 1)})] = <b>{fmt(p.value)}</b>
-                  </p>
-                  <p>
-                    tf是这个词出现几次，L是本段词项数，avgL是库内平均词项数。长度比
-                    L/avgL={fmt(len, 2)}：
-                    {len > 1
-                      ? "本段比平均更长；增大b会加大长度惩罚。"
-                      : len < 1
-                        ? "本段比平均更短；增大b会给予短段更多补偿。"
-                        : "本段恰好等于平均长度，改变b对这一段没有影响。"}
-                  </p>
-                  <p>下面把各个命中词的贡献相加，才得到本段总分。</p>
-                  {this.flowBars(
-                    r.parts.map((x) => ({ label: x.term, value: x.value })),
-                  )}
-                </div>
-              ) : (
-                <p>先运行BM25，再选择命中项；这里显示公式代入、长度比与各词贡献。</p>
-              )}
-              <p class="lab-note">
-                教学BM25：Lucene
-                IDF＋含(k1+1)的教材词频项；不是Lucene原始分值逐位复现。默认连续双字词项。
-              </p>
-            </div>
-          ),
-        },
-      ]);
-    }
-    if (id === "D08") {
-      const geo = this.flowGeometryParts();
-      return this.flowShell([
-        {
-          title: "同一模型编码",
-          why: "查询与文档必须使用同一兼容编码配置。",
-          body: (
-            <div>
-              {this.preset()}
-              <span class="mode">
-                {this.queryVector.length
-                  ? `查询向量 ${this.queryVector.length}维 · 与文档同一配置`
-                  : "选择查询并运行精确余弦"}
-              </span>
-              {this.querybar(
-                <>
-                  <button
-                    disabled={this.busy || !this.query}
-                    onClick={() => this.search("vector")}
-                  >
-                    精确余弦
-                  </button>
-                  <button
-                    disabled={this.busy || !this.query}
-                    onClick={() => this.search("edgevec")}
-                  >
-                    运行EdgeVec
-                  </button>
-                </>,
-              )}
-              <p class="lab-note">
-                已存查询无需模型下载；自由输入会加载同一模型。余弦越大越近；EdgeVec采用单位向量的L2平方距离，越小越近。近似结果不是库内部路径可视化。
-              </p>
-              <details>
-                <summary>嵌入模型与配置</summary>
-                <pre>{JSON.stringify(state.manifest.embedding, null, 2)}</pre>
-              </details>
-            </div>
-          ),
-        },
-        {
-          title: "几何对照",
-          why: "点积同时受夹角和长度影响。",
-          body: (
-            <div>
-              <div class="lab-toolbar">
-                <button
-                  class={!this.geoSandbox ? "selected" : ""}
-                  onClick={() => (this.geoSandbox = false)}
-                >
-                  当前查询与所选片段
-                </button>
-                <button
-                  class={this.geoSandbox ? "selected" : ""}
-                  onClick={() => (this.geoSandbox = true)}
-                >
-                  可调几何沙盘
-                </button>
-                {this.geoSandbox && (
-                  <>
-                    <label>
-                      夹角 {this.geoAngle}°{" "}
-                      <input
-                        aria-label="几何夹角"
-                        type="range"
-                        min="0"
-                        max="180"
-                        value={this.geoAngle}
-                        onInput={(e: any) => (this.geoAngle = +e.target.value)}
-                      />
-                    </label>
-                    <label>
-                      文档向量长度 {this.geoMagnitude}{" "}
-                      <input
-                        aria-label="几何长度"
-                        type="range"
-                        min="0.2"
-                        max="2"
-                        step="0.1"
-                        value={this.geoMagnitude}
-                        onInput={(e: any) => (this.geoMagnitude = +e.target.value)}
-                      />
-                    </label>
-                  </>
-                )}
-              </div>
-              {geo.svg}
-            </div>
-          ),
-        },
-        {
-          title: "三种度量",
-          why: "余弦只比较方向；L2比较端点距离。归一化后长度都为1。",
-          body: (
-            <div>
-              {geo.math || (
-                <p>运行一次检索后，这里代入点积、余弦与L2的当前数值。</p>
-              )}
-              <p class="lab-note">
-                单位向量满足L2²=2−2cos。HNSW用分层邻接图减少比较；M影响连接数，efConstruction影响建图探索，efSearch影响保留候选规模，不等于访问点数。本页不把数据库未暴露的访问量画成实测轨迹。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "候选排序",
-          why: "单位向量满足L2²=2−2cos，所以两者排序等价；分值不是相关概率。",
-          body: (
-            <div>
-              {this.list()}
-              {this.output?.exact && (
-                <p class="ex-callout">
-                  EdgeVec前5项与精确前5项重合 {this.output.overlap}/5。精确排序为{" "}
-                  {this.output.exact.slice(0, 5).map((x) => x.id).join(" → ")}
-                  。这是本次结果比较，不是内部访问轨迹。
-                </p>
-              )}
-            </div>
-          ),
-        },
-      ]);
-    }
-    if (id === "D09") {
-      const fmt = (x: number, digits = 3) =>
-          Number.isFinite(x) ? x.toFixed(digits) : "—",
-        top = this.results.slice(0, 3),
-        max = top.length
-          ? Math.max(
-              ...top.flatMap((r) => [r.parts?.[0] || 0, r.parts?.[1] || 0]),
-              0.0001,
-            )
-          : 1;
-      return this.flowShell([
-        {
-          title: "关键词候选",
-          why: "BM25分数由词频、稀有程度、长度共同决定。",
-          body: (
-            <div>
-              {this.preset()}
-              <span class="mode">RRF实时融合 · 模型重排未运行</span>
-              {this.querybar(
-                <button
-                  disabled={this.busy || !this.query}
-                  onClick={() => this.search("rrf")}
-                >
-                  混合检索
-                </button>,
-              )}
-              {!this.output?.bm25 && (
-                <p class="lab-note">
-                  尚未运行混合检索；运行后这里显示BM25一路的候选与名次。
-                </p>
-              )}
-              {this.list(this.output?.bm25 || [])}
-            </div>
-          ),
-        },
-        {
-          title: "向量候选",
-          why: "向量分数衡量表示空间的接近程度。",
-          body: (
-            <div>
-              {!this.output?.vector && (
-                <p class="lab-note">
-                  尚未运行混合检索；运行后这里显示向量一路的候选与名次。余弦越大越近。
-                </p>
-              )}
-              {this.list(this.output?.vector || [])}
-            </div>
-          ),
-        },
-        {
-          title: "倒数名次贡献",
-          why: "RRF只读取名次：每路贡献1/(c+rank)，缺席贡献0。",
-          body: (
-            <div>
-              <label>
-                RRF c={this.c}{" "}
-                <input
-                  aria-label="RRF参数"
-                  type="range"
-                  min="1"
-                  max="100"
-                  value={this.c}
-                  onInput={(e: any) => {
-                    this.c = +e.target.value;
-                    if (this.output?.bm25) {
-                      this.results = rrf(
-                        [this.output.bm25, this.output.vector],
-                        this.c,
-                      );
-                      this.output = {
-                        ...this.output,
-                        fusion: this.results.slice(0, 6),
-                        c: this.c,
-                      };
-                    }
-                  }}
-                />
-              </label>
-              <p class="ex-formula">
-                RRF(d) = Σ 1/({this.c}+名次)；缺席一路记0，不把BM25与余弦原分数相加。
-              </p>
-              {top.length ? (
-                top.map((r, i) => (
-                  <div>
-                    <b>
-                      #{i + 1} {r.id}
-                    </b>
-                    {this.flowBars(
-                      [0, 1].map((j) => ({
-                        label: j ? "向量" : "关键词",
-                        value: r.parts?.[j] || 0,
-                        note: r.ranks?.[j]
-                          ? `名次${r.ranks[j]} → 1/(${this.c}+${r.ranks[j]})`
-                          : "未出现在这一路 → 贡献0",
-                      })),
-                      max,
-                    )}
-                    <strong>→ 合计 {fmt(r.score, 5)}</strong>
-                  </div>
-                ))
-              ) : (
-                <p>运行混合检索后，这里显示各文档在两路中的倒数名次贡献。</p>
-              )}
-              <p class="lab-note">
-                各卡片使用同一横轴尺度。c越大，第一名与第二名的贡献差越小；重复出现于两路的文档可累计两份贡献。
-              </p>
-            </div>
-          ),
-        },
-        {
-          title: "求和排序",
-          why: "c大时前后名次的差距变小；它不是语义模型重排。",
-          body: (
-            <div>
-              {this.list()}
-              {this.output?.reranker && (
-                <p class="lab-note">{this.output.reranker}。</p>
-              )}
-              {this.output && (
-                <details>
-                  <summary>候选名次与融合贡献原始数据</summary>
-                  <pre>{JSON.stringify(this.output, null, 2)}</pre>
-                </details>
-              )}
-            </div>
-          ),
-        },
-      ]);
-    }
     if (id === "D11") {
       return this.flowShell([
         {
@@ -4446,10 +3726,12 @@ export class LessonLab {
       this.intro ??= new FirstSteps(this.host, this.demoId);
       return this.intro.view();
     }
+    if (/^D0[5-9]$/.test(this.demoId)) {
+      this.searchSteps ??= new SearchSteps(this.host, this.demoId, this.sparse);
+      return this.searchSteps.view();
+    }
     let body;
-    if (this.demoId === "D05")
-      body = this.foundation();
-    else if (["D06", "D07", "D08", "D09", "D11", "D12"].includes(this.demoId))
+    if (["D11", "D12"].includes(this.demoId))
       body = this.retrieval();
     else if (this.demoId === "D10") body = this.evaluation();
     else if (["D13", "D24"].includes(this.demoId)) body = this.flow();

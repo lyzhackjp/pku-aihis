@@ -95,7 +95,7 @@ const pick = (e: Event) => (e.target as HTMLInputElement).value;
 
 export class FirstSteps {
   private page: number;
-  private pos: Record<string, number> = {};
+  protected pos: Record<string, number> = {};
   private brief = -1;
   private term = 0;
   private inspect: Doc;
@@ -123,9 +123,11 @@ export class FirstSteps {
   constructor(
     private host: HTMLElement,
     private id: string,
+    private lexicon = { words, sections, start: 0 },
   ) {
-    this.page = Number(id.slice(1));
+    this.page = Number(id.slice(1)) - this.lexicon.start;
     this.term = this.page * 2;
+    if (this.lexicon.start) return;
     try {
       const v = JSON.parse(sessionStorage.getItem(this.key) || "{}");
       const bounds = {
@@ -159,7 +161,7 @@ export class FirstSteps {
       (this.page === 2 && !this.saved.sample ? example : this.doc.text)
     );
   }
-  private paint = () => forceUpdate(this.host);
+  protected paint = () => forceUpdate(this.host);
   private update(changes: Partial<typeof this.saved> = {}, reset = true) {
     Object.assign(this.saved, changes);
     if (reset) this.pos = {};
@@ -181,10 +183,11 @@ export class FirstSteps {
     this.draft = null;
     this.edits = null;
     this.failImage = "";
+    if (this.lexicon.start) return;
     this.update({ doc: 0, word: 0 });
     if (this.page === 2) this.convert();
   }
-  private button(name: string, fn: () => void, pressed?: boolean) {
+  protected button(name: string, fn: () => void, pressed?: boolean) {
     return (
       <button
         type="button"
@@ -195,7 +198,7 @@ export class FirstSteps {
       </button>
     );
   }
-  private pager(key: string, n: number, unit = "段") {
+  protected pager(key: string, n: number, unit = "段") {
     if (n <= 1) return null;
     const i = choiceIndex(this.pos[key], n);
     const go = (step: number) => {
@@ -216,7 +219,7 @@ export class FirstSteps {
       </div>
     );
   }
-  private read(
+  protected read(
     text: string,
     key: string,
     limit = 54,
@@ -241,7 +244,7 @@ export class FirstSteps {
     this.paint();
     this.dialog.showModal();
   }
-  private source(d = this.doc, name = "查原文") {
+  protected source(d = this.doc, name = "查原文") {
     return this.button(name, () => this.open(d));
   }
   private picture(d: Doc) {
@@ -320,7 +323,8 @@ export class FirstSteps {
       </div>
     );
   }
-  private glossary() {
+  protected glossary() {
+    const {words} = this.lexicon;
     const k = 2 * this.page,
       w = words[this.brief];
     return (
@@ -347,9 +351,10 @@ export class FirstSteps {
       </aside>
     );
   }
-  private modal() {
+  protected modal() {
+    const {words,sections,start} = this.lexicon;
     const d = this.inspect,
-      n = Math.floor(this.term / 2),
+      n = start + Math.floor(this.term / 2),
       word = words[this.term];
     const detail = d
       ? [
@@ -375,7 +380,7 @@ export class FirstSteps {
       >
         <div class="fs-between">
           <strong>
-            {d ? "原文回查 · 工作转录" : "概念表 · 第三周 D00–D04"}
+            {d ? "原文回查 · 工作转录" : start ? "概念表 · 第三周 D05–D09" : "概念表 · 第三周 D00–D04"}
           </strong>
           <button autoFocus onClick={() => this.dialog.close()}>
             返回 Esc
@@ -410,7 +415,7 @@ export class FirstSteps {
             <strong>{word[1]}</strong>
             <p>{word[2]}</p>
             <a href={"#D0" + n} onClick={() => this.dialog.close()}>
-              本组初见 D0{n} · 教案 {sections[n]} →
+              本组初见 D0{n} · 教案 {sections[n-start]} →
             </a>
           </div>
         )}
