@@ -1,3 +1,4 @@
+import {parts,hitPart} from '../../lib/opening';
 import {displayCreator,editableCreator} from '../../lib/creator-name';
 import { Component, h, State, Element, Prop, Watch, Method, Event as StencilEvent, EventEmitter } from '@stencil/core';
 import { liveLibrary } from '../../lib/live-library';
@@ -114,6 +115,7 @@ export class PatchouliApp {
     const changed=this.item?.item_id!==item?.item_id;
     if(changed&&this.item&&!replaced)this.cacheTools();
     this.item=item||null;
+    if(replaced&&this.opening){this.hitIndex=0;this.extractIndex=-1;this.address=false;this.itemPage=0;this.titlePart=0;}
     if(replaced||restore){Object.assign(this,{...this.session.library});Object.assign(this,{...this.session.search});}
     this.libraryItems=lib.items({...this.session.library,query:this.filter});
     this.docs=item?lib.documents(item.item_id):[];
@@ -135,6 +137,7 @@ export class PatchouliApp {
   private openEvidence = (event:CustomEvent) => { if(!this.active)return;try{const uri=new URL(event.detail),match=uri.pathname.match(/^\/([^/]+)\/page-(\d+)\.md$/);if(uri.protocol!=='patchouli:'||uri.hostname!=='texts'||!match)return;void this.navigate({page:'reader',documentId:match[1],pageNumber:Number(match[2]),revisionId:uri.searchParams.get('rev')||'',evidenceUri:event.detail});}catch{/* Unrelated events are ignored. */} };
   private evidence = (event:CustomEvent) => { this.openEvidence(event); };
   private readerKey = (event:KeyboardEvent) => {
+    if(this.opening&&document.querySelector('.op-dict[open],.op-lens[open],.op-tools,.overview'))return;
     if(this.active&&this.temporary&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();this.temporary=false;return;}
     if(!this.active||this.view!=='reader'||event.isComposing||event.ctrlKey||event.altKey||event.metaKey)return;
     if(event.composedPath().some((target:any)=>target?.matches?.('input,textarea,select,[contenteditable=true]')))return;
@@ -173,8 +176,10 @@ export class PatchouliApp {
       if(request.readerSection){const reader=this.el.querySelector('pdf-reader') as any;void reader?.showSection(request.readerSection==='正文'?'content':request.readerSection==='历史'?'history':'tree',!!request.readerEditing);}
     }));
   }
-  private returnFromReader() { if(this.externalReturn){this.patchouliReturn.emit();return;}this.view=this.previousView;this.readerDocument='';this.evidenceUri='';requestAnimationFrame(()=>{const pane=this.el.querySelector('.mds-form-scroll,.work-main') as HTMLElement;if(pane)pane.scrollTop=this.previousScroll;}); }
-  private movePage(page:number) { const count=liveLibrary.getLibrary().pages(this.readerDocument).length;this.readerPage=Math.max(1,Math.min(count,Number(page)||1));this.readerRevision=''; }
+  private returnFromReader() { if(this.externalReturn){this.patchouliReturn.emit();return;}this.view=this.previousView;this.readerDocument='';this.evidenceUri='';requestAnimationFrame(()=>{
+      if(this.opening)this.el.querySelector<HTMLElement>('.op-source,.grid-title')?.focus({preventScroll:true});
+      const pane=this.el.querySelector('.mds-form-scroll,.work-main') as HTMLElement;if(pane)pane.scrollTop=this.previousScroll;}); }
+  private movePage(page:number) { if(this.opening)this.evidenceUri='';const count=liveLibrary.getLibrary().pages(this.readerDocument).length;this.readerPage=Math.max(1,Math.min(count,Number(page)||1));this.readerRevision=''; }
   private async act(fn:()=>Promise<any>) {this.busy=true;this.log='';try{await fn();this.log='已保存到当前SQLite';this.refresh();}catch(error){this.log=error.message;}finally{this.busy=false;}}
   private async create(){await this.act(async()=>{const id=await liveLibrary.getLibrary().createItem(this.newTitle);this.newTitle='';selectItem(id);});}
   private async copyUri(uri:string){try{await navigator.clipboard.writeText(uri);this.log='证据URI已复制';}catch{this.log='复制失败，请选中列表中的URI复制';}}
@@ -295,9 +300,109 @@ export class PatchouliApp {
     return <section class="mds-tool" aria-label="Patchouli操作界面"><main class={['ocr','tags','collections'].includes(this.view)?'work-main pa-full-main':'work-main'}>{body}</main></section>;
   }
   private pageIcon(page:string) {const paths={library:'M4 4h4v16H4z M10 4h4v16h-4z M17 4l4 1-3 15-4-1z',editor:'M4 16l-1 5 5-1L21 7l-4-4z M14 6l4 4',attachments:'M8 13l7-7a3 3 0 014 4L9 20a5 5 0 01-7-7L13 2',search:'M20 20l-5-5 M17 10a7 7 0 11-14 0 7 7 0 0114 0',reader:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h8',import:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',back:'M19 12H5 M11 6l-6 6 6 6'};return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={paths[page]}/></svg>;}
+  // D04 uses the same selection, filters, FTS results and reader as the other slides.
+  @State() hitIndex=0;
+  @State() extractIndex=-1;
+  @State() address=false;
+  @State() itemPage=0;
+  @State() titlePart=0;
+  private get opening(){return !!this.el.closest('deck-slide[slide-id="D04"]');}
+  private browse(index:number){
+    this.itemPage=index;
+    this.titlePart=0;
+    selectItem(this.libraryItems[index].item_id);
+  }
+  private listView(){
+    const list=this.libraryItems;
+    const choice=list.findIndex(item=>item.item_id===this.selected);
+    const index=choice<0?Math.min(this.itemPage,Math.max(0,list.length-1)):choice;
+    const item=list[index];
+    const title=parts(item?.title,145);
+    const j=Math.min(this.titlePart,Math.max(0,title.length-1));
+    const names=item?JSON.parse(item.creators_json||'[]').map(person=>(person.name||displayCreator(person))+(person.role==='editor'?'（编）':'')).join(' · '):'';
+    return <section class="op-pane" aria-label="书库页">
+      <div class="op-line">
+        <input aria-label="筛选题录" placeholder="筛选题录，如 Dancing" value={this.filter}
+          onInput={(e:any)=>{this.filter=e.target.value;this.itemPage=0;this.titlePart=0;}}/>
+        <button onClick={()=>{this.filter='';this.collection='';this.trash=false;this.titlePart=0;}}>清空筛选</button>
+      </div>
+      <div class="op-line">
+        <b>{this.trash?'回收站':this.collection?'当前集合':'书库'} · {list.length} 条</b>
+        <button disabled={!index} onClick={()=>this.browse(index-1)}>上一条</button>
+        <span>{item?index+1:0} / {list.length}</span>
+        <button disabled={index>=list.length-1} onClick={()=>this.browse(index+1)}>下一条</button>
+      </div>
+      {item?<article aria-live="polite">
+        <button class="grid-title" aria-pressed={String(choice===index)} onClick={()=>this.browse(index)}>{title[j]||'题名待补'}</button>
+        {title.length>1&&<button onClick={()=>this.titlePart=(j+1)%title.length}>续读题名 {j+1}/{title.length}</button>}
+        <p>{names||'责任者待核'}</p>
+        <small>{choice<0?'点题名选用此条，再进入附件层。':'已选 · '+this.docs.length+' 份附件 · '+(this.issued||'日期待核')}</small>
+      </article>:<p role="status">题录没有匹配项。请换词或清空筛选，原选择保留。</p>}
+    </section>;
+  }
+  private resetResult(){
+    this.hits=[];this.searched=false;this.hitIndex=0;this.extractIndex=-1;this.address=false;this.log='';
+  }
+  private results(){
+    const i=Math.min(this.hitIndex,Math.max(0,this.hits.length-1));
+    const hit=this.hits[i];
+    const rows=parts(hit?.resolved_text,100);
+    const j=this.extractIndex<0?hitPart(rows,this.query):Math.min(this.extractIndex,Math.max(0,rows.length-1));
+    const step=(index:number)=>{this.hitIndex=index;this.extractIndex=-1;this.address=false;this.log='';};
+    return <section class="op-pane" aria-label="检索页">
+      <form class="op-line" onSubmit={e=>{e.preventDefault();this.resetResult();this.search();}}>
+        <input aria-label="全文检索" placeholder="如 GenAI" value={this.query}
+          onInput={(e:any)=>{this.query=e.target.value;this.resetResult();}}/>
+        <select aria-label="全文检索模式" onChange={(e:any)=>{this.mode=e.target.value;this.resetResult();}}>
+          <option value="fts" selected={this.mode==='fts'}>FTS5词项</option>
+          <option value="substring" selected={this.mode==='substring'}>中文 / 日文子串</option>
+        </select><button>检索</button>
+      </form>
+      {hit?<article class="op-hit" aria-live="polite">
+        <div class="op-line">
+          <b>命中 {i+1} / {this.hits.length}{this.hits.length===100?'（上限）':''}</b>
+          <button disabled={!i} onClick={()=>step(i-1)}>上一处</button>
+          <button disabled={i+1>=this.hits.length} onClick={()=>step(i+1)}>下一处</button>
+        </div>
+        {this.address?<code class="op-uri">{hit.uri}</code>:<div>
+          <p>{rows[j]}</p>
+          <div class="op-line">
+            <small>工作文本 {j+1}/{rows.length}</small>
+            <button disabled={!j} onClick={()=>this.extractIndex=j-1}>前段</button>
+            <button disabled={j+1>=rows.length} onClick={()=>this.extractIndex=j+1}>后段</button>
+          </div>
+        </div>}
+        <div class="op-line">
+          <button class="op-source" onClick={()=>this.openEvidence(new CustomEvent('workbench-open-document',{detail:hit.uri}))}>原页 · PDF {hit.page_index+1}</button>
+          <button aria-pressed={String(this.address)} onClick={()=>this.address=!this.address}>{this.address?'看正文':'看地址'}</button>
+          <button aria-label="复制此结果的URI" onClick={()=>{this.address=true;void this.copyUri(hit.uri);}}>复制 URI</button>
+        </div>
+        <small>{this.log||hit.title}</small>
+      </article>:<p role="status">{this.log||(this.searched?(this.query.trim()?'当前正文无命中。换词或改用子串，再核对文字识读情况。':'请先输入检索词。'):'全库检索已保存的正文，最多返回 100 个文本块。题录筛选不限制检索范围。')}</p>}
+    </section>;
+  }
+  private layers(){
+    if(this.view==='reader'){
+      const count=liveLibrary.getLibrary().pages(this.readerDocument).length;
+      return <section class="op-pane op-reader" aria-label="PDF工作台阅读模式">
+        <div class="op-line">
+          <button aria-label="返回上一界面" onClick={()=>this.returnFromReader()}>← 返回</button>
+          <button aria-label="上一张原页" disabled={this.readerPage<=1} onClick={()=>this.movePage(this.readerPage-1)}>‹</button>
+          <label>PDF <input type="number" aria-label="阅读页码" min="1" max={count} value={this.readerPage} onChange={(e:any)=>{this.movePage(Math.trunc(+e.target.value));e.target.value=this.readerPage;}}/> / {count}</label>
+          <button aria-label="下一张原页" disabled={this.readerPage>=count} onClick={()=>this.movePage(this.readerPage+1)}>›</button>
+        </div>
+        <pdf-reader documentId={this.readerDocument} pageNumber={this.readerPage} revisionId={this.readerRevision} workspace={true} evidenceUri={this.evidenceUri}/>
+      </section>;
+    }
+    if(this.view==='attachments')return <section class="op-pane" role="status"><p>这条题录没有绑定可用的 PDF。回书库选择一条带原件的记录，或从课堂工具导入。</p></section>;
+    return this.view==='search'?this.results():this.listView();
+  }
   render(){
     if(!this.active)return <div class="workbench-sleep"/>;
-    const lib=liveLibrary.getLibrary();if(!lib)return <p class="mds-loading">书库启动中…</p>;
+    const lib=liveLibrary.getLibrary();
+    if(!lib&&this.opening&&liveLibrary.getState()==='error')return <p role="alert">书库未能启动。请核对顶部提示，关闭同一书库的其他窗口后刷新。</p>;
+    if(!lib)return <p class="mds-loading">书库启动中…</p>;
+    if(this.opening)return this.layers();
     const bound=this.docs.some(doc=>!!lib.files[doc.file_asset_id]);
     const status=this.log||(this.error?this.message:this.pdfEditing?'边界框编辑中':this.dirty?'有未保存的更改':this.message)||(this.processing?'PDF处理进行中':'');
     return <div class={{'mds-app-pane':true,'patchouli-app':true,'pa-temporary':this.temporary}} popover={this.temporary?'manual':undefined} data-page={this.view}>

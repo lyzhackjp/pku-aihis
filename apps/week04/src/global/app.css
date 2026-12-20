@@ -1,3 +1,4 @@
+@import './opening.css';
 @import './workbench.css';
 :root {
   --color-paper: #f4f3ee;

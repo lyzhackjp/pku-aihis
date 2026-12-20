@@ -27,6 +27,18 @@ export class DeckContainer {
   @State() importing = false;
   @State() importRunning = false;
   @State() packageOpen=false;
+  @State() tools=false;
+  @State() jumpFrom='';
+  private jumpTarget='';
+  private trigger:HTMLElement;
+  @Listen('opening-jump',{target:'window'}) markJump(e:CustomEvent){
+    this.jumpFrom=e.detail.from;this.jumpTarget=e.detail.to;this.trigger=e.detail.trigger;
+  }
+  private backToOpening(){
+    const target=this.jumpFrom;
+    this.jumpFrom='';this.go(target);
+    requestAnimationFrame(()=>this.trigger?.focus({preventScroll:true}));
+  }
   private conceptReturn="D04";
   private slides: HTMLElement[] = [];
   private channel: BroadcastChannel;
@@ -74,6 +86,8 @@ export class DeckContainer {
     const i =
       typeof id === "number" ? id : this.titles.findIndex((s) => s.id === id);
     if (i < 0 || i >= this.slides.length) return;
+    this.tools=false;
+    if(this.jumpFrom && this.titles[i].id!==this.jumpTarget)this.jumpFrom='';
     this.current = i;
     this.slides.forEach((s, j) => {
       s.style.display = i === j ? "block" : "none";
@@ -90,7 +104,8 @@ export class DeckContainer {
     this.go(location.hash.slice(1));
   }
   @Listen("keydown", { target: "window" }) key(e: KeyboardEvent) {
-    if (e.isComposing) return;
+    if (e.isComposing || this.el.querySelector('.op-dict[open]')) return;
+    if (this.tools && e.key==='Escape' && !this.importing && !this.packageOpen && !this.overview){this.tools=false;return;}
     if(this.packageOpen){if(e.key==='Escape'&&!this.el.querySelector('material-package [aria-busy=true]'))this.packageOpen=false;return;}
     if(this.importing){if(e.key==='Escape'){e.preventDefault();this.importing=false;}return;}
     if (
@@ -140,9 +155,10 @@ export class DeckContainer {
   }
   render() {
     return (
-      <div class="deck-shell">
+      <div class={{'deck-shell':true,'op-shell':this.current<5,'op-tools':this.tools}}>
         <div class="deck-top">
           <a href="../">PKU / AI × HISTORY</a>
+          {this.current<5&&<button class="op-toggle" aria-expanded={String(this.tools)} onClick={()=>this.tools=!this.tools}>{this.tools?'收起工具':'课堂工具'}</button>}
           <span>第四周 · 文献管理器实验室</span>
           <span class="lib-status" role="status">
             {this.libStatusText()}
@@ -188,6 +204,7 @@ export class DeckContainer {
             ← 上一页
           </button>
           <span>
+            {this.jumpFrom&&this.titles[this.current]?.id===this.jumpTarget&&<button onClick={()=>this.backToOpening()}>回 {this.jumpFrom}</button>}
             <b>{this.titles[this.current]?.id}</b>　{this.current + 1} /{" "}
             {this.total}　
             <span class="nav-hint">方向键翻页 · P 备注 · B 静态</span>

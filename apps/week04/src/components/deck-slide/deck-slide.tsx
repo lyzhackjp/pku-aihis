@@ -1,3 +1,4 @@
+import {opening,initial} from './opening';
 import { Component, h, Prop, Element, Listen, State } from "@stencil/core";
 
 @Component({
@@ -30,7 +31,10 @@ export class DeckSlide {
     if(this.el.style.display==='none')return;
     requestAnimationFrame(()=>(this.el.querySelector('.slide-scroll') as HTMLElement)?.scrollTo({top:0,behavior:'smooth'}));
   }
+  @State() choice=initial;
   render() {
+    if(/^D0[0-4]$/.test(this.slideId))
+      return opening(this.slideId,this.headerTitle,this.choice,delta=>this.choice={...this.choice,...delta},this.el);
     const supplemented=["D18","D19","D20","D23","D26","D31"].includes(this.slideId);
     return (
       <div class={{"slide-scroll":true,"has-reading-extension":supplemented,'workbench-resized':this.workbenchWidth>0}} style={{'--workbench-columns':this.workbenchWidth?'minmax(0, calc('+this.workbenchWidth+'% - 14px)) minmax(0, 1fr)':undefined}}>

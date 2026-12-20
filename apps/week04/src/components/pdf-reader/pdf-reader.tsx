@@ -1,3 +1,4 @@
+import {parts,readingPosition,ReadingPosition} from '../../lib/opening';
 import {resolveUri,UriResolution} from '../shared/uri';
 import {Component,h,Prop,State,Element,Watch,Method,Event as StencilEvent,EventEmitter} from '@stencil/core';
 import {liveLibrary} from '../../lib/live-library';
@@ -23,19 +24,25 @@ export class PdfReader {
  @Watch('documentId') @Watch('pageNumber') @Watch('revisionId') @Watch('evidenceUri') async load(){
   const token=++this.generation,lib=liveLibrary.getLibrary();if(!lib||!this.documentId)return;
   const page=lib.pages(this.documentId)[this.pageNumber-1];if(!page)return;
+  const intro=this.el.closest('deck-slide[slide-id="D04"]');
+  if(intro)this.error='';
   const changed=this.pageId!==page.page_id||this.loadedDb!==lib.db;
   if(changed){this.remember();this.editing=false;this.pdfEditChange.emit(false);this.pageId=page.page_id;this.loadedDb=lib.db;this.selected=[];this.collapsed=[];this.undo=[];this.redo=[];this.undoCount=0;this.redoCount=0;this.error='';}
   const tree=lib.pageTree(page.page_id,this.revisionId||null);this.historical=!!tree.revision&&!tree.revision.is_current;
   this.uri=tree.revision?`patchouli://texts/${this.documentId}/page-${this.pageNumber}.md?rev=${tree.revision.tree_revision_id}`:'';
   this.text=tree.revision?lib.fetch(this.uri).text:'';
-  if(!this.editing){this.boxes=lib.ordered(tree.boxes).map(box=>({...lib.candidate(box),id:box.box_id,type:box.box_type,parent:box.parent_box_id||null}));this.baseline=tree.revision?.tree_revision_id||'';const draft=!this.historical&&!this.holdDraft&&boxDrafts(lib.db).get(page.page_id);if(draft){this.boxes=cloneBoxes(draft.boxes);this.baseline=draft.baseline;this.selected=[...draft.selected];this.undo=draft.undo.map(cloneBoxes);this.redo=draft.redo.map(cloneBoxes);this.undoCount=this.undo.length;this.redoCount=this.redo.length;this.editing=true;this.showBoxes=true;this.tab='tree';this.pdfEditChange.emit(true);}}
+  if(!this.editing){this.boxes=lib.ordered(tree.boxes).map(box=>({...lib.candidate(box),id:box.box_id,type:box.box_type,parent:box.parent_box_id||null}));this.baseline=tree.revision?.tree_revision_id||'';const draft=!this.historical&&!this.holdDraft&&boxDrafts(lib.db).get(page.page_id);if(draft&&!intro){this.boxes=cloneBoxes(draft.boxes);this.baseline=draft.baseline;this.selected=[...draft.selected];this.undo=draft.undo.map(cloneBoxes);this.redo=draft.redo.map(cloneBoxes);this.undoCount=this.undo.length;this.redoCount=this.redo.length;this.editing=true;this.showBoxes=true;this.tab='tree';this.pdfEditChange.emit(true);}}
   this.evidenceBoxes=[];this.resolution=null;this.evidenceText='';this.tip=null;
   if(this.evidenceUri){const result=resolveUri(lib,this.evidenceUri);if(!result.error&&result.pageIndex===this.pageNumber&&result.revisionId===tree.revision?.tree_revision_id){this.resolution=result;this.evidenceText=result.text||'';this.evidenceBoxes=result.boxId?[result.boxId]:this.boxes.filter(box=>!box.suppressed&&box.type!=='logical_page').map(box=>box.id);this.showBoxes=true;}}
+  if(intro){
+    this.bookmark=readingPosition(lib.db,this.documentId,page.page_id,tree.revision?.tree_revision_id||'',this.evidenceUri);
+    this.position={...this.bookmark};
+  }
   this.revisions=lib.rows("select tree_revision_id,source,committed_at,is_current from document_tree_revisions where page_id=? and status='committed' order by committed_at desc",[page.page_id]);
   const asset=lib.rows('select file_asset_id from document_instances where document_instance_id=?',[this.documentId])[0]?.file_asset_id,file=lib.files[asset];
   if(!file){this.error='PDF尚未绑定';this.loading=false;return;}
   this.loading=true;
-  try{await this.pdf?.destroy();const pdf=await openPdf(file.data.slice());if(token!==this.generation){await pdf.destroy();return;}this.pdf=pdf;const pdfPage=await pdf.getPage(this.pageNumber),viewport=pdfPage.getViewport({scale:1}),canvas=this.el.querySelector('canvas');if(canvas)await renderPdf(pdf,this.pageNumber-1,canvas,Math.min(2,Math.max(200,canvas.parentElement.clientWidth)/viewport.width));}
+  try{await this.pdf?.destroy();const pdf=await openPdf(file.data.slice());if(token!==this.generation){await pdf.destroy();return;}this.pdf=pdf;const pdfPage=await pdf.getPage(this.pageNumber),viewport=pdfPage.getViewport({scale:1}),canvas=this.el.querySelector('canvas');if(intro&&token===this.generation)this.ratio=String(viewport.width/viewport.height);if(canvas&&token===this.generation)await renderPdf(pdf,this.pageNumber-1,canvas,intro?1.6:Math.min(2,Math.max(200,canvas.parentElement.clientWidth)/viewport.width));}
   catch(error){if(token===this.generation)this.error=error.message;}finally{if(token===this.generation){this.loading=false;this.applyRequestedSection();if(this.evidenceBoxes.length&&!this.editing)requestAnimationFrame(()=>{const original=this.el.querySelector('.reader-original') as HTMLElement,canvas=this.el.querySelector('.reader-canvas') as HTMLElement,box=this.boxes.find(box=>box.id===this.evidenceBoxes[0]);if(original&&canvas&&box)original.scrollTop=Math.max(0,box.y*canvas.clientHeight-28);const inspector=this.el.querySelector('.reader-inspector') as HTMLElement,mark=this.el.querySelector('.pdf-evidence-text') as HTMLElement;if(inspector&&mark)inspector.scrollTop+=mark.getBoundingClientRect().top-inspector.getBoundingClientRect().top-55;});}}
  }
  @Method() async showSection(section:'content'|'tree'|'history',editing=false){this.requestedSection={section,editing};this.applyRequestedSection();}
@@ -69,5 +76,92 @@ export class PdfReader {
  private get chain(){return this.resolution?.steps.map((step,index)=>(index+1)+'. '+step.level+'：'+step.detail).join('\n')||'';}
  private showTip(event:MouseEvent){if(!this.resolution)return;this.tip={x:Math.min(event.clientX+12,window.innerWidth-380),y:Math.max(12,Math.min(event.clientY+12,window.innerHeight-310))};}
  private textView(){const offset=this.evidenceText?this.text.indexOf(this.evidenceText):-1;return offset<0?this.text:<span>{this.text.slice(0,offset)}<mark class="pdf-evidence-text" title={this.chain} onMouseEnter={event=>this.showTip(event)} onMouseLeave={()=>this.tip=null}>{this.evidenceText}</mark>{this.text.slice(offset+this.evidenceText.length)}</span>;}
- render(){return <div class="pdf-reader reader-workspace"><section class="reader-original" data-pdf-ready={String(!this.loading&&!this.error)}><h3>PDF原页</h3><div class="reader-canvas" onPointerDown={event=>this.pointerStart(event)} onPointerMove={event=>this.pointerMove(event)} onPointerUp={()=>this.pointerEnd()} onPointerCancel={()=>this.pointerEnd()}><canvas aria-label="PDF原页"/>{this.showBoxes&&!this.loading&&<div class={{'pdf-box-overlay':true,'is-evidence-view':!this.editing&&this.tab==='content'&&!!this.evidenceBoxes.length}}>{this.boxes.map((box,index)=><button aria-label={`原页边界框${index+1}`} data-box-id={box.id} title={this.evidenceBoxes.includes(box.id)?this.chain:BOX_TYPES[box.type]||box.type} onMouseEnter={event=>{if(this.evidenceBoxes.includes(box.id))this.showTip(event);}} onMouseLeave={()=>this.tip=null} class={{'pdf-bbox':true,'is-selected':this.selected.includes(box.id),'is-container':box.type==='logical_page','is-suppressed':!!box.suppressed,'is-evidence':this.evidenceBoxes.includes(box.id)}} style={{left:box.x*100+'%',top:box.y*100+'%',width:box.width*100+'%',height:box.height*100+'%'}} onClick={event=>{if(!this.editing)this.choose(box.id,event);}} onPointerDown={event=>this.pointerStart(event,box.id)}><span>{index+1}</span>{this.editing&&this.selected.includes(box.id)&&<i class="pdf-box-resize" onPointerDown={event=>this.pointerStart(event,box.id,true)}/>}</button>)}</div>}{this.drawn&&<div class="pdf-bbox pdf-drawing" style={{left:this.drawn.x*100+'%',top:this.drawn.y*100+'%',width:this.drawn.width*100+'%',height:this.drawn.height*100+'%'}}/>}</div>{this.loading&&<p>正在加载原页…</p>}</section><section class="reader-inspector"><header><nav aria-label="PDF工作台侧栏"><button class={this.tab==='content'?'is-active':''} onClick={()=>void this.preview()}>正文</button><button class={this.tab==='tree'?'is-active':''} onClick={()=>this.tab='tree'}>边界框树</button><button class={this.tab==='history'?'is-active':''} disabled={this.editing} onClick={()=>this.tab='history'}>历史</button></nav><button class="pdf-copy-uri" aria-label="复制证据URI" title="复制证据URI" disabled={!this.uri} onClick={()=>navigator.clipboard.writeText(this.uri).catch(()=>this.error='复制失败，请从下方手动复制')}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M16 8V3H3v13h5"/></svg></button></header><p class="mono reader-uri" title={this.uri}>{this.uri||'本页暂无正文'}</p>{this.tab==='content'&&<div><pre class="reader-text">{this.text?this.textView():'本页暂无已提交正文'}</pre><details><summary>校对正文</summary><button disabled={this.historical} onClick={()=>void this.beginEditing()}>编辑边界框树</button></details>{this.editing&&<button disabled={this.saving} onClick={()=>this.tab='tree'}>继续编辑边界框树</button>}</div>}{this.tab==='tree'&&this.tree()}{this.tab==='history'&&<details open><summary>本页历史 · {this.revisions.length} 个修订</summary>{this.revisions.map(revision=><button class="history-row" onClick={()=>window.dispatchEvent(new CustomEvent('workbench-evidence',{detail:`patchouli://texts/${this.documentId}/page-${this.pageNumber}.md?rev=${revision.tree_revision_id}`}))}>{revision.is_current?'当前':'历史'} · {revision.source} · {revision.committed_at?.slice(0,10)} · {revision.tree_revision_id.slice(0,8)}</button>)}</details>}{this.tip&&<aside class="pdf-evidence-tooltip" role="tooltip" style={{left:this.tip.x+'px',top:this.tip.y+'px'}}><b>解析链</b><ol>{this.resolution?.steps.map(step=><li><strong>{step.level}</strong> · {step.detail}</li>)}</ol></aside>}{this.error&&<p class="pdf-tree-error" role="alert">{this.error}</p>}</section></div>;}
+ // Magnify the existing PDF raster, in overlapping sections, without a second fetch.
+ @State() col=0;
+ @State() band=0;
+ @State() cols=1;
+ @State() bands=1;
+ private enlarge(box?:TreeBox){
+   const dialog=this.el.querySelector<HTMLDialogElement>('.op-lens');
+   dialog.showModal();
+   const src=this.el.querySelector('canvas');
+   const pane=dialog.querySelector<HTMLElement>('.op-detail');
+   const width=Math.min(pane.clientWidth,src.width),height=Math.min(pane.clientHeight,src.height);
+   this.cols=Math.max(1,Math.ceil((src.width-width)/(width*.85))+1);
+   this.bands=Math.max(1,Math.ceil((src.height-height)/(height*.85))+1);
+   this.col=0;
+   this.band=box?Math.min(this.bands-1,Math.floor(box.y*this.bands)):0;
+   this.drawSection();
+ }
+ private drawSection(){
+   const src=this.el.querySelector('canvas');
+   const dest=this.el.querySelector<HTMLCanvasElement>('.op-detail canvas');
+   dest.width=Math.min(src.width,dest.parentElement.clientWidth);
+   dest.height=Math.min(src.height,dest.parentElement.clientHeight);
+   const x=Math.round((src.width-dest.width)*this.col/Math.max(1,this.cols-1));
+   const y=Math.round((src.height-dest.height)*this.band/Math.max(1,this.bands-1));
+   dest.getContext('2d').drawImage(src,x,y,dest.width,dest.height,0,0,dest.width,dest.height);
+ }
+ private lens(){
+   const move=(dx:number,dy:number)=>{this.col+=dx;this.band+=dy;this.drawSection();};
+   return <dialog class="op-lens" aria-label="原页放大" onKeyDown={e=>e.stopPropagation()}>
+     <div class="op-line"><b>PDF {this.pageNumber} · 局部放大</b>
+       <button onClick={()=>this.el.querySelector<HTMLDialogElement>('.op-lens').close()}>回到对读</button></div>
+     <div class="op-detail"><canvas aria-label="放大原页局部"/></div>
+     <div class="op-line">
+       <button disabled={!this.col} onClick={()=>move(-1,0)}>向左</button>
+       <button disabled={this.col+1>=this.cols} onClick={()=>move(1,0)}>向右</button>
+       <small>{this.col+1}/{this.cols} 列　{this.band+1}/{this.bands} 行</small>
+       <button disabled={!this.band} onClick={()=>move(0,-1)}>向上</button>
+       <button disabled={this.band+1>=this.bands} onClick={()=>move(0,1)}>向下</button>
+     </div>
+   </dialog>;
+ }
+ @State() ratio="0.72";
+ private bookmark:ReadingPosition;
+ @State() position:ReadingPosition={hitIndex:0,pageIndex:0,fullText:false,showUri:false};
+ private mark(change:Partial<ReadingPosition>){
+   if(this.bookmark)this.position={...Object.assign(this.bookmark,change)};
+ }
+ private folio(){
+   const {fullText,showUri,hitIndex,pageIndex}=this.position;
+   const hit=this.evidenceText&&!fullText;
+   const advance=(j:number)=>this.mark(hit?{hitIndex:j}:{pageIndex:j});
+   const rows=parts(hit?this.evidenceText:this.text,94);
+   const j=Math.min(hit?hitIndex:pageIndex,Math.max(0,rows.length-1));
+   const uri=hit?this.evidenceUri:this.uri;
+   const box=hit&&this.boxes.find(b=>b.id===this.evidenceBoxes[0]);
+   return <div class="op-folio">
+     <div class="op-image" data-pdf-ready={String(!this.loading&&!this.error)}>
+       <div class="op-paper" style={{aspectRatio:this.ratio,'--ratio':this.ratio}}>
+         <canvas aria-label="PDF原页" hidden={!!this.error||this.loading}/>
+         {box&&!this.error&&!this.loading&&<i style={{top:box.y*100+'%',left:box.x*100+'%',width:box.width*100+'%',height:box.height*100+'%'}}/>}
+       </div>
+       <button class="op-magnify" disabled={!!this.error||this.loading} onClick={()=>this.enlarge(box||undefined)}>放大原页</button>
+       {this.lens()}
+       {(this.error||this.loading)&&<span role="status">{this.error||'读取原件…'}</span>}
+     </div>
+     <div class="op-transcript">
+       <div class="op-line">
+         <select aria-label="正文修订" onChange={(e:any)=>{
+           const revisionId=e.target.value;
+           this.el.dispatchEvent(new CustomEvent('workbench-open-document',{bubbles:true,detail:
+             'patchouli://texts/'+this.documentId+'/page-'+this.pageNumber+'.md?rev='+revisionId}));
+         }}>
+           {this.revisions.map((rev,k)=><option selected={rev.tree_revision_id===this.baseline} value={rev.tree_revision_id}>{rev.is_current?'当前修订':'历史修订 '+(k+1)} · {rev.tree_revision_id.slice(0,6)}</option>)}
+         </select>
+         {this.evidenceText&&<button onClick={()=>this.mark({fullText:!fullText,showUri:false})}>{hit?'读全页':'读命中'}</button>}
+         <button onClick={()=>this.mark({showUri:!showUri})}>{showUri?'读正文':'地址'}</button>
+       </div>
+       {showUri?<code class="op-uri">{uri||'此页暂无修订地址'}</code>:<div>
+         <p aria-live="polite">{rows[j]||'此页尚无可读的工作文本，请对照原件。'}</p>
+         <div class="op-line"><small>{hit?'命中块':'工作文本'} {rows.length?j+1:0}/{rows.length}</small>
+           <button disabled={!j} onClick={()=>advance(j-1)}>前段</button>
+           <button disabled={j>=rows.length-1} onClick={()=>advance(j+1)}>后段</button></div>
+       </div>}
+     </div>
+   </div>;
+ }
+ render(){if(this.el.closest('deck-slide[slide-id="D04"]'))return this.folio();
+ return <div class="pdf-reader reader-workspace"><section class="reader-original" data-pdf-ready={String(!this.loading&&!this.error)}><h3>PDF原页</h3><div class="reader-canvas" onPointerDown={event=>this.pointerStart(event)} onPointerMove={event=>this.pointerMove(event)} onPointerUp={()=>this.pointerEnd()} onPointerCancel={()=>this.pointerEnd()}><canvas aria-label="PDF原页"/>{this.showBoxes&&!this.loading&&<div class={{'pdf-box-overlay':true,'is-evidence-view':!this.editing&&this.tab==='content'&&!!this.evidenceBoxes.length}}>{this.boxes.map((box,index)=><button aria-label={`原页边界框${index+1}`} data-box-id={box.id} title={this.evidenceBoxes.includes(box.id)?this.chain:BOX_TYPES[box.type]||box.type} onMouseEnter={event=>{if(this.evidenceBoxes.includes(box.id))this.showTip(event);}} onMouseLeave={()=>this.tip=null} class={{'pdf-bbox':true,'is-selected':this.selected.includes(box.id),'is-container':box.type==='logical_page','is-suppressed':!!box.suppressed,'is-evidence':this.evidenceBoxes.includes(box.id)}} style={{left:box.x*100+'%',top:box.y*100+'%',width:box.width*100+'%',height:box.height*100+'%'}} onClick={event=>{if(!this.editing)this.choose(box.id,event);}} onPointerDown={event=>this.pointerStart(event,box.id)}><span>{index+1}</span>{this.editing&&this.selected.includes(box.id)&&<i class="pdf-box-resize" onPointerDown={event=>this.pointerStart(event,box.id,true)}/>}</button>)}</div>}{this.drawn&&<div class="pdf-bbox pdf-drawing" style={{left:this.drawn.x*100+'%',top:this.drawn.y*100+'%',width:this.drawn.width*100+'%',height:this.drawn.height*100+'%'}}/>}</div>{this.loading&&<p>正在加载原页…</p>}</section><section class="reader-inspector"><header><nav aria-label="PDF工作台侧栏"><button class={this.tab==='content'?'is-active':''} onClick={()=>void this.preview()}>正文</button><button class={this.tab==='tree'?'is-active':''} onClick={()=>this.tab='tree'}>边界框树</button><button class={this.tab==='history'?'is-active':''} disabled={this.editing} onClick={()=>this.tab='history'}>历史</button></nav><button class="pdf-copy-uri" aria-label="复制证据URI" title="复制证据URI" disabled={!this.uri} onClick={()=>navigator.clipboard.writeText(this.uri).catch(()=>this.error='复制失败，请从下方手动复制')}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M16 8V3H3v13h5"/></svg></button></header><p class="mono reader-uri" title={this.uri}>{this.uri||'本页暂无正文'}</p>{this.tab==='content'&&<div><pre class="reader-text">{this.text?this.textView():'本页暂无已提交正文'}</pre><details><summary>校对正文</summary><button disabled={this.historical} onClick={()=>void this.beginEditing()}>编辑边界框树</button></details>{this.editing&&<button disabled={this.saving} onClick={()=>this.tab='tree'}>继续编辑边界框树</button>}</div>}{this.tab==='tree'&&this.tree()}{this.tab==='history'&&<details open><summary>本页历史 · {this.revisions.length} 个修订</summary>{this.revisions.map(revision=><button class="history-row" onClick={()=>window.dispatchEvent(new CustomEvent('workbench-evidence',{detail:`patchouli://texts/${this.documentId}/page-${this.pageNumber}.md?rev=${revision.tree_revision_id}`}))}>{revision.is_current?'当前':'历史'} · {revision.source} · {revision.committed_at?.slice(0,10)} · {revision.tree_revision_id.slice(0,8)}</button>)}</details>}{this.tip&&<aside class="pdf-evidence-tooltip" role="tooltip" style={{left:this.tip.x+'px',top:this.tip.y+'px'}}><b>解析链</b><ol>{this.resolution?.steps.map(step=><li><strong>{step.level}</strong> · {step.detail}</li>)}</ol></aside>}{this.error&&<p class="pdf-tree-error" role="alert">{this.error}</p>}</section></div>;}
 }

@@ -1,0 +1,76 @@
+// 候选，未经教师确认。只在第四周导言五页调用。
+import {h} from '@stencil/core';
+import {needs,eras,principles,laws,groups,terms} from '../../lib/opening';
+import glossary from '../../assets/data/glossary.json';
+const dictionary=glossary.categories.flatMap(c=>c.terms).filter(t=>Object.hasOwn(terms,t.term));
+export const initial={index:0,aspect:0,extra:false,term:'',entry:'',opener:null as HTMLElement|null};
+type Selection=typeof initial;
+
+export function opening(id:string, title:string, s:Selection, set:(p:Partial<Selection>)=>void, el:HTMLElement){
+  const n=Number(id.slice(1)), i=s.index, p=principles[i], era=eras[i], need=needs[i];
+  const pick=(index:number)=>set({index,extra:false});
+  const options=(names:string[],index:number,fn:(k:number)=>void,label:string,cls='')=>
+    <div role="group" aria-label={label} class={'op-choices '+cls}>{names.map((v,j)=>
+      <button aria-pressed={String(j===index)} onClick={()=>fn(j)}>{v}</button>)}</div>;
+  const link=(page:string,label:string)=><a href={'#'+page} onClick={e=>{
+    if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&page!==id)window.dispatchEvent(new CustomEvent('opening-jump',{detail:{from:id,to:page,trigger:(e.currentTarget as HTMLElement).closest('dialog')?s.opener:e.currentTarget}}));
+  }}>{label}</a>;
+  const compare=(left:string,right:string,a:string,b:string)=><div class="op-pair" aria-live="polite">
+    <div><small>{a}</small><p>{left}</p></div><div><small>{b}</small><p>{right}</p></div>
+  </div>;
+  const open=(word:string,opener=s.opener)=>{
+    set({entry:word,opener});
+    const dialog=el.querySelector<HTMLDialogElement>('dialog.op-dict')!;
+    if(!dialog.open)dialog.showModal();
+  };
+  const entry=dictionary.find(t=>t.term===s.entry);
+  const lookup=<div class="op-lookup">
+    <div class="op-words">{groups[n].map(word=><button aria-pressed={String(s.term===word)} onClick={()=>set({term:s.term===word?'':word})}>{word}</button>)}
+      <button onClick={e=>open(s.term||groups[n][0],e.currentTarget as HTMLElement)}>概念表 ↗</button></div>
+    <div class="op-brief" aria-live="polite">{s.term?<span>{terms[s.term]} <button onClick={e=>open(s.term,e.currentTarget as HTMLElement)}>完整词条</button></span>:
+      <span>{['讲义导言 · 今天的阅读，下一次还能用吗？','导言 · 学术阅读的处境与三重需求','导言 · 据讲义及原课件概括，右项为课堂对照','导言 · 八条原则与附录二，例子为教学构造','导言 · 演示 1　PDF 页序从 1 起算'][n]}</span>}</div>
+    <dialog class="op-dict" aria-label="导言概念表" onKeyDown={e=>e.stopPropagation()} onClose={()=>set({entry:'',opener:null})}>
+      <div class="op-line"><b>第四周 · 导言概念表</b><button onClick={()=>el.querySelector<HTMLDialogElement>('dialog.op-dict').close()}>返回原处</button></div>
+      <select aria-label="换读词条" onChange={(e:any)=>open(e.target.value)}>{dictionary.map(t=><option value={t.term} selected={t.term===s.entry}>{t.term}</option>)}</select>
+      {entry&&<article><h2>{entry.term}</h2><p>{entry.definition}</p>
+        <small>第四讲概念解释附录 · 沿用附录首讲页</small>
+        <div onClick={()=>el.querySelector<HTMLDialogElement>('dialog.op-dict').close()}>{link(entry.first_slide,'前往 '+entry.first_slide+' ↗')}</div></article>}
+    </dialog>
+  </div>;
+  const body=()=>{
+    if(n===0)return <div class="op-cover">
+      <div><small>北京大学历史学系　/　人工智能赋能历史研究与写作</small><h1>文献整理<br/>学术阅读<br/>个人知识系统</h1></div>
+      <div><h2>今天留下的材料与理解，<br/>怎样进入下一次研究？</h2>
+      {options(['找得到','辨得清','引得准'],i,pick,'选择下次研究的任务')}
+      <p aria-live="polite">{['上次读到的那篇论文，靠哪个词能再找到？','两份文件同名，哪份才是我读过的版本？','那句话在原文哪一页，前后还有什么限制？'][i]}</p></div>
+    </div>;
+    if(n===1)return <div class="op-lesson">
+      {options(needs.map(r=>r[1]+' · '+r[0]),i,pick,'三重需求')}
+      <h2>{need[2]}</h2>{compare(need[3],need[4],'纸面线索','数字线索')}
+      <div class="op-line"><button aria-pressed={String(s.extra)} onClick={()=>set({extra:!s.extra})}>{s.extra?'再想一想':'查看记录'}</button>
+        <span aria-live="polite">{need[s.extra?5:6]}</span></div>
+      <small>把材料、自己的理解和两者与问题的关系分别记下。</small></div>;
+    if(n===2)return <div class="op-lesson">
+      <div class="op-choices op-rail" role="group" aria-label="目录学时间轴">{eras.map((r,j)=>
+        <button aria-pressed={String(i===j)} onClick={()=>pick(j)}><small>{r[0]}</small>{r[1]}</button>)}</div>
+      <div class="op-line"><button aria-label="上一个" disabled={!i} onClick={()=>pick(i-1)}>←</button>
+        <h2>{era[2]}</h2><button aria-label="下一个" disabled={i===7} onClick={()=>pick(i+1)}>→</button></div>
+      {options(['找书','辨书','引书'],s.aspect,aspect=>set({aspect}),'观察角度')}
+      {compare(era[3],era[4+s.aspect],'讲义所述','今天如何用 · '+['找书','辨书','引书'][s.aspect])}</div>;
+    if(n===3)return <div class="op-lesson">
+      <div class="op-line">{options(['八条原则','五定律'],s.aspect,aspect=>set({aspect}),'切换参照')}
+      {!s.aspect&&link(p[3],'到 '+p[3]+' 试一试 ↗')}</div>
+      {s.aspect?<div class="op-laws">{laws.map((law,j)=><div><b>{j+1}</b><span lang="en">{law[0]}</span><span>{law[1]}</span></div>)}
+        <small>Ranganathan, The Five Laws of Library Science, 1931 · 据讲义，中文为教学转述</small></div>:
+        <div class="op-check">
+          {options(principles.map((r,j)=>(j+1)+' '+r[0]),i,pick,'检验原则','op-grid')}
+          <h2>{p[1]}</h2><p>{p[2]}</p>
+          {compare(p[4],p[5],'原记录','试改一处')}</div>}
+    </div>;
+    return <div class="op-live"><slot/></div>;
+  };
+  return <section class={'opening op-'+id} aria-label={title}>
+    {n!==0&&<header><small>第四讲　/　{n===4?'演示 1':'导言'}</small><h1>{n===2?<span>找书、辨书、引书：<span>两千年的基础设施</span></span>:title}</h1></header>}
+    {body()}{lookup}
+  </section>;
+}
