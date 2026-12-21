@@ -1,34 +1,155 @@
-import {Component,Element,Fragment,h,Listen,Prop,State,Watch} from '@stencil/core';
+// 候选，未经教师确认。七步共用主课件的书库、阅读轮次、笔记和恢复工具。
+import {Component,Fragment,h,Listen,Prop,State,Watch} from '@stencil/core';
 import {liveLibrary} from '../../lib/live-library';
 import {selectedItem,selectItem} from '../../lib/research-context';
-import {PatchouliRequest} from '../../lib/patchouli-pages';
-const stages=[
-  ['材料身份','library','从十条史料和十条研究文献选择一组；区分整期、节选、信息页和教师稿，打开实际原页。'],
-  ['范围与队列','editor','记录本次问题、已读 PDF 页段和下一项动作。这个子集不是德教概念的完整史料范围。'],
-  ['先独立阅读','reader','先看原页，向下进入共用阅读记录，选择页段、写自主重述并冻结本轮输入。'],
-  ['机器与人工比较','reader','在本页切换到模型阅读；候选保存到本轮记录，再写自己的修订与采用理由。'],
-  ['笔记与关系','notes','保存来源笔记与问题索引。用“支持／限制／反例”及一句理由组织关系，不把重复出处计为独立支持。'],
-  ['修订与复核','reader','在 PDF 工作台校读一处真实识别差错并提交新修订。向下检查旧判断提示，再回读并追加复核。'],
-  ['备份与接续','backup','从右上角材料包下载完整备份；原件、旧修订与本轮阅读记录一同保留。下次由问题和下一项任务重新进入。'],
-];
+import {activeRun,requiresReview} from '../../lib/research-records';
+import {route,materialInfo,filterMaterials,recordKey,scopeStatus,folios,readingPanels} from '../../lib/appendix';
+
 @Component({tag:'dejiao-workbench',styleUrl:'dejiao-workbench.css',shadow:false})
 export class DejiaoWorkbench {
-  @Element() el:HTMLElement;@Prop() active=false;@State() step=0;@State() mode='workbench';@State() notePage='D19';@State() query='';@State() kind='全部';@State() itemId='';@State() task='';@State() note='';@State() message='';@State() tick=0;
+  @Prop() active=false;
+  @State() step=0;
+  @State() kind='全部';
+  @State() query='';
+  @State() id='';
+  @State() message='';
+  @State() tick=0;
+  @State() busy=false;
+  @State() part=0;
+  @State() writing=false;
+  @State() preview=0;
+  @State() edits:Record<string,string>={};
+  private db:object;
   private off:()=>void;
   private get lib(){return liveLibrary.getLibrary();}
-  componentWillLoad(){this.off=liveLibrary.subscribe(s=>{if(s==='ready'){this.tick++;this.itemId ||= selectedItem();this.loadDraft();}});}
+  componentWillLoad(){this.off=liveLibrary.subscribe(()=>this.refresh());}
   disconnectedCallback(){this.off?.();}
-  @Watch('active') async activate(){if(this.active&&this.lib&&this.mode==='workbench'){await this.app()?.componentOnReady();await this.app()?.navigate({page:stages[this.step][1] as any,collectionId:this.collection(),keepDraft:true});}}
-  @Listen('research-selection',{target:'window'}) selected(){const id=selectedItem();if(id!==this.itemId){this.itemId=id;this.loadDraft();this.tick++;}}
-  @Listen('workbench-open-document',{target:'window'}) async open(e:CustomEvent){if(!this.active)return;if(this.mode==='notes')return;const uri=typeof e.detail==='string'?e.detail:e.detail?.uri||e.detail?.documentId;if(!uri)return;const u=new URL(uri),m=u.pathname.match(/^\/([^/]+)\/page-(\d+)\.md$/);if(!m)return;this.mode='workbench';await this.app()?.componentOnReady();await this.app()?.navigate({page:'reader',documentId:m[1],pageNumber:Number(m[2]),revisionId:u.searchParams.get('rev')||undefined,evidenceUri:uri,keepDraft:true});}
-  private collection(){return this.lib?.collections().find(c=>c.name.startsWith('材料包 · 德教备用材料'))?.collection_id;}
-  private app(){return this.el.querySelector('patchouli-app') as HTMLPatchouliAppElement;}
-  private loadDraft(){if(!this.lib||!this.itemId)return;this.task=this.lib.toolRecord('course-dejiao-queue/'+this.itemId,{text:''}).text;this.note=this.lib.toolRecord('course-dejiao-question/'+this.itemId,{text:''}).text;}
-  private async stage(i:number){if(!await this.leaveNotes())return;this.step=i;this.mode=i===3?'model':i===4?'notes':i===6?'backup':'workbench';if(this.mode==='notes'||this.mode==='backup')return;const current=i===2||i===5,doc=this.lib?.documents(this.itemId)[0]?.document_instance_id;await this.app()?.navigate({page:stages[i][1] as any,collectionId:this.collection(),documentId:current?doc:undefined,revisionId:current?'':undefined,evidenceUri:current?'':undefined,readerSection:'正文',keepDraft:true});}
-  private async choose(id:string){this.itemId=id;selectItem(id);this.loadDraft();if(this.mode!=='workbench'){this.message='所选材料已变；共用Markdown仍保留原稿，请核对其中来源及范围。';return;}await this.app()?.navigate({page:'editor',itemId:id,keepDraft:true} as PatchouliRequest);}
-  private async leaveNotes(){const card=this.el.querySelector('zettel-lab') as any;return !card||await card.confirmLeave();}
-  private async notesPage(id:string){if(!await this.leaveNotes())return;this.notePage=id;}
-  private async switchMode(mode:string){if(!await this.leaveNotes())return;this.mode=mode;}
-  private async save(kind:string,text:string){try{if(!this.itemId||!text.trim())throw Error('先选择材料，再写出具体任务或关系理由');await this.lib.saveToolRecord('course-dejiao-'+kind+'/'+this.itemId,{text,updated:new Date().toISOString()});this.message='已保存到所选题录的课程扩展记录。';}catch(e){this.message=e.message;}}
-  render(){const items=this.lib?.items().filter(i=>{const origin=JSON.parse(i.custom_fields_json||'{}')['x-pku-material-origin'];return origin&&(this.kind==='全部'||origin.kind===this.kind)&&(i.title+' '+i.note).toLowerCase().includes(this.query.toLowerCase());})||[];return <div class="dejiao-layout"><div class="dejiao-main"><div class="dejiao-mode"><button class={this.mode==='workbench'?'on':''} onClick={()=>void this.switchMode('workbench')}>助教工作台：原件与正文</button><button class={this.mode==='model'?'on':''} onClick={()=>void this.switchMode('model')}>课程模型阅读：本轮范围</button><button onClick={()=>this.el.closest('deck-slide')?.querySelector('research-ledger')?.scrollIntoView({block:'start',behavior:'smooth'})}>阅读判断记录 ↓</button></div><div class="dejiao-surface" hidden={this.mode!=='workbench'}><patchouli-app active={this.active&&this.mode==='workbench'} /></div><div class="dejiao-surface" hidden={this.mode!=='model'}><reading-agent /></div>{this.mode==='notes'&&<section class="dejiao-notes"><nav aria-label="德教笔记类型">{[['D19','核验笔记'],['D20','来源笔记'],['D21','问题卡片'],['D22','关系记录'],['D23','问题索引／证据矩阵']].map(([id,title])=><button aria-pressed={String(this.notePage===id)} class={this.notePage===id?'on':''} onClick={()=>void this.notesPage(id)}>{title}</button>)}</nav><p class="dejiao-note-boundary">与主线同一份本机草稿；核对稿内来源及范围。Markdown可覆盖，阅读轮次版本在下方另存。</p><div class="dejiao-note-content">{this.notePage==='D21'?<zettel-lab key="D31-D21" active={this.active}/>:<markdown-lab key={'D31-'+this.notePage} pageId={this.notePage} active={this.active}/>}</div></section>}{this.mode==='backup'&&<section class="dejiao-backup"><backup-lab/><p>上方实验复用D27：核验SQLite与PDF，包括已存阅读轮次。独立Markdown、卡片、词表另由课程完整备份携带。</p><button onClick={()=>window.dispatchEvent(new CustomEvent('week04-open-material-package'))}>打开课程完整备份与恢复</button></section>}</div><aside class="dejiao-rail"><h3>德教研究：用同一库走完研究链</h3><p>问题起点：不同材料怎样使用“德教／徳教／德敎”？哪些用法可比较，哪些尚缺依据？</p><div class="dejiao-stages">{stages.map((s,i)=><button class={this.step===i?'on':''} onClick={()=>void this.stage(i)}>{i+1}　{s[0]}</button>)}</div><p class="dejiao-current">{stages[this.step][2]}</p><input aria-label="搜索德教备用材料" placeholder="搜索德教备用题名／备注" value={this.query} onInput={(e:any)=>this.query=e.target.value}/><select aria-label="德教材料类型" onChange={(e:any)=>this.kind=e.target.value}>{['全部','史料','二手文献','教师研究产物'].map(k=><option value={k} selected={k===this.kind}>{k}</option>)}</select><select aria-label="德教备用材料" onChange={(e:any)=>void this.choose(e.target.value)}><option value="">先在右上角导入德教包</option>{items.map(i=><option value={i.item_id} selected={i.item_id===this.itemId}>{i.title}</option>)}</select><p>{items.length}条匹配 · 教师稿用于展示研究积累，不作为额外独立史料。</p>{this.step===1&&<><textarea aria-label="德教阅读队列" placeholder="本次问题：\n已读页段：\n尚缺材料：\n下一步：" value={this.task} onInput={(e:any)=>this.task=e.target.value}/><button onClick={()=>void this.save('queue',this.task)}>保存本材料的阅读接续任务</button></>}{this.step===4&&this.mode!=='notes'&&<><textarea aria-label="德教问题索引" placeholder="来源笔记／问题：\n引用的证据 URI：\n关系类型与理由：\n可能反例：\n下一步：" value={this.note} onInput={(e:any)=>this.note=e.target.value}/><button onClick={()=>void this.save('question',this.note)}>保存问题索引与关系理由</button></>}<p role="status">{this.message}</p></aside></div>;}
+  @Watch('active') activate(){if(this.active)this.refresh();}
+  @Listen('research-selection',{target:'window'})
+  @Listen('course-reading-change',{target:'window'})
+  refresh(){
+    const lib=this.lib;
+    if(lib&&this.db!==lib.db){
+      this.db=lib.db;this.edits={};this.part=this.preview=0;this.message='';this.query='';this.kind='全部';
+    }
+    const rows=lib?.items()||[];
+    const id=rows.find(item=>item.item_id===selectedItem())?.item_id||rows[0]?.item_id||'';
+    if(id!==this.id){this.id=id;this.part=this.preview=0;this.message='';}
+    this.tick++;
+  }
+  private stage(i:number){
+    this.step=i;this.writing=false;this.preview=0;this.message='';
+  }
+  private tool(page:string,title:string){
+    return <button onClick={e=>window.dispatchEvent(new CustomEvent('through-tool',{detail:{page,step:this.step+1,trigger:e.currentTarget}}))}>{title} ↗</button>;
+  }
+  private package(title:string){
+    return <button onClick={()=>window.dispatchEvent(new CustomEvent('week04-open-material-package'))}>{title}</button>;
+  }
+  private saved(key:string){return this.lib.toolRecord(key,{text:''}).text||'';}
+  private async save(key:string,text:string){
+    if(!text.trim()){this.message='请先写下具体任务或关系理由。';return;}
+    const db=this.db;
+    this.busy=true;
+    try{
+      await this.lib.saveToolRecord(key,{text,updated:new Date().toISOString()});
+      if(this.db===db){
+        const next={...this.edits};delete next[key];this.edits=next;
+        if(key===this.key())this.message='已保存到这条题录。';
+      }
+    }catch{this.message='未能保存，请检查书库。编辑内容仍在本页。';}
+    finally{this.busy=false;}
+  }
+  private key(){return recordKey(this.step===1?'queue':'question',this.id);}
+  private editor(){
+    const key=this.key(),saved=this.saved(key),text=this.edits[key]??saved;
+    const pages=folios(text,98),part=Math.min(this.preview,pages.length-1);
+    const label=this.step===1?'阅读接续任务':'问题索引与关系理由';
+    const edit=(input:HTMLTextAreaElement)=>{
+      const full=pages.map((p,i)=>i===part?input.value:p).join('');
+      this.edits={...this.edits,[key]:full};this.message='';
+      const newPages=folios(full,98);
+      let offset=pages.slice(0,part).join('').length+input.selectionStart,index=0;
+      while(index<newPages.length-1&&offset>newPages[index].length)offset-=newPages[index++].length;
+      this.preview=index;
+      if(input.value!==newPages[index]){
+        input.value=newPages[index];input.setSelectionRange(offset,offset);
+      }
+    };
+    return <div class="dj-edit">
+      <textarea aria-label={label} disabled={this.busy} value={pages[part]} placeholder={route[this.step][2]} onInput={(e:any)=>{if(!e.isComposing)edit(e.target);}}/>
+      <div class="ax-row">{pages.length>1?<select aria-label="编辑段次" onChange={(e:any)=>this.preview=+e.target.value}>
+        {pages.map((_,i)=><option value={i} selected={part===i}>第 {i+1} / {pages.length} 段</option>)}</select>:<small>{text!==saved?'有未保存内容':saved?'已入库':'尚未填写'}</small>}
+        {this.step===4&&<button onClick={()=>this.writing=false}>回笔记</button>}
+        <button class="op-source" disabled={this.busy} onClick={()=>void this.save(key,text)}>保存全文</button></div>
+      <small role="status">{this.message||(pages.length>1&&text!==saved?'有未保存的段落。':'按题录保存，换材料后分别记录。')}</small>
+    </div>;
+  }
+  render(){
+    const lib=this.lib;
+    if(!lib)return <p role="status">{liveLibrary.getState()==='error'?'书库未启动，请核对顶部提示。':'正在读取本机书库…'}</p>;
+    const items=lib.items().map(materialInfo);
+    const list=filterMaterials(items,this.query,this.kind);
+    const current=items.find(m=>m.id===this.id);
+    const run=activeRun(lib),step=this.step;
+    const title=readingPanels(current?.title||'请先导入材料',88),part=Math.min(this.part,title.length-1);
+    const related=run?.input.some(p=>p.itemId===this.id);
+    const saved=(i:number)=>!!this.id&&!!this.saved(recordKey(i===1?'queue':'question',this.id)).trim();
+    const noteTools=[['D19','核验笔记'],['D20','来源笔记'],['D21','问题卡片'],['D22','关系记录'],['D23','问题索引']];
+    const status=scopeStatus(run?.input||[],this.id);
+    const stage=()=>{
+      if(step===0)return <div class="dj-select">
+        <div class="ax-row">
+          <input aria-label="搜索题名或备注" value={this.query} placeholder="搜题名或备注" onInput={(e:any)=>this.query=e.target.value}/>
+          <select aria-label="材料类型" onChange={(e:any)=>this.kind=e.target.value}>
+            {['全部','书库题录','史料','二手文献','教师研究产物'].map(k=><option selected={this.kind===k}>{k}</option>)}
+          </select>
+        </div>
+        {list.length?<select aria-label="选取题录" onChange={(e:any)=>{if(e.target.value)selectItem(e.target.value);}}>
+          <option value="" selected={!list.some(m=>m.id===this.id)} disabled>请选择匹配题录</option>
+          {list.map((m,i)=><option value={m.id} selected={m.id===this.id}>{i+1} · {m.title}</option>)}
+        </select>:<b role="status">无匹配，当前题录未变。</b>}
+        <div class="ax-row"><small>{list.length} / {items.length} 条</small>
+          <button onClick={()=>{this.kind='全部';this.query='';}}>清空筛选</button>{this.tool('D05','核对原件')}{this.package('材料包')}</div>
+        <small>{items.some(m=>m.kind!=='书库题录')?'辨清整期、节选与研究稿。教师稿不作独立史料。':'未见材料包记录。可用公开题录练习，不据此回答德教问题。'}</small>
+      </div>;
+      if(!current)return <button onClick={()=>this.stage(0)}>先选材料</button>;
+      if(step===1||step===4&&this.writing)return this.editor();
+      if(step===4)return <div class="dj-select">
+        <div class="dj-notes">{noteTools.map(([page,name])=>this.tool(page,name))}
+          <button class="op-source" onClick={()=>{this.writing=true;this.preview=0;}}>写关系理由</button></div>
+        <small>与主课件共用草稿和卡片。换题录后仍须核对稿内来源。</small>
+      </div>;
+      if(step===6)return <div class="dj-select">
+        <div class="ax-row">{this.tool('D27','试恢复原生包')}{this.package('完整备份与恢复')}</div>
+        <small>本题录 · 队列{saved(1)?'已存':'未存'}，关系理由{saved(4)?'已存':'未存'}。{Object.keys(this.edits).length?'请先保存编辑内容。':'确认恢复会替换书库与草稿。'}</small>
+      </div>;
+      return <div class="dj-select">
+        <div class="dj-run" role="status"><b>{status}</b>
+          <small>{run?'本轮共 '+run.candidates.length+' 条候选 · '+run.versions.length+' 个人工版 · '+run.reviews.length+' 次复核':'先选页并保存自主重述。'}</small>
+          {step===5&&related&&<small>{requiresReview(lib,run)?'本轮依据有变，须复核。':'本轮修订与上次依据一致。'}</small>}
+        </div>
+        <div class="ax-row">{step===2?<>{this.tool('D19','选页与先读')}{this.tool('D05','看原件')}</>:
+          step===3?<>{this.tool('D18','模型阅读')}{this.tool('D19','核验与人工版')}</>:
+          <>{this.tool('D26','查修订')}{this.tool('D19','版本与复核')}</>}</div>
+        {step===3&&<small>切换题录不会改变冻结范围。私人材料只留本机，勿发送。</small>}
+      </div>;
+    };
+    return <div class="dj-layout">
+      <nav aria-label="贯穿步骤">{route.map(([name],i)=><button aria-pressed={String(step===i)} onClick={()=>this.stage(i)}>
+        <span>0{i+1}</span>{name}</button>)}</nav>
+      <section class="dj-pane">
+        <div class="dj-title">
+          <div class="ax-row"><small>当前材料 · {current?.kind||'未选'}{current?' · '+lib.documents(this.id).length+' 份附件':''}</small>
+            {title.length>1&&<select aria-label="题名段次" onChange={(e:any)=>this.part=+e.target.value}>
+              {title.map((_,i)=><option value={i} selected={part===i}>题名 {i+1} / {title.length}</option>)}</select>}
+            {step!==0&&<button onClick={()=>this.stage(0)}>换材料</button>}</div>
+          <b>{title[part]}</b>
+        </div>
+        <h2>{route[step][1]}</h2>
+        {step>0&&<small>{route[step][2]}</small>}
+        {stage()}
+      </section>
+    </div>;
+  }
 }

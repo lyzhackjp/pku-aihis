@@ -5,6 +5,7 @@
 @import "./notebook.css";
 @import "./continuity.css";
 @import './workbench.css';
+@import './appendix.css';
 :root {
   --color-paper: #f4f3ee;
   --color-ink: #20272e;

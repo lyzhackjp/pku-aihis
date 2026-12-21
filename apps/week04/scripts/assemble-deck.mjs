@@ -54,6 +54,11 @@ for(const id of ["D10","D16","D18","D27"])body[id]='<standalone-lab page-id="'+i
 body.D25=live('skos-lab');
 body.D07=live('requirements-lab');body.D09='<mermaid-diagram diagram="capital"></mermaid-diagram>';
 const slides=pages.map(p=>{
+ if(p.id==='D30'||p.id==='D31'){
+   revisedNotes[p.id]=p.notes;
+   transitions[p.id]=p.transition;
+   return `<deck-slide slide-id="${p.id}" header-title="${esc(p.title)}" kicker="${p.id} / ${esc(p.section)}" theme="light" notes="${esc(p.notes)}">${body[p.id]}</deck-slide>`;
+ }
  if(/^D(?:0[5-9]|1[0-9]|2[0-9])$/.test(p.id)){
    const id=p.id;
    revisedNotes[id]=p.notes;

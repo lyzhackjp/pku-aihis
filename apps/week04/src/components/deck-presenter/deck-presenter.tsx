@@ -86,7 +86,7 @@ export class DeckPresenter {
             </button>{" "}
             <button onClick={() => (this.seconds = 0)}>重置</button>
             <button onClick={()=>{this.channel.postMessage({type:'NAV',id:'D00'});this.update(this.pages[0]);}}>首页</button>
-            <button onClick={()=>{this.channel.postMessage({type:'NAV',id:'D30'});this.update(this.pages.at(-1));}}>尾页</button>
+            <button disabled={!this.pages.length} onClick={()=>{const last=this.pages.at(-1);this.channel.postMessage({type:'NAV',id:last.id});this.update(last);}}>尾页</button>
             <button onClick={()=>this.overview=!this.overview}>宫格选页</button>
             {this.overview&&<div class="presenter-pages">{this.pages.map(p=><button onClick={()=>{this.channel.postMessage({type:'NAV',id:p.id});this.update(p);this.overview=false;}}>{p.id} {p.title}</button>)}</div>}
             <h2>下一页</h2>

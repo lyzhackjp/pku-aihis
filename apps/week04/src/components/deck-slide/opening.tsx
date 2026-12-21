@@ -18,6 +18,7 @@ type Selection=typeof initial;
 
 export function opening(id:string, title:string, s:Selection, set:(p:Partial<Selection>)=>void, el:HTMLElement){
   const n=Number(id.slice(1)), i=s.index, p=principles[i], era=eras[i], need=needs[i];
+  const words=n===31?['阅读队列','来源笔记','问题索引']:groups[n];
   const pick=(index:number)=>set({index,extra:false});
   const options=(names:string[],index:number,fn:(k:number)=>void,label:string,cls='')=>
     <div role="group" aria-label={label} class={'op-choices '+cls}>{names.map((v,j)=>
@@ -35,10 +36,10 @@ export function opening(id:string, title:string, s:Selection, set:(p:Partial<Sel
   };
   const entry=dictionary.find(t=>t.term===s.entry);
   const lookup=<div class="op-lookup">
-    <div class="op-words">{groups[n].map(word=><button aria-pressed={String(s.term===word)} onClick={()=>set({term:s.term===word?'':word})}>{labels[word]||word}</button>)}
-      <button onClick={e=>open(s.term||groups[n][0],e.currentTarget as HTMLElement)}>概念表 ↗</button></div>
+    <div class="op-words">{words.map(word=><button aria-pressed={String(s.term===word)} onClick={()=>set({term:s.term===word?'':word})}>{labels[word]||word}</button>)}
+      <button onClick={e=>open(s.term||words[0],e.currentTarget as HTMLElement)}>概念表 ↗</button></div>
     <div class="op-brief" aria-live="polite">{s.term?<span>{terms[s.term]} <button onClick={e=>open(s.term,e.currentTarget as HTMLElement)}>完整词条</button></span>:
-      <span>{['讲义导言 · 今天的阅读，下一次还能用吗？','导言 · 学术阅读的处境与三重需求','导言 · 据讲义及原课件概括，右项为课堂对照','导言 · 八条原则与附录二，例子为教学构造','导言 · 演示 1　PDF 页序从 1 起算'][n]||sources[n-5]}</span>}</div>
+      <span>{['讲义导言 · 今天的阅读，下一次还能用吗？','导言 · 学术阅读的处境与三重需求','导言 · 据讲义及原课件概括，右项为课堂对照','导言 · 八条原则与附录二，例子为教学构造','导言 · 演示 1　PDF 页序从 1 起算'][n]||sources[n-5]||'只在本机练习。原件、工作文字和判断分别保留。'}</span>}</div>
     <dialog class="op-dict" aria-label={n<5?'导言概念表':'文献记录概念表'} onKeyDown={e=>e.stopPropagation()} onClose={()=>set({entry:'',opener:null})}>
       <div class="op-line"><b>第四周 · {n<5?'导言':'文献记录'}概念表</b><button onClick={()=>el.querySelector<HTMLDialogElement>('dialog.op-dict').close()}>返回原处</button></div>
       <select aria-label="换读词条" onChange={(e:any)=>open(e.target.value)}>{dictionary.map(t=><option value={t.term} selected={t.term===s.entry}>{t.term}</option>)}</select>
@@ -95,7 +96,7 @@ export function opening(id:string, title:string, s:Selection, set:(p:Partial<Sel
     return <div class="op-live"><slot/></div>;
   };
   return <section class={'opening op-'+id} aria-label={title}>
-    {n!==0&&<header><small>第四讲　/　{n>=5?['1.1','演示 2','1.2','1.3','1.4','1.4','1.5','1.6','1.6','2.1','2.2','2.3','2.4–2.6','3.1','3.2–3.5','演示 5','4.2','演示 6','5.3–5.5','6.1–6.2','6.3','7.2','7.3–7.5','8.1–8.2','结语'][n-5]:n===4?'演示 1':'导言'}</small><h1>{n===2?<span>找书、辨书、引书：<span>两千年的基础设施</span></span>:title}</h1></header>}
+    {n!==0&&<header><small>第四讲　/　{n===31?'德教贯穿':n>=5?['1.1','演示 2','1.2','1.3','1.4','1.4','1.5','1.6','1.6','2.1','2.2','2.3','2.4–2.6','3.1','3.2–3.5','演示 5','4.2','演示 6','5.3–5.5','6.1–6.2','6.3','7.2','7.3–7.5','8.1–8.2','结语'][n-5]:n===4?'演示 1':'导言'}</small><h1>{n===31?'“德教／徳教／德敎”的用法，哪些可以比较？':n===2?<span>找书、辨书、引书：<span>两千年的基础设施</span></span>:title}</h1></header>}
     {body()}{lookup}
   </section>;
 }

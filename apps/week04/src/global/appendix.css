@@ -1,0 +1,53 @@
+/* 候选，未经教师确认。附录与贯穿练习。 */
+glossary-view {display:block;height:100%}
+.opening:is(.op-D30,.op-D31) textarea {width:100%;min-width:0;border:1px solid var(--line);padding:9px;background:white;color:var(--ink);font:inherit;line-height:1.35}
+.opening:is(.op-D30,.op-D31) textarea:focus-visible {outline:3px solid #d07b29;outline-offset:1px}
+.opening:is(.op-D30,.op-D31) .op-source:is(:hover,:focus-visible) {color:white;background:#005351}
+.ax-row {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.opening.op-D30 {grid-template-rows:auto minmax(0,1fr) 62px}
+.op-D30 header {display:flex;gap:12px}
+.op-D30 header h1 {margin-right:auto}
+.op-D30 header button {font-size:.88em}
+.ax-lookup {display:grid;grid-template-columns:minmax(300px,32%) minmax(0,1fr);gap:5vw;align-items:center}
+.ax-search,.ax-definition,.ax-editor {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(10px,1.9vh,20px);overflow-wrap:anywhere}
+.ax-search,.ax-editor {font-size:clamp(17px,1.35vw,21px)}
+.ax-search label {display:flex;align-items:center;gap:6px}
+.ax-search input[type=checkbox] {width:20px;min-height:20px;accent-color:var(--sea)}
+.ax-definition {padding:1.6vh 2vw;background:#e4efeb;border-left:5px solid var(--sea)}
+.ax-definition h2 {font-size:1.53em}
+.ax-definition p {white-space:pre-wrap;line-height:1.55;margin:0}
+.ax-definition a {color:var(--sea);text-decoration:underline}
+.ax-foot {border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
+.ax-editor {width:min(850px,100%);margin:auto}
+.ax-editor textarea {height:16vh;resize:none}
+.ax-search button:disabled,.ax-definition button:disabled {opacity:.56}
+.op-D31 header h1 {font-size:clamp(25px,2.2vw,39px)}
+.deck-nav .ax-back {margin-right:8px;background:#006b69;color:white;border:none;font-size:15px}
+@media(max-width:900px){
+  .opening.op-D30 {grid-template-rows:auto minmax(0,1fr) 68px}
+  .opening.op-D30 header {display:flex;gap:5px}
+  .op-D30 header button {font-size:14px;padding:4px 6px}
+  .op-D30 h1 {font-size:19px}
+  .ax-lookup {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .ax-row {gap:5px}
+  .ax-search,.ax-definition,.ax-editor {gap:7px;font-size:16px}
+  .ax-definition {padding:12px}
+  .ax-definition h2 {font-size:21px}
+  .ax-definition small,.ax-editor small,.ax-foot {font-size:14px}
+  .ax-definition p {font-size:17px;line-height:1.48}
+  .ax-foot {padding-top:5px}
+  .op-D31 header h1 {font-size:20px;text-wrap:balance}
+  .op-D31 .op-words button {font-size:15px;padding-inline:6px}
+  .op-shell .deck-nav:has(.ax-back) {padding:0 6px;gap:4px;font-size:12px}
+  .op-shell .deck-nav:has(.ax-back) button {font-size:14px;padding-inline:5px}
+}
+.op-shell:has(.op-D31) .material-package-dialog header button {white-space:nowrap}
+@media(max-width:900px){
+  .op-shell .deck-nav .ax-back {margin-right:5px}
+  .op-shell .material-package-dialog input {max-width:100%}
+  .op-shell .material-package-dialog .package-actions {gap:6px}
+  .op-shell .material-package-dialog {padding:14px;gap:8px}
+  .op-shell .material-package-dialog h2 {font-size:19px}
+  .dj-title .ax-row small {font-size:13px}
+  .dj-title .ax-row button,.dj-title .ax-row select {font-size:14px;padding:2px 4px;min-height:26px}
+}
