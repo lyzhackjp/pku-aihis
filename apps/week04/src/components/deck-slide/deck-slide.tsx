@@ -33,7 +33,7 @@ export class DeckSlide {
   }
   @State() choice=initial;
   render() {
-    if(/^D(?:0[0-9]|1[0-4])$/.test(this.slideId))
+    if(/^D(?:0[0-9]|1[0-9])$/.test(this.slideId))
       return opening(this.slideId,this.headerTitle,this.choice,delta=>this.choice={...this.choice,...delta},this.el);
     const supplemented=["D18","D19","D20","D23","D26","D31"].includes(this.slideId);
     return (

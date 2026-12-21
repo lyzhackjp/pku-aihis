@@ -1,0 +1,41 @@
+/* 候选，未经教师确认。第四周 D15–19 */
+.opening:is(.op-D15,.op-D16,.op-D17,.op-D18,.op-D19) header {padding-bottom:8px}
+.rd-work {gap:3vw}
+.rd-work :is(.rd-scope,.rd-excerpt) {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(6px,1.4vh,16px)}
+.rd-work .op-pane {padding:1.8vh 2.5vw}
+.rd-work select,.rd-work input {min-width:0}
+.rd-work reading-agent {display:block;height:auto}
+.rd-work .rd-excerpt>p {white-space:pre-wrap}
+.rd-work .rd-sheet {background:#f1f5f3;border-left:4px solid var(--sea);white-space:pre-wrap;padding:12px;line-height:1.45;min-height:5em}
+.rd-work .op-pane :is(textarea,.rd-sheet) {height:clamp(128px,19vh,200px);line-height:1.4}
+.rd-work .rd-code,.rd-verdict {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rd-code div {display:grid;gap:8px;padding:14px;background:#e7eeed;border-top:4px solid var(--sea)}
+.rd-code div:last-child {background:#faf1df;border-color:var(--gold)}
+.rd-code b {font-size:1.24em}
+.rd-verdict {grid-template-columns:auto 1fr 1fr;align-items:center}
+.rd-verdict strong {padding:10px;color:var(--gold);border-bottom:2px solid currentColor}
+.rd-verdict strong:last-child {color:var(--sea)}
+.rd-number {font:500 clamp(30px,3.1vw,52px) Georgia,serif;letter-spacing:.08em;color:var(--sea)}
+.rd-work .op-line>.op-choices {flex:1}
+.rd-work .op-pane .op-line input[type=checkbox]{width:auto;min-height:auto;accent-color:var(--sea)}
+.rd-work .op-pane .op-line input[type=file]{width:100%}
+.rd-work .op-line>.op-choices+select {max-width:38%}
+.rd-work nav:has(button:nth-child(5)) button {padding-block:1.65vh}
+@media(max-width:900px) {
+  .opening:is(.op-D15,.op-D16,.op-D17,.op-D18,.op-D19) header {display:grid;gap:3px}
+  .opening:is(.op-D15,.op-D16,.op-D17,.op-D18,.op-D19) h1 {font-size:19px;letter-spacing:0;text-wrap:balance}
+  .rd-work .op-pane {padding:10px}
+  .rd-work .op-pane select:only-child {max-width:100%}
+  .rd-work nav:has(button:nth-child(5)) b {white-space:nowrap}
+  .rd-work .op-pane select,.rd-work .op-pane .op-line select {max-width:100%}
+  .rd-work .rd-code,.rd-verdict {gap:6px}
+  .rd-code div,.rd-verdict strong {padding:8px 4px}
+  .rd-work .op-pane :is(textarea,.rd-sheet) {height:153px;padding:7px}
+  .rd-work .op-line>input[type=number]{width:54px;padding:5px}
+  .rd-work nav:has(button:nth-child(5)) button {padding-block:7px}
+  .rd-work .op-choices button {letter-spacing:0;text-wrap:balance}
+  .rd-work .rd-scope .op-line>.op-choices+select {max-width:36%}
+}
+.rd-work .rd-frozen {display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.rd-work .rd-frozen .rd-title {white-space:normal;overflow-wrap:anywhere;line-height:1.35;color:var(--sea)}
+.rd-work .rd-scope:has(.rd-frozen) {gap:clamp(5px,1vh,10px)}

@@ -54,11 +54,11 @@ for(const id of ["D10","D16","D18","D27"])body[id]='<standalone-lab page-id="'+i
 body.D25=live('skos-lab');
 body.D07=live('requirements-lab');body.D09='<mermaid-diagram diagram="capital"></mermaid-diagram>';
 const slides=pages.map(p=>{
- if(/^D(?:0[5-9]|1[0-4])$/.test(p.id)){
+ if(/^D(?:0[5-9]|1[0-9])$/.test(p.id)){
    const id=p.id;
    revisedNotes[id]=p.notes;
    const saved=existingEnrichment.find(row=>row.id===id);
-   if(/^D1[2-4]$/.test(id)&&saved?.quotations)enrichment.find(row=>row.id===id).quotations=saved.quotations;
+   if(/^D1[2-9]$/.test(id)&&saved?.quotations)enrichment.find(row=>row.id===id).quotations=saved.quotations;
    const content=p.workspace?live('patchouli-app'):'';
    return `<deck-slide slide-id="${id}" header-title="${esc(p.title)}" kicker="${id} / ${esc(p.section)}" theme="light" notes="${esc(p.notes)}">${content}</deck-slide>`;
  }

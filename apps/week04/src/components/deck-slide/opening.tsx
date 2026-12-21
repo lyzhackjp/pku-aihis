@@ -3,10 +3,12 @@ import {exercise,requirements,capital} from './records';
 import {h} from '@stencil/core';
 import {needs,eras,principles,laws,groups,terms} from '../../lib/opening';
 import glossary from '../../assets/data/glossary.json';
-const labels={'权威记录与派生投影':'派生投影','FTS行号与映射':'行号映射','引文样式语言':'CSL','持久标识符':'持久标识','字段名、字段值与类型':'字段','证据 URI 与修订定位':'证据 URI','状态与就绪条件':'就绪条件','充分、必要与简约':'充分与必要','物理页与印刷页码':'两种页码','对象标识与UUID':'UUID','作品／表达／载体表现／单件':'四层实体'};
+const labels={'最小本体承诺':'最少约束','输入范围与输入快照':'输入快照','独立阅读与自主重述':'自主重述','采用／收窄／待查':'核验决定','元认知与加工检查':'元认知','权威记录与派生投影':'派生投影','FTS行号与映射':'行号映射','引文样式语言':'CSL','持久标识符':'持久标识','字段名、字段值与类型':'字段','证据 URI 与修订定位':'证据 URI','状态与就绪条件':'就绪条件','充分、必要与简约':'充分与必要','物理页与印刷页码':'两种页码','对象标识与UUID':'UUID','作品／表达／载体表现／单件':'四层实体'};
 const sources=['§1.1 · 实时书库，保存只写本机','§1.1 · 实时检索，定位后仍须核读','§1.2 · 教学构造，试删字段只影响本页','§1.3 · 页序从 1 起，印页另核','§1.4 · 据 IFLA（1998）与原课件图，教学示意',
   '§1.4 · 身份与工具为示意，索引取自本机库','§1.5 · 据讲义所引 DCMI source 与当前库','§1.6 · 描述为教学节录，CSL 在本机渲染',
-  '§1.6 · 当前书库内解析，PDF 序从 1 起','§2.1 · 集合与标签写入本机书库'];
+  '§1.6 · 当前书库内解析，PDF 序从 1 起','§2.1 · 集合与标签写入本机书库',
+  '§2.2 · 实查书库，改进度为教学假设','§2.3 · 分面示例在本页计算，不写入书库','§2.4–2.6 · 草稿另存，入库页数不代表已读',
+  '§3.1 · 发送前核对范围和材料权限','§3.2–3.5 · 轮次写入书库，笔记另存'];
 const dictionary=glossary.categories.flatMap(c=>c.terms).filter(t=>Object.hasOwn(terms,t.term));
 export const initial={...exercise,index:0,aspect:0,extra:false,term:'',entry:'',opener:null as HTMLElement|null};
 type Selection=typeof initial;
@@ -77,7 +79,7 @@ export function opening(id:string, title:string, s:Selection, set:(p:Partial<Sel
     return <div class="op-live"><slot/></div>;
   };
   return <section class={'opening op-'+id} aria-label={title}>
-    {n!==0&&<header><small>第四讲　/　{n>=5?['1.1','演示 2','1.2','1.3','1.4','1.4','1.5','1.6','1.6','2.1'][n-5]:n===4?'演示 1':'导言'}</small><h1>{n===2?<span>找书、辨书、引书：<span>两千年的基础设施</span></span>:title}</h1></header>}
+    {n!==0&&<header><small>第四讲　/　{n>=5?['1.1','演示 2','1.2','1.3','1.4','1.4','1.5','1.6','1.6','2.1','2.2','2.3','2.4–2.6','3.1','3.2–3.5'][n-5]:n===4?'演示 1':'导言'}</small><h1>{n===2?<span>找书、辨书、引书：<span>两千年的基础设施</span></span>:title}</h1></header>}
     {body()}{lookup}
   </section>;
 }

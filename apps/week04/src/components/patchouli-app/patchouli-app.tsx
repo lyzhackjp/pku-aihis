@@ -1,3 +1,5 @@
+import {readingLesson,readingStart,recover} from './reading';
+import {activeRun} from '../../lib/research-records';
 import {identityLesson,startLab} from './identity';
 import {resolveUri,UriResolution} from '../shared/uri';
 import {addressProblem,difference,pageAddress,fieldSections} from '../../lib/records';
@@ -121,6 +123,13 @@ export class PatchouliApp {
     if(this.opening&&this.lesson!=='D04'){
       if(replaced||changed){this.page=1;this.docIndex=0;this.historyId='';this.person=0;this.valuePage=0;this.fullPage=0;this.segment=0;}
       if(replaced){this.clearTarget('');this.step=0;this.view='library';this.readerDocument='';}
+    }
+    if(this.readingPage){
+      if(replaced)this.reading=readingStart();
+      if(this.lesson==='D18'||this.lesson==='D19'){
+        const run=activeRun(lib);
+        if(replaced||this.reading.runId!==(run?.id||''))this.reading={...this.reading,...recover({lib,lesson:this.lesson},run)};
+      }
     }
     if(this.identityPage){
       if(replaced)this.lab=startLab();
@@ -321,7 +330,9 @@ export class PatchouliApp {
   @State() address=false;
   @State() itemPage=0;
   @State() titlePart=0;
-  private get opening(){return ['D04','D05','D06','D08'].includes(this.lesson)||this.identityPage;}
+  @State() reading=readingStart();
+  private get readingPage(){return /^D1[5-9]$/.test(this.lesson);}
+  private get opening(){return this.readingPage|| ['D04','D05','D06','D08'].includes(this.lesson)||this.identityPage;}
   private browse(index:number){
     this.itemPage=index;
     this.titlePart=0;
@@ -633,6 +644,12 @@ export class PatchouliApp {
       {this.chooser()}<p>{rows[i]}</p>
       {rows.length>1&&<button onClick={()=>this.fullPage=(i+1)%rows.length}>续读题名 {i+1}/{rows.length}</button>}
     </section></div>;
+    if(this.readingPage)return readingLesson({
+      lesson:this.lesson,lib,step:this.step,item:this.item,doc:this.selectedDoc,s:this.reading,chooser:this.chooser(),
+      go:step=>{this.showTitle=false;this.step=step;this.reading={...this.reading,part:0,section:0,notice:'',showUri:false};},
+      set:delta=>{if(db===this.loadedDb)this.reading={...this.reading,...delta};},
+      open:(doc,page,rev,uri)=>this.openAt(doc,page,rev,uri)
+    });
     return identityLesson({
       lesson:this.lesson,step:this.step,lib,item:this.item,doc:this.selectedDoc,s:this.lab,
       set:delta=>{if(db===this.loadedDb)this.lab={...this.lab,...delta};},
@@ -643,7 +660,7 @@ export class PatchouliApp {
   }
   private recordLesson(){
     if(this.view==='reader')return this.layers();
-    if(this.identityPage)return this.identityView();
+    if(this.identityPage||this.readingPage)return this.identityView();
     const trail=this.lesson==='D06';
     const tabs=trail?['全文检索','证据定位','原页核对']:this.lesson==='D05'?['条目','字段','元数据','附件']:['出版版本','文件副本','文字修订','引文位置'];
     return <div class={'rec-work rec-step-'+this.step}>
