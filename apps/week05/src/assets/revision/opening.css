@@ -1,0 +1,169 @@
+/* 候选，未经教师确认。五页共用课件导航，保留后续页面原有版式。 */
+body:has(.current opening-lab) {
+  --color-accent:#14655c;--ink:#183735;--rust:#9b4129;--paper:#f7f5ee;
+  --serif:"Songti SC","Noto Serif CJK SC",serif;
+  background:var(--paper);color:var(--ink)
+}
+body:has(.current opening-lab) .candidate-status,body:has(.op-back) .candidate-status {display:none}
+body:has(.current opening-lab) .deck-top {padding-inline:2.6vw;gap:9px}
+body:has(.current opening-lab) .deck-name {margin-right:auto}
+body:has(.current opening-lab) .deck-shell {grid-template-columns:minmax(0,1fr)}
+.slide-page:has(opening-lab) {padding:2.3vh 4vw 1.6vh;gap:1.7vh;min-height:0}
+.slide-page:has(opening-lab) .slide-header {
+  display:flex;align-items:center;gap:1.4vw;padding:0 0 1.4vh!important;margin:0;border-color:#bdc9bf
+}
+.slide-page:has(opening-lab) .slide-kicker {color:var(--rust);font-size:14px}
+.slide-page:has(opening-lab) .slide-title {font:700 clamp(24px,2.45vw,42px)/1.2 var(--serif);margin:0}
+.slide-page:has(opening-lab) .slide-mode {position:static!important;margin-left:auto;color:#455d59;background:none;font-size:14px}
+.slide-page:has(opening-lab) :is(.slide-transition,.slide-footer),
+.slide-page[data-slide-id="D00"] .slide-header {display:none}
+.slide-page.theme-dark:has(opening-lab) {background:#102f30;color:#f7f2df;--ink:#f7f2df}
+.slide-page:has(opening-lab) .slide-body {flex:1;min-height:0;overflow:visible}
+opening-lab {display:block;height:100%;color:var(--ink);font-size:clamp(16px,1.32vw,24px);line-height:1.56}
+.op-page {height:100%;display:flex;flex-direction:column;gap:1.7vh}
+:is(opening-lab,.op-dialog) :is(button,select,input,textarea),button.op-back {
+  border:1px solid #aabdb4;background:#fffdf7;color:#164941;
+  border-radius:5px;padding:7px 12px;font-size:clamp(15px,1.13vw,19px);line-height:1.36;max-width:100%
+}
+:is(opening-lab,.op-dialog) button:disabled {opacity:.5;cursor:default}
+:is(opening-lab,.op-dialog) button:hover:not(:disabled) {box-shadow:inset 0 0 0 1px #c98049}
+:is(opening-lab,.op-dialog) button[aria-pressed=true],button.op-back,opening-lab [data-op=save] {
+  background:#135950;border-color:#135950;color:#fff
+}
+:is(opening-lab,.op-dialog) :focus-visible {outline:3px solid #db8232;outline-offset:2px}
+.op-study,.op-cover {flex:1;display:grid;grid-template-columns:1fr 1.08fr;gap:4vw;align-items:center}
+.op-study>* , .op-cover>* {display:grid;min-width:0;gap:2.4vh;overflow-wrap:anywhere}
+.op-study article {padding:3.2vh 2.4vw;background:#fffefa;border-top:3px solid var(--color-accent)}
+.op-study h2,.op-cover h2,.op-example {font:600 clamp(26px,2.6vw,46px)/1.38 var(--serif)}
+.op-example {font-size:clamp(21px,1.74vw,30px);line-height:1.55}
+.op-cover h1 {font:700 clamp(42px,5vw,96px)/1.32 var(--serif);letter-spacing:.025em;margin:0}
+.op-cover h2 {line-height:1.7}
+.op-cover article {padding-left:3.3vw;border-left:1px solid #719391}
+.op-kicker,.op-notice,.op-pager {font-size:clamp(14px,1.1vw,18px);font-weight:550;color:var(--rust);letter-spacing:.04em}
+[slide-id=D00] .op-kicker {color:#e5bb83}
+[slide-id=D00] opening-lab button {background:transparent;color:#f9edd3;border-color:#719391}
+[slide-id=D00] opening-lab button[aria-pressed=true] {color:#112e2c;background:#ffd699;border-color:#ffd699}
+.op-cover h2 button {font:inherit;padding:0 3px;margin:0 4px;border:0;border-bottom:2px solid #ffd699;border-radius:0}
+.op-line,.op-pager,.op-words>div,.op-words,.op-parameters {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.op-words {border-top:1px solid #98aca5;min-height:9vh;gap:1.6vw;padding-top:1.3vh;margin-top:auto}
+.op-brief {font-size:clamp(15px,1.25vw,21px);flex:1}
+.op-steps {display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.op-steps button {padding:1.3vh 1vw;display:flex;align-items:center;gap:1vw;font-size:clamp(17px,1.5vw,26px)}
+.op-steps small {font:italic 1.2em Georgia,serif;opacity:.82}
+.op-diagram {display:flex;align-items:center;gap:8px;color:#416761}
+.op-diagram span {background:#e1e9e2;border-bottom:3px solid #9aafa5;text-align:center;flex:1;padding:2vh 5px}
+.op-diagram span.lit {background:#f8e2c8;color:#80351f;border-color:var(--rust);font-weight:bold}
+.op-choice {display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px}
+.op-choice select,.op-fields :is(input,select) {width:100%;min-width:0}
+.op-fields {display:grid;gap:1.3vh}
+.op-fields label {display:grid;align-items:center;grid-template-columns:8.5em 1fr;font-size:16px}
+.op-bib {grid-template-columns:.9fr 1.2fr}
+.op-bib h2 {font-size:clamp(23px,2.15vw,36px)}
+.op-pages {display:flex;gap:2.5vw;align-items:center}
+.op-pages strong {font:600 1.8em/1.2 Georgia,serif;color:var(--rust);margin-left:.2em}
+.op-parameters {justify-content:space-between}
+.op-parameters label {display:flex;align-items:center;gap:6px;font-size:16px}
+.op-parameters input[type=range] {width:23vw;accent-color:var(--color-accent);padding:0}
+.op-parameters output,.op-methods b {font:bold 1.3em Georgia,serif;min-width:2ch}
+.op-methods button {justify-content:center;gap:.5em;padding:6px}
+.op-results {display:flex;flex-direction:column;flex:1;gap:1vh}
+.op-cut {grid-template-columns:1fr 1.08fr;gap:3vw}
+.op-cut>* {gap:1.6vh}
+.op-cut h2 {font-size:clamp(22px,2vw,32px)}
+.op-window {font:600 clamp(22px,1.9vw,34px)/1.65 var(--serif);color:#57706b}
+.op-window em,.op-window mark {font-style:normal;background:#cee7de;color:#193c37}
+.op-window em:not(:empty) {background:#f5d3a6}
+.op-window em {border-left:3px solid #a64224}
+.op-cut .chunk-table {padding:1.6vh 1.4vw;border-inline:none;border-bottom:none;overflow:visible}
+.op-cut table {font-size:16px;text-align:center;border-collapse:collapse;width:100%}
+.op-cut caption {color:#486762;text-align:left;font-size:15px;margin-bottom:6px}
+.op-cut tr {border-bottom:1px solid #d7e0da}
+.op-cut tr.chosen {background:#e1eee5}
+.op-cut td,.op-cut th {padding:3px}
+.op-cut td button {padding:3px 12px}
+.op-snippet {font:500 18px/1.45 var(--serif);min-height:2.9em}
+.op-dialog {
+  color:#183735;background:#fffef9;width:min(91vw,820px);max-width:none;max-height:94dvh;
+  border:0;border-top:5px solid #14655c;padding:clamp(16px,3vw,44px);font-size:18px;line-height:1.55
+}
+.op-dialog::backdrop {background:#102f30cf}
+.op-dialog header,.op-dialog .op-pager {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.op-dialog header {border-bottom:1px solid #aabdb4;padding-bottom:12px}
+.op-dialog section,.op-dialog article {display:grid;gap:15px;min-width:0}
+.op-dialog section {margin-top:15px;grid-template-columns:minmax(0,1fr)}
+.op-dialog h3 {color:#924223;font-size:16px;overflow-wrap:anywhere}
+.op-dialog .op-prose {white-space:pre-wrap;overflow-wrap:anywhere;min-height:8em;font:500 22px/1.55 "Songti SC",serif}
+.op-dialog footer {font-size:16px}
+.op-dialog input {width:100%}
+@media (max-height:780px) and (min-width:761px) {
+  .op-page,.op-study>* {gap:1.28vh}
+  .op-study article {padding:1.8vh 1.7vw}
+  .op-cut .chunk-table {padding:1vh 1.4vw}
+  .op-steps button {padding-block:6px}
+  .op-words {min-height:8vh}
+}
+@media(max-width:1120px) {
+  body:has(.current opening-lab) .deck-name {display:none}
+}
+@media(max-width:760px) {
+  body:has(.current opening-lab) .deck-shell {height:100dvh;grid-template-rows:auto minmax(0,1fr) 38px}
+  body:has(.current opening-lab) .deck-top {display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px 8px;overflow:visible}
+  body:has(.current opening-lab) .deck-top>* {margin:0!important;font-size:13px!important;min-height:28px!important;justify-content:center;padding:3px}
+  body:has(.current opening-lab) .deck-nav,body:has(.op-back) .deck-nav {gap:3px;padding:3px 8px;font-size:13px}
+  body:has(.op-back) .deck-nav {position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:6}
+  body:has(.op-back) .deck-nav button,.deck-nav .op-back {padding:4px}
+  .current:has(opening-lab) {height:100%}
+  .slide-page:has(opening-lab) {padding:8px 12px 5px;gap:6px}
+  .slide-page:has(opening-lab) .slide-header {padding-bottom:6px!important;gap:9px}
+  .slide-page:has(opening-lab) .slide-kicker {font:600 13px Arial}
+  .slide-page:has(opening-lab) .slide-title {font-size:19px}
+  .slide-page:has(opening-lab) .slide-mode {display:none!important}
+  opening-lab,.op-dialog {font-size:15px;line-height:1.43}
+  :is(opening-lab,.op-dialog) :is(button,select,input,textarea) {padding:5px 6px;font-size:14px}
+  .op-page,.op-results {gap:7px}
+  .op-study,.op-cover {grid-template-columns:minmax(0,1fr);align-content:center;gap:15px}
+  .op-study>*,.op-cover>* {gap:11px}
+  .op-study article,.op-cover article {padding:12px 8px;border-left:none}
+  .op-cover h1 {font-size:39px}
+  .op-cover article {border-top:1px solid #719391;padding:20px 0}
+  .op-cover h2 {font-size:23px}
+  .op-cover h2 button {font:inherit;padding:0 2px;margin:0 2px}
+  .op-kicker,.op-notice {font-size:14px;letter-spacing:0}
+  .op-study h2 {font-size:22px}
+  .op-example {font-size:18px;line-height:1.45}
+  .op-words {display:grid;grid-template-columns:1fr auto;gap:4px;padding-top:6px;min-height:82px}
+  .op-words>div,.op-line {gap:4px}
+  .op-brief {grid-column:1/-1;grid-row:2;font-size:14px;align-self:start;line-height:1.35}
+  .op-steps {gap:4px;grid-template-columns:repeat(2,1fr)}
+  .op-steps button {font-size:15px;gap:6px;padding:6px 9px}
+  .op-diagram {gap:4px;font-size:14px}
+  .op-diagram span {padding:12px 1px}
+  .op-choice {grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px}
+  .op-choice [data-op=import] {grid-column:3;grid-row:1/3;max-width:5em;white-space:normal}
+  .op-choice [data-op=source] {grid-column:1/3}
+  .op-bib,.op-cut {gap:7px}
+  .op-bib>*,.op-cut>*,.op-bib article,.op-cut .chunk-table {gap:6px}
+  .op-bib article,.op-cut .chunk-table {padding:7px 5px}
+  .op-bib h2,.op-cut h2 {font-size:18px;line-height:1.25}
+  .op-bib p,.op-cut p,.op-fields label {font-size:14px;line-height:1.34}
+  .op-pages {justify-content:space-between}
+  .op-pages strong {font-size:21px}
+  .op-fields {gap:4px}
+  .op-fields label {grid-template-columns:7.6em minmax(0,1fr)}
+  .op-parameters {gap:4px}
+  .op-parameters label {display:grid;grid-template-columns:auto auto 1fr;gap:2px;font-size:14px;width:36%}
+  .op-parameters output {font-size:16px;min-width:auto}
+  .op-parameters input[type=range] {width:100%;grid-column:1/-1;margin:0}
+  .op-methods {grid-template-columns:repeat(4,1fr)}
+  .op-methods button {display:block;font-size:14px;padding:3px 12px}
+  .op-methods b {font-size:15px}
+  .op-window {font-size:18px!important;line-height:1.34}
+  .op-cut table {font-size:14px}
+  .op-cut caption {font-size:13px;margin:0}
+  .op-cut td,.op-cut th {padding:1px}
+  .op-cut td button {padding:2px 10px}
+  .op-snippet {min-height:0;font-size:15px!important}
+  .op-dialog .op-prose {font-size:18px;min-height:0}
+  .op-dialog h2 {font-size:20px}
+  .op-dialog footer {font-size:15px}
+}

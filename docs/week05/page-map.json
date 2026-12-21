@@ -9,20 +9,20 @@
     "minutes": 2,
     "transition": "本讲沿一个问题展开：回答里的每一句话，能否回到一段确实支持它的原文？",
     "question": "从一批电子文本到一句回答，机器做了哪些选择？",
-    "student_operation": "读出错例回答，先不查原文，想一想它成立需要哪些条件。",
-    "observable_output": "一句流畅、看似有据的回答，以及进入贯穿检查的入口。",
+    "student_operation": "点“都认为”和“完全服从”，分别指出判断对人数和程度有什么要求。",
+    "observable_output": "关键词和对应的核查问题，四道检查与贯穿练习的入口。",
     "lesson_evidence": "讲义导入第一、四段。",
-    "mode": "静态内容",
+    "mode": "教学构造 · 点击比较",
     "notes": {
       "purpose": "立起本讲的问题：AI 辅助的流程中，每句论证皆有其出处。",
-      "guide": "请大家先读这句回答，想想它要成立需要满足哪些条件；我们会带着它走完全讲。",
-      "mechanism": "封面只立问题；四个检查点在 D02 展开，在 D24 贯穿页逐项完成。"
+      "guide": "先读出教学构造的回答。若只有两人谈到约束，能否说三人都如此主张？",
+      "mechanism": "选择两个词分别观察判断范围。D02 展开四道检查，D24 是另行导入材料的贯穿练习。"
     },
     "footer": "D00 / 讲义 导入；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [],
     "through": "intro",
     "status": "implemented",
-    "component": "hero-cover"
+    "component": "opening-lab"
   },
   {
     "id": "D01",
@@ -43,10 +43,10 @@
     "student_operation": "点一个阶段，再点其中的小阶段，读讲义原句、例子和对应演示页。",
     "observable_output": "四阶段各自多出的工序，每个小阶段的讲义原句、本讲例子与链接。",
     "lesson_evidence": "讲义 @fig-rag-evolution；Gao 等 2023、2024 摘要。",
-    "mode": "静态内容（讲义原句与本讲材料）",
+    "mode": "讲义与论文对读",
     "notes": {
       "purpose": "把本讲各节放回一条可以记住的脉络。",
-      "guide": "沿四格从左到右，每格问一句：比前一格多了什么工序？",
+      "guide": "按四个阶段依次选取工序，观察哪一步变了。点“讲义与论文”核对原话。",
       "mechanism": "前三阶段名称据 Gao 等综述；第四阶段为助教概括，页面如实标注。"
     },
     "footer": "D01 / 讲义 导入；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
@@ -57,7 +57,7 @@
       "recommend": "A"
     },
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D02",
@@ -76,19 +76,19 @@
       "概括有据"
     ],
     "student_operation": "逐道检查点开，对照错例回答中对应的那一处问题。",
-    "observable_output": "四道检查对应第一至四节；贯穿页记录同一句回答的检查进度。",
+    "observable_output": "每道检查对应的原句、例子和回查页。",
     "lesson_evidence": "讲义导入第四段。",
-    "mode": "静态内容（讲义原句与本讲材料）",
+    "mode": "教学构造 · 分步核对",
     "notes": {
       "purpose": "把一个“对不对”的笼统问题拆成四个可以分别检查的环节。",
       "guide": "每一格先请学生说：如果这里出错，回答会变成什么样？",
-      "mechanism": "四格分别对应第一节切分、第二节相似度、第三节出处追溯、第四节图结构之前的概括问题；第五节把它们放回一次完整问答。"
+      "mechanism": "分清版本与范围、检索结果、实际输入和概括依据。检索示例只说明取回，不证明原文支持。"
     },
     "footer": "D02 / 讲义 导入；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [],
     "through": "intro",
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D03",
@@ -109,11 +109,11 @@
     "student_operation": "从所选材料带入已知字段，补全版本、底本、印刷页与PDF页序，记入题录表并导出 CSL JSON。",
     "observable_output": "一条题录的字段与 CSL JSON；定位三问与字段对应。",
     "lesson_evidence": "讲义 1.1；三份教师PDF的版权页与印刷页。",
-    "mode": "浏览器实时（题录字段表单，本机保存）",
+    "mode": "本机题录 · 草稿与已存表",
     "notes": {
       "purpose": "明确知识库与第四周文献库的关系：材料身份仍是第一位的问题。",
-      "guide": "请对照三张卡：初刊年代、所据底本、电子文本平台分别写在哪一栏？",
-      "mechanism": "第四周书库界面不整体搬入；本页只做题录字段记录，演示后即可离开。"
+      "guide": "选 A2，带入已知字段，核对印刷页 40—42 和 PDF 页序 48—50。版本与底本见“在哪”。",
+      "mechanism": "题录不改正文和索引。表中有记录时下载已存题录，空表时下载当前草稿。"
     },
     "footer": "D03 / 讲义 1.1；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [
@@ -121,7 +121,7 @@
     ],
     "through": "identity",
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D04",
@@ -136,11 +136,11 @@
     "student_operation": "切换四种切法、调块大小与重叠，看切点在原文中落在哪里。",
     "observable_output": "块数、单块字数与一个判断跨块的情况。",
     "lesson_evidence": "讲义 1.2 第一、二段。",
-    "mode": "浏览器实时（教师PDF局部转写；《史德》补足段标待核）",
+    "mode": "本机实算 · 工作转写",
     "notes": {
       "purpose": "建立切分的两端：定位精度与上下文完整。",
-      "guide": "先拉到最小，再拉到最大，问学生两端各丢了什么。",
-      "mechanism": "固定长度切块配重叠是许多系统的默认；切点与文意无关。"
+      "guide": "固定长度 120，重叠 20，选第二块。换按句、按段和递归，比较块数与切点。",
+      "mechanism": "按 Unicode 码点计，按句、按段不设长度上限。递归依次试空行、换行、空格和逐字。补段位置待核。"
     },
     "footer": "D04 / 讲义 1.2；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [
@@ -149,7 +149,7 @@
       "递归切分"
     ],
     "status": "implemented",
-    "component": "revision-lab",
+    "component": "opening-lab",
     "steps": [
       "选择材料",
       "选择切法",

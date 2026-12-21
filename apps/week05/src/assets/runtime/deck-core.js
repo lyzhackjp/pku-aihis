@@ -108,6 +108,10 @@
         if(act==='live')window.open(new URL('assets/revision/live-check.html',document.baseURI).href,'week05-live-check');
         if(act==='importer')window.W5ServicesReady?.then(x=>x.openImporter());
         if(act==='model')window.dispatchEvent(new CustomEvent('open-model-settings'));
+        if (act === 'entry' && e.target.closest('[data-entry]')?.dataset.entry === 'concepts') {
+          const opening = this.slides[this.cur]?.querySelector('opening-lab');
+          if (opening) return opening.words();
+        }
         if (act === 'entry') { const k = e.target.closest('[data-entry]').dataset.entry; this.toggleEntry(k, DECK.entries[k].page); }
         if (act === 'go') { this.go(e.target.closest('[data-id]').getAttribute('data-id')); this.toggleMap(false); }
       });
@@ -174,6 +178,7 @@
   class DeckPresenter extends HTMLElement {
     connectedCallback() {
       this.sec = 0; this.run = false; this.id = location.hash.slice(1) || DATA.pages[0]?.id;
+      if (this.id === 'D05') this.id = 'D04';
       this.channel = new BroadcastChannel(CHANNEL);
       this.channel.onmessage = (e) => { if (e.data.type === 'STATE') { this.id = e.data.id; this.synced = Date.now(); this.render(); } };
       this.channel.postMessage({ type: 'REQUEST' });
