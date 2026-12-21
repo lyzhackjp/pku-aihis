@@ -155,10 +155,10 @@ export class DeckContainer {
   }
   render() {
     return (
-      <div class={{'deck-shell':true,'op-shell':this.current<10,'op-tools':this.tools}}>
+      <div class={{'deck-shell':true,'op-shell':this.current<15,'op-tools':this.tools}}>
         <div class="deck-top">
           <a href="../">PKU / AI × HISTORY</a>
-          {this.current<10&&<button class="op-toggle" aria-expanded={String(this.tools)} onClick={()=>this.tools=!this.tools}>{this.tools?'收起工具':'课堂工具'}</button>}
+          {this.current<15&&<button class="op-toggle" aria-expanded={String(this.tools)} onClick={()=>this.tools=!this.tools}>{this.tools?'收起工具':'课堂工具'}</button>}
           <span>第四周 · 文献管理器实验室</span>
           <span class="lib-status" role="status">
             {this.libStatusText()}

@@ -1,3 +1,4 @@
+import {identityLesson,startLab} from './identity';
 import {resolveUri,UriResolution} from '../shared/uri';
 import {addressProblem,difference,pageAddress,fieldSections} from '../../lib/records';
 import {parts,hitPart} from '../../lib/opening';
@@ -120,6 +121,10 @@ export class PatchouliApp {
     if(this.opening&&this.lesson!=='D04'){
       if(replaced||changed){this.page=1;this.docIndex=0;this.historyId='';this.person=0;this.valuePage=0;this.fullPage=0;this.segment=0;}
       if(replaced){this.clearTarget('');this.step=0;this.view='library';this.readerDocument='';}
+    }
+    if(this.identityPage){
+      if(replaced)this.lab=startLab();
+      else if(changed)this.lab={...this.lab,...(this.lesson==='D13'&&this.step===0?{sample:'',input:'',answer:null,tried:false}:{}),chapter:1,block:0,notice:'',part:0,preview:0,progressId:'',name:'',output:'',renderKey:'',prior:''};
     }
     if(replaced&&this.opening){this.hitIndex=0;this.extractIndex=-1;this.address=false;this.itemPage=0;this.titlePart=0;}
     if(replaced||restore){Object.assign(this,{...this.session.library});Object.assign(this,{...this.session.search});}
@@ -316,7 +321,7 @@ export class PatchouliApp {
   @State() address=false;
   @State() itemPage=0;
   @State() titlePart=0;
-  private get opening(){return ['D04','D05','D06','D08'].includes(this.lesson);}
+  private get opening(){return ['D04','D05','D06','D08'].includes(this.lesson)||this.identityPage;}
   private browse(index:number){
     this.itemPage=index;
     this.titlePart=0;
@@ -491,14 +496,14 @@ export class PatchouliApp {
   private chooser(){
     const doc=this.selectedDoc;
     return <div class="op-line">
-      <select aria-label="当前题录" disabled={this.busy} onChange={(e:any)=>selectItem(e.target.value)}>
+      <select aria-label="当前题录" disabled={this.busy||this.lab.busy} onChange={(e:any)=>selectItem(e.target.value)}>
         {this.items.map((t,i)=>{
           const label=parts(t.title,18);
           return <option selected={t.item_id===this.selected} value={t.item_id}>{i+1} · {label[0]||'题名待补'}{label.length>1?'…':''}</option>;
         })}
       </select>
       <button aria-pressed={String(this.showTitle)} onClick={()=>{this.fullPage=0;this.showTitle=!this.showTitle;}}>{this.showTitle?'收起题名':'完整题名'}</button>
-      {this.docs.length>1&&<select aria-label="当前附件" onChange={(e:any)=>{this.docIndex=+e.target.value;this.page=1;this.historyId='';}}>
+      {this.docs.length>1&&<select aria-label="当前附件" onChange={(e:any)=>{this.docIndex=+e.target.value;if(this.identityPage)this.lab={...this.lab,chapter:1,block:0,sample:'',input:'',answer:null,tried:false,notice:''};this.page=1;this.historyId='';}}>
         {this.docs.map((v,i)=><option selected={doc===v} value={i}>{i+1} · {v.file_name||v.title}</option>)}</select>}
     </div>;
   }
@@ -618,8 +623,27 @@ export class PatchouliApp {
       {!this.readFile&&<small>未绑定原件，暂不能读 PDF。</small>}
     </div>;
   }
+  @State() lab=startLab();
+  private get identityPage(){return /^D1[0-4]$/.test(this.lesson);}
+  private identityView(){
+    const lib=liveLibrary.getLibrary(),db=lib.db;
+    const rows=parts(this.item?.title||'题名待补',128);
+    const i=Math.min(rows.length-1,this.fullPage);
+    if(this.showTitle)return <div class="rec-work id-work"><b>当前题录</b><section class="op-pane">
+      {this.chooser()}<p>{rows[i]}</p>
+      {rows.length>1&&<button onClick={()=>this.fullPage=(i+1)%rows.length}>续读题名 {i+1}/{rows.length}</button>}
+    </section></div>;
+    return identityLesson({
+      lesson:this.lesson,step:this.step,lib,item:this.item,doc:this.selectedDoc,s:this.lab,
+      set:delta=>{if(db===this.loadedDb)this.lab={...this.lab,...delta};},
+      go:step=>{this.showTitle=false;this.step=step;},
+      open:(doc,page,rev,uri)=>this.openAt(doc,page,rev,uri),
+      chooser:this.chooser()
+    });
+  }
   private recordLesson(){
     if(this.view==='reader')return this.layers();
+    if(this.identityPage)return this.identityView();
     const trail=this.lesson==='D06';
     const tabs=trail?['全文检索','证据定位','原页核对']:this.lesson==='D05'?['条目','字段','元数据','附件']:['出版版本','文件副本','文字修订','引文位置'];
     return <div class={'rec-work rec-step-'+this.step}>

@@ -1,0 +1,51 @@
+/* 候选，未经教师确认。第四周 D10–D14 */
+.opening:is(.op-D10,.op-D11,.op-D12,.op-D13,.op-D14) header {padding-bottom:8px}
+.id-work .op-pane {gap:10px;padding:2vh 2.5vw}
+.id-stack,.id-selector,.id-cites {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(9px,1.75vh,20px)}
+.id-selector {gap:6px}
+.id-stack .op-pair p {font-size:1em}
+.id-stack .op-pair>div {padding:10px 16px}
+.id-stack .op-choices button {padding:8px 4px}
+.id-stack button.op-source:hover {background:#005754;color:#fff}
+.id-stack .op-line a {color:var(--sea);padding:5px}
+.id-layers,.id-join,.id-stats>div {display:grid;align-items:center;gap:10px}
+.id-layers {grid-template-columns:repeat(4,minmax(0,1fr))}
+.id-layers>div,.id-join>div {display:grid;text-align:center;gap:8px;padding:2.5vh 4px;background:#e5efeb;border-top:4px solid var(--sea)}
+.id-layers .different {background:#f7ece0;color:var(--gold);border-color:currentColor}
+.id-layers strong,.id-join b {font-size:1.45em}
+.id-join {grid-template-columns:1fr auto 1fr auto 1fr}
+.id-stats>div {grid-template-columns:1.2fr 1fr auto 1fr;padding:1.4vh 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.id-stats strong:last-child {color:var(--sea);text-align:right}
+.id-trace {display:flex;justify-content:space-between;font-weight:600;gap:4px;flex-wrap:wrap;color:var(--sea)}
+.id-read {display:flex;align-items:center;gap:8px;justify-content:space-between}
+.id-read button {flex:none;font-size:16px}
+.id-cites {grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));align-items:start}
+.id-cites>div {display:grid;gap:6px;border-top:3px solid var(--gold);padding-top:8px}
+.id-cites>div:last-child {border-color:var(--sea)}
+.id-cites .id-read {display:grid;justify-content:stretch;line-height:1.32}
+.id-note {white-space:pre-wrap;background:#f6f3eb;padding:12px}
+.id-work textarea {height:21vh}
+.id-work code {overflow-wrap:anywhere;white-space:normal;user-select:all}
+.id-work .rec-value {display:grid;gap:6px}
+@media(max-width:900px){
+  .opening:is(.op-D10,.op-D11,.op-D12,.op-D13,.op-D14) header {display:grid;gap:3px}
+  .opening:is(.op-D10,.op-D11,.op-D12,.op-D13,.op-D14) h1 {font-size:19px;letter-spacing:0}
+  .id-work .op-pane {padding:12px;gap:7px}
+  .id-stack {gap:11px}
+  .id-work nav button,.id-work .op-choices button {font-size:15px}
+  .id-work h2 {font-size:22px}
+  .id-work .op-line small {flex:1}
+  .id-stack .op-pair>div {padding:8px}
+  .id-layers,.id-join {gap:5px}
+  .id-layers {grid-template-columns:1fr 1fr}
+  .id-layers>div {padding:12px 4px;gap:4px}
+  .id-join b {font-size:16px}
+  .id-join small {font-size:13px}
+  .id-trace {font-size:14px}
+  .id-work .rec-value {padding:7px}
+  .id-work .id-citation,.id-cites {gap:7px}
+  .id-cites>div {gap:3px;padding-top:4px}
+  .id-work .id-cites .id-read {display:flex;line-height:1.28}
+  .id-cites .id-read button {font-size:14px;padding:5px}
+  .id-work .id-citation .op-line select:nth-child(2) {max-width:88px}
+}
