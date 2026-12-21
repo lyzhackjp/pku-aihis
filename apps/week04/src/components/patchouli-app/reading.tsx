@@ -1,3 +1,6 @@
+import {notebookSteps,ledger,voices,relations,tally,incoming,conditions,editions,sameVolume,plan,previewRows,previewSource} from '../../lib/notebook';
+import {CARD_SOURCES,SEED_CARDS} from '../../lib/card-box';
+import {cardMarkdownView} from '../shared/card-markdown';
 // 候选，未经教师确认。第四周读书练习。分类示例不写库。
 import {h} from '@stencil/core';
 import {parts,hitPart} from '../../lib/opening';
@@ -11,7 +14,7 @@ import {resolveUri} from '../shared/uri';
 import {downloadBytes} from '../shared/download';
 import type {Library} from '../../lib/library';
 export const readingStart=()=>({
-  position:0,kind:0,member:0,filter:'',status:0,period:0,genre:0,topic:0,topics:[...topics],newTopic:'',extra:0,
+  unit:0,second:1,verdict:2,basis:'',position:0,kind:0,member:0,filter:'',status:0,period:0,genre:0,topic:0,topics:[...topics],newTopic:'',extra:0,
   tool:0,queue:0,edit:0,segments:null as string[],preview:false,address:0,notice:'',failure:false,busy:false,
   first:1,last:1,task:3,proposed:[] as ReadingInput[],page:0,part:0,showUri:false,independent:'',
   query:'GenAI',hits:null as any[],index:0,read:0,version:0,choice:0,decision:'待查',reason:'',human:'',
@@ -112,7 +115,7 @@ function markdown(v:View,previewOnly=false){
       if(doc)try{return snapshotPages(lib,doc.document_instance_id,1,1)[0].uri;}catch{}
       return '';
     });
-    const text=MARKDOWN_TEMPLATES[lesson].text.replaceAll('{{uri}}',uri||'原页待核');
+    const text=MARKDOWN_TEMPLATES[lesson].text.replaceAll('{{uri}}',uri||'原页待核').replaceAll('{{title}}',()=>v.item?.title||'待补');
     try{localStorage.setItem(key,text);set({segments:cutText(text),notice:'已在此浏览器保存。',failure:false});}
     catch{fail(v,'本机存储不可用，未能起草。');}
   };
@@ -122,7 +125,7 @@ function markdown(v:View,previewOnly=false){
     <button class="op-source" onClick={start}>从模板起草</button>
     <small>每页一份独立草稿，换题录不会重写。请另存 Markdown。</small></div>;
   const rows=s.segments??cutText(previous||''),full=rows.join('');
-  const i=Math.min(s.edit,rows.length-1),links=linksIn(full),a=Math.min(s.address,links.length-1);
+  const i=Math.min(s.edit,rows.length-1),links=linksIn(full);
   const change=(value:string)=>{
     const segments=[...rows];segments[i]=value;
     try{
@@ -132,27 +135,41 @@ function markdown(v:View,previewOnly=false){
     }catch{set({segments,notice:'保存失败，请下载草稿。',failure:true});}
   };
   const preview=previewOnly||s.preview;
-  const display=preview?cutText(full):rows;
+  const notebookDraft=!!notebookSteps[lesson];
+  const panels=notebookDraft?previewRows(full,links,cutText):null;
+  const display=preview?(panels?panels.map(row=>row.body):cutText(full)):rows;
   const j=Math.min(s.edit,display.length-1);
+  const automatic=panels&&preview?panels[j].source:-1;
+  const a=panels?previewSource(automatic,s.address,links.length):Math.min(s.address,links.length-1);
+  const labels=links.map((u,k)=>'出处 '+(k+1)+' · PDF 序 '+(u.match(/page-(\d+)/)?.[1]||'待核'));
+  if(a<0)labels.unshift('另选草稿出处');
+  const toggle=()=>{
+    if(!panels)return set({preview:!preview,notice:''});
+    const offset=preview?panels[j].offset:rows.slice(0,i).join('').length;
+    let pos=0;
+    const index=preview?rows.findIndex(r=>(pos+=r.length)>offset):
+      panels.findIndex((r,k)=>!panels[k+1]||panels[k+1].offset>offset);
+    set({preview:!preview,edit:index<0?0:index,address:-1,notice:''});
+  };
   const titles=[...full.matchAll(/^## (.+)$/gm)].map(m=>{
     let offset=0;
     const n=rows.findIndex(r=>(offset+=r.length)>m.index);
     return [m[1],n] as const;
   });
   return <div class="id-stack">
-    <div class="op-line">{!previewOnly&&<button aria-pressed={String(preview)} onClick={()=>set({preview:!preview,notice:''})}>{preview?'继续写':'预览'}</button>}
+    <div class="op-line">{!previewOnly&&<button aria-pressed={String(preview)} onClick={toggle}>{preview?'继续写':'预览'}</button>}
       <b>{preview?'核读原稿':'分段编辑'}</b><button onClick={()=>downloadBytes(new TextEncoder().encode(full),lesson+'.md','text/markdown')}>下载 .md</button></div>
     {!preview&&<div class="op-line">
       <select aria-label="按小标题定位" onChange={(e:any)=>set({edit:+e.target.value,notice:''})}>
         <option value="0">回到开头</option>{titles.map(([title,k])=><option value={k}>{title}</option>)}</select>
       <button onClick={()=>set({segments:[...rows,''],edit:rows.length,notice:''})}>另起一段</button></div>}
-    {preview?<div class="rd-sheet">{display[j]||'空白段'}</div>:
+    {preview?<div class="rd-sheet">{notebookSteps[lesson]?cardMarkdownView(display[j]||'空白段',()=>{}):display[j]||'空白段'}</div>:
       <textarea aria-label="Markdown 草稿" value={rows[i]} onInput={(e:any)=>change(e.target.value)}
         onBlur={()=>{const split=cutText(rows[i]);if(split.length>1)set({segments:[...rows.slice(0,i),...split,...rows.slice(i+1)]});}}/>}
-    {move(j,display.length,edit=>set({edit,notice:''}))}
+    {move(j,display.length,edit=>set({edit,notice:'',...(panels?{address:-1}:{})}))}
     {preview&&links.length>0?<div class="op-line">
-      {select(links.map((u,k)=>'出处 '+(k+1)+' · PDF 序 '+(u.match(/page-(\d+)/)?.[1]||'待核')),a,address=>set({address,notice:''}),'草稿出处')}
-      <button onClick={()=>open(v,links[a])}>回原页</button></div>:
+      {select(labels,a<0?0:a,k=>set({address:a<0?k-1:k,notice:''}),'草稿出处')}
+      <button disabled={a<0} onClick={()=>open(v,links[a])}>回原页</button></div>:
       <small>{preview?'未找到正文地址，请核对草稿。':'本机独立草稿 · 只保存文字，分段在下载时接回。'}</small>}
   </div>;
 }
@@ -252,7 +269,7 @@ function independent(v:View,run:ReadingRun){
       {select(READING_PROMPTS.map(p=>p.name),s.task,task=>set({task,notice:''}),'冻结任务')}</div>
     <textarea aria-label="独立阅读" value={lines[j]} placeholder="先用自己的话重述，再写一句还不懂的地方。" onInput={(e:any)=>draft(v,run?.id,{independent:lines.map((l,i)=>i===j?e.target.value:l).join('')})}/>
     {lines.length>1&&move(j,lines.length,section=>set({section}))}
-    <div class="op-line"><button onClick={()=>v.go(v.lesson==='D19'?0:2)}>检查范围</button>
+    <div class="op-line"><button onClick={()=>v.go(v.lesson==='D19'?0:v.lesson==='D23'?3:2)}>检查范围</button>
       <button class="op-source" disabled={s.busy} onClick={()=>void save(v,()=>{
         if(!pages)throw Error('请先到“选页”加入正文。');
         return createReadingRun(s.proposed,READING_PROMPTS[s.task].name,s.independent);
@@ -263,7 +280,7 @@ function verify(v:View,run:ReadingRun){
   const {lib,s,set}=v,runs=readRuns(lib);
   if(!run&&!runs.length)return <div class="id-stack"><h2>先给判断留一份依据</h2>
     <p>尚未冻结输入。选一页正文，核对原件，写下独立阅读。</p>
-    <button onClick={()=>v.go(v.lesson==='D19'?0:2)}>选择页段</button></div>;
+    <button onClick={()=>v.go(v.lesson==='D19'?0:v.lesson==='D23'?3:2)}>选择页段</button></div>;
   const exportAll=()=>downloadBytes(new TextEncoder().encode(JSON.stringify({schema:'pku-reading-records/v1',libraryId:lib.libraryId,runs},null,2)),'reading-records.json');
   const switcher=<div class="op-line">
     {select(['选择轮次',...runs.map((r,i)=>(runs.length-i)+' · '+r.task+' · '+r.input.length+' 页 · '+r.created.slice(5,16))],
@@ -302,14 +319,14 @@ function verify(v:View,run:ReadingRun){
           onInput={(e:any)=>draft(v,run.id,{[s.field?'reason':'human']:draftRows.map((row,i)=>j===i?e.target.value:row).join('')})}/>
         {draftRows.length>1&&move(j,draftRows.length,section=>set({section}))}
         <div class="op-line">
-          {v.lesson==='D19'&&<button disabled={!localStorage.getItem('week04-markdown-D19')} onClick={()=>{
-            const text=localStorage.getItem('week04-markdown-D19');
+          {v.lesson!=='D18'&&<button disabled={!localStorage.getItem('week04-markdown-'+v.lesson)} onClick={()=>{
+            const text=localStorage.getItem('week04-markdown-'+v.lesson);
             draft(v,run.id,{human:s.human+(s.human?'\n':'')+text,field:0,section:0});
-          }}>追加笔记</button>}
-          <button class="op-source" disabled={s.busy} onClick={submit}>另存人工版</button>
+          }}>{notebookSteps[v.lesson]?'追加整份草稿':'追加笔记'}</button>}
+          <button class="op-source" disabled={s.busy} onClick={submit}>{notebookSteps[v.lesson]&&cutText(s.human).length>1?'保存全文 '+cutText(s.human).length+' 段':'另存人工版'}</button>
         </div>
       </div>}
-    {v.lesson==='D18'&&<button onClick={()=>v.go(5)}>版本与复核 ↗</button>}
+    {v.lesson!=='D19'&&<button onClick={()=>v.go(5)}>版本与复核 ↗</button>}
   </div>;
 }
 function versions(v:View,run:ReadingRun){
@@ -337,13 +354,15 @@ function versions(v:View,run:ReadingRun){
         <small>沿用“写回”的决定和理由栏。保存时记录各页当前修订。</small></div>:
         r?<div class="rd-scope">{select(reviews.map((a,k)=>'第 '+(reviews.length-k)+' 次 · '+a.decision),s.version,version=>set({version,part:0}),'查看复核')}
           {excerpt(r.reason,s.part,part=>set({part}))}</div>:<p>尚无复核记录。</p>}
-    {v.lesson==='D18'&&<button onClick={()=>v.go(4)}>回到核验</button>}
+    {v.lesson!=='D19'&&<button onClick={()=>v.go(4)}>回到核验</button>}
   </div>;
 }
 export function readingLesson(v:View){
   const {s,step,lesson,lib}=v,index=Number(lesson.slice(1))-15;
-  const run=index>=3?activeRun(lib):null;
+  const run=ledger(lesson)?activeRun(lib):null;
+  const steps=notebookSteps[lesson]||routes[index];
   const panel=()=>{
+    if(notebookSteps[lesson])return notebook(v,run);
     if(index===0)return roles(v);
     if(index===1)return evolution(v);
     if(index===2)return queue(v);
@@ -356,11 +375,119 @@ export function readingLesson(v:View){
     if(k===3)return versions(v,run);
     return markdown(v);
   };
-  return <div class="rec-work id-work rd-work">
-    <nav aria-label="观察步骤">{routes[index].map((name,k)=><button aria-pressed={String(k===step||(index===3&&step===5&&k===4))}
+  return <div class={'rec-work id-work rd-work'+(notebookSteps[lesson]?' nb-work':'')}>
+    <nav aria-label="观察步骤">{steps.map((name,k)=><button aria-pressed={String(k===step||(step===5&&k===4||step===6&&k===3))}
       disabled={s.busy} onClick={()=>v.go(k)}><small>0{k+1}</small><b>{name}</b></button>)}</nav>
     <section class="op-pane" key={lesson+step}>
       {v.item||index===1?panel():<p>请先向书库导入题录。</p>}
       {s.notice&&<small role={s.failure?'alert':'status'}>{s.notice}</small>}
     </section></div>;
+}
+
+// §4–6. Source notes and the problem index also use the existing reading ledger.
+function notebook(v:View,run:ReadingRun){
+  const {s,step,lesson,set,go}=v;
+  if(ledger(lesson)){
+    if(step===5)return versions(v,run);
+    if(step===4)return verify(v,run);
+    if(step===6||step===3&&lesson==='D20')return independent(v,run);
+    if(step===(lesson==='D20'?2:3))return <div class="rd-scope">{scope(v)}
+      {lesson==='D23'&&<button onClick={()=>go(6)}>先读 · 冻结新一轮</button>}</div>;
+  }
+  const source=(i:number,label:string)=><button onClick={()=>{set({notice:''});open(v,CARD_SOURCES[i].uri);}}>{label}</button>;
+  const next=(k:number,label:string)=><button class="op-source" onClick={()=>go(k)}>{label} →</button>;
+  const choose=(index:number)=>set({position:index,notice:''});
+  if(lesson==='D20'&&!step){
+    const voice=voices[s.position];
+    const uri=CARD_SOURCES[4].uri;
+    let sentence='';
+    try{sentence=v.lib.fetch(uri).text.match(/76 responses[\s\S]{0,100}?15 semi-structured interviews/i)?.[0]||'';}catch{}
+    if(!sentence)return <div class="id-stack"><h2>示例段落未匹配</h2><p>核对当前书库、原页修订与文本块。也可以选自己的文献。</p>{next(1,'写来源笔记')}</div>;
+    return <div class="id-stack">
+      <h2>哪一句能署在作者名下？</h2>
+      <div class="nb-quote"><small>Ma 等 · 摘要 · 工作文字节录</small><p lang="en">{sentence}</p></div>
+      {options(voices.map(x=>x[0]),s.position,choose,'笔记成分')}
+      {pair(voice[0], '写进笔记前',voice[1],voice[2])}
+      <div class="op-line">{source(4,'核对 PDF 序 1')}{next(1,'写来源笔记')}</div></div>;
+  }
+  if(lesson==='D22'&&step<2){
+    const k=s.kind;
+    return <div class="id-stack">
+      <h2>{step?'两张卡可以怎样联系？':'从能回页到能说明关系，还缺什么？'}</h2>
+      {step?options(relations.map(r=>r[0]),k,kind=>set({kind,notice:''}),'试选关系'):
+        options(['导航','引用','论证关系'],s.position,choose,'链接层次')}
+      <div class="nb-chain">{source(2,'地方经验 · 151')}<b>{step?relations[k][0]:['回页','引文','对比'][s.position]}</b>{source(3,'环境条件 · 122')}</div>
+      <small>同一部 Milk Is Gold 的两条教学笔记 · 点击两端核对 PDF 页序</small>
+      <div class="rec-value"><b>{step?relations[k][1]:['链接落在哪里？','哪段话支持笔记？','为什么对读这两段？'][s.position]}</b>
+      <p>{step?relations[k][2]:['两端各自钉住文档、页序、修订和文本块。','151 页谈地方经验与兽医技术，122 页谈改良牲畜的环境需求。','从人的经验与牲畜所需资源两面，追问技术适用的条件。'][s.position]}</p></div>
+      <div class="op-line"><small>页序从 1 起 · 中文为教学转述</small>{step?append(v,2,'关系示例','## 两张教学卡的对读\n'+[2,3].map(i=>'['+SEED_CARDS[i].title+']('+CARD_SOURCES[i].uri+')').join('\n')+'\n试拟关系　'+relations[k].join(' · ')+'\n适用范围与重检条件　待填写'):next(1,'试换关系')}</div></div>;
+  }
+  if(lesson==='D23'&&step<2){
+    if(!step){
+      const records=[{from:'问题卡 04',to:'03',mention:'03'},{from:'摘记甲',to:s.position?'03':'',mention:'03'}];
+      const rows=incoming(records,'03');
+      return <div class="id-stack"><h2>从材料回看，谁链接了它？</h2>
+        <div class="nb-quote"><small>问题卡 03 · 教学演示</small><p>{SEED_CARDS[2].title}</p></div>
+        {options(['摘记甲只提及','也加上链接'],s.position,choose,'改变摘记甲')}
+        {pair('反向链接 · '+rows.linked.length,'未链接提及 · '+rows.mentioned.length,rows.linked.join('、'),rows.mentioned.join('、')||'无')}
+        <div class="op-line">{source(2,'回原页')}{next(1,'看两条依据')}</div>
+        <small>只比较本例列出的两条记录。问题卡 04 引向 03，摘记甲为模拟。</small></div>;
+    }
+    const second=s.kind?3:2,count=tally([CARD_SOURCES[2].uri,CARD_SOURCES[second].uri]);
+    return <div class="id-stack"><h2>两条摘记，几处依据？</h2>
+      {options(['同段转述','另引一段'],s.kind,kind=>set({kind,notice:''}),'第二条摘记')}
+      <div class="nb-chain">{source(2,'甲 · 序 151')}<b>{count.locations} 处</b>{source(second,s.kind?'乙 · 序 122':'乙 · 序 151')}</div>
+      {pair('问题 · 采用技术的条件','仍须追问','甲谈地方经验，乙谈'+(s.kind?'资源与环境。':'知识的结合。'),s.kind?'同书不同段。两段依据是否独立？':'两个说法回到同一段，不能重复计证。')}
+      <div class="op-line"><small>只数不同的段落地址</small>
+        {append(v,2,'两条摘记','## 技术采用的条件（教学转述）\n| 摘记 | 原页 | 待核 |\n|---|---|---|\n'+[2,second].map((n,k)=>'| '+['甲','乙'][k]+' · '+(n===3?'环境条件':k?'知识结合':'地方经验')+' | ['+CARD_SOURCES[n].label+']('+CARD_SOURCES[n].uri+') | 依据是否独立？ |').join('\n'))}</div></div>;
+  }
+  if(lesson==='D24'&&step<3)return cleanup(v);
+  return markdown(v);
+}
+function append(v:View,step:number,label:string,addition:string){
+  return <button class="op-source" onClick={()=>savePlan(v,addition,step)}>追加{label}</button>;
+}
+function savePlan(v:View,addition:string,step=3){
+    try{
+      const key='week04-markdown-'+v.lesson;
+      const before=localStorage.getItem(key)||'';
+      if(v.s.segments&&before!==v.s.segments.join(''))return fail(v,'草稿有另一版，请下载后核对。');
+      const text=before+(before?'\n\n':'')+addition;
+      localStorage.setItem(key,text);
+      const segments=cutText(text);
+      v.go(step);
+      v.set({segments,edit:cutText(before).length-1,preview:false,address:0,notice:'已追加到本机草稿，书库未改。',failure:false});
+    }catch{fail(v,'本机未保存，请检查存储空间。');}
+}
+function cleanup(v:View){
+  const {s,set,lib,item,step}=v;
+  if(!step){
+    const units=['题录','文档','PDF 页'],counts=[lib.items().length,...['document_instances','pages'].map(t=>lib.rows('select count(*) n from '+t)[0].n)];
+    return <div class="id-stack"><h2>这张表里，一行代表什么？</h2>
+      {options(units,s.unit,unit=>set({unit}),'记录单位')}
+      <div class="nb-count"><strong>{counts[s.unit]}</strong><span>行　/　{units[s.unit]}表</span></div>
+      {pair('一行指向','不可据此断定',['一条书目记录','一个文档实例','文档中的一页'][s.unit],['只有一份文件','就是一种版本','这一页已经读过'][s.unit])}
+      <small>当前书库逐表计数 · 题录取可见项，文档和页取全表。按篇另编文本集时仍须留原页映射。</small></div>;
+  }
+  if(step===1){
+    const values=conditions(item,lib.documents(item.item_id).filter(d=>lib.files[d.file_asset_id]).length);
+    return <div class="id-stack">{v.chooser}<h2>哪一栏还要回到原件核对？</h2>
+      <div class="rd-code">{['作者记录','可用附件','版次或版本'].map((n,i)=><div><small>{n}</small><b>{i===2&&values[i].length>8?'见下方':values[i]}</b></div>)}</div>
+      {values[2].length>8&&excerpt(values[2],s.part,part=>set({part}),70)}
+      <p>空值只说明这里没有填。请核对署名、版次页和附件。</p>
+      <div class="op-line"><button disabled={!lib.files[v.doc?.file_asset_id]} onClick={()=>v.open(v.doc,1)}>核对首页</button>
+        <small>条目 ID 前八位　{item.item_id.slice(0,8)}</small></div></div>;
+  }
+  const a=editions[0],b=editions[s.second],check=sameVolume(a,b),choices=['同版','分版','待核'];
+  return <div class="id-stack"><div class="op-line"><b>教学构造 · 按版本整理</b>
+    {select(['甲与乙','甲与丙'],s.second-1,i=>set({second:i+1,verdict:2,basis:'',notice:''}),'比较对象')}</div>
+    {pair('甲 · '+a[3],(s.second===1?'乙':'丙')+' · '+b[3],a[0]+'\n'+a[2],b[0]+'\n'+b[2])}
+    <p>均署编写组甲。去空格后题名{check.title?'相同':'不同'}，版次{check.edition?'相同，馆藏号不同':'不同'}。</p>
+    {options(choices,s.verdict,verdict=>set({verdict,notice:''}),'我的判定')}
+    <div class="op-line"><input aria-label="判断依据" placeholder="依据或待核项" value={s.basis} onInput={(e:any)=>set({basis:e.target.value,notice:''})}/>
+      <button class="op-source" onClick={()=>{
+        try{const text=plan(s.second,choices[s.verdict],s.basis);savePlan(v,text);}
+        catch(e){fail(v,e.message);}
+      }}>追加到计划</button></div>
+    <small>只记录判断，不改原值。切换对象前请先追加。</small></div>;
 }

@@ -1,0 +1,77 @@
+/* 候选，未经教师确认。第四周 D20–24 */
+.opening:is(.op-D20,.op-D21,.op-D22,.op-D23,.op-D24) header {padding-bottom:8px}
+.nb-work .id-stack,.nb-card .id-stack {gap:clamp(8px,1.45vh,17px)}
+.nb-work .op-pane,.nb-card .op-pane {gap:9px}
+.nb-work .op-pane .rd-sheet {white-space:pre-wrap;overflow-wrap:anywhere}
+.nb-work .rd-sheet :is(p,h2,h3,h4,blockquote,ul),.nb-paper :is(p,h2,h3,h4,blockquote,ul){margin:0;font:inherit}
+.nb-work .rd-sheet :is(h2,h3,h4),.nb-paper :is(h2,h3,h4){font-weight:bold;color:var(--sea)}
+.nb-chain {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:1vw;text-align:center}
+.nb-chain b {display:flex;gap:1vw;align-items:center;color:var(--gold)}
+.nb-chain b:before,.nb-chain b:after{content:'';background:var(--gold);width:3vw;height:2px}
+.nb-chain button {padding:1em .4em;border-bottom:3px solid var(--sea);background:#edf4f1}
+.nb-quote,.nb-paper,.nb-tip {padding:15px 20px;background:#faf3e5;border-left:4px solid var(--gold)}
+.nb-quote p[lang=en]{font:1.38em/1.32 Georgia,serif;color:#693917}
+.nb-count {display:flex;align-items:baseline;gap:1em;justify-content:center;background:#edf4f1;color:var(--sea)}
+.nb-count strong {font:normal clamp(64px,10vh,108px) Georgia,serif}
+.nb-cabinet {height:100%;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:5vw;align-items:center;font-size:clamp(17px,1.42vw,22px)}
+.nb-tip p {margin:6px 0 0}
+.nb-drawer {display:grid;gap:6px;background:linear-gradient(110deg,#563220,#926440);padding:12px 16px 22px;border:2px solid #8c5834;border-radius:7px;box-shadow:0 7px #693d25,0 12px 13px #44240922;transform:perspective(880px) rotateX(5deg);margin:0 12px 8px}
+.nb-drawer button {display:grid;grid-template-columns:2em 1fr;align-items:center;background:repeating-linear-gradient(#fffdf4 0 29px,#eeead9 30px);padding:14px 10px;text-align:left;border:1px solid #dfcfab;box-shadow:inset 0 4px #e2cfa5,0 4px #cbb78d}
+.nb-drawer button:is(:hover,:focus-visible){transform:translateY(-3px);background:#fff6d5}
+.nb-drawer b{color:#925823;font:1.2em Georgia,serif}
+.nb-card.rec-work {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:960px;margin:auto}
+.nb-card .op-pane {background:#fffdf6;border-top:4px solid #956637}
+.nb-paper{white-space:pre-wrap;line-height:1.4}
+.nb-paper mark{background:#ffe397;user-select:all}
+.nb-paper a {padding:0;min-height:0;color:var(--sea)}
+.nb-card label {display:grid;gap:9px}
+.nb-card .rd-scope textarea {overflow-wrap:anywhere}
+.nb-card .op-choices button {flex:1}
+.nb-card .op-pane:has(.rd-scope) textarea {height:clamp(142px,18vh,190px);font:16px/1.3 ui-monospace,monospace;word-break:break-all}
+@media(max-width:900px){
+  .opening:is(.op-D20,.op-D21,.op-D22,.op-D23,.op-D24) h1 {font-size:19px;letter-spacing:0}
+  .nb-work .id-stack,.nb-card .id-stack,.nb-cabinet .id-stack {gap:9px}
+  .nb-work .op-pane,.nb-card .op-pane {gap:7px}
+  .nb-work .op-choices button,.nb-card .op-choices button,.nb-cabinet .op-choices button {letter-spacing:0;padding:6px 2px}
+  .nb-quote,.nb-tip,.nb-paper {padding:9px 11px}
+  .nb-chain b:before,.nb-chain b:after{width:2vw}
+  .nb-chain button{padding:10px 2px}
+  .nb-cabinet {grid-template-columns:minmax(0,1fr);gap:11px;align-content:center;font-size:16px}
+  .nb-drawer {padding:7px 9px 11px;transform:none;margin-inline:0}
+  .nb-drawer button {padding:7px 4px;grid-template-columns:1.7em minmax(0,1fr);overflow-wrap:anywhere}
+  .nb-cabinet h2{font-size:20px}
+  .nb-cabinet small{font-size:14px}
+  .nb-quote p[lang=en]{font-size:20px}
+  .nb-work .op-pane .op-pair p {line-height:1.4}
+  .nb-work .op-pane .op-pair>div{padding:8px}
+  .nb-card .op-choices button {flex:auto}
+  .nb-card .op-pane {padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.nb-drawer button:is(:hover,:focus-visible){transform:none}}
+
+.nb-card .op-pane:is(.cb-taking,.cb-returning,.cb-filing,.cb-burning) {position:relative}
+.nb-card :is(.cb-taking,.cb-returning,.cb-filing,.cb-burning) {animation-name:nb-turn}
+@keyframes nb-turn {from{opacity:0;transform:rotateX(6deg) scale(.96)}to{opacity:1;transform:none}}
+.nb-card :is(.cb-returning,.cb-filing,.cb-burning) {animation-direction:reverse}
+.nb-card .cb-burning:after {height:100%;inset:0;animation:none;background:linear-gradient(0deg,#8c411cd9,transparent)}
+.nb-work .rd-sheet {display:grid;align-content:center}
+.nb-work .rd-sheet p {white-space:pre-wrap}
+@media(max-width:900px){
+  .nb-card .op-pane {gap:8px}
+  .nb-card .nb-paper {padding:7px 10px}
+  .nb-card .op-pane .rd-scope textarea {height:157px}
+  .nb-work .op-pane .rd-sheet {height:166px}
+}
+
+.op-D24 .nb-work .op-pair p {text-wrap:balance}
+@media(max-width:900px){
+  .opening:is(.op-D20,.op-D21,.op-D22,.op-D23,.op-D24) .op-words button {white-space:nowrap;padding-inline:3px}
+  .op-D24 .nb-work .op-pair p {white-space:pre-line}
+}
+
+/* The draft action is outside .id-stack. Keep it legible over the general hover style. */
+.opening:is(.op-D20,.op-D21,.op-D22,.op-D23,.op-D24) button.op-source:is(:hover,:focus-visible) {
+  color:#fff;
+  background:#005754;
+  border-color:#005754;
+}

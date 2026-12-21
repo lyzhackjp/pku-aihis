@@ -1,3 +1,4 @@
+import {ledger} from '../../lib/notebook';
 import {readingLesson,readingStart,recover} from './reading';
 import {activeRun} from '../../lib/research-records';
 import {identityLesson,startLab} from './identity';
@@ -126,7 +127,7 @@ export class PatchouliApp {
     }
     if(this.readingPage){
       if(replaced)this.reading=readingStart();
-      if(this.lesson==='D18'||this.lesson==='D19'){
+      if(ledger(this.lesson)){
         const run=activeRun(lib);
         if(replaced||this.reading.runId!==(run?.id||''))this.reading={...this.reading,...recover({lib,lesson:this.lesson},run)};
       }
@@ -331,7 +332,7 @@ export class PatchouliApp {
   @State() itemPage=0;
   @State() titlePart=0;
   @State() reading=readingStart();
-  private get readingPage(){return /^D1[5-9]$/.test(this.lesson);}
+  private get readingPage(){return /^D(?:1[5-9]|2[0234])$/.test(this.lesson);}
   private get opening(){return this.readingPage|| ['D04','D05','D06','D08'].includes(this.lesson)||this.identityPage;}
   private browse(index:number){
     this.itemPage=index;
