@@ -3,6 +3,7 @@
 @import "./identity.css";
 @import "./reading.css";
 @import "./notebook.css";
+@import "./continuity.css";
 @import './workbench.css';
 :root {
   --color-paper: #f4f3ee;

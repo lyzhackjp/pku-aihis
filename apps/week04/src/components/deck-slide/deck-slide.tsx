@@ -33,9 +33,9 @@ export class DeckSlide {
   }
   @State() choice=initial;
   render() {
-    if(/^D(?:0[0-9]|1[0-9]|2[0-4])$/.test(this.slideId))
+    if(/^D(?:0[0-9]|1[0-9]|2[0-9])$/.test(this.slideId))
       return opening(this.slideId,this.headerTitle,this.choice,delta=>this.choice={...this.choice,...delta},this.el);
-    const supplemented=["D26","D31"].includes(this.slideId);
+    const supplemented=["D31"].includes(this.slideId);
     return (
       <div class={{"slide-scroll":true,"has-reading-extension":supplemented,'workbench-resized':this.workbenchWidth>0}} style={{'--workbench-columns':this.workbenchWidth?'minmax(0, calc('+this.workbenchWidth+'% - 14px)) minmax(0, 1fr)':undefined}}>
       <section

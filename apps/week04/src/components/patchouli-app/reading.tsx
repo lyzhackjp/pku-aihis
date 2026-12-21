@@ -12,9 +12,13 @@ import {READING_PROMPTS} from '../../lib/reading-prompts';
 import {addressProblem} from '../../lib/records';
 import {resolveUri} from '../shared/uri';
 import {downloadBytes} from '../shared/download';
-import type {Library} from '../../lib/library';
+import {commitments,checks,duties,validRange,blockUri,maintain} from '../../lib/continuity';
+import {pdfWorkflow} from '../../lib/pdf-workflow';
+import {isOcrReady,preloadOcr} from '../../lib/ocr';
+import {setBoxText} from '../../lib/box-tree';
+import {Library} from '../../lib/library';
 export const readingStart=()=>({
-  unit:0,second:1,verdict:2,basis:'',position:0,kind:0,member:0,filter:'',status:0,period:0,genre:0,topic:0,topics:[...topics],newTopic:'',extra:0,
+  correction:'',basedOn:'',block:0,rev:'',confirmed:false,actions:{} as Record<number,string[]>,unit:0,second:1,verdict:2,basis:'',position:0,kind:0,member:0,filter:'',status:0,period:0,genre:0,topic:0,topics:[...topics],newTopic:'',extra:0,
   tool:0,queue:0,edit:0,segments:null as string[],preview:false,address:0,notice:'',failure:false,busy:false,
   first:1,last:1,task:3,proposed:[] as ReadingInput[],page:0,part:0,showUri:false,independent:'',
   query:'GenAI',hits:null as any[],index:0,read:0,version:0,choice:0,decision:'待查',reason:'',human:'',
@@ -362,6 +366,9 @@ export function readingLesson(v:View){
   const run=ledger(lesson)?activeRun(lib):null;
   const steps=notebookSteps[lesson]||routes[index];
   const panel=()=>{
+    if(lesson==='D26')return trace(v,run);
+    if(lesson==='D27')return restoreLab(v);
+    if(lesson==='D28')return audit(v);
     if(notebookSteps[lesson])return notebook(v,run);
     if(index===0)return roles(v);
     if(index===1)return evolution(v);
@@ -379,7 +386,7 @@ export function readingLesson(v:View){
     <nav aria-label="观察步骤">{steps.map((name,k)=><button aria-pressed={String(k===step||(step===5&&k===4||step===6&&k===3))}
       disabled={s.busy} onClick={()=>v.go(k)}><small>0{k+1}</small><b>{name}</b></button>)}</nav>
     <section class="op-pane" key={lesson+step}>
-      {v.item||index===1?panel():<p>请先向书库导入题录。</p>}
+      {v.item||index===1||lesson==='D27'||lesson==='D28'?panel():<p>请先向书库导入题录。</p>}
       {s.notice&&<small role={s.failure?'alert':'status'}>{s.notice}</small>}
     </section></div>;
 }
@@ -456,7 +463,7 @@ function savePlan(v:View,addition:string,step=3){
       localStorage.setItem(key,text);
       const segments=cutText(text);
       v.go(step);
-      v.set({segments,edit:cutText(before).length-1,preview:false,address:0,notice:'已追加到本机草稿，书库未改。',failure:false});
+      v.set({segments,edit:v.lesson==='D28'?segments.length-1:cutText(before).length-1,preview:false,address:0,notice:'已追加到本机草稿，书库未改。',failure:false});
     }catch{fail(v,'本机未保存，请检查存储空间。');}
 }
 function cleanup(v:View){
@@ -490,4 +497,212 @@ function cleanup(v:View){
         catch(e){fail(v,e.message);}
       }}>追加到计划</button></div>
     <small>只记录判断，不改原值。切换对象前请先追加。</small></div>;
+}
+
+// §7.1–7.2. A draft correction belongs to one committed block only.
+function trace(v:View,run:ReadingRun){
+  const {s,set,step,doc,lib}=v;
+  if(step===4&&!run&&!readRuns(lib).length)return <div class="id-stack">
+    <h2>尚未冻结阅读记录</h2><p>先选定页段，核对原件，写下自己的理解。冻结后回此页复查。</p>
+    {jump(v,'D19','D19 选择页段')}</div>;
+  if(step===4)return verify(v,run);
+  if(step===5)return versions(v,run);
+  const id=doc?.document_instance_id, pages=id?lib.pages(id):[];
+  const valid=validRange(s.first,s.first,pages.length);
+  const available=!!lib.files[doc?.file_asset_id];
+  const page=valid?pages[s.first-1]:null;
+  const revs=page?lib.rows("select * from document_tree_revisions where page_id=? and status='committed' order by is_current desc, committed_at desc",[page.page_id]):[];
+  const current=revs[0],chosen=(step===3&&revs.find(r=>r.tree_revision_id===s.rev))||current;
+  const rev=chosen?.tree_revision_id;
+  const tree=rev?lib.pageTree(page.page_id,rev):null;
+  const blocks=tree?lib.ordered(tree.boxes).filter(b=>b.box_type!=='logical_page'&&!b.suppressed):[];
+  const i=Math.min(s.block,blocks.length-1),box=blocks[i];
+  const uri=box?blockUri(id,s.first,rev,box.box_id):'';
+  const pageInput=<div class="op-line">
+    <b>PDF 序</b><input aria-label="起始页序" type="number" min="1" max={pages.length} value={s.first||''} disabled={s.busy}
+      onInput={(e:any)=>{const first=Number(e.target.value);set({first,last:first,rev:'',part:0,block:0,confirmed:false,notice:''});}}/>
+    {step===1&&<span>至</span>}
+    {step===1&&<input aria-label="结束页序" type="number" min="1" max={pages.length} value={s.last||''} disabled={s.busy}
+      onInput={(e:any)=>set({last:+e.target.value,confirmed:false,notice:''})}/>}
+    <span>共 {pages.length} 页</span>
+    {step===0&&<button disabled={!valid||!available} class="op-source" onClick={()=>v.open(doc,s.first)}>对读页影</button>}
+  </div>;
+  const missing=!pages.length?'附件没有已登记的页，请换题录。':!available?'未绑定 PDF，可查已存修订。':!valid?'页序超出范围，请重新输入。':'';
+  if(!step)return <div class="id-stack">
+    {v.chooser}{pageInput}{missing&&<small role="alert">{missing}</small>}
+    {options(commitments.map(x=>x[0]),s.kind,kind=>set({kind}),'追溯承诺')}
+    <div class="rec-value"><small>{rev?'当前修订 '+rev.slice(0,8)+' · 共 '+revs.length+' 版':'此页无可用修订'}</small>
+      <p aria-live="polite">{commitments[s.kind][1]}</p></div>
+    <small>核对来源、检索副本与笔记。改一处后，另两处还要复查。</small>
+  </div>;
+  if(step===1){
+    const range=available&&validRange(s.first,s.last,pages.length);
+    const ocr=s.tool===1;
+    const start=async()=>{
+      if(!range)return fail(v,'请核对起止页序和附件。');
+      if(ocr&&!isOcrReady()){
+        set({busy:true,notice:'从本站加载 RapidOCR…',failure:false});
+        try{await preloadOcr();set({notice:'模型已就绪，尚未运行。'});}
+        catch{fail(v,'未能加载模型。可改用文字层或回读旧版。');}
+        finally{set({busy:false});}
+        return;
+      }
+      if(!s.confirmed)return set({confirmed:true,notice:'将逐页追加新修订，已提交页保留。',failure:false});
+      set({busy:true,confirmed:false,notice:'开始处理…',failure:false});
+      try{
+        await pdfWorkflow.process(id,{from:s.first,to:s.last,mode:ocr?'ocr':'text',replace:true,
+          onProgress:p=>set({notice:p.busy?'PDF 序 '+p.page+' · 新提交 '+p.completed+' 页':p.detail})});
+        set({block:0,rev:'',part:0,notice:pdfWorkflow.state.detail});
+      }catch{fail(v,pdfWorkflow.state.phase==='cancelled'?'已取消，已完成页保留。':'处理未成功，请核读原页与已提交的修订。');}
+      finally{set({busy:false});}
+    };
+    return <div class="id-stack">{v.chooser}{pageInput}
+      {!s.busy&&options(['提取文字层','重新 OCR'],s.tool,tool=>set({tool,confirmed:false,notice:''}),'文字来源')}
+      <p>{!range?'请核对附件和起止页序。':ocr?'本站 RapidOCR 3.9.2 · 约 16.2 MB · 浏览器 WASM 识读。':'用 PDF.js 读取已有文字层，图像页可能没有结果。'}</p>
+      <div class="op-line">
+        <button class="op-source" disabled={!range||s.busy} onClick={()=>void start()}>
+          {ocr&&!isOcrReady()?'加载模型':s.confirmed?'确认追加 '+(s.last-s.first+1)+' 页':'准备处理'}</button>
+        {s.busy?<button disabled={!pdfWorkflow.state.busy} onClick={()=>pdfWorkflow.cancel()}>取消处理</button>:
+          s.confirmed?<button onClick={()=>set({confirmed:false,notice:''})}>取消</button>:<button onClick={()=>v.go(3)}>回读版本</button>}
+      </div></div>;
+  }
+  if(!box)return <div class="id-stack"><p>{missing||'这页暂无可读文字块。'}</p>
+    {step===3&&revs.length>1&&<button onClick={()=>set({rev:revs[(revs.indexOf(chosen)+1)%revs.length].tree_revision_id})}>换一版</button>}
+    <button onClick={()=>v.go(0)}>重选原件</button></div>;
+  const read=<button disabled={!available} onClick={()=>open(v,uri)}>核对原页</button>;
+  const blocksNav=move(i,blocks.length,block=>set({block,part:0,notice:'',showUri:false}),'块');
+  const text=lib.boxText(box);
+  if(step===2){
+    const value=s.basedOn===uri?s.correction:text;
+    const chunks=cutText(value,96),j=Math.min(s.part,chunks.length-1);
+    const submit=async()=>{
+      if(s.basedOn!==uri||!value.trim()||value===text)return fail(v,'请先核准改字，未变更的文字不提交。');
+      if(lib.pageTree(page.page_id).revision?.tree_revision_id!==rev)return fail(v,'此页已有新修订，请重新核对。');
+      set({busy:true,notice:'正在提交…',failure:false});
+      try{
+        const boxes=lib.ordered(tree.boxes).map(b=>b===box||b.box_id===box.box_id?setBoxText(lib.candidate(b) as any,value):lib.candidate(b));
+        await lib.commitPages(id,[{pageId:page.page_id,boxes}],'manual_edit','逐框核读后校正');
+        set({rev,basedOn:'',correction:'',part:0,notice:'已另存新修订。查历史可回读原版。'});
+      }catch{fail(v,'未能确认提交，请先核对历史。');}
+      finally{set({busy:false});}
+    };
+    return <div class="id-stack">
+      <div class="op-line"><b>PDF 序 {s.first} · {rev.slice(0,6)}</b>{read}</div>
+      {blocksNav}
+      <textarea aria-label="当前块校对稿" disabled={s.busy} value={chunks[j]} onInput={(e:any)=>{
+        chunks[j]=e.target.value;set({basedOn:uri,correction:chunks.join(''),notice:''});
+      }}/>
+      {chunks.length>1&&move(j,chunks.length,part=>set({part}))}
+      <div class="op-line"><small>看准再改，换块前请保存</small>
+        <button disabled={!available||s.busy} onClick={()=>void submit()}>另存修订</button></div>
+    </div>;
+  }
+  return <div class="id-stack">
+    <div class="op-line"><b>PDF 序 {s.first}</b>
+      {select(revs.map(r=>(r.is_current?'当前':'历史')+' · '+r.tree_revision_id.slice(0,8)),revs.indexOf(chosen),
+        k=>set({rev:revs[k].tree_revision_id,block:0,part:0,notice:''}),'选择已提交修订')}</div>
+    <small>来源 {chosen.source}　上一版 {chosen.parent_tree_revision_id?.slice(0,8)||'无'}　共 {revs.length} 版</small>
+    {blocksNav}
+    {s.showUri?<code class="op-uri">{uri}</code>:excerpt(text,s.part,part=>set({part}),84)}
+    <div class="op-line">{read}<button onClick={()=>set({showUri:!s.showUri})}>{s.showUri?'读文字':'引文地址'}</button>
+      <button onClick={()=>v.go(4)}>复核判断</button></div>
+  </div>;
+}
+
+function jump(v:View,page:string,label:string){
+  return <a href={'#'+page} onClick={e=>{
+    if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)window.dispatchEvent(new CustomEvent('opening-jump',{detail:{from:v.lesson,to:page,trigger:e.currentTarget}}));
+  }}>{label} ↗</a>;
+}
+function restoreLab(v:View){
+  const {s,set,lib,step}=v;
+  const hit=s.hits?.[s.index];
+  if(!step){
+    const d=duties[s.kind];
+    return <div class="id-stack"><h2>能打开文件，就能接着研究吗？</h2>
+      {options(duties.map(row=>row[0]),s.kind,kind=>set({kind}),'保存职责')}
+      <p>{d[1]}</p>{pair('已有的结果','还要做什么',d[2],d[3])}
+      <button onClick={()=>window.dispatchEvent(new CustomEvent('week04-open-material-package'))}>材料包与课程完整备份 ↗</button>
+    </div>;
+  }
+  if(step===1){
+    const find=()=>{
+      const hits=lib.search(s.query.trim(),'substring');
+      set({hits,index:0,part:0,showUri:false,notice:''});
+    };
+    return <div class="id-stack">
+      <form class="op-line" onSubmit={e=>{e.preventDefault();find();}}>
+        <input aria-label="查找词" value={s.query} onInput={(e:any)=>set({query:e.target.value,hits:null,notice:''})}/>
+        <button>找候选</button></form>
+      {hit?<div class="id-stack">
+        {move(s.index,s.hits.length,index=>set({index,part:0,notice:''}),'条')}
+        <div class="op-line"><b>PDF 序 {hit.page_index+1}</b><button onClick={()=>open(v,hit.uri)}>取回原页</button>
+          <button onClick={()=>set({showUri:!s.showUri})}>{s.showUri?'读文字':'引用地址'}</button></div>
+        {s.showUri?<code class="op-uri">{hit.uri}</code>:excerpt(lib.fetch(hit.uri).text,s.part,part=>set({part}),92)}
+        <button onClick={()=>v.go(2)}>带这条地址试恢复 →</button>
+      </div>:<p role="status">{s.hits?'没有匹配的文本块。请换词或检查文字层。':'输入关键词，按子串找候选，最多列 100 块。'}</p>}
+    </div>;
+  }
+  const roundtrip=async(damaged:boolean)=>{
+    set({busy:true,notice:'正在建立独立空库…',failure:false});
+    const copy=new Library();
+    let restoring=false;
+    try{
+      const bytes=lib.backup(),count=lib.items().length,files=Object.keys(lib.files);
+      const before=hit?lib.fetch(hit.uri).text:null;
+      copy.sqlite=lib.sqlite;copy.persist=async()=>{};copy.db=copy.openDatabase();
+      const start=performance.now();
+      restoring=true;
+      await copy.restore(damaged?bytes.slice(0,12):bytes,true);
+      if(damaged)return fail(v,'截断包意外读入，请检查。');
+      copy.checkIntegrity();
+      if(copy.items().length!==count||Object.keys(copy.files).length!==files.length||files.some(k=>copy.files[k]?.hash!==lib.files[k].hash))
+        return fail(v,'恢复内容与原库不符。');
+      if(hit&&copy.fetch(hit.uri).text!==before)return fail(v,'地址对应的正文有差异。');
+      set({notice:'读回 '+count+' 条题录、'+files.length+' 份 PDF · '+((performance.now()-start)/1000).toFixed(2)+' 秒。哈希、完整性与外键通过。'+(hit?'所选原段相同。':'未选原段。'),failure:false});
+    }catch{fail(v,damaged&&restoring?'截断包未能恢复，当前库保留。':'恢复或回读失败，请检查副本和引用。当前库保留。');}
+    finally{copy.db?.close();set({busy:false});}
+  };
+  return <div class="id-stack">
+    <h2>一份原生 ZIP，能带走什么？</h2>
+    {pair('当前书库','独立空库',lib.items().length+' 条题录 · '+Object.keys(lib.files).length+' 份 PDF',
+      hit?'另核 PDF 序 '+(hit.page_index+1)+' 的所选原段':'尚未选择引文')}
+    <div class="op-line"><button disabled={s.busy} class="op-source" onClick={()=>void roundtrip(false)}>试恢复原生包</button>
+      <button disabled={s.busy} onClick={()=>void roundtrip(true)}>试截断包</button></div>
+    <div class="op-line"><small>不含独立草稿、卡片和词表</small>
+      <button disabled={s.busy} onClick={()=>downloadBytes(lib.backup(),'week04-backup.zip','application/zip')}>下载原生包</button></div>
+  </div>;
+}
+
+function audit(v:View){
+  const {s,set,step}=v;
+  const row=checks[s.kind];
+  const [gap,action]=s.actions[s.kind]||['',''];
+  if(!step)return <div class="id-stack">
+    <h2>哪里会中断下一次阅读？</h2>
+    {options(checks.map(t=>t[0]),s.kind,kind=>set({kind}),'验收问题')}
+    <div class="rec-value"><b>{row[1]}</b><p>{row[2]}</p></div>
+    <div class="op-line">{jump(v,row[3],row[3]+' '+row[4])}
+      <button onClick={()=>v.go(1)}>记一件事 →</button></div>
+  </div>;
+  if(step===1)return <div class="id-stack">
+    <h2>{row[0]} · 下周要做什么？</h2>
+    {v.chooser}
+    <label>尚缺项<input aria-label="尚缺项" placeholder="例：尚未核读调查方法" value={gap} onInput={(e:any)=>set({actions:{...s.actions,[s.kind]:[e.target.value,action]},notice:''})}/></label>
+    <label>下一步<input aria-label="下一步" placeholder="例：查样本范围，收窄结论" value={action} onInput={(e:any)=>set({actions:{...s.actions,[s.kind]:[gap,e.target.value]},notice:''})}/></label>
+    <button class="op-source" onClick={()=>{
+      const addition=maintain(s.kind,gap,action);
+      if(!addition)return fail(v,'请把缺口和具体动作都写下来。');
+      const key='week04-markdown-D28';
+      let text=addition;
+      if(localStorage.getItem(key)===null){
+        let uri='';
+        try{uri=snapshotPages(v.lib,v.doc.document_instance_id,1,1)[0].uri;}catch{}
+        text=MARKDOWN_TEMPLATES.D28.text.replaceAll('{{uri}}',uri||'原页待核')+'\n'+addition;
+      }
+      savePlan(v,text,2);
+    }}>追加到维护稿</button>
+    <small>首次起草以当前附件首页作测试地址，按实际引文改写。</small>
+  </div>;
+  return markdown(v);
 }

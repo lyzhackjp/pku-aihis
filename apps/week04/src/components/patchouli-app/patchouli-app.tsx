@@ -126,7 +126,7 @@ export class PatchouliApp {
       if(replaced){this.clearTarget('');this.step=0;this.view='library';this.readerDocument='';}
     }
     if(this.readingPage){
-      if(replaced)this.reading=readingStart();
+      if(replaced||changed&&this.lesson==='D26'&&!this.reading.busy)this.reading=readingStart();
       if(ledger(this.lesson)){
         const run=activeRun(lib);
         if(replaced||this.reading.runId!==(run?.id||''))this.reading={...this.reading,...recover({lib,lesson:this.lesson},run)};
@@ -332,7 +332,7 @@ export class PatchouliApp {
   @State() itemPage=0;
   @State() titlePart=0;
   @State() reading=readingStart();
-  private get readingPage(){return /^D(?:1[5-9]|2[0234])$/.test(this.lesson);}
+  private get readingPage(){return /^D(?:1[5-9]|2[0234678])$/.test(this.lesson);}
   private get opening(){return this.readingPage|| ['D04','D05','D06','D08'].includes(this.lesson)||this.identityPage;}
   private browse(index:number){
     this.itemPage=index;
@@ -508,14 +508,14 @@ export class PatchouliApp {
   private chooser(){
     const doc=this.selectedDoc;
     return <div class="op-line">
-      <select aria-label="当前题录" disabled={this.busy||this.lab.busy} onChange={(e:any)=>selectItem(e.target.value)}>
+      <select aria-label="当前题录" disabled={this.busy||this.lab.busy||this.reading.busy} onChange={(e:any)=>selectItem(e.target.value)}>
         {this.items.map((t,i)=>{
           const label=parts(t.title,18);
           return <option selected={t.item_id===this.selected} value={t.item_id}>{i+1} · {label[0]||'题名待补'}{label.length>1?'…':''}</option>;
         })}
       </select>
       <button aria-pressed={String(this.showTitle)} onClick={()=>{this.fullPage=0;this.showTitle=!this.showTitle;}}>{this.showTitle?'收起题名':'完整题名'}</button>
-      {this.docs.length>1&&<select aria-label="当前附件" onChange={(e:any)=>{this.docIndex=+e.target.value;if(this.identityPage)this.lab={...this.lab,chapter:1,block:0,sample:'',input:'',answer:null,tried:false,notice:''};this.page=1;this.historyId='';}}>
+      {this.docs.length>1&&<select aria-label="当前附件" disabled={this.reading.busy} onChange={(e:any)=>{this.docIndex=+e.target.value;if(this.lesson==='D26')this.reading=readingStart();if(this.identityPage)this.lab={...this.lab,chapter:1,block:0,sample:'',input:'',answer:null,tried:false,notice:''};this.page=1;this.historyId='';}}>
         {this.docs.map((v,i)=><option selected={doc===v} value={i}>{i+1} · {v.file_name||v.title}</option>)}</select>}
     </div>;
   }
