@@ -240,7 +240,7 @@ function conventions(l){
       (x.id==='en'?note('EMMO · Folger L.a.2，1r 第 6 行 · CC BY-SA 4.0'):x.id==='ja'?note(x.rights.attribution):'')));
 }
 
-function ingest(l,r,nav){
+export function ingest(l,r,nav){
   const v=l.v,ref=v.inputKind==='参照',o=ref?reference():state.imports?.reading;
   const choices=records().map((x,i)=>[i,x.engine.name+' · '+mode(x)+' #'+(i+1)]);
   return spread(pageImage(l,r,null,[]),nav+tabs('inputKind',['识读','参照'],v.inputKind||'识读')+
@@ -250,10 +250,10 @@ function ingest(l,r,nav){
     row(btn('rtPaste',ref?'reference':'reading','采用粘贴')+'<label class="rt-file">读入文件<input type="file" data-op="rtFile" accept=".txt,.json,.xml"></label>')+
     note((ref?'纯文本、TEI、JSON。':'文本、统一 JSON、NDL、PAGE、ALTO。')+(o&&(!o.record||o.record.image.sha256===sha())?'同页已载入 '+o.lines.length+' 行。':'尚无同页记录。'))+
     note('核实同一页再采用。更新会替换本周共享的对应输入并清空旧分类。')+
-    row(btn('proofTab','出处核对','出处核对')+(l.p.id==='D20'?btn('coSource','导入','查看导入对齐'):btn('proofTab','选框','核对原行'))));
+    row(btn('proofTab','出处核对','出处核对')+(l.p.id==='D22'?'':l.p.id==='D20'?btn('coSource','导入','查看导入对齐'):btn('proofTab','选框','核对原行'))));
 }
 const metaFields=[['citation','出处、版本与位置'],['conventions','录文规范'],['reviewer','核对人或录入者'],['reviewed_at','核对日期 YYYY-MM-DD']];
-function provenance(l,r,nav){
+export function provenance(l,r,nav){
   const ref=reference(),v=l.v;
   const identity=JSON.stringify([sha(),ref?.source,ref?.lines]);
   if(v.editingReference!==identity){delete v.pendingSource;v.editingReference=identity;}

@@ -53,16 +53,17 @@ try{
   assert.equal(requests.at(-1).max_completion_tokens,32768);await current().locator('[data-k="consent"]').check();await idle();assert.equal(await current().locator('[data-act="r2:cloud"]').isEnabled(),true);await click('[data-act="r2:cloud"]');assert.equal(await page.evaluate(()=>window.__w6testStorage.state.imports.reading.lines[0].text),'回归夹具：甲乙');assert.ok(!(await page.evaluate(()=>JSON.stringify(localStorage))).includes('protocol-fixture-key'));
  });
  await check('D21 DeepSeek preset and actual postprocess request path via protocol fixture',async()=>{
-  await go('D21');await click('[data-act="r2:deepseek"]');assert.equal(await page.getByLabel('API模型名称').inputValue(),'deepseek-flash');
+  await go('D21');await click('[data-op=postTab][data-val="模型"]');await click('[data-op=clDeep]');assert.equal(await page.getByLabel('API模型名称').inputValue(),'deepseek-flash');
   await page.getByLabel('API Key',{exact:true}).fill('protocol-fixture-key');await page.locator('.model-panel .close').click();
   await page.evaluate(async()=>{const l=document.querySelector('deck-slide.current week06-lab'),S=await import('./assets/runtime/services.js');await S.postprocess('text',true,{profileId:l.v.apiProfile});});await idle();
   assert.equal(requests.at(-1).model,'deepseek-flash');assert.equal(requests.at(-1).max_tokens,32768);await shot('fixture-D21-deepseek.png');
  });
  await check('D22 session list excludes other images; selected matching record imports',async()=>{
   await go('D22');await page.evaluate(async()=>{const {state,save}=await import('./assets/runtime/storage.js'),S=await import('./assets/runtime/services.js');const wrong=structuredClone(S.lastRecord());wrong.image.sha256='f'.repeat(64);wrong.image.source.material_id='foreign-fixture';state.records.unshift(wrong);await save();});await idle();
-  const panel=current().locator('ocr-import-panel').first();await panel.locator('summary').first().click();
-  assert.ok(!(await panel.locator('[data-field="record"]').innerText()).includes('foreign-fixture'));
-  await panel.locator('[data-import-act="session"]').click();await idle();
+  await click('[data-op=proofTab][data-val="录入"]');await click('[data-op=inputKind][data-val="识读"]');
+  const choices=await current().locator('[data-op=sessionIdx] option').count();
+  assert.equal(choices,await page.evaluate(async()=>{const S=await import('./assets/runtime/services.js');return S.currentRecords().filter(r=>!r.engine.params?.experiment).length;}));
+  await click('[data-op=rtSession]');await idle();
   await page.waitForFunction(()=>{const {state}=window.__w6testStorage;return state.imports?.reading?.record.image.sha256===state.material?.image.sha256;});
   assert.ok(!(await current().innerText()).includes('导入失败'));await shot('D22-matching-record.png');
  });

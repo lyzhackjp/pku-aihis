@@ -1,0 +1,66 @@
+/* 候选，未经教师确认。只影响第六周末五页。 */
+.closing .folio-plate,.closing .folio-detail{gap:clamp(6px,1.15vh,14px)}
+.closing .folio-plate>:is(input,select){align-self:flex-start}
+.closing .folio-row:has(.folio-row){gap:1em}
+.closing .folio-alert span{overflow-wrap:anywhere}
+.cl-cut,.cl-leaf{position:relative;flex:1;display:grid;place-items:stretch;min-height:0;background:#e9e7db;border-block:1px solid var(--rule)}
+.closing .cl-cut .folio-cut,.cl-leaf img{position:absolute;inset:3% 0;height:94%;width:100%;object-fit:contain}
+.cl-strips{border-left:4px solid var(--red);font:600 clamp(18px,1.6vw,24px)/1.55 'Songti SC',serif;padding-left:.9em}
+.cl-change{font:600 clamp(25px,3.3vw,54px)/1.25 'Songti SC',serif;letter-spacing:.12em;color:#506e66}
+.cl-change strong:first-child{color:var(--red)}
+.cl-change strong:last-child{color:var(--green)}
+.closing blockquote{font:1.5em/1.42 Georgia,serif;border-left:3px solid var(--red);padding-left:.8em;margin:.5em 0}
+.cl-leaf img{filter:drop-shadow(0 5px 9px #192e2726)}
+/* 裁书口以原图 893 × 1263 为准。正文从 x=185 起，页码在左下。 */
+.cl-leaf{container-type:size}
+.cl-leaf img{inset:0;margin:auto;width:min(100cqw,66.46cqh);height:min(94cqh,141.43cqw)}
+.cl-leaf.omit0 img{clip-path:inset(0 0 0 20.2%)}
+.cl-leaf.omit3 img{clip-path:polygon(0 0,100% 0,100% 100%,20.2% 100%,20.2% 64%,0 64%)}
+.cl-leaf.omit1:after,.cl-leaf.omit2:after{content:'文史通義　史徳';position:absolute;inset:0;display:grid;place-items:center;color:#75432b;background:#f1ede1;font:600 clamp(27px,3vw,48px)/1.5 'Songti SC',serif}
+.cl-leaf.omit2:after{content:'三　學　才　者　識'}
+.closing.D25 .folio-pair{grid-template-columns:.85fr 1.15fr}
+.closing.D25 .folio-detail{border-left:1px solid var(--rule);padding-left:3vw;gap:2vh}
+.closing.D25 .folio-detail h3,.closing.D23 h3{font-size:clamp(30px,3.5vw,56px);color:var(--red)}
+.closing.D25>.folio-note{padding:.6em 0;border-top:1px solid var(--rule)}
+.closing .folio-row>input[type=text]{width:10em;flex:1}
+.closing .folio-row>label.rt-file{display:flex;flex-wrap:wrap}
+.closing .rt-file input{max-width:100%}
+.closing .folio-detail .folio-row:has([data-op=clMark]) button{padding-inline:.5em}
+.closing .folio-row>[data-op=step]{max-width:14em}
+.closing .folio-detail:has([data-op=clPair]) .folio-text{line-height:1.35}
+.closing .folio-plate .folio-text{line-height:1.4}
+@media(max-width:760px){
+  .closing .folio-plate,.closing .folio-detail{gap:5px}
+  .closing .folio-plate .folio-row:has(.folio-row){gap:7px}
+  .closing .folio-row{gap:4px}
+  .closing .folio-plate .folio-text,.closing .folio-detail .folio-text{font-size:16px;line-height:1.36}
+  .closing .folio-note{line-height:1.28}
+  .closing .folio-detail .folio-row:has([data-op=clMark]) button{padding-inline:5px}
+  .closing.D25 .folio-detail{border:0;border-top:1px solid var(--rule);padding:10px 0;gap:7px;flex:1.3}
+  .closing.D25 .folio-plate{justify-content:flex-start}
+  .closing.D25 .folio-plate select{width:100%}
+  .closing .folio-row>button,.closing .folio-row>select{padding:5px 7px}
+  .closing .folio-alert{font-size:14px;line-height:1.28}
+  .closing .cl-change{font-size:27px}
+  .closing header .folio-row select{max-width:10em}
+  .closing .folio-terms .folio-row button{padding-inline:6px}
+  .closing header h1{font-size:19px}
+  .closing.D24 header h1{font-size:18px}
+  .closing .cl-cut{min-height:72px}
+  .closing .cl-strips{font-size:17px;line-height:1.35}
+  .closing blockquote{font-size:1.15em}
+  .closing .folio-plate:has(.cl-cut)>.folio-row{flex-shrink:0}
+}
+.closing h3{line-height:1.35}
+.closing.D23 .folio-plate p{text-wrap:balance}
+.closing.D25 .folio-detail .folio-text{font-size:1.15em}
+@media(max-width:760px){
+  .closing.D25 .folio-detail .folio-text{font-size:17px}
+  .closing.D25 .folio-plate{flex:.9}
+  .closing .cl-cut .folio-cut{height:99%;inset:.5% 0}
+}
+
+@media(min-width:761px){.closing header h1,.closing .cl-change{line-height:1.48}}
+@media(max-width:760px){
+  .closing textarea[data-cl=postPrompt]{box-sizing:border-box;min-height:5.9em;line-height:1.4}
+}

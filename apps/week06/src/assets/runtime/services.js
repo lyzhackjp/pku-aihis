@@ -68,7 +68,7 @@ export async function cloudOCR({consent=false,bbox,profileId,instruction='逐字
  }catch(error){state.runs.push({date,request:{...error.request,...scope},error:error.detail||error.message,response:error.raw??null,elapsed_ms:(error.seconds||0)*1000});await save();throw error;}
 }
 export async function postprocess(kind,consent,options={}){
- if(!consent)throw Error('请明确勾选本次发送的文字／图像范围');const original=state.through.stages[2]?.value.record||state.imports?.reading?.record||lastRecord();if(!original)throw Error('待课前运行：先取得原始识读');
+ if(!consent)throw Error('请明确勾选本次发送的文字／图像范围');const original=options.original||state.through.stages[2]?.value.record||state.imports?.reading?.record||lastRecord();if(!original)throw Error('待课前运行：先取得原始识读');
  if(!state.material||original.image.sha256!==state.material.image.sha256)throw Error('当前页影与锁定的原始识读不同，请返回锁定材料');
  const selected=original.regions.filter(r=>r.text!==null);const prompt=(options.prompt||'依据转录规范提出逐行修订，保留不确定性。不要因熟悉某个说法而补写。')+'只返回 JSON {"changes":[{"id":"原区域id","text":"候选全文","reason":"修改理由"}]}。没有理由则不要改动。规范：'+JSON.stringify(state.through.draft.conventions)+'。原始识读：'+JSON.stringify(selected.map(r=>({id:r.id,text:r.text})));
  const content=[{type:'text',text:prompt}];if(kind==='image')content.push({type:'image_url',image_url:{url:state.material.dataUrl}});
