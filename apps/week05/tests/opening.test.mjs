@@ -11,7 +11,7 @@ const map=require('../../../docs/week05/page-map.json');
 const term=require('../../../docs/week05/glossary.json');
 const get=(source,record='__whole')=>O.material(sources,{source,record});
 test('五页、原顺序及别名',()=>{
-  assert.deepEqual(map.filter(p=>p.component==='opening-lab').map(p=>p.id),['D00','D01','D02','D03','D04']);
+  assert.deepEqual(map.slice(0,5).filter(p=>p.component==='opening-lab').map(p=>p.id),['D00','D01','D02','D03','D04']);
   assert.deepEqual(map[4].aliases,['D05']);
   assert.equal(map.slice(0,5).reduce((a,b)=>a+b.minutes,0),28);
 });

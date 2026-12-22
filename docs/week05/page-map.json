@@ -176,13 +176,13 @@
       "阈值",
       "切块"
     ],
-    "student_operation": "先拖动阈值看断点切分，再看八种做法在同一材料上的块数与切点，最后读论文原图与结论。",
+    "student_operation": "先调阈值，逐对核读句界。再比较八种做法，读论文表 1 的两组结果。",
     "observable_output": "每句向量与相邻距离、实际切块；八种做法的对照；Qu 等论文 Figure 1、Table 1（Miracl 69.45→81.89；HotpotQA 90.59 对 87.37）。",
     "lesson_evidence": "讲义 @fig-breakpoint 与公式 d_i = 1 − cos(e_i, e_{i+1})。；Qu, Tu, Bao arXiv:2410.13070；Kreileder 等 arXiv:2607.01852。",
-    "mode": "本机实际预计算（MiniLM）／浏览器实时重算；论文原图",
+    "mode": "MiniLM 预计算或本机重算 · 论文原图",
     "notes": {
       "purpose": "理解断点法的机制与阈值的作用，并把“按意思切不一定更好”说具体。",
-      "guide": "先把 θ 从 0.2 拉到 0.6；再到“八种做法总览”看块数差别；最后请学生先猜哪组数据上语义切分占优，再看论文表 1。",
+      "guide": "在“句界”把 θ 从 0.20 调到 0.60，看第一对原句。再看八种做法及英文论文的两组数据。",
       "mechanism": "阈值可为固定值或全部距离的统计量；拼接数据的话题突变正是断点法最容易捕捉的地方。原 D07 并入本页，旧链接 #D07 自动跳到 D06。"
     },
     "footer": "D06 / 讲义 1.2（原 D07 并入本页）；运行性质见本页。",
@@ -190,7 +190,7 @@
       "语义切分"
     ],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D08",
@@ -208,10 +208,10 @@
       "后期切分",
       "引用回原文"
     ],
-    "student_operation": "选一个片段和一种上下文做法，执行后点示意图节点，对照处理记录与两个余弦。",
+    "student_operation": "选 S4，切换邻段和后期切分，先核对送入的文字，再比同一问题的两个余弦。",
     "observable_output": "补写说明是模型文字；后期切分改变的是向量，片段文字不变。",
     "lesson_evidence": "讲义 @fig-context；Anthropic 2024-09-19；Günther 等 arXiv:2409.04701。",
-    "mode": "浏览器实时编码（MiniLM）；补写环节按共用API实际调用或载入已跑好的记录",
+    "mode": "本机编码 · 补写另选回放或 API",
     "notes": {
       "purpose": "分清两种补上下文的位置。",
       "guide": "指着“德者何？”一句问：没有前文，模型知道“德”指什么吗？",
@@ -223,7 +223,7 @@
       "后期切分"
     ],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D09",
@@ -242,19 +242,19 @@
       "能否单独支持"
     ],
     "student_operation": "用预设问题，勾选最少必要片段，看固定长度与按自然段两种切法把它们分到几块。",
-    "observable_output": "只取回②时说不出对象与要求；①②③分布在不同块。",
+    "observable_output": "S4 可释史德的含义。补读 S3b、S6，再回 S1 核实所论对象。切块数只表示覆盖范围。",
     "lesson_evidence": "讲义 @fig-shide；HiChunk arXiv:2509.11552 评测集定义。",
-    "mode": "浏览器实时（实际史料）",
+    "mode": "本机切分 · 人工判断",
     "notes": {
       "purpose": "带走“证据分布”这个检验办法。",
-      "guide": "请学生先只看②，说出能下的判断；再加入①③，看判断怎样变化。",
+      "guide": "先只选 S4，再加 S3b 与 S6。S3b 是电子补段，回到 S1 核对刘氏。分别写明对象、定义、要求。",
       "mechanism": "证据稀疏时各种切法拉不开差距；本讲推论与论文结论分开表述。"
     },
     "footer": "D09 / 讲义 1.3；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [],
     "through": "chunk",
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D10",
@@ -266,19 +266,19 @@
     "minutes": 6,
     "transition": "候选单元有了，系统凭什么判断哪一个与问题相似？",
     "question": "换一种算法时，换的是表示还是度量？",
-    "student_operation": "把第三周的表示放回谱系，再标出本讲新增的 BGE-M3。",
-    "observable_output": "稀疏认字面、稠密认意思；多语模型决定跨语言能否检索。",
+    "student_operation": "固定查询，换词袋、TF-IDF、BM25 和多语句向量。查看命中段的得分依据，再查表示谱系。",
+    "observable_output": "字面打分可以查到词项贡献。多语句向量按余弦排序，实际只编码每段前两句。",
     "lesson_evidence": "讲义 @fig-lineage；Chen 等 arXiv:2402.03216。",
-    "mode": "浏览器实时（BM25 等即时计算；MiniLM 现场编码）",
+    "mode": "字面实时计分 · MiniLM 本机编码",
     "notes": {
       "purpose": "分清表示与度量两件事。",
       "guide": "问：余弦能用在词频向量上吗？BM25 是表示还是打分函数？",
-      "mechanism": "本讲库含中日英三语；嵌入模型是否多语，与切分和排序无关地决定漏检。"
+      "mechanism": "本页稠密检索用多语 MiniLM。跨语种能否找到相关材料还要看模型、切分范围和查询。BGE-M3 只供查阅。"
     },
     "footer": "D10 / 讲义 2.1；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D11",
@@ -297,9 +297,9 @@
       "三项系数"
     ],
     "student_operation": "改写查询，切换单字／字二元组，打开或关闭字形统一，观察三项系数。",
-    "observable_output": "简体“术”与繁体“術”不相交；统一后 J 由 0.17 升到 0.24；二元组更严格。",
+    "observable_output": "简体查询对原字为 3/18。改用繁体查询为 4/17。转简两边是另一次比较，引用仍回原值。",
     "lesson_evidence": "讲义 @fig-jaccard、@fig-bigram 的逐步计算。",
-    "mode": "浏览器实时（OpenCC-js 1.0.5 t2s；讲义原例一键复现）",
+    "mode": "本机集合运算 · OpenCC 转简",
     "notes": {
       "purpose": "会算三种系数，并看到预处理比公式选择更能改变结果。",
       "guide": "先用简体查询算一次，再勾选“统一字形”；然后换成字二元组，请学生解释数字为何变小。",
@@ -318,7 +318,7 @@
       "recommend": "A"
     },
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D12",

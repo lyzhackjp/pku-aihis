@@ -5,6 +5,8 @@
   const terms = D.DATA.glossary.categories.flatMap(c => c.terms);
   const prompts = {
     D00:['知识库','出处追溯'], D01:['知识库','查询重写'], D02:['知识库','出处追溯'],
+    D06:['语义切分','断句'], D08:['上下文化检索','后期切分'], D09:['按语义单元切分','出处追溯'],
+    D10:['知识库','查询重写'], D11:['杰卡德系数','Dice系数','重叠系数'],
     D03:['知识库','出处追溯'], D04:['断句','递归切分','按语义单元切分']
   };
   const names = {
@@ -40,6 +42,7 @@
       });
       this.addEventListener('input',e => {
         const el=e.target;
+        if (this.iq) return this.iq.input(el);
         if (el.dataset.bib) {
           this.s.bib[el.dataset.bib]=el.value;
           this.persist();
@@ -53,6 +56,7 @@
       });
       this.addEventListener('change',e=>{
         const el=e.target;
+        if(this.iq && el.type==='range') return this.iq.change(el);
         if(el.matches('select[data-op]')) this.act(el.dataset.op,el);
         if(el.type==='file' && el.files[0]) this.importFile(el.files[0]);
       });
@@ -67,6 +71,7 @@
         next?.focus(); next?.click();
       });
       window.addEventListener('week05-corpus-change',e=>{
+        this.iq?.invalidate();
         if (e.detail?.restored) this.load();
         this.render();
       });
@@ -76,10 +81,12 @@
       });
     }
     load() {
+      const defaults=window.W5Inquiry?.initial[this.id];
       this.s={tab:0,sub:0,source:'shide',record:this.id==='D04'?'__whole':'S1',
         method:'recursive',size:120,overlap:20,chunkFocus:0,slice:0,bibTab:0,bib:{},bibList:[],
-        ...D.store.get(this.key,{})};
+        ...(defaults?{query:'史德與心術',...structuredClone(defaults)}:{}),...D.store.get(this.key,{})};
       const s=this.s;
+      if(defaults) this.iq=new window.InquiryLab(this,{btn,sel,parts,show,jump});
       if (!s.bib || typeof s.bib!=='object') s.bib={};
       if (!Array.isArray(s.bibList)) s.bibList=[];
       if (s.passage && s.edited==null) s.edited=true;
@@ -96,9 +103,10 @@
         <div class="op-brief" aria-live="polite">${term?E(term.definition):'点词看简释，再查完整词条。'}</div>
         ${btn('glossary',term?'完整词条':'概念查阅')}</section>`;
       if (this.service) this.mat=O.material(this.service.corpus.sources(),s);
-      const main=this.id==='D00' ? this.cover() : this.id<'D03' ? this.chapter() :
+      const main=this.iq ? this.iq.render() : this.id==='D00' ? this.cover() : this.id<'D03' ? this.chapter() :
         this.choose()+(this.id==='D03'?this.catalog():this.experiment());
       this.innerHTML=`<div class="op-page">${main}${foot}</div>`;
+      if(this.iq) this.iq.after();
       const el=focus && [...this.querySelectorAll('[data-op]')].find(x=>x.dataset.op===focus);
       if(el && !el.disabled) el.focus({preventScroll:true});
     }
@@ -212,6 +220,7 @@
     act(op,el) {
       const [key,arg]=op.split(':'), v=el.value, s=this.s;
       this.msg='';
+      if(this.iq && !['term','glossary','jump','import','read'].includes(key)) return this.iq.act(key,arg,op,el);
       switch (key) {
         case 'jump': return this.jump(arg,el);
         case 'term': s.term=s.term===arg?'':arg; break;
