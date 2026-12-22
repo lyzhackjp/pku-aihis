@@ -1,0 +1,107 @@
+/* 第六周 D05–D09。候选，未经教师确认。 */
+.rd {font-variant-numeric:tabular-nums}
+.rd .folio-detail,.rd .folio-plate {gap:clamp(8px,1.6vh,18px)}
+.rd .folio-detail {align-items:stretch}
+.rd .folio-detail>select,.rd .folio-detail>button{align-self:flex-start}
+.rd input[type=text]{border:1px solid #859c92;padding:.42em .6em;border-radius:5px;background:#fffefa;color:#173e38;width:min(100%,21em)}
+.rd .folio-row input[type=text]{flex:1}
+.rd .folio-answer{font-size:clamp(21px,2vw,32px);line-height:1.35}
+.rd .folio-plate:has(.v5-viewer){gap:5px}
+.rd :is(.rd-steps,.rd-grid,.rd-stack,.rd-letters,.rd-list,.rd-comparison,.rd-bars){display:grid;gap:.44em}
+.rd-code,.rd-example{background:#e9ede4;border-left:3px solid var(--green);padding:.6em .8em;font-size:1.12em;line-height:1.6;white-space:pre-wrap}
+.rd-example{padding:2em;display:grid;gap:1em}
+.rd-example .rd-code{font:600 clamp(23px,2.6vw,45px)/1.3 "Songti SC",serif;border:0;padding:0;color:var(--green)}
+.rd-example .rd-code:nth-child(3){color:var(--red)}
+.rd-stack p,.rd-stack [data-d06-item]{display:grid;grid-template-columns:3em 1fr 3em;align-items:center;padding:.35em .7em}
+.rd-stack p{font-size:.85em;color:#46675f;padding-block:0}
+.rd-stack [data-d06-item]{cursor:pointer;background:#eeeee6;touch-action:none;user-select:none;border-left:4px solid transparent}
+.rd-stack [data-rd-drag]{cursor:grab}
+.rd-stack [data-d06-item][aria-pressed=true]{border-color:var(--green);background:#deebe2}
+.rd-stack [data-d06-item].drop-target{outline:3px dashed var(--red)}
+.rd-change,.rd-letters strong{color:var(--red);font-weight:bold}
+.rd-grid{grid-template-columns:repeat(4,1fr);text-align:center}
+.rd-grid section{display:grid;gap:.4em;padding:.45em 0;border-top:2px solid var(--rule)}
+.rd-grid button{padding:.4em .12em;font-size:1em}
+.rd-steps{grid-template-columns:repeat(2,1fr)}
+.rd-steps button{padding:.69em}
+.rd-bars p,.rd-letters p{display:grid;grid-template-columns:4em 1fr 6em;align-items:center;gap:.4em}
+.rd-bars meter{width:100%;accent-color:var(--green)}
+.rd-bars span{text-align:right}
+.rd-letters p{border-top:1px solid var(--rule);padding:.28em}
+.rd-letters strong{font:700 1.9em "Songti SC",serif}
+.rd-sample {display:flex;align-items:center;flex-direction:column;justify-content:center;gap:6px;padding:6px;background:#eeeee6}
+.rd-sample svg{width:100%;height:clamp(62px,12vh,150px)}
+.rd-sample strong {font:700 1.55em "Songti SC",serif;letter-spacing:.13em}
+.rd-real .rd-sample svg,.rd-abc .rd-sample svg{height:22vh}
+.rd .rd-comparison{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;gap:1.2em}
+.rd-comparison section{display:grid;min-width:0;overflow-wrap:anywhere;justify-items:center;gap:.45em;background:#efeee5;padding:1em .1em}
+.rd-comparison section+section{background:#e4ede6}
+.rd-comparison strong{font:700 2.1em "Songti SC",serif;color:var(--red)}
+.rd-comparison img{height:22vh}
+.rd-zoom {display:grid;gap:4px}
+.rd-zoom svg{height:clamp(70px,11vh,145px);width:100%;background:#fff}
+.rd-zoom svg+svg{outline:2px solid var(--red)}
+.rd-net,.rd-pixels,.rd-layer{object-fit:contain;width:100%;max-height:26vh}
+.rd-list {grid-template-columns:2.6em repeat(4,1fr);align-items:center}
+.rd-list p{grid-column:1/-1}
+.rd-list button{padding-inline:3px}
+.rd .folio-alert span{overflow-wrap:anywhere}
+@media(max-width:1100px){
+  .rd .folio-row select{max-width:14em}
+  .rd .folio-detail{gap:8px}
+}
+@media(max-width:760px){
+  .rd .folio-pair{justify-content:center}
+  .rd .folio-plate:not(:has(.v5-viewer)){flex:0 1 auto}
+  .rd .folio-detail,.rd .folio-plate{gap:7px}
+  .rd .folio-terms .folio-row{gap:4px}
+  .rd .folio-terms button{padding:5px 6px}
+  .rd .folio-row select{max-width:12em}
+  .rd>header select{max-width:11em}
+  .rd h3{font-size:20px}
+  .rd .folio-answer{font-size:20px}
+  .rd .folio-note{line-height:1.32}
+  .rd-stack,.rd-grid,.rd-bars,.rd-letters,.rd-steps{gap:4px}
+  .rd-stack [data-d06-item]{padding-block:.22em}
+  .rd-example{padding:.8em 1em;gap:8px}
+  .rd-code{padding:.3em .6em;font-size:16px}
+  .rd-steps button{padding-block:4px}
+  .rd-letters strong{font-size:1.45em}
+  .rd-grid button{padding:4px 0}
+  .rd-grid section{gap:4px;padding:.2em 0}
+  .rd .rd-sample svg{height:72px}
+  .rd-sample strong{font-size:20px}
+  .rd .rd-comparison{gap:8px}
+  .rd-comparison section{gap:2px;padding:6px}
+  .rd-comparison strong{font-size:24px}
+  .rd-comparison img{height:116px}
+  .rd-zoom{display:flex;width:100%;justify-content:center;gap:6px}
+  .rd-zoom svg{width:63px;height:62px}
+  .rd-net,.rd-layer,.rd-pixels{max-height:104px}
+  .rd-pos .rd-code,.rd-pos .folio-note{line-height:1.35}
+  .rd-list{gap:4px}
+  .rd-list button{padding-inline:3px}
+  .rd.D07 .folio-terms button{padding-inline:4px}
+}
+
+.rd-comparison img{max-width:95%;object-fit:contain}
+.rd-abc .rd-comparison strong{font:600 1.15em system-ui}
+@media(max-width:760px){
+  .rd-abc .rd-comparison img{height:74px}
+  .rd-abc .rd-comparison section{padding:3px}
+  .rd-abc .rd-comparison span{font-size:14px}
+  .rd.D08 .folio-row button{padding-inline:7px}
+}
+
+@media(max-width:760px){
+  .rd .rd-real :is(.folio-plate,.folio-detail),.rd .rd-abc :is(.folio-plate,.folio-detail){gap:5px}
+  .rd .rd-real .rd-sample {flex-direction:row;gap:8px;padding:4px}
+  .rd .rd-real .rd-sample svg{width:60%;height:64px}
+  .rd .rd-real .rd-sample strong{font-size:18px;max-width:36%;letter-spacing:0}
+  .rd .rd-real .rd-pixels{max-height:46px}
+  .rd .rd-real .rd-bars,.rd .rd-pos .rd-bars{gap:3px}
+  .rd .rd-real .rd-bars p,.rd .rd-pos .rd-bars p{line-height:1.3}
+  .rd .rd-abc .rd-letters{gap:3px}
+  .rd .rd-abc .rd-letters p{padding-block:2px}
+  .rd .rd-pos :is(.folio-plate,.folio-detail){gap:5px}
+}

@@ -8,17 +8,19 @@ export async function makeCondition(group,condition,crop){let canvas=await crop(
  for(const edit of condition.edits){let donor=null;if(edit.donorBox){const source=await crop(edit.donorBox),c=document.createElement('canvas');c.width=edit.cell[2];c.height=edit.cell[3];c.getContext('2d').drawImage(source,0,0,c.width,c.height);donor=c.getContext('2d').getImageData(0,0,c.width,c.height);}const out=editCell(im,edit.cell,donor);if(out.outsidePixels)throw Error('目标格外像素发生变化');audits.push({...edit,background:out.background,donorBackground:out.donorBackground,changedPixels:out.changedPixels,outsidePixels:out.outsidePixels,changedBounds:out.changedBounds});im=out.image;}
  return{canvas:canvasFor(im),audits,shape:[im.width,im.height]};
 }
-export async function runControlled(l,groupId,{crop,runLine}){
+export async function runControlled(l,groupId,{crop,runLine,signal}){
  if(state.material?.image.source.material_id!=='shide_public')throw Error(Q('public_only'));
  const group=l.p.controlled_experiments.find(g=>g.id===groupId);if(!group)throw Error('实验组未登记');await S.environmentReadyForRun();
- const records=[],images=new Map(),networks=new Map();
- for(const condition of group.conditions){const built=await makeCondition(group,condition,crop);images.set(condition.id,built.canvas.getContext('2d').getImageData(0,0,...built.shape));
-  for(const engine of ['ndlocr-lite','pp-ocrv6']){const r=await runLine(l,engine,built.canvas,{sourceBox:group.sourceBox,controlled_group:group.id,condition_id:condition.id,condition_label:condition.label,targetCell:group.targetCell,edits:built.audits,input_shape:built.shape,autoRotate:true},Q('controlled_label'));
+ const original=state.material;const records=[],images=new Map(),networks=new Map();
+ for(const condition of group.conditions){signal?.throwIfAborted();if(state.material!==original)throw Error('已切换页影，保留旧实验。');const built=await makeCondition(group,condition,crop);images.set(condition.id,built.canvas.getContext('2d').getImageData(0,0,...built.shape));
+  for(const engine of ['ndlocr-lite','pp-ocrv6']){const r=await runLine(l,engine,built.canvas,{sourceBox:group.sourceBox,controlled_group:group.id,condition_id:condition.id,condition_label:condition.label,targetCell:group.targetCell,edits:built.audits,input_shape:built.shape,autoRotate:true},Q('controlled_label'),signal);
    const pix=networkPixels(r.regions[0].recognition_trace.input);r.raw.network_input_png=canvasFor(pix).toDataURL('image/png');r.engine.params.input_sha256=await S.digest(images.get(condition.id).data);r.engine.params.network_input_sha256=await S.digest(pix.data);r.target_evidence=targetEvidence(r,group.targetCell);networks.set(condition.id+engine,{pixels:pix,input:r.regions[0].recognition_trace.input});records.push(r);
   }
  }
  const verification=[];
  if(group.comparison||group.verification_pair){const [a,b]=group.comparison||group.verification_pair,changedCell=group.conditions.find(x=>x.id===b).edits.at(-1).cell,diff=pixelDifference(images.get(a),images.get(b),changedCell);if(diff.outsidePixels)throw Error('条件间目标格外像素发生变化');verification.push({a,b,allowedCell:changedCell,...diff,network:['ndlocr-lite','pp-ocrv6'].map(engine=>{const aa=networks.get(a+engine),bb=networks.get(b+engine),allowed=networkCell(changedCell,group.sourceBox,aa.input),diff=pixelDifference(aa.pixels,bb.pixels,allowed);if(diff.outsidePixels)throw Error('网络输入的变化超出目标格及插值边缘');return{engine,allowedCellWithInterpolationMargin:allowed,...diff};})});}
+ signal?.throwIfAborted();
+ if(state.material!==original)throw Error('已切换页影，保留旧实验。');
  state.controlled_experiments||={};state.controlled_experiments[group.id]={group,records,verification,date:new Date().toISOString(),mode:'浏览器实时'};await save();
 }
 function probabilities(ps){return `<div class="table-scroll"><table class="position-table"><thead><tr><th>位置</th><th>最大项</th><th>前5候选／概率</th><th>P(德)</th><th>P(徳)</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${p.step}</td><td>${E(p.text)}</td><td>${p.candidates.map(c=>`${E(c.text)} ${num(c.prob)}`).join('；')}</td><td>${num(p.probes?.德)}</td><td>${num(p.probes?.徳)}</td></tr>`).join('')}</tbody></table></div>`;}

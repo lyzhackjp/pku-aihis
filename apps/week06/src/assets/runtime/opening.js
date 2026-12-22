@@ -1,4 +1,5 @@
 // 第六周 D00–D04，候选，未经教师确认。
+import {readingTools,readingWords,isReading,readingBody,readingOp,readingHydrate,readingDefaults} from './reading.js';
 import {state,save,addRecord} from './storage.js';
 import * as S from './services.js';
 import {regionBBox} from '../modules/ocr/record.mjs';
@@ -44,7 +45,8 @@ function showCrop(url,im,b,turn=false){
 }
 function record(l){
   const v=l.v,id=state.material?.image.sha256;
-  return choose(same(),id,v.wanted?.[id],v.recordEngine||ndl);
+  const preferred=l.p.id==='D07'||l.p.id==='D09'&&state.material?.image.source.material_id!=='shide'?pp:ndl;
+  return choose(same(),id,v.wanted?.[id],v.recordEngine||preferred);
 }
 function pick(v,r){
   (v.wanted||={})[r.image.sha256]=pageKey(r);
@@ -56,8 +58,9 @@ function engineLabel(r){
 }
 const mode=r=>r.replayed_at?'导入回放':r.default_replay?'课前回放':r.engine.run_mode;
 const current=l=>l.closest('deck-slide').classList.contains('current');
-export const openingPage=l=>/^D0[0-4]$/.test(l.p.id);
+export const openingPage=l=>isReading(l)||/^D0[0-4]$/.test(l.p.id);
 async function defaults(l){
+  if(isReading(l))await readingDefaults(l);
   if(state.material?.image.sha256!==pub.sha256)return;
   for(const name of [ndl,pp]){
     if(same().some(r=>r.default_replay&&!r.replayed_at&&r.engine.name===name))continue;
@@ -99,7 +102,7 @@ function dictionary(l){
     (l.p.id===t.first_slide?btn('back','first','回到首次出现页 '+t.first_slide):`<a target="_blank" rel="noopener" href="#${E(t.first_slide)}">另页看首次出现处 · ${E(t.first_slide)} ↗</a>`));
 }
 function brief(l){
-  const v=l.v,words=({D00:['文本行','图像分类'],D01:['边界框','置信度'],D02:['序列预测','图像分割'],D03:['版面分析','文本检测'],D04:['基线','手写文本识别']})[l.p.id];
+  const v=l.v,words=readingWords[l.p.id]||({D00:['文本行','图像分类'],D01:['边界框','置信度'],D02:['序列预测','图像分割'],D03:['版面分析','文本检测'],D04:['基线','手写文本识别']})[l.p.id];
   const t=words.includes(v.short)&&terms.find(x=>x.term===v.short);
   return `<aside class="folio-terms">${row(list(words.map(s=>[s,s]),'short',v.short)+(t?btn('word',t.term,'读完整词条')+btn('short',t.term,'收起'):''))}
     <p aria-live="polite">${E(t?t.fields.problem:'点词查简释 · 第六周候选，未经教师确认')}</p></aside>`;
@@ -143,7 +146,7 @@ function resources(l,r){
   }
   return pane('材料与记录',header+note('当前页 · '+(m?.source.identity||'未载入'))+body);
 }
-function pageImage(l,r,x,regs){
+function pageImage(l,r,x,regs,overlay=''){
   const {image:im,dataUrl}=state.material;
   const key='scan-'+im.sha256;
   const boxes=regs.slice().sort((a,b)=>area(b)-area(a)).map(y=>{
@@ -152,7 +155,7 @@ function pageImage(l,r,x,regs){
     const [a,b,w,h]=box;
     return `<rect x="${a}" y="${b}" width="${w}" height="${h}" data-pick="${E(y.id)}" class="${y===x?'chosen':''}"/>`;
   }).join('');
-  const layers=`<img src="${E(dataUrl)}" draggable="false" alt="识读原页"><svg class="folio-boxes" viewBox="0 0 ${im.width} ${im.height}">${boxes}</svg>`;
+  const layers=`<img src="${E(dataUrl)}" draggable="false" alt="识读原页"><svg class="folio-boxes" viewBox="0 0 ${im.width} ${im.height}">${boxes}${overlay}</svg>`;
   return viewer(key,{w:im.width,h:im.height,layers})+note('点框选取 · '+(im.sha256===pub.sha256?'《史德》1926 · 印 141 ／ PDF 序 161':im.source.identity));
 }
 function area(x){const a=regionBBox(x);return a?a[2]*a[3]:0;}
@@ -366,6 +369,7 @@ async function operation(l,k,val,key,file){
   l.nextFocus=key;
   if(k==='word')l.beforeWord=l.status;
   l.status='';
+  if(isReading(l)&&await readingOp(l,r,st,k,val,file)){l.persist();l.render();return;}
   if(['word','origin','resources','guide','catalog','raw'].includes(k)){
     if(k==='word')v.term=val||v.short||l.p.concepts[0]||'文本行';
     panel(l,k,key);
@@ -450,7 +454,7 @@ function connect(l){
   });
   l.addEventListener('change',e=>{
     const b=e.target;
-    if(b.dataset.op&&b.type!=='range')act(b.dataset.op,b.value,opKey(b),b.files?.[0]);
+    if(b.dataset.op&&b.type!=='range')act(b.dataset.op,b.value,opKey(b),b.multiple?b.files:b.files?.[0]);
   });
   const deck=l.closest('deck-container');
   deck.addEventListener('click',e=>{
@@ -480,6 +484,7 @@ function body(l,r){
     const lines=x?[info(x,r),'课件归类 · '+(x.class_norm||'未分类'),x.text??'仅定位，未识读',JSON.stringify(regionBBox(x)),JSON.stringify(x.raw_fragment??{class:x.class,score:x.det_score})]:['请重新选择区域'];
     return pane('选中区域 · '+(x?.id||''),readParts(v,'rawPart',lines.flatMap(s=>chunks(s,108)))+btn('back','','返回'));
   }
+  if(isReading(l))return readingBody(l,r);
   return l.p.id==='D00'?start(l):l.p.id==='D04'?manuscript(l):scan(l,r);
 }
 export function showOpening(l){
@@ -492,10 +497,10 @@ export function showOpening(l){
   const bar=v.panel||id==='D00'||id==='D04'?'':row((labels.length?sel('record',labels,same().indexOf(r),'同图记录'):'')+
     btn('origin','','出处')+btn('resources','','材料与记录'));
   const message=/未缓存|校验失败，请到/.test(l.status)?'模型未缓存或未通过校验。请到课前检查页准备，原记录保留。':l.status;
-  l.innerHTML=`<div class="folio">
+  l.innerHTML=`<div class="folio${isReading(l)?' rd ' + id:''}">
     <header><div><span>${id} / ${E(l.p.section)} · ${l.p.minutes} 分钟</span><h1>${E(l.p.title)}</h1></div>
     ${bar||(v.panel?'':note(id==='D04'?'Kraken · CPU 课前回放 ／ 标注示意':'原页与检索 · 课前回放'))}</header>
-    <div class="folio-alert"><span role="status">${E(message)}</span>${l.busy&&v.resourceTab==='现场'?btn('cancel','','取消保存'):''}</div>
+    <div class="folio-alert"><span role="status">${E(message)}</span>${l.busy&&l.job&&(v.resourceTab==='现场'||isReading(l)&&!v.panel)?btn('cancel','','取消保存'):''}</div>
     ${body(l,r)}${v.panel?'':brief(l)}</div>`;
   const stage=l.querySelector('.v5-viewer-stage');
   if(stage){
@@ -508,5 +513,9 @@ export function showOpening(l){
     hydrateViewer(l,'scan-'+state.material.image.sha256);maps(l,r);
   }
   if(!v.panel&&id==='D04')paint(l);
+  if(stage&&isReading(l))hydrateViewer(l,'scan-'+state.material.image.sha256);
   jump(l,focus);
+  if(isReading(l)&&!v.panel)readingHydrate(l);
 }
+
+readingTools({row,btn,sel,list,spread,pageImage,note,showCrop,ranges,frac,nav,scope,mode,readParts,pick});

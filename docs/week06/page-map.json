@@ -1342,14 +1342,14 @@
       "递归切分",
       "读出顺序"
     ],
-    "student_operation": "逐步点\"下一刀\"；切换\"竖排从右到左／横排从上到下\"规则。",
-    "observable_output": "每一刀的位置、得到的块与最终块序；振假名区块被排到哪里。",
+    "student_operation": "换向，逐刀查看选中块的贯通空白。选同一框核对两种方向的序位。",
+    "observable_output": "各刀的坐标、间距、子块框数和同框最终序位。",
     "lesson_evidence": "讲义 1.3；@fig-xycut；NDLOCR-Lite 读序实现（导入页 src/ndl/reading-order.ts 对照）。",
-    "mode": "浏览器实时（鷗外页真实框坐标）",
+    "mode": "浏览器实时计算，采用同图记录的真实坐标",
     "notes": {
       "purpose": "让学生看到规则读序的做法与边界。",
-      "guide": "停在振假名被切开的那一刀。",
-      "mechanism": "学习式读序（LayoutReader）与端到端行检测排序（Kiessling 2026）见下一页。"
+      "guide": "从公开本《史德》开始，比较保留全部区域与只取文字行。鷗外的振假名练习须另载对应页。",
+      "mechanism": "投影空隙递归切分，不能切开时按坐标排列。保留引擎原读序。"
     },
     "footer": "D05 / 讲义 1.3；候选，未经教师确认。",
     "concepts": [
@@ -1373,7 +1373,7 @@
       "public": "shide_public",
       "local": "shide",
       "record": "latest matching image; otherwise public saved real run / local NDL XML",
-      "public_record": "shide-1926-default-record.json.gz（2026-10-21 Chrome 真实 PP-OCRv6 运行；保存结果回放）"
+      "public_record": "1926 年本同图记录。默认 NDLOCR-Lite，可换 PP-OCRv6，另可读同图会话记录。"
     }
   },
   {
@@ -1386,15 +1386,15 @@
     "transition": "规则排出的顺序，不一定是我们要的顺序。",
     "question": "振假名、小注、页码该排在哪里，由谁决定？",
     "steps": [
-      "拖动排序",
-      "机器读序",
-      "并列比较",
-      "写进规范"
+      "原页定位",
+      "人工改序",
+      "规则对照",
+      "导出读序"
     ],
-    "student_operation": "切换规则与人工／dots两个标签；拖动排序，点行联动原图，可展开键盘操作并导出。",
-    "observable_output": "50:37.5:12.5三栏、共同选中区域、各自读序记录；dots未运行时明确显示官方示例。",
+    "student_operation": "选行后拖动或用上下键改序，查原行，切换 dots.ocr 并导出读序。",
+    "observable_output": "人工与规则序位在同一行对读。dots.ocr 以自身区域为单位。",
     "lesson_evidence": "讲义 1.3；Kiessling 2026 预印本；LayoutReader（Wang et al. 2021）。",
-    "mode": "浏览器实时／保存结果回放；未运行的模型结果标待课前运行",
+    "mode": "浏览器实时排序、保存结果回放与可选本机服务",
     "options": {
       "A": "学生拖动排序后与机器读序对比",
       "B": "只播放 XY 切分与 dots.ocr 读序动画",
@@ -1402,8 +1402,8 @@
     },
     "notes": {
       "purpose": "读序是录文者的编辑决定，应写进录文规范。",
-      "guide": "切换规则与人工／dots两个标签；拖动排序，点行联动原图，可展开键盘操作并导出。",
-      "mechanism": "50:37.5:12.5三栏、共同选中区域、各自读序记录；dots未运行时明确显示官方示例。"
+      "guide": "让学生决定页码应放在哪里，切到原行看框内文字。",
+      "mechanism": "区域的交并比与读序应分别判断。参看讲义 1.3 的两项研究。"
     },
     "footer": "D06 / 讲义 1.3；候选，未经教师确认。",
     "concepts": [
@@ -1420,7 +1420,7 @@
       "public": "shide_public",
       "local": "shide",
       "record": "latest matching image; otherwise public saved real run / local NDL XML",
-      "public_record": "shide-1926-default-record.json.gz（2026-10-21 Chrome 真实 PP-OCRv6 运行；保存结果回放）"
+      "public_record": "1926 年本同图记录。默认 NDLOCR-Lite，可换 PP-OCRv6，另可读同图会话记录。"
     }
   },
   {
@@ -1443,14 +1443,14 @@
       "路径求和",
       "最佳路径解码"
     ],
-    "student_operation": "在教学概率表上改选路径；运行所选行，单步看 CTC 解码；逐层展开网络；手动修改序列。",
-    "observable_output": "概率表、最佳路径、合并重复与删除空白、逐字概率的平均；Kraken 按 VGSL 推算的数据形状待实测（V-13）。",
+    "student_operation": "手动合并序列，改选概率路径，再看 PP 实际窄条和 Kraken 结构。",
+    "observable_output": "两条路径可以读成相同字符串。路径连乘、同串求和与保留项均值分列。",
     "lesson_evidence": "讲义 2.1；@fig-ctc、@fig-ctc-code、@fig-ctc-example、@fig-vgsl；Graves 2006 第3.1、3.2节；固定 PaddleOCR rec.ts；V-13。",
-    "mode": "教学构造（原理概率表与按 VGSL 推算）；浏览器实时（PP-OCRv6 识读与解码）",
+    "mode": "教学构造、浏览器实算与同图结果回放",
     "notes": {
       "purpose": "讲清整行识读与 CTC 输出规则。",
-      "guide": "先给 KuroNet 整页找字一句，再进入整行。",
-      "mechanism": "写本重文符输出符号还是展开，由录文规范决定（5.1）。"
+      "guide": "在两次盡之间加空白。改选示例第 3 条，比较路径概率与输出。",
+      "mechanism": "整行预测免去逐字切分。Kraken 数据形状为推算，PP 计算图另列。"
     },
     "footer": "D07 / 讲义 2.1；候选，未经教师确认。",
     "concepts": [
@@ -1563,19 +1563,19 @@
     "transition": "控制行的形状后，只改前一格，候选概率和字形选择会怎样变化？",
     "question": "模型明明能输出原字形，为什么选了另一个？",
     "steps": [
-      "查字表",
-      "看本页输出",
-      "比较两处\"斷\"",
-      "语言先验"
+      "原位换字",
+      "逐位核查",
+      "遮字与拼行",
+      "查字表"
     ],
-    "student_operation": "查字表；在原尺寸正文行、标题行内替换或遮盖一格；查看实际网络输入与 NDL、PP 的逐位候选。上一轮拼行结果保留在折叠区。",
-    "observable_output": "实际字表7141字；逐位候选、同字换上下文与遮字的真实识读对照，不预设结果。",
+    "student_operation": "原位换字，比较候选与输出。遮住目标再拼行，讨论两次实验各在哪一步失去可比性。",
+    "observable_output": "同一模型的候选与输出、原位遮字的定位缺失、旧拼行的宽高和实际转向。",
     "lesson_evidence": "讲义 2.1；NDLOCR-Lite src/config/NDLmoji.yaml；PARSeq（Bautista & Atienza 2022，摘要）；保存的识读输出。",
-    "mode": "浏览器实时／保存结果回放；未运行的模型结果标待课前运行",
+    "mode": "教学构造输入、保存结果回放与可选浏览器实算",
     "notes": {
       "purpose": "比较固定输入形状后前一格变化的结果，区分候选概率变化与最终字形选择变化；不预设上下文效应。",
-      "guide": "提示：\"徳\"在唐代写本碑刻中常见，\"断\"\"当\"同大陆简化字。",
-      "mechanism": "\"为日本资料训练、日本新字体更易胜出\"是推断（NDL 未公开字形分布）。"
+      "guide": "课堂先比较换字前后，再进“实验失效”。遮德后还能指认目标位置吗？拼行时还改了什么？",
+      "mechanism": "遮字后不能拿任意输出当作目标字的概率。旧拼行改变宽高比，两次输入不能隔离前字作用。保留异常数字输出。"
     },
     "footer": "D08 / 讲义 2.1；候选，未经教师确认。",
     "concepts": [
@@ -1798,14 +1798,14 @@
       "分别选一半",
       "揭示漏查"
     ],
-    "student_operation": "分别按检测分数与识读分数挑一半行，对照各漏掉的目验语义错误。",
-    "observable_output": "分列显示检测CONF、PP识读分数、文字、问题与改变文义；逐字概率展开。仅本机旧《史德》使用V-02目验判断。",
+    "student_operation": "按检测或识读分数各取一半，逐行看原图，另选自己的校对范围。",
+    "observable_output": "对读两套行号和交集，逐字复算 PP 行分。只在对应旧 XML 揭示初步目验。",
     "lesson_evidence": "讲义 2.2；@fig-conf（问题栏为备课目验，待核 V-02）。",
-    "mode": "浏览器实时／保存结果回放；未运行的模型结果标待课前运行",
+    "mode": "浏览器实时排序、保存结果回放与可选现场识读",
     "notes": {
       "purpose": "置信度能找整行问题，不能证明某行可靠。",
-      "guide": "分别按检测分数与识读分数挑一半行，对照各漏掉的目验语义错误。",
-      "mechanism": "分列显示检测CONF、PP识读分数、文字、问题与改变文义；逐字概率展开。仅本机旧《史德》使用V-02目验判断。"
+      "guide": "先查分母。13 行取 7 行，旧 XML 的 16 行取 8 行。",
+      "mechanism": "检测分和识读分衡量不同的判断。配对按框重叠近似，不把旧本目验移到公开本。"
     },
     "footer": "D09 / 讲义 2.2；候选，未经教师确认。",
     "concepts": [

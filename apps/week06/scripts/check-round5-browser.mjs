@@ -90,10 +90,10 @@ try {
         report.layouts.push({ id, width, height, ...info });
         await capture(`${width}x${height}-${id}`);
         assert.ok(!info.overflow && !info.error, `${width} ${id}: page overflow/error`);
-        if (['D01','D02','D04'].includes(id)) {
+        if (['D01','D02','D04','D06','D08'].includes(id)) {
           assert.equal(await current().locator('.folio-pair').count(),1);
           assert.ok(info.bodyScrollHeight<=info.bodyHeight+2);
-          assert.ok(await current().locator('.v5-viewer-stage').evaluate(el=>el.clientHeight>80));
+          if(id!=='D08')assert.ok(await current().locator('.v5-viewer-stage').evaluate(el=>el.clientHeight>80));
           continue;
         }
         assert.equal(info.panes.length,3);
@@ -213,7 +213,7 @@ try {
   });
 
   await check('Column divider: drag changes widths, double-click restores them', async () => {
-    await go('D06');
+    await go('D11');
     const widths = () => current().locator('.v5-pane').evaluateAll(xs => xs.map(x => Math.round(x.getBoundingClientRect().width)));
     const original = await widths();
     const handle = current().locator('.v5-split').first(), box = await handle.boundingBox();
