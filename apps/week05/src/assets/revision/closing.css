@@ -1,0 +1,68 @@
+/* 第五讲 · 候选，未经教师确认 */
+.end {display:flex;flex:1;min-height:0;flex-direction:column;gap:1.1vh;justify-content:center;font-variant-numeric:tabular-nums}
+.end nav {display:flex;gap:6px;flex-wrap:wrap}
+.end>nav:first-child button {padding-inline:1.6vw}
+.end :is(h2,p,blockquote) {margin:0;overflow-wrap:anywhere}
+.end h2 {font:600 clamp(26px,2.6vw,48px)/1.4 var(--serif)}
+.end small,.end-msg {color:#49635c;font:500 clamp(15px,1.15vw,20px)/1.4 system-ui}
+.end-msg {color:var(--rust);overflow-wrap:anywhere}
+.end-msg:empty {display:none}
+.end-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4vw;align-items:center;flex:1}
+.end-pair>* {display:grid;grid-template-columns:minmax(0,1fr);gap:1.45vh;align-content:center;overflow-wrap:anywhere}
+.end-pair>article {padding:2.4vh 2vw;background:#fffefa;border-top:3px solid var(--color-accent)}
+.end-pair>section>small:first-child,.end-pair>article>small:first-child {color:#984226;letter-spacing:.05em;font-weight:650}
+.end-field {display:grid;gap:5px;min-width:0;flex:1;font-size:.94em}
+.end-field :is(input,textarea),.end select {width:100%;min-width:0;box-sizing:border-box}
+.end-field textarea {resize:none;line-height:1.42}
+.end-range {display:grid;grid-template-columns:auto 2.4em 1fr;align-items:center;gap:6px}
+.end-range b {color:var(--rust);font:600 1.36em Georgia}
+.end-range input {width:100%;min-width:0;accent-color:#17675a;padding:0}
+.end .op-line select {width:auto;max-width:100%;min-width:0}
+.end-copy {font:500 1.16em/1.58 var(--serif);white-space:pre-line;overflow-wrap:anywhere}
+.end-stat {display:flex;gap:.6vw;align-items:baseline;white-space:nowrap}
+.end-stat b {font:600 clamp(37px,4.3vw,70px)/1.15 Georgia;color:#14655c}
+.end-stat b:last-child {color:#984226}
+.end-formula {font:500 1.28em/1.45 Georgia,serif;color:#135950;padding:1vh 0;overflow-wrap:anywhere}
+[slide-id=D23] .slide-page:has(opening-lab) :is(.slide-mode,.slide-kicker),.end-D23 small,.end-D23 .end-pair>section>small:first-child {color:#ffce97}
+.end-D23 .end-pair>article {background:#194944;border-color:#edba7c;gap:2.4vh}
+.end-D23 .end-pair>article>small:first-child {color:#ffd69c}
+.end-D23 h2 {font-size:clamp(32px,3.2vw,58px)}
+.end-D23 blockquote {font:500 1.32em/1.5 var(--serif);color:#ffe0b4}
+.end-rule {width:4em;height:2px;background:#edba7c;margin-block:1vh}
+.end-D23 nav button[aria-pressed=true] {background:#ffda9f;color:#103532}
+.end-D25>.op-line select {max-width:32vw}
+.end-D25 .end-pair>article {gap:2vh}
+.end-D25 .end-pair p {font:500 1.44em/1.52 var(--serif)}
+@media(max-height:780px) and (min-width:761px){
+  .end {gap:6px}
+  .end-pair>* {gap:8px}
+  .end-pair>article {padding:1.4vh 1.5vw}
+  .end button,.end select,.end input,.end textarea {padding-block:5px}
+  .end-field textarea {height:4.7em}
+  .end-copy {font-size:1.1em;line-height:1.43}
+}
+@media(max-width:760px){
+  .end {gap:7px;font-size:15px}
+  .end nav {gap:4px}
+  .end nav button,.end>nav:first-child button {padding-inline:7px}
+  .end small,.end-msg {font-size:14px;line-height:1.36;letter-spacing:0}
+  .end .op-line {gap:5px}
+  .end h2 {font-size:22px;line-height:1.36}
+  .end-pair {grid-template-columns:minmax(0,1fr);align-content:center;gap:13px}
+  .end-pair>* {gap:7px}
+  .end-pair>article {padding:10px 8px}
+  .end-copy {font-size:16px;line-height:1.44}
+  .end-stat {gap:6px}
+  .end-stat b {font-size:32px}
+  .end-field textarea {height:4.1em}
+  .end-field {gap:3px}
+  .end-D23 h2 {font-size:29px}
+  .end-D23 .end-pair>article {gap:12px}
+  .end-D25>.op-line select {max-width:100%;order:2;width:100%}
+  .end-D25>.op-line .end-field {flex-basis:100%}
+  .end-D25 .end-pair>article {gap:9px}
+  .end-D25 .end-pair p,.end-formula {font-size:17px}
+  .end-D24 .op-line select {max-width:44vw}
+  .end-D22 .end-pair>article {padding-block:7px}
+  .end-D22 .end-copy {line-height:1.35}
+}

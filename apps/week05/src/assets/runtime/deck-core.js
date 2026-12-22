@@ -110,7 +110,7 @@
         if(act==='model')window.dispatchEvent(new CustomEvent('open-model-settings'));
         if (act === 'entry' && e.target.closest('[data-entry]')?.dataset.entry === 'concepts') {
           const opening = this.slides[this.cur]?.querySelector('opening-lab');
-          if (opening) return opening.words();
+          if (opening && opening.id!=='D25') return opening.words();
         }
         if (act === 'entry') { const k = e.target.closest('[data-entry]').dataset.entry; this.toggleEntry(k, DECK.entries[k].page); }
         if (act === 'go') { this.go(e.target.closest('[data-id]').getAttribute('data-id')); this.toggleMap(false); }
