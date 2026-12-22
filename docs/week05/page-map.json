@@ -496,20 +496,20 @@
     "minutes": 3,
     "transition": "现在可以集体核对导入那句话。",
     "question": "“都认为”“完全服从”，各需要什么支持？",
-    "student_operation": "三段材料各自说了什么，逐一放到“都认为”之下核对。",
-    "observable_output": "每处引文至多部分支持；“完全服从”无据。",
+    "student_operation": "点两处限定语，分别读 S6、A2、M3，并从 M3 回查 M1。",
+    "observable_output": "三处陈述的对象不同。“完全服从”缺少依据。",
     "lesson_evidence": "讲义 3.2 末段。",
-    "mode": "静态内容",
+    "mode": "教学构造 · 原文核读",
     "notes": {
       "purpose": "把一句有引用的概括还原成三段各有限定的原话。",
-      "guide": "请三组各认领一位作者，只说原文支持到哪里。",
+      "guide": "分组核对三段，问森鴎外谈的是哪一类作品。",
       "mechanism": "三段材料谈的不是同一件事。"
     },
     "footer": "D17 / 讲义 3.2；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [],
     "through": "support",
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D18",
@@ -527,13 +527,13 @@
       "社区发现",
       "社区摘要与查询"
     ],
-    "student_operation": "逐步展开建索引五步，再比较全局、局部、基本三种查询。",
-    "observable_output": "反复调用大模型的步骤以米色标出；281 分钟建图为论文报告。",
+    "student_operation": "换词建图，循边核原文。沿五步查索引，再比较全局、局部、基本查询。",
+    "observable_output": "本机共现建图与标签传播无需生成模型。关系抽取、社区摘要和查询另查运行记录。",
     "lesson_evidence": "讲义 @fig-graphrag；Edge 等 arXiv:2404.16130；GraphRAG Query Overview。",
-    "mode": "浏览器实时（共现建图、标签传播）；抽取与摘要按共用API实际调用或载入已跑好的结果",
+    "mode": "浏览器实时 · 可回放",
     "notes": {
       "purpose": "知道 GraphRAG 的流程与代价。",
-      "guide": "问：哪几步需要调用大模型？",
+      "guide": "点一条边核对共现，再查模型抽取的逐字证据。",
       "mechanism": "论文“更好”为大模型成对评判。"
     },
     "footer": "D18 / 讲义 4.1；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
@@ -542,7 +542,7 @@
       "社区摘要"
     ],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D19",
@@ -560,13 +560,13 @@
       "异称表归并",
       "人工判断"
     ],
-    "student_operation": "切换匹配方式，增删异称，观察节点与边的变化；对“劉氏”单独决定是否归并。",
-    "observable_output": "精确匹配得到互不相干的节点；归并后首选名保留异称，边汇集到一处。",
+    "student_operation": "切换精确、编辑距离、人工异称，单独决定是否归并“劉氏”。",
+    "observable_output": "精确与当前规则的节点数、边数和对应来源同屏可查。",
     "lesson_evidence": "讲义 @fig-entity 与 4.2 正文。",
-    "mode": "浏览器实时（称呼取自本讲材料；人工异称表可改）",
+    "mode": "浏览器实时 · 词表匹配",
     "notes": {
       "purpose": "看清 GraphRAG 把辨认称呼变成了一个自动步骤。",
-      "guide": "先用精确匹配，问“三长”这条边落在谁身上；再归并，问“劉氏”单独出现时是否一定指刘知幾。",
+      "guide": "先查 S1 的长称，再核 S3b 的单称与补段身份。",
       "mechanism": "首选名与异称归并而不替换，承接第四周受控词汇。"
     },
     "footer": "D19 / 讲义 4.2；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
@@ -579,7 +579,7 @@
       "recommend": "A"
     },
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D20",
@@ -591,19 +591,19 @@
     "minutes": 5,
     "transition": "图结构并不在所有问题上都更好。",
     "question": "答案在一处原文，还是要串联整批材料？",
-    "student_operation": "切换三个标签，读原句与中译，比较各自的中间产物与模型调用次数。",
-    "observable_output": "单跳细节问题用向量检索；串联人物事件再考虑图。",
+    "student_operation": "改变预算，比较三法的候选与调用上限，回查原报告及保存的请求。",
+    "observable_output": "单处细节先查原段，需串联时再考虑图。估算与执行次数分列。",
     "lesson_evidence": "讲义 4.3；Edge 等 arXiv:2404.16130v2、Guo 等 arXiv:2410.05779v3 摘要；Microsoft Research Blog 2024-11-25。",
-    "mode": "浏览器实时（三种方法的本页流程与调用计数）；查询按共用API实际调用或载入已跑好的结果",
+    "mode": "浏览器实时 · 可回放",
     "notes": {
       "purpose": "带走一条选择规则。",
-      "guide": "每个问题先问：答案在几处原文里？",
+      "guide": "在同一批材料上缩小预算。旧记录里真正发过几次请求？",
       "mechanism": "变体（LightRAG、HippoRAG 2）的评测条件由开发者选定。"
     },
     "footer": "D20 / 讲义 4.3；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D21",
@@ -615,13 +615,13 @@
     "minutes": 10,
     "transition": "把检索当作工具交给智能体，能补检，也会带进模型自己的框架。",
     "question": "每一句都有出处，整体框架是否来自材料？",
-    "student_operation": "逐步走黑板的控制循环；在取回的片段上运行蚂蚁系统；用三类问题检查一段回答。",
-    "observable_output": "黑板三层随知识源写入而变化；信息素矩阵与最短阅读顺序；三类问题的检查记录。",
+    "student_operation": "走黑板循环，改保留系数实算蚁群路线，再分三类核对回答的框架。",
+    "observable_output": "三层黑板、闭合路线、信息素和逐类判断可回查。",
     "lesson_evidence": "讲义 5.1；Nii, AI Magazine 7(2), 1986, p. 39；Dorigo, Maniezzo, Colorni, IEEE TSMC-B 26(1), 1996；Salemi 等 arXiv:2510.01285。",
-    "mode": "浏览器实时（本机黑板三知识源、Ant System 实际运行）；API 试跑按共用接入",
+    "mode": "浏览器实时 · 可回放",
     "notes": {
       "purpose": "分清共享明确结论（黑板）与共享数量化痕迹（信息素）；知道检索与引用标记查不出的三类问题。",
-      "guide": "先走黑板的每一步，问“控制为什么选这个知识源”；再看蚂蚁系统的信息素；最后请学生为三类问题各举一例。",
+      "guide": "对照两次迭代，再判断能否把三位作者写成一条演进线。",
       "mechanism": "黑板据 Nii 1986 的三组成部分在本机实现，不调用模型；蚂蚁系统按 Dorigo 等 1996 的转移概率与 ρ 定义实际运行；三类问题只录讲义转述。"
     },
     "footer": "D21 / 讲义 5.1；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
@@ -630,7 +630,7 @@
       "蚁群算法"
     ],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D22",

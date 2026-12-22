@@ -1,0 +1,84 @@
+/* 候选，未经教师确认。第五讲 3.2 至 5.1 */
+.rel {font-variant-numeric:tabular-nums}
+.rel .iq-spread {gap:4vw}
+.rel .iq-spread>*,.rel-update {display:grid;gap:1.35vh;grid-template-columns:minmax(0,1fr)}
+.rel .iq-spread>article {background:#fffefa;padding:2.3vh 2vw}
+.rel .ev-source {grid-template-columns:minmax(0,1fr) auto auto}
+.rel .iq-tabs {gap:6px}
+.rel .iq-tabs button {padding:7px 1.2vw}
+.rel-count,.rel-trio,.rel-edge,.rel-pair {display:grid;gap:1vw;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rel-count span {display:grid;gap:2px;padding:.7vh;background:#e3eee6;text-align:center;color:#17483f}
+.rel-count span:last-child {background:#f7e4ce;color:#873d21}
+.rel-count b {font:600 clamp(30px,3.4vw,58px)/1.14 Georgia,serif}
+.rel-edge,.rel-pair {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0}
+.rel-edge button {border-radius:40px;background:#deede7;overflow-wrap:anywhere;min-height:3em;font:600 1.1em var(--serif)}
+.rel-edge span {padding:0 1vw;border-bottom:2px solid #9b4129;color:#923819}
+.rel-pair span {padding-inline:8px}
+.rel-map {display:grid;gap:clamp(9px,1.8vh,20px);padding-block:1.2vh}
+.rel-link {display:grid;grid-template-columns:minmax(0,1fr) 28% minmax(0,1fr);align-items:center}
+.rel-link>span {display:flex;align-items:center}
+.rel-link>span::before,.rel-link>span::after {content:"";height:2px;flex:1;background:#17665c}
+.op-dialog .rel-link>button {background:#deede6;border-radius:24px;overflow-wrap:anywhere;min-width:0;
+  padding:8px 5px;font:600 clamp(16px,1.45vw,22px)/1.3 var(--serif)}
+.op-dialog .rel-link>span button {color:#873d21;border-color:#b4866c;white-space:nowrap}
+.rel-fig {object-fit:contain;width:100%;height:50vh}
+.rel-flow {display:flex;gap:7px;flex-wrap:wrap}
+.rel-flow .rel-llm {border-bottom:4px solid #bc6530}
+.rel .here {color:#134d44;background:#dfeee6;font-weight:700}
+.rel-board {display:grid}
+.rel-board>div {display:grid;grid-template-columns:7em 1fr;border-top:1px solid #c0d2c3;padding:7px 0}
+.rel-grid {display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;max-width:min(100%,42vh);width:100%;margin:auto}
+.rel-grid button {aspect-ratio:1;padding:0;min-width:0;min-height:0}
+.rel-claim {margin-top:auto}
+.rel-claim h2 {font-size:clamp(26px,2.55vw,46px)}
+.rel-claim h2 button {font:inherit;padding:0 5px}
+.rel-trio {gap:2vw;margin:2vh 0}
+.rel-trio article {display:flex;flex-direction:column;gap:1.35vh;border-top:3px solid #17665c;padding:2vh 1.4vw;background:#fffefa}
+.rel-trio .iq-quote {min-height:4.5em}
+.rel17>.op-line {margin-bottom:auto}
+.rel .rel-update {align-content:center}
+.rel .iq-field textarea {font-size:16px}
+.rel .iq-query input {min-width:0}
+@media (min-width:761px) and (max-height:780px) {
+  .rel,.rel .iq-spread>*,.rel-update,.rel-trio article {gap:6px}
+  .rel .iq-spread>article,.rel-trio article {padding-block:1.45vh}
+  .rel .iq-quote {font-size:21px;line-height:1.34}
+  .rel .iq-tabs button {padding-block:4px}
+  .rel-count b {font-size:32px}
+  .rel-trio {margin:1vh 0}
+}
+@media (max-width:760px) {
+  .rel .iq-spread,.rel .iq-spread>*,.rel-update,.rel-trio article,.rel-trio,.rel {gap:6px}
+  .rel .iq-spread>article,.rel-trio article {padding:8px 5px}
+  .rel .iq-tabs button,.rel .op-line button,.rel-flow button {padding:5px 7px}
+  .rel .iq-tabs {gap:4px}
+  .rel .iq-quote {font-size:17px;line-height:1.25}
+  .rel .iq-query input,.rel .iq-field textarea {font-size:15px;padding:4px}
+  .rel-count span {font-size:14px;padding:4px}
+  .rel-count b {font-size:24px}
+  .rel .rel-edge button {min-height:2.4em;font-size:16px}
+  .rel .rel-edge span {padding:0 10px}
+  .rel-board>div {padding:4px 0}
+  .rel .op-kicker {line-height:1.3}
+  .rel h2 {font-size:19px}
+  .rel-trio {grid-template-columns:1fr;margin:0}
+  .rel-trio article {display:grid;grid-template-columns:1fr auto;gap:3px;border-width:2px;padding:4px 6px;align-items:center}
+  .rel-trio .op-line {grid-column:2;grid-row:1}
+  .rel-trio p:not(.op-kicker) {grid-column:1/-1}
+  .rel-trio .iq-quote {min-height:0;font-size:16px}
+  .rel-trio .op-line button {padding-block:2px}
+  .rel-claim h2 button {padding:0 2px}
+  .rel17>.op-line {display:grid;grid-template-columns:1fr auto}
+  .rel-grid {gap:1px}
+}
+.rel17 .rel-claim h2 button[aria-pressed=true] {background:#135950;color:white;border-color:#135950}
+.rel-claim h2 button:not([aria-pressed=true]) {border-bottom:2px solid #9b4129}
+.op-dialog:has(.rel-map) {padding-block:15px}
+.op-dialog:has(.rel-map) section {gap:7px;margin-top:7px}
+.op-dialog:has(.rel-map) .rel-count b {font-size:24px}
+@media(max-width:760px){
+  .relD20 .iq-spread>*,.relD20 .rel-update {gap:4px}
+  .relD20 .iq-tabs button {padding-block:4px}
+  .relD21 .iq-field textarea {line-height:1.35}
+  .relD18 .iq-spread>*,.relD19 .iq-spread>* {gap:5px}
+}
