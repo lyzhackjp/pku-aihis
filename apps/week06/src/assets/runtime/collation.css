@@ -1,0 +1,58 @@
+/* 候选，未经教师确认。第六周图像实验、录文与校雠。 */
+.proof .folio-plate{align-items:stretch;gap:1.3vh}
+.proof .folio-detail{gap:1.15vh}
+.proof .folio-detail>select{max-width:100%}
+.proof .folio-detail .folio-row select{max-width:14em}
+.proof .folio-row:has(.rt-file) input{max-width:9em}
+.proof .co-board,.proof .co-paper,.co-effect,.co-pixels{display:block;width:100%;min-height:0;flex:1;object-fit:contain;background:#ebe9dd}
+.co-effect{display:flex;padding:8px}
+.co-board{touch-action:none;cursor:crosshair}
+.co-slider{display:grid;grid-template-columns:5em 1fr 3em;gap:1em;align-items:center}
+.proof input[data-slider]{width:100%}
+.co-output,.co-bars,.co-ranking,.co-types,.co-versions{display:grid;width:100%;gap:1vh}
+.co-output>div{display:grid;grid-template-columns:5em 1fr auto;gap:.45em;align-items:center;border-top:1px solid var(--rule);padding-top:.36em}
+.co-output b,.co-versions h3,.co-types strong,.co-grid .opS,.co-grid .opD,.co-grid .opI{color:var(--red)}
+.co-output span,.co-versions p,.co-grid strong{font:600 1.2em/1.45 "Songti SC",serif;white-space:pre-wrap}
+.co-bars p,.co-ranking p{display:grid;grid-template-columns:3em 1fr 4em;gap:1em;align-items:center}
+.co-ranking p{grid-template-columns:13em 1fr}
+.co-bars meter,.co-ranking meter{width:100%;height:1.8em}
+.co-types,.co-versions section{padding:1.2em 1.5em;background:#edece1;border-left:4px solid var(--green)}
+.co-versions section+section{border-color:var(--red)}
+.co-versions h3{font-size:1em;margin-bottom:.45em}
+.co-versions mark{color:#7e2713;background:#fad6b5;padding:.06em}
+.co-flow{display:flex;gap:.6em}
+.co-flow span{color:#00564a;padding:.25em .4em;background:#e1ede5}
+.co-flow .small{color:#903514;background:#f7e4cd}
+.co-flow .selected{outline:2px solid currentColor}
+.co-grid{display:grid;grid-template-columns:1.6fr repeat(7,1fr);text-align:center;gap:.15em}
+.co-grid section{display:grid;grid-template-rows:2em 1fr 1fr 2em;align-items:center;gap:.25em;background:#e8eee5;padding:.5vh 0}
+.co-grid section:first-child{background:transparent}
+.co-grid section:not(.opC):not(:first-child){background:#fae2ca}
+.co-grid strong{font-size:clamp(1.5em,3vw,2.2em)}
+.co-grid span,.co-output small{font-size:.88em;font-weight:600}
+.co-matrix{width:100%;border-collapse:collapse;text-align:center}
+.co-matrix th,.co-matrix td{padding:.45em;border:1px solid var(--rule)}
+.co-matrix th{background:#e8eee5}
+.proof .metrics{margin:0;font:inherit;color:inherit;padding:.7em}
+@media(max-width:760px){
+  .proof .folio-note,.proof .folio-terms p{font-size:15px;line-height:1.3}
+  .proof .folio-terms .folio-row{gap:4px}
+  .proof .folio-terms button{font-size:14px;padding-inline:5px}
+  .proof .folio-detail,.proof .folio-plate{gap:6px}
+  .proof .folio-detail>.folio-row:first-child{gap:4px}
+  .proof .folio-detail .folio-row select{max-width:12em}
+  .proof .folio-detail .folio-row:has([data-op=denominator]) select{max-width:10em}
+  .proof .folio-row input[type=text]{flex:1 1 8em}
+  .proof .folio-detail .folio-row:has([data-op=rtSession]) select{max-width:12em}
+  .proof .folio-row:has([data-op=record]) select{max-width:10.5em}
+  .co-types,.co-versions section{padding:.55em .8em}
+  .co-types h3,.co-versions h3{font-size:17px}
+  .co-ranking,.co-output,.co-types{gap:4px}
+  .co-versions p,.co-output span{font-size:18px;line-height:1.32}
+  .co-grid section{grid-template-rows:1.5em 1fr 1fr 1.5em}
+  .co-matrix th,.co-matrix td{padding:.2em}
+  .proof .co-output>div{padding-top:.2em}
+  .proof .folio-detail .folio-answer{font-size:20px}
+  .co-ranking meter{height:1.42em}
+  .proof .folio-terms{min-height:96px}
+}

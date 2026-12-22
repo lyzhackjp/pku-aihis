@@ -67,14 +67,14 @@ try{
   assert.ok(!(await current().innerText()).includes('导入失败'));await shot('D22-matching-record.png');
  });
  await check('D18 two runs show only the latest pair, preserve saved history',async()=>{
-  await go('D18');await lab().evaluate(l=>{l.v.lineBox='[585,225,50,825]';});await click('[data-act="r2:font-compare"]');await page.waitForFunction(()=>document.querySelector('deck-slide.current week06-lab').experiments?.length===2);await idle();const first=await lab().evaluate(l=>l.experiments.map(r=>r.regions[0].text));
-  await click('[data-act="r2:font-compare"]');await page.waitForFunction(()=>document.querySelector('deck-slide.current week06-lab').experiments?.length===2);await idle();const second=await lab().evaluate(l=>l.experiments.map(r=>r.regions[0].text));assert.equal(first.length,2);assert.equal(second.length,2);assert.ok(second.every(x=>!first.includes(x)));await shot('fixture-D18-latest.png');
+  await go('D18');await lab().evaluate(l=>{l.v.boxes={};l.v.proofTab=l.p.id==='D17'?'竖行':'试读';l.render();});await click('[data-op=coRun]');await page.waitForFunction(()=>document.querySelector('deck-slide.current week06-lab').experiments?.length===2);await idle();const first=await lab().evaluate(l=>l.experiments.map(r=>r.regions[0].text));
+  await click('[data-op=coRun]');await page.waitForFunction(()=>document.querySelector('deck-slide.current week06-lab').experiments?.length===2);await idle();const second=await lab().evaluate(l=>l.experiments.map(r=>r.regions[0].text));assert.equal(first.length,2);assert.equal(second.length,2);assert.ok(second.every(x=>!first.includes(x)));await shot('fixture-D18-latest.png');
  });
  await check('D17 PP vertical treatments select correct engine and rotation; whole-page action',async()=>{
-  await go('D17');await lab().evaluate(l=>{l.v.lineBox='[585,225,50,825]';});await click('[data-key="directionEngine"][data-value="pp-ocrv6"]');
-  await click('[data-act="r2:rotate-three"]');await page.waitForFunction(()=>document.querySelector('deck-slide.current week06-lab').experiments?.length===3);await idle();const calls=await page.evaluate(()=>globalThis.__lineCalls.slice(-3));assert.deepEqual(calls.map(c=>[c.w,c.h,c.auto,c.manual]),[[50,825,false,0],[825,50,false,-90],[50,825,true,0]]);
+  await go('D17');await lab().evaluate(l=>{l.v.boxes={};l.v.proofTab=l.p.id==='D17'?'竖行':'试读';l.render();});await click('[data-op=directionEngine][data-val="pp-ocrv6"]');
+  await click('[data-op=coRun]');await page.waitForFunction(()=>document.querySelector('deck-slide.current week06-lab').experiments?.length===3);await idle();const calls=await page.evaluate(()=>globalThis.__lineCalls.slice(-3));assert.deepEqual(calls.map(c=>[c.w,c.h,c.auto,c.manual]),[[50,825,false,0],[825,50,false,-90],[50,825,true,0]]);
   assert.ok(await lab().evaluate(l=>l.experiments.every(r=>r.engine.name==='pp-ocrv6')));await shot('fixture-D17-pp-vertical.png');
-  await click('[data-act="r2:direction-page"]');assert.equal(await page.evaluate(async()=>(await import('./assets/runtime/services.js')).lastRecord('pp-ocrv6').regions[0].text),'回归夹具：PP竖排行');return calls;
+  await click('[data-op=proofTab][data-val="整页"]');await click('[data-op=coPage]');assert.equal(await page.evaluate(async()=>(await import('./assets/runtime/services.js')).lastRecord('pp-ocrv6').regions[0].text),'回归夹具：PP竖排行');return calls;
  });
  await check('Refresh and all original 26 links (25 pages plus D13 alias)',async()=>{
   await page.reload();await page.waitForSelector('deck-container');for(let i=0;i<26;i++){await go('D'+String(i).padStart(2,'0'));assert.ok(!(await current().innerText()).includes('页面状态错误'));}
