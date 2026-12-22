@@ -7,6 +7,8 @@
     D00:['知识库','出处追溯'], D01:['知识库','查询重写'], D02:['知识库','出处追溯'],
     D06:['语义切分','断句'], D08:['上下文化检索','后期切分'], D09:['按语义单元切分','出处追溯'],
     D10:['知识库','查询重写'], D11:['杰卡德系数','Dice系数','重叠系数'],
+    D12:['编辑距离','实体消解'], D13:['查询重写','知识库'], D14:['最小哈希','近似重复','杰卡德系数'],
+    D15:['知识库','出处追溯'], D16:['出处追溯','知识库'],
     D03:['知识库','出处追溯'], D04:['断句','递归切分','按语义单元切分']
   };
   const names = {
@@ -81,12 +83,14 @@
       });
     }
     load() {
-      const defaults=window.W5Inquiry?.initial[this.id];
+      const evidence=window.W5Evidence?.initial[this.id];
+      const defaults=evidence || window.W5Inquiry?.initial[this.id];
       this.s={tab:0,sub:0,source:'shide',record:this.id==='D04'?'__whole':'S1',
         method:'recursive',size:120,overlap:20,chunkFocus:0,slice:0,bibTab:0,bib:{},bibList:[],
         ...(defaults?{query:'史德與心術',...structuredClone(defaults)}:{}),...D.store.get(this.key,{})};
       const s=this.s;
-      if(defaults) this.iq=new window.InquiryLab(this,{btn,sel,parts,show,jump});
+      if(evidence) this.iq=new window.EvidenceLab(this,{btn,sel,parts,show,jump});
+      else if(defaults) this.iq=new window.InquiryLab(this,{btn,sel,parts,show,jump});
       if (!s.bib || typeof s.bib!=='object') s.bib={};
       if (!Array.isArray(s.bibList)) s.bibList=[];
       if (s.passage && s.edited==null) s.edited=true;
@@ -394,7 +398,9 @@
         const row=rows[choice.value], {m,r}=row, b=O.identity(row), pos=O.position(row);
         const edition=[m.author, m.title].join(' · ')+'\n'+m.edition;
         const locationText=pos.locator || '印刷页 '+(b.page||'待查')+' · PDF 页序 '+(b.pdfPage||'待查');
-        const pages=[...(pos.detail ? [...parts('首句与旧登记',locationText),...parts('版本',edition)]
+        const origin=['D13','D14','D15','D16'].includes(this.id) ? window.W5Evidence.provenance(row) : '';
+        const pages=[...(origin?parts(r.id+' · 本段来源',origin+'\n'+r.method+'\n'+locationText):[]),
+          ...(pos.detail ? [...parts('首句与旧登记',locationText),...parts('版本',edition)]
           : parts('版本与位置',edition+'\n'+locationText)),
           ...parts('来源与核读',[b.access,r.method,b.status].filter(Boolean).join('\n')),
           ...parts(r.id+' · 工作转写',r.text),...parts('教学译述，非已出版译文',r.translation)];

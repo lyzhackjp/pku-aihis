@@ -336,10 +336,10 @@
       "最短路径",
       "距离"
     ],
-    "student_operation": "逐格计算动态规划，切换最短编辑路径，观察实际字符串改变和公式代入。",
+    "student_operation": "逐格比较删、插、换的代价，切换最短路径核对实际字串。",
     "observable_output": "森鴎外→森鷗外为 1；Acton→Lord Acton 为 5。",
     "lesson_evidence": "讲义 @fig-edit 与递推式。",
-    "mode": "浏览器实时（预设讲义中的异写）",
+    "mode": "浏览器实时 · 按字符计",
     "notes": {
       "purpose": "理解编辑距离的递推与用途。",
       "guide": "先看对角线，再请学生改一个字，预测右下角的数。",
@@ -350,7 +350,7 @@
       "编辑距离"
     ],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D13",
@@ -368,21 +368,21 @@
       "用它检索",
       "取回真实片段"
     ],
-    "student_operation": "比较原查询与假想答案各自取回的片段。",
+    "student_operation": "载入三语回放、自填假想答案或只发送问题生成八条候选，再对照同库两次排名。",
     "observable_output": "假想文本只作线索；引用位置始终是库里的真实片段。",
     "lesson_evidence": "讲义 @fig-hyde；Gao, Ma, Lin, Callan arXiv:2212.10496。",
-    "mode": "浏览器实时编码（MiniLM）；HyDE 生成按共用API实际调用或载入已跑好的候选",
+    "mode": "生成可回放 · 浏览器实时检索",
     "notes": {
       "purpose": "知道查询重写在检索之前，并守住“假想文本不进引文”。",
       "guide": "问：假想答案里出现了“心术”，它从哪里来？",
-      "mechanism": "保留原查询作对照，每次改写都可能改变问题。"
+      "mechanism": "最多取 30 段，每段前两句。按同一多语 MiniLM 模型算余弦。假想文本只供检索。"
     },
     "footer": "D13 / 讲义 2.3；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [
       "查询重写"
     ],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D14",
@@ -395,19 +395,19 @@
     "transition": "检索之后，再用不同成本的方法重新排序、去除重复。",
     "question": "两段文字近似重复时，可能是冗余，也可能是两个版本？",
     "steps": [
-      "候选",
-      "字面重排",
-      "最小哈希估计",
-      "版本判断"
+      "版本对读",
+      "最小哈希",
+      "逐字差异",
+      "去重判断"
     ],
     "student_operation": "切换三组版本对，看杰卡德系数、逐字差异，再决定去重还是保留两版。",
     "observable_output": "Pr[min h(A)=min h(B)] = J(A,B)；版本差异由条目信息判断。",
     "lesson_evidence": "讲义 2.3；Manning 等《信息检索导论》§19.6；Sun 等 EMNLP 2023。",
-    "mode": "浏览器实时（最小哈希；三组真实版本对）",
+    "mode": "字二元组 · 浏览器实时",
     "notes": {
       "purpose": "理解去重的计算与史学上的风险。",
-      "guide": "把哈希个数从 20 拉到 200，看估计值怎样收敛；然后问：初刊与修订本该去掉一个吗？",
-      "mechanism": "简单度量、交叉编码器与大模型重排是成本与精度不同的几层工具。"
+      "guide": "把排列次数从 16 提至 256。估计值怎样变？即使精确值为 1，两版是否可以合并？",
+      "mechanism": "本页演示近似重复。两阶段排序见 D24。电子本按连续句对齐，逐字比较另去标点、空白与数字，各取前 220 字。"
     },
     "footer": "D14 / 讲义 2.3；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [
@@ -415,7 +415,7 @@
       "最小哈希"
     ],
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D15",
@@ -434,19 +434,19 @@
       "使用"
     ],
     "student_operation": "改变取回数、保留数与上下文预算，看一段关键文字停在哪一层。",
-    "observable_output": "三种状态分别计数；检索、上下文与引用单位可以不同。",
+    "observable_output": "在按 BM25 正分降序排列的片段中，分别计取回、保留、拟进入和人工标记使用的段数。",
     "lesson_evidence": "讲义 @fig-funnel（数字沿用第三周设置）。",
-    "mode": "浏览器实时（实际 BM25）",
+    "mode": "浏览器实时 BM25 · 人工标记",
     "notes": {
       "purpose": "把“没找到”拆成三种不同的失败。",
       "guide": "让“盡其天而不益以人”一句先被取回、再被挤出上下文，问补救办法有何不同。",
-      "mechanism": "top-k 在每一步可以不同。"
+      "mechanism": "三道上限分别生效。本页只组装候选输入，未发送给模型。使用由人记录。"
     },
     "footer": "D15 / 讲义 3.1；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
     "concepts": [],
     "through": "context",
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D16",
@@ -459,18 +459,18 @@
     "transition": "出现引用标记，只说明它指向了某处；那一处是否支持这句话，要回去读。",
     "question": "标了引用的句子平均得到多少支持？全部句子呢？",
     "steps": [
-      "拆成句子",
-      "对照所引片段",
-      "三级判定",
-      "两个比例"
+      "编辑回答",
+      "选取引文",
+      "逐句核读",
+      "比较分母"
     ],
     "student_operation": "为每句选择完全／部分／不支持，删去或补上引文，观察 P_w 与 R_w。",
-    "observable_output": "人工为实际史料回答逐句定级，分别计算P_w与R_w；数值随引文和支持等级变化。",
+    "observable_output": "把讲义的三句构造回答配到工作转写 S6、A2 和无引文。初始 P_w 为 0.75，R_w 为 0.50。",
     "lesson_evidence": "讲义 @fig-support；Upadhyay 等 TREC 2025 RAG Track 总结。",
-    "mode": "浏览器实时；讲义示例为教学构造（含讲义判断），错例为导入错例原句",
+    "mode": "教学构造 · 人工判读",
     "notes": {
       "purpose": "会定级、会算两个比例，评判最终靠人对照原文。",
-      "guide": "先按讲义的判断算一遍，再请学生把第二句改成完全支持需要怎样改写。",
+      "guide": "对照 S6 与 A2，问“全部”有何依据。撤去第二句引文，再看两个分母。",
       "mechanism": "P_w = Σw/N_引，R_w = Σw/N_句；模型评委存在位置偏差。"
     },
     "footer": "D16 / 讲义 3.2；教师PDF局部工作转写或自行导入材料；运行性质见本页。",
@@ -484,7 +484,7 @@
       "recommend": "A"
     },
     "status": "implemented",
-    "component": "revision-lab"
+    "component": "opening-lab"
   },
   {
     "id": "D17",

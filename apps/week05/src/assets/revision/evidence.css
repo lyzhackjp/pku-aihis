@@ -1,0 +1,59 @@
+/* 第五讲 · 逐字演算、版本对读和逐句判读。候选，未经教师确认。 */
+.ev {font-variant-numeric:tabular-nums}
+.ev-source,.ev-strings,.ev-columns,.ev-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2vw;align-items:center}
+.ev-source {grid-template-columns:minmax(0,1fr) auto auto;gap:7px}
+.ev .ev-live {display:grid;align-content:center;gap:1.4vh;grid-template-columns:minmax(0,1fr)}
+.ev>.ev-live {flex:1}
+.ev :is(.ev-summary,.ev-count,.ev-cost) {display:grid;gap:6px;align-items:stretch}
+.ev-summary>div,.ev-count>span,.ev-cost span {padding:1vh .6vw;background:#e3ede6;font-size:clamp(15px,1.25vw,20px);text-align:center}
+.ev-summary>div,.ev-count>span {display:grid}
+.ev-summary b {white-space:nowrap;font-weight:550}
+.ev-summary sub {font:italic .8em Georgia,serif;vertical-align:sub}
+.ev-summary>div+div,.ev-count>span:last-child {background:#f5e4ce;color:#73311c}
+.ev-summary strong,.ev-count b,.ev-columns strong {font:600 clamp(30px,2.9vw,50px)/1.26 Georgia,var(--serif);font-variant-numeric:tabular-nums}
+.ev-columns section {display:grid;gap:1vh;overflow-wrap:anywhere}
+.ev-count {grid-template-columns:repeat(4,1fr)}
+.ev-cost {grid-template-columns:repeat(3,1fr)}
+.ev .ev-matrix {table-layout:fixed;width:100%;border-collapse:separate;border-spacing:4px}
+.ev table.ev-matrix :is(td,th) {padding:0;height:clamp(38px,5.4vh,61px);color:var(--ink);background:#fffdf7;text-align:center;border:none;font:600 clamp(19px,1.72vw,32px)/1.1 var(--serif)}
+.ev table.ev-matrix th {color:#53746e;background:transparent}
+.ev table.ev-matrix td.now {background:#155b51;color:white}
+.ev .ev-cost .del,.ev table.ev-matrix td.del {background:#f5ddbf}
+.ev .ev-cost .ins,.ev table.ev-matrix td.ins {background:#d8e7f2}
+.ev .ev-cost .sub,.ev table.ev-matrix td.sub,.ev table.ev-matrix td.path {background:#cee4d7}
+.ev .edit-effect {white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(19px,1.95vw,32px);padding:0;background:none}
+.ev .iq-quote {overflow-wrap:anywhere}
+.ev :is([data-op=sentence],[data-op=cite],[data-op=target]) {font-weight:600}
+.ev-D14 .iq-quote {font-size:clamp(19px,1.55vw,28px)}
+.ev-D16 .iq-spread {grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:3.6vw}
+.ev .ev-strings>* {min-width:0}
+.ev :is(.iq-field,.iq-query) textarea {resize:none}
+@media (min-width:761px) and (max-height:780px) {
+  .ev .ev-live,.ev .iq-spread>* {gap:7px}
+  .ev :is(.ev-summary,.ev-count)>* {padding-block:4px}
+  .ev .iq-quote {font-size:20px;line-height:1.35}
+  .ev :is(.ev-summary strong,.ev-count b) {font-size:29px}
+}
+@media(max-width:760px){
+  .ev .ev-live,.ev .iq-spread>*,.ev .iq-spread {gap:6px}
+  .ev .iq-spread {grid-template-columns:minmax(0,1fr);align-content:center}
+  .ev .iq-spread>article {padding:7px 5px}
+  .ev .iq-quote {font-size:17px;line-height:1.36}
+  .ev .ev-summary>div,.ev .ev-count>span,.ev .ev-cost span {font-size:14px;padding:3px}
+  .ev .ev-summary strong,.ev .ev-count b,.ev .ev-columns strong {font-size:24px}
+  .ev .ev-summary>div {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;gap:0 6px}
+  .ev .ev-summary>div>span {flex-basis:100%}
+  .ev .ev-matrix {border-spacing:2px}
+  .ev table.ev-matrix :is(td,th) {height:30px;font-size:17px}
+  .ev-D12 .ev-strings {grid-template-columns:1fr;gap:4px}
+  .ev-D12 .ev-strings label {grid-template-columns:4em 1fr}
+  .ev-D12 .ev-strings input {padding-block:3px}
+  .ev-D12 .ev-live,.ev-D12 .iq-spread>article {gap:4px}
+  .ev-D12 .edit-effect {font-size:17px;line-height:1.23}
+  .ev-D14 .iq-tabs,.ev-D16>.op-line {gap:4px}
+  .ev-D14 .iq-tabs button,.ev-D16 .op-line button {padding-inline:5px}
+  .ev-D14 .iq-spread>*,.ev-D16 .iq-spread>* {gap:5px}
+  .ev-D16 .iq-quote {font-size:16px}
+  .ev .op-kicker {line-height:1.36}
+  .ev .iq-field textarea {padding:4px 5px}
+}
