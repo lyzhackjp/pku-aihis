@@ -8,10 +8,10 @@
     "minutes": 2,
     "transition": "上一讲我们追问每一句回答能否回到原文；这一讲追问原文本身从哪里来。",
     "question": "一行电子文本，凭什么可以代替原页被引用？",
-    "student_operation": "无。",
-    "observable_output": "中心问题；第五周库中《史德》文本的来历（识读产物）。",
+    "student_operation": "用“史德”和“史徳”分别检索同一条标题识读，回看标题原图。",
+    "observable_output": "逐字检索的命中变化，1926 年本页影与第五周所用 1988 年本的区别。",
     "lesson_evidence": "讲义导入第一、二段。",
-    "mode": "静态内容",
+    "mode": "保存结果回放与浏览器实时逐字检索",
     "notes": {
       "purpose": "提出中心问题，交代第五周所用文本为识读产物。",
       "guide": "先问学生：第五周检索的那段《史德》是谁录入的？",
@@ -990,7 +990,7 @@
   {
     "id": "D01",
     "section": "导入",
-    "anchor": "fig-shide",
+    "anchor": "fig-shide；fig-shide-1926",
     "title": "找不同：原页与识读结果",
     "layout": "flow4",
     "minutes": 8,
@@ -1002,10 +1002,10 @@
       "找出不同",
       "归类"
     ],
-    "student_operation": "对照原页与识读文字，点出认为不同的地方（2 分钟）；点完后揭示参考答案。",
-    "observable_output": "四类问题：字认错（盡→姦、術→衛、盡其天而不益以人→蓋其天而不盆以人）、字形被换（德→徳、斷→断、當→当）、版面读错（书口与页码混入正文）、整类信息消失（圈点）；每行检测置信度 CONF多在 0.8 以上。",
+    "student_operation": "先逐行比对并标记，再查四类差异。切换引擎后重新核对原图。",
+    "observable_output": "标记与原图位置随记录分别保存。公开本的字形、误识、符号、版面问题按指定 NDL 记录回查。",
     "lesson_evidence": "讲义导入；@fig-shide；识读输出为第五周保存的 NDL 系 XML（版本待登记，待核实事项 V-08）；错字判定为备课目验（V-02）。",
-    "mode": "保存结果回放（本机材料：教师 PDF 页影）；公开构建显示替代页或\"需本机材料\"",
+    "mode": "保存结果回放与原页对读",
     "notes": {
       "purpose": "让学生先凭眼睛发现问题，再用后面各节的词汇命名它们。",
       "guide": "先不揭示答案，收集两三位同学的发现再翻开。",
@@ -1031,8 +1031,8 @@
     "material_defaults": {
       "public": "shide_public",
       "local": "shide",
-      "record": "latest matching image; otherwise public saved real run / local NDL XML",
-      "public_record": "shide-1926-default-record.json.gz（2026-10-21 Chrome 真实 PP-OCRv6 运行；保存结果回放）"
+      "record": "按页保留所选同图记录，未选则优先本引擎最近整页记录",
+      "public_record": "1926 年本同图记录。默认 NDLOCR-Lite，可换 PP-OCRv6，另可读同图会话记录。"
     }
   },
   {
@@ -1042,7 +1042,7 @@
     "title": "四项视觉任务",
     "layout": "flow4",
     "minutes": 8,
-    "transition": "刚才找到的问题，可以用计算机视觉的四项基本任务逐一归位。",
+    "transition": "刚才找到的差异，分别应该查哪一步？",
     "question": "每一处错误出在哪一种视觉判断上？",
     "steps": [
       "分类",
@@ -1050,10 +1050,10 @@
       "检测",
       "分割"
     ],
-    "student_operation": "把 D01 找到的问题拖进四格之一；归不进去的放到\"其他\"（2 分钟）。",
-    "observable_output": "与D01同页的逐位候选、单行定位、全页17类检测结果、PP文字概率图及阈值图；拖放五个问题关联输出。",
+    "student_operation": "先选一种情况，再判断该查哪项任务。看实例，换行、换候选位置或调阈值。",
+    "observable_output": "逐位候选、框坐标、检测类别与 PP 像素概率。读序另判。",
     "lesson_evidence": "讲义 1.1；@fig-tasks（框架据助教建议）。",
-    "mode": "浏览器实时／保存结果回放；未运行的模型结果标待课前运行",
+    "mode": "保存结果回放或浏览器实时运行，阈值实时计算",
     "notes": {
       "purpose": "给学生一套描述错误的词汇。",
       "guide": "强调检测＝对多个对象同时做定位与分类；读一整行是一串分类连成的序列预测。",
@@ -1120,8 +1120,8 @@
     "material_defaults": {
       "public": "shide_public",
       "local": "shide",
-      "record": "latest matching image; otherwise public saved real run / local NDL XML",
-      "public_record": "shide-1926-default-record.json.gz（2026-10-21 Chrome 真实 PP-OCRv6 运行；保存结果回放）"
+      "record": "按页保留所选同图记录，未选则优先本引擎最近整页记录",
+      "public_record": "1926 年本同图记录。默认 NDLOCR-Lite，可换 PP-OCRv6，另可读同图会话记录。"
     }
   },
   {
@@ -1133,13 +1133,13 @@
     "minutes": 6,
     "transition": "检测找到了区域，还要判断每个区域是什么。",
     "question": "机器能\"看见\"哪些版面类别，由什么决定？",
-    "student_operation": "点左侧真实区域查看右侧字段与放大裁切，切换全部类别。",
-    "observable_output": "选中区域的实际变量名、id、原名、本课译名、坐标、检测分数与识读文字；全部类别页列NDL 17类与dots 11类。",
+    "student_operation": "选页上一个框，查引擎字段和原图裁切，换到类别表对照。",
+    "observable_output": "同图的类别、分数与文字，NDL 17 类和 dots.ocr 11 类。",
     "lesson_evidence": "讲义 1.2；NDLOCR-Lite 仓库 src/config/ndl.yaml；dots.ocr README；保存的 XML。",
-    "mode": "浏览器实时／保存结果回放；未运行的模型结果标待课前运行",
+    "mode": "保存结果回放或浏览器实时运行",
     "notes": {
       "purpose": "说明类别清单决定机器能看见什么；保存识读结果要带坐标与类别。",
-      "guide": "点左侧真实区域查看右侧字段与放大裁切，切换全部类别。",
+      "guide": "选页上一个框，查引擎字段和原图裁切，换到类别表对照。",
       "mechanism": "选中区域的实际变量名、id、原名、本课译名、坐标、检测分数与识读文字；全部类别页列NDL 17类与dots 11类。"
     },
     "footer": "D03 / 讲义 1.2；候选，未经教师确认。",
@@ -1181,27 +1181,27 @@
     "material_defaults": {
       "public": "shide_public",
       "local": "shide",
-      "record": "latest matching image; otherwise public saved real run / local NDL XML",
-      "public_record": "shide-1926-default-record.json.gz（2026-10-21 Chrome 真实 PP-OCRv6 运行；保存结果回放）"
+      "record": "按页保留所选同图记录，未选则优先本引擎最近整页记录",
+      "public_record": "1926 年本同图记录。默认 NDLOCR-Lite，可换 PP-OCRv6，另可读同图会话记录。"
     }
   },
   {
     "id": "D04",
     "section": "1.2",
-    "anchor": "fig-kraken；fig-pylaia",
+    "anchor": "fig-kraken；fig-pylaia；fig-kraken-p2510",
     "title": "手写的行：基线与多边形",
     "layout": "diagram",
     "minutes": 2,
     "transition": "印刷体的字行之外，手写材料需要先确定基线与行的外框。",
     "question": "手写识别系统怎样表示一行字？",
-    "student_operation": "选择五个阶段、查看原理与输入输出；导入课前追踪、PAGE或ALTO，切换通道、阈值与逐条多边形。",
-    "observable_output": "未导入时显示官方示例；导入后显示真实热图像素、基线、多边形与读序。脚本尚未执行。",
+    "student_operation": "换写本或转向，依次看标注示意、热图、基线、外框和行序，比较三个阈值。",
+    "observable_output": "P.2510 原向与转向、東寺书状转向的三组 Kraken 分割追踪。",
     "lesson_evidence": "讲义 1.2；@fig-kraken（Kraken 文档）、@fig-pylaia（Puigcerver 2017 图 2）；Smith 2024 IDP 博客（全文）。",
-    "mode": "静态内容（官方图）；Folger 页 kraken 实例待课前运行，未运行时显示官方示例；Transkribus 截图待课前运行（教师 2026-10-18 决定使用）",
+    "mode": "Kraken 保存结果回放，标注为教学构造",
     "notes": {
       "purpose": "引出手写文本识别与基线。",
-      "guide": "选择五个阶段、查看原理与输入输出；导入课前追踪、PAGE或ALTO，切换通道、阈值与逐条多边形。",
-      "mechanism": "未导入时显示官方示例；导入后显示真实热图像素、基线、多边形与读序。脚本尚未执行。"
+      "guide": "换写本或转向，依次看标注示意、热图、基线、外框和行序，比较三个阈值。",
+      "mechanism": "把分割结果画回原图。标注示意来自回放基线，勿当作人工参照。"
     },
     "footer": "D04 / 讲义 1.2；候选，未经教师确认。",
     "concepts": [
@@ -1325,12 +1325,6 @@
       ],
       "paper": "Kiessling, “A Modular Region and Text Line Layout Analysis System”, ICFHR 2020, pp.313–318, DOI 10.1109/ICFHR2020.2020.00064。题录页码据作者Zenodo模型卡核实；本轮未取得论文全文，不声称逐段读过。机制说明据固定源码bb48721。",
       "commands": "kraken -x -i page.png page.xml segment -bl -i blla.mlmodel\nkraken -x -i page.png recognized.xml segment -bl -i blla.mlmodel ocr -m recognition-model.mlmodel\npython tools/kraken-trace/trace.py page.png blla.mlmodel new-trace --model-doi 10.5281/zenodo.14602569 --model-sha256 ACTUAL_SHA256"
-    },
-    "material_defaults": {
-      "public": "shide_public",
-      "local": "shide",
-      "record": "latest matching image; otherwise public saved real run / local NDL XML",
-      "public_record": "shide-1926-default-record.json.gz（2026-10-21 Chrome 真实 PP-OCRv6 运行；保存结果回放）"
     }
   },
   {

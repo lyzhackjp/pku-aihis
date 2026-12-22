@@ -40,7 +40,11 @@ export async function runEngine(name,progress=()=>{},options={}){
  if(name==='ndlocr-lite'){const out=await engine.runNDL(imageData,progress,options);r=fromNDLLite(out,makeMeta(name,'浏览器实时','NDLOCR-Lite / DEIM + PARSeq16; importer pin 50216ccc',{detectOnly:!!options.detectOnly}),DATA.categories.ndl);}
  if(name==='pp-ocrv6'){const out=await engine.runPaddle(imageData,progress,options.detectOnly);r=fromPPOCR(out,makeMeta(name,'浏览器实时',engine.models['pp-det'].revision+' / '+engine.models['pp-rec'].revision,{detectOnly:!!options.detectOnly}));}
  if(name==='florence-2'){const out=await engine.runFlorence(imageData,progress,options.task);r=fromFlorence(out.parsed,makeMeta(name,'浏览器实时',out.revision,{task:out.task}));r.raw={output:out.parsed,generated:out.generated};}
- if(!r)throw Error('引擎未登记');r.engine.elapsed_ms=performance.now()-start;if(options.pageId)r.engine.page_id=options.pageId;await addRecord(r);return r;
+ if(!r)throw Error('引擎未登记');r.engine.elapsed_ms=performance.now()-start;if(options.pageId)r.engine.page_id=options.pageId;
+ // 浏览器推理可能占用主线程。在写入前先让已排队的取消操作生效。
+ if(options.signal)await new Promise(resolve=>setTimeout(resolve,0));
+ if(options.signal?.aborted)throw Error('已取消保存，本次输出已放弃');
+ await addRecord(r);return r;
 }
 export async function dotsHealth(){try{const r=await fetch('http://127.0.0.1:8786/health',{signal:AbortSignal.timeout(1500)});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}catch(error){return {ok:false,loaded:false,error:'本机服务未启动',detail:error.message};}}
 export async function runDots(mode,timeout=180){

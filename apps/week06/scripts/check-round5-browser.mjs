@@ -58,12 +58,12 @@ try {
     const info = await lab().evaluate(l => ({ preview: l.v.ndlPreview, engine: l.visionRecord?.engine.name, count: l.visionRecord?.regions.length }));
     assert.equal(info.preview, true);
     // D01 uses its own selected-line view; verify the displayed stored record as well.
-    assert.ok((await lab().innerText()).includes('ndlocr-lite'));
+    assert.match(await lab().locator('[data-op=record] option:checked').innerText(), /NDL/);
     const count = await page.evaluate(async () => (await import('./assets/runtime/services.js')).lastRecord('ndlocr-lite').regions.length);
     assert.equal(count, 28);
-    const positions = await current().locator('.d01-seg').first().evaluate(p => ({
-      image: p.querySelector('.d01-crop').getBoundingClientRect().x,
-      text: p.querySelector('.d01-vtext').getBoundingClientRect().x,
+    const positions = await current().locator('.folio-duet').first().evaluate(p => ({
+      image: p.querySelector('.folio-cut').getBoundingClientRect().x,
+      text: p.querySelector('strong').getBoundingClientRect().x,
     }));
     assert.ok(positions.image < positions.text, 'D01 caption promises original on the left and OCR on the right');
     return info;
@@ -90,7 +90,13 @@ try {
         report.layouts.push({ id, width, height, ...info });
         await capture(`${width}x${height}-${id}`);
         assert.ok(!info.overflow && !info.error, `${width} ${id}: page overflow/error`);
-        assert.equal(info.panes.length, id === 'D02' ? 2 : 3);
+        if (['D01','D02','D04'].includes(id)) {
+          assert.equal(await current().locator('.folio-pair').count(),1);
+          assert.ok(info.bodyScrollHeight<=info.bodyHeight+2);
+          assert.ok(await current().locator('.v5-viewer-stage').evaluate(el=>el.clientHeight>80));
+          continue;
+        }
+        assert.equal(info.panes.length,3);
         if (width > 900) {
           assert.ok(info.bodyScrollHeight <= info.bodyHeight + 2, `${width} ${id}: page body scrolls`);
           assert.ok(info.panes.every(p => p.height > 180 && p.width >= 140), `${width} ${id}: unusable pane size`);
@@ -118,25 +124,23 @@ try {
       positions: l.visionRecord.regions.some(r => r.recognition_trace?.positions?.length > 0) }));
     assert.ok(['ndlocr-lite', 'pp-ocrv6'].includes(record.engine));
     assert.ok(record.positions);
-    await current().locator('[data-v5-tab="d02Tab"][data-value="cls"]').click(); await settle();
-    assert.ok(await current().locator('.candidate-window select option').count() > 0);
+    await current().locator('[data-op=task][data-val=分类]').click(); await settle();
+    assert.ok(await current().locator('[data-op=pos] option').count() > 0);
     await capture('D02-after-D11-candidates');
     return record;
   });
-  await check('keepScroll: changing a D02 parameter preserves the scrolled task pane', async () => {
+  await check('D02: return from dictionary preserves selected region and focus',async()=>{
     await go('D02');
-    await current().locator('[data-v5-tab="d02Tab"][data-value="det"]').click();
-    await settle();
-    const before = await lab().evaluate(l => [...l.querySelectorAll('.v5-pane-body')].map(p => { p.scrollTop = 120; return p.scrollTop; }));
-    assert.ok(before[1] > 0, 'test must actually scroll the task pane');
-    const select = current().locator('[data-k="selectedLine"]');
-    const ids = await select.locator('option').evaluateAll(xs => xs.map(x => x.value));
-    await select.selectOption(ids.at(-1));
-    await settle();
-    assert.deepEqual(await lab().evaluate(l => [...l.querySelectorAll('.v5-pane-body')].map(p => p.scrollTop)), before);
-    assert.equal(await current().locator('.slide-body').evaluate(p => p.scrollTop), 0);
-    await capture('keepScroll-D02-after-parameter');
-    return { before, changedLine: ids.at(-1) };
+    await current().locator('[data-op=task][data-val=检测]').click();
+    const line=current().locator('select[data-op=pick]');
+    const last=await line.locator('option').last().getAttribute('value');
+    await line.selectOption(last);
+    await current().locator('[data-op=short]').first().click();
+    await current().locator('[data-op=word]').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await line.inputValue(),last);
+    assert.equal(await current().locator('[data-op=word]:focus').count(),1);
+    assert.equal(await current().locator('.slide-body').evaluate(p=>p.scrollTop),0);
   });
 
   await check('keepScroll: keyed pane and nested horizontal scroll survive reconstruction', async () => {
@@ -181,30 +185,35 @@ try {
     const index = await page.evaluate(async () => { const r = await fetch('assets/materials/kraken-d04/index.json'); if (!r.ok) throw Error(r.status); return r.json(); });
     assert.equal(index.materials.length, 3);
     for (const { id } of index.materials) {
-      await current().locator(`[data-v5-tab="d04Mat"][data-value="${id}"]`).click(); await settle();
-      await current().locator('button[data-d04-stage="2"]').click(); await settle();
+      await current().locator('select[data-op=d04Mat]').selectOption(id); await settle();
+      await current().locator('button[data-op=krakenStep][data-val="2"]').click(); await settle();
       for (const threshold of ['0.1', '0.17', '0.3']) {
-        await current().locator(`[data-d04-thr="${threshold}"]`).click(); await settle();
+        await current().locator(`[data-op=d04Thr][data-val="${threshold}"]`).click(); await settle();
         const expected = await lab().evaluate((l, args) => l.d04.traces[args.id].thresholds[args.threshold].lines.length, { id, threshold });
         assert.equal(await current().locator('.d04-svg .d04-base').count(), expected);
+        for (const [step,selector] of [[3,'.d04-poly'],[4,'.d04-num']]){
+          await current().locator('[data-op=krakenStep][data-val="'+step+'"]').click();
+          assert.equal(await current().locator(selector).count(), expected);
+        }
+        await current().locator('[data-op=krakenStep][data-val="2"]').click();
       }
     }
-    await current().locator('[data-v5-tab="d04Mat"][data-value="p2510-rot"]').click();
+    await current().locator('select[data-op=d04Mat]').selectOption('p2510-rot');
     for (const stage of [0, 1, 2, 3, 4]) {
-      await current().locator(`button[data-d04-stage="${stage}"]`).click(); await settle();
+      await current().locator(`button[data-op=krakenStep][data-val="${stage}"]`).click(); await settle();
       await current().locator('[data-vz="fit"]').click();
       if (stage === 1) {
-        await page.waitForFunction(() => { const c = document.querySelector('deck-slide.current [data-d04-heat]'); return c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v > 0); });
-        await current().locator('[data-d04="ch"]').selectOption('0');
+        await page.waitForFunction(() => { const c = document.querySelector('deck-slide.current .d04-heat'); return c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v > 0); });
+        await current().locator('[data-op=d04Ch]').selectOption('0');
         await current().locator('.v5-viewer-stage').hover();
-        await page.waitForFunction(() => document.querySelector('deck-slide.current [data-d04-readout]')?.textContent.includes('该点分数'));
+        await page.waitForFunction(() => document.querySelector('deck-slide.current [data-score]')?.textContent.includes('该点分数'));
       }
       await capture(`D04-stage-${stage + 1}`);
     }
   });
 
   await check('Column divider: drag changes widths, double-click restores them', async () => {
-    await go('D04');
+    await go('D06');
     const widths = () => current().locator('.v5-pane').evaluateAll(xs => xs.map(x => Math.round(x.getBoundingClientRect().width)));
     const original = await widths();
     const handle = current().locator('.v5-split').first(), box = await handle.boundingBox();

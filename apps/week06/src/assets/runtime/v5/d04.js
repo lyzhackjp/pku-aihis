@@ -4,7 +4,7 @@
 import { shell, pane, tabs, sourceBar, hydrateShell, esc as E } from './layout.js';
 import { viewer, hydrateViewer } from './viewer.js';
 
-const STAGES = [
+export const STAGES = [
   {
     name: '像素标注',
     plain: '训练之前，人在许多页上画出每一行字的基线（字脚所在的那条线）、行的起点和终点，以及版面区域。程序把这些线加粗成约 8 像素宽的带子，变成一张张"答案图"。网络要学的，就是看到一页图，画出同样的答案图。',
@@ -44,15 +44,16 @@ const STAGES = [
 
 const THRESHOLDS = ['0.1', '0.17', '0.3'];
 
-async function loadTraces(l) {
+export async function loadTraces(l) {
   if (l.d04 || l.d04Loading) return;
   l.d04Loading = true;
   try {
     const index = await (await fetch('assets/materials/kraken-d04/index.json')).json();
-    l.d04 = { index, traces: {} };
+    const traces = {};
     for (const item of index.materials) {
-      l.d04.traces[item.id] = await (await fetch(`assets/materials/kraken-d04/${item.id}/trace-web.json`)).json();
+      traces[item.id] = await (await fetch(`assets/materials/kraken-d04/${item.id}/trace-web.json`)).json();
     }
+    l.d04 = { index, traces };
   } catch (e) {
     l.d04 = { error: '未能载入课前追踪数据：' + e.message };
   } finally {
@@ -166,10 +167,10 @@ const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (name, attrs) => { const n = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
 const pts = a => a.map(p => p.join(',')).join(' ');
 
-function drawSvg(l, svg, t, i) {
+export function drawSvg(l, svg, t, i) {
   svg.replaceChildren();
   const thr = THRESHOLDS.includes(l.v.d04Thr) ? l.v.d04Thr : '0.17';
-  const lines = t.thresholds[i === 2 ? thr : '0.17'].lines;
+  const lines = t.thresholds[thr].lines;
   const sw = Math.max(2, Math.max(t.image.width, t.image.height) / 600);
   if (i === 0) {
     // Training target sketch: thick baseline bands, start and end markers.
@@ -232,7 +233,7 @@ async function heatData(url) {
   return heatCache.get(url);
 }
 
-async function drawHeat(l, canvas, t, i, readout, view) {
+export async function drawHeat(l, canvas, t, i, readout, view) {
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
   if (i !== 1) { canvas.hidden = true; return; }

@@ -7,7 +7,7 @@ import { state } from '../storage.js';
 import * as S from '../services.js';
 
 // 1926 年商务印书馆本《史德》首页，NDLOCR-Lite 浏览器实际运行（2026-10-21）。原文据页影目验，候选，待教师确认。
-const PUBLIC_ISSUES = [
+export const PUBLIC_ISSUES = [
   {
     title: '字形被换成日本通行字形',
     why: '原页印的是旧字形，结果换成了今天日本通行的写法。模型从训练材料里学到"这个字通常写成那样"，读字时偏向它（2.1）。',
@@ -48,7 +48,7 @@ const PUBLIC_ISSUES = [
 ];
 
 // 教师本机原件（上海书店 1988 年影印本，印刷页 63），与讲义 @fig-shide 一致。
-const LOCAL_ISSUES = [
+export const LOCAL_ISSUES = [
   { title: '字认错', why: '形近字读错，改变文义；用原句检索会找不到。', items: [['', '足盡其理 → 足姦其理'], ['', '心術 → 心衛'], ['', '盡其天而不益以人 → 蓋其天而不盆以人']] },
   { title: '字形被换', why: '原页的旧字形被输出成日本通行字形。', items: [['', '德 → 徳'], ['', '斷 → 断'], ['', '當 → 当']] },
   { title: '版面读错', why: '书口与页码被当作正文的最后两行。', items: [['', '文史通義卷三內篇三 → 文史通義卷三内篇三'], ['', '六十三（页码）']] },
