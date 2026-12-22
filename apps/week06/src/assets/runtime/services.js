@@ -35,7 +35,7 @@ export async function importRecord(file){
  if(r.image.sha256!==state.material.image.sha256)throw Error('保存记录与页影指纹不同');r.replayed_at=new Date().toISOString();r.source_file={name:file.name,sha256:await digest(await file.arrayBuffer())};await addRecord(r);return r;
 }
 export async function runEngine(name,progress=()=>{},options={}){
- await environmentReady;const source=structuredClone(state.material),makeMeta=(name,mode,version,params={})=>meta(name,mode,version,params,source?.image);const start=performance.now();const {imageData}=await pixels(source);let r;
+ await environmentReady;const source=structuredClone(options.material||state.material),makeMeta=(name,mode,version,params={})=>meta(name,mode,version,params,source?.image);const start=performance.now();const {imageData}=await pixels(source);let r;
  const engine=await import('../ocr/engines.js');
  if(name==='ndlocr-lite'){const out=await engine.runNDL(imageData,progress,options);r=fromNDLLite(out,makeMeta(name,'浏览器实时','NDLOCR-Lite / DEIM + PARSeq16; importer pin 50216ccc',{detectOnly:!!options.detectOnly}),DATA.categories.ndl);}
  if(name==='pp-ocrv6'){const out=await engine.runPaddle(imageData,progress,options.detectOnly);r=fromPPOCR(out,makeMeta(name,'浏览器实时',engine.models['pp-det'].revision+' / '+engine.models['pp-rec'].revision,{detectOnly:!!options.detectOnly}));}
@@ -47,11 +47,12 @@ export async function runEngine(name,progress=()=>{},options={}){
  await addRecord(r);return r;
 }
 export async function dotsHealth(){try{const r=await fetch('http://127.0.0.1:8786/health',{signal:AbortSignal.timeout(1500)});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}catch(error){return {ok:false,loaded:false,error:'本机服务未启动',detail:error.message};}}
-export async function runDots(mode,timeout=180){
+export async function runDots(mode,timeout=180,signal){
  if(!state.material)throw Error('先选择页影');const source=structuredClone(state.material);const request={image_b64:source.dataUrl.split(',')[1],image_sha256:source.image.sha256,prompt_mode:mode,page_id:source.image.source.material_id,max_new_tokens:8192};
  const start=performance.now();let response;
- try{const r=await fetch('http://127.0.0.1:8786/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),signal:AbortSignal.timeout(timeout*1000)});response=await r.json();}
- catch(error){state.runs.push({engine:'dots.ocr',date:new Date().toISOString(),request:{...request,image_b64:'按 image_sha256 回查'},error:error.message,elapsed_ms:performance.now()-start});await save();throw Error('本机服务未启动、连接失败或超时；原有结果保留。'+error.message);}
+ try{const r=await fetch('http://127.0.0.1:8786/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(timeout*1000)]):AbortSignal.timeout(timeout*1000)});response=await r.json();}
+ catch(error){if(signal?.aborted)throw Error('已取消本次读入');state.runs.push({engine:'dots.ocr',date:new Date().toISOString(),request:{...request,image_b64:'按 image_sha256 回查'},error:error.message,elapsed_ms:performance.now()-start});await save();throw Error('本机服务未启动、连接失败或超时；原有结果保留。'+error.message);}
+ if(signal?.aborted)throw Error('已取消本次读入');
  if(response.image&&response.image.sha256!==source.image.sha256)throw Error('dots 服务返回了不同图像');
  const r=fromDots(response,meta('dots.ocr','本机服务实时',response.revision||'待登记',{prompt_mode:mode,prompt_text:response.prompt_text},source.image));r.engine.backend=response.backend||'待登记';r.engine.elapsed_ms=response.elapsed_ms||performance.now()-start;await addRecord(r);return r;
 }

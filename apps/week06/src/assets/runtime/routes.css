@@ -1,0 +1,73 @@
+/* 候选，未经教师确认。讲义第三节与 4.1，沿用前两组的页边和查词区。 */
+.routes{font-variant-numeric:tabular-nums}
+.routes .folio-detail{align-items:stretch;gap:clamp(7px,1.38vh,16px)}
+.routes .folio-plate{gap:6px}
+.routes .folio-detail>:is(a,button,select){align-self:flex-start}
+.routes .folio-row{gap:.37em}
+.routes .folio-row select{max-width:min(100%,16em)}
+.routes .folio-answer{line-height:1.32;font-size:clamp(21px,1.9vw,34px)}
+.routes .folio-text{font-size:1.05em;line-height:1.5}
+.routes .folio-cut,.routes .rt-heat{width:100%;height:14vh;object-fit:contain}
+.routes .rt-heat{flex:1;min-height:0}
+.routes :is(input[type=text],textarea){display:block;width:100%;background:#fffefa;border:1px solid #93aa9c;border-radius:4px;padding:.48em;font:inherit;font-size: max(16px,.93em);color:inherit}
+.routes textarea{resize:none;line-height:1.48}
+.routes .folio-row input[type=text]{flex:1 1 11em}
+.routes label:has([data-geo]){display:grid;grid-template-columns:5em 1fr 4em;gap:.6em;align-items:center}
+.routes input[data-geo]{width:100%}
+.routes .rt-file{font-size:15px;flex:1}
+.routes .rt-file input{width:11em}
+.routes .rt-block{padding:1em 1.15em;background:#e8eee5;border-left:3px solid var(--green);display:grid;gap:.54em}
+.routes .rt-flow{display:grid;gap:1.5vh;list-style:none;counter-reset:steps;margin:0;padding:0 6%;font-size:1.23em}
+.rt-flow li{display:flex;align-items:center;gap:1em;background:#e9eee4;border-left:3px solid var(--green);padding:.4em .84em;position:relative}
+.rt-flow li:not(:first-child)::before{content:"";height:1.5vh;width:2px;background:var(--green);position:absolute;left:1.52em;top:-1.5vh}
+.rt-flow b{font:500 .86em Georgia,serif;color:var(--green)}
+.rt-flow li:last-child{background:#174a43;color:#fff}
+.rt-flow li:last-child b{color:#f3d6af}
+.rt-matches>div{display:grid;grid-template-columns:6em 1fr 3.2em;gap:.6em;border-bottom:1px solid var(--rule);align-items:center;padding:.58em 0}
+.rt-matches b,.rt-criteria b{color:var(--green);font-weight:600}
+.rt-matches em{text-align:right;font-style:normal;color:var(--red)}
+.rt-criteria p{display:grid;grid-template-columns:3em 1fr;border-bottom:1px solid var(--rule);padding:.42em 0}
+.rt-conditions,.rt-marks{display:grid;grid-template-columns:repeat(3,1fr);gap:.42em}
+.rt-marks{grid-template-columns:repeat(4,1fr)}
+.rt-bars{display:grid;gap:1.7vh}
+.rt-bars>div{display:grid;align-items:center;grid-template-columns:45% 1fr 3.2em;gap:.52em;line-height:1.25}
+.rt-bars i{background:#ede8dc;height:1em}
+.rt-bars u{display:block;height:100%;background:#708781}
+.rt-bars b{text-align:right}
+.rt-bars .med u{background:var(--red)}
+.rt-bars .base u{background:var(--green)}
+.rt-bars .med{color:var(--red);font-weight:600}
+.rt-images,.rt-shots{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.rt-shots{background:#eee9dd;padding:6%;gap:4%}
+.routes .rt-shots .d15-shot{flex:1;width:0;height:100%;max-height:100%;max-width:100%;border:0}
+.rt-images>*,.rt-images figure{display:flex;flex:1;min-height:0;height:100%;margin:0}
+.rt-images figure{flex-direction:column;justify-content:center;align-items:center;gap:.44em}
+.rt-images svg{flex:1;width:100%;min-height:0}
+.rt-images figcaption{color:var(--red);font-size:.94em}
+@media(max-width:760px){
+  .routes .folio-terms{min-height:99px}
+  .routes .folio-terms button{padding-inline:6px;font-size:14px}
+  .routes .folio-detail{gap:6px}
+  .routes .folio-detail .folio-row{gap:4px}
+  .routes .folio-row button,.routes .folio-detail button{padding:5px 7px}
+  .routes .folio-row select{max-width:13em}
+  .routes .folio-row:has([data-op=pick]) select{max-width:12em}
+  .routes .folio-note{line-height:1.34}
+  .routes .rt-block{padding:10px 12px;gap:.4em}
+  .routes .folio-text{line-height:1.4}
+  .routes .rt-flow{padding:0;gap:7px;font-size:18px}
+  .rt-flow li{padding:.27em .7em}
+  .rt-flow li:not(:first-child)::before{height:7px;top:-7px}
+  .routes .rt-path .folio-plate{justify-content:center}
+  .routes .rt-matches>div{padding:.45em 0;font-size:15px}
+  .routes .rt-criteria p{padding:.25em 0}
+  .routes .rt-bars{gap:10px}
+  .routes .rt-bars>div{font-size:15px}
+  .routes .rt-marks{gap:5px}
+  .routes .rt-marks button{padding:3px 7px}
+  .routes.D12 .folio-detail>.folio-row:first-child{flex-wrap:nowrap}
+  .routes.D12 .folio-detail>.folio-row:first-child button{padding:5px 6px}
+  .routes.D12 .folio-detail .folio-row:has([data-op=deltaPage]) select{max-width:7.2em}
+  .routes .folio-row:has(.rt-file) input{max-width:10em}
+  .routes .folio-cut{height:11vh}
+}

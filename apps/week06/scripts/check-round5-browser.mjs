@@ -90,10 +90,10 @@ try {
         report.layouts.push({ id, width, height, ...info });
         await capture(`${width}x${height}-${id}`);
         assert.ok(!info.overflow && !info.error, `${width} ${id}: page overflow/error`);
-        if (['D01','D02','D04','D06','D08'].includes(id)) {
+        if (['D01','D02','D04','D06','D08','D11','D15'].includes(id)) {
           assert.equal(await current().locator('.folio-pair').count(),1);
           assert.ok(info.bodyScrollHeight<=info.bodyHeight+2);
-          if(id!=='D08')assert.ok(await current().locator('.v5-viewer-stage').evaluate(el=>el.clientHeight>80));
+          if(!['D08','D15'].includes(id))assert.ok(await current().locator('.v5-viewer-stage').evaluate(el=>el.clientHeight>80));
           continue;
         }
         assert.equal(info.panes.length,3);
@@ -212,16 +212,20 @@ try {
     }
   });
 
-  await check('Column divider: drag changes widths, double-click restores them', async () => {
+  await check('D11: compare and switch stages without losing the anchor', async () => {
     await go('D11');
-    const widths = () => current().locator('.v5-pane').evaluateAll(xs => xs.map(x => Math.round(x.getBoundingClientRect().width)));
-    const original = await widths();
-    const handle = current().locator('.v5-split').first(), box = await handle.boundingBox();
-    await page.mouse.move(box.x + 4, box.y + 40); await page.mouse.down();
-    await page.mouse.move(box.x + 60, box.y + 40, { steps: 6 }); await page.mouse.up();
-    assert.ok((await widths())[0] > original[0] + 40);
-    await handle.dblclick(); await settle();
-    assert.deepEqual(await widths(), original);
+    const line=current().locator('select[data-op=pick]');
+    await line.selectOption({index:1});const id=await line.inputValue();
+    await current().locator('[data-op=which][data-val=分步]').click();
+    await current().locator('[data-op=ppView][data-val=概率图]').click();
+    assert.equal(await current().locator('.rt-heat').count(),1);
+    await current().locator('[data-op=which][data-val=对框]').click();
+    assert.equal(await line.inputValue(),id);
+    const advance=current().getByRole('button',{name:'下一框',exact:true});
+    await advance.click();
+    assert.ok(await advance.evaluate(b=>b===document.activeElement));
+    await page.keyboard.press('Enter');
+    assert.equal(await line.evaluate(s=>s.selectedIndex),3);
   });
 
   await check('D11 Florence: no-coordinate output has an explicit reason and preserved raw prefix', async () => {
@@ -231,24 +235,20 @@ try {
       await addRecord(makeRecord({ generated: '<s>回归夹具：模型只返回文字，没有坐标</s>', fixture: true }, [], S.meta('florence-2', '教学构造', 'round5-no-coordinate-fixture')));
     });
     await settle();
-    await current().locator('[data-v5-tab="engineTab"][data-value="florence-2"]').click(); await settle();
-    const card = current().locator('.d11-card').filter({ has: page.locator('h4', { hasText: 'Florence-2' }) });
-    assert.match(await card.innerText(), /没有返回任何带坐标的区域/);
-    assert.match(await card.innerText(), /原始输出开头：回归夹具/);
-    assert.equal(await card.locator('.selected-crop').count(), 0);
-    assert.ok(!((await card.innerText()).includes('本页尚未运行')));
+    const card = current().locator('.rt-matches>div').filter({hasText:'Florence-2'});
+    assert.match(await card.innerText(), /无坐标.*回归夹具/);
+    assert.match(await card.innerText(), /—/);
     await capture('fixture-D11-Florence-no-coordinates');
   });
 
   await check('D12/D13: Kimi preset, disabled run before vision check, in-place explanation', async () => {
     for (const id of ['D12', 'D13']) {
       await go(id);
-      assert.match(await current().locator('.kimi-status').innerText(), /kimi-k3/);
-      assert.match(await current().locator('.kimi-status').innerText(), /https:\/\/api.moonshot.cn\/v1/);
+      await current().locator('[data-op=workTab][data-val=Kimi]').click();
+      assert.match(await current().innerText(), /kimi-k3/i);
       assert.ok(await current().locator('[data-kimi="test"]').isDisabled());
-      assert.ok(await current().locator('.kimi > button[data-act]').isDisabled());
-      await current().locator('.kimi-why summary').click();
-      assert.match(await current().locator('.kimi-why').innerText(), /史德 7141/);
+      assert.ok(await current().locator('[data-op=rtSend]').isDisabled());
+      assert.match(await current().innerText(), /史德 7141/);
     }
   });
 

@@ -1,3 +1,4 @@
+import {routeTools,routeWords,isRoute,routeBody,routeOp,routeHydrate,routeRecord,routeAvailable} from './routes.js';
 // 第六周 D00–D04，候选，未经教师确认。
 import {readingTools,readingWords,isReading,readingBody,readingOp,readingHydrate,readingDefaults} from './reading.js';
 import {state,save,addRecord} from './storage.js';
@@ -44,6 +45,7 @@ function showCrop(url,im,b,turn=false){
     <rect width="${width}" height="${height}" fill="none" stroke="#a54025" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`;
 }
 function record(l){
+  if(isRoute(l))return routeRecord(l,same());
   const v=l.v,id=state.material?.image.sha256;
   const preferred=l.p.id==='D07'||l.p.id==='D09'&&state.material?.image.source.material_id!=='shide'?pp:ndl;
   return choose(same(),id,v.wanted?.[id],v.recordEngine||preferred);
@@ -58,11 +60,11 @@ function engineLabel(r){
 }
 const mode=r=>r.replayed_at?'导入回放':r.default_replay?'课前回放':r.engine.run_mode;
 const current=l=>l.closest('deck-slide').classList.contains('current');
-export const openingPage=l=>isReading(l)||/^D0[0-4]$/.test(l.p.id);
+export const openingPage=l=>isRoute(l)||isReading(l)||/^D0[0-4]$/.test(l.p.id);
 async function defaults(l){
   if(isReading(l))await readingDefaults(l);
   if(state.material?.image.sha256!==pub.sha256)return;
-  for(const name of [ndl,pp]){
+  for(const name of l.p.id==='D11'?[ndl,pp,'dots.ocr']:[ndl,pp]){
     if(same().some(r=>r.default_replay&&!r.replayed_at&&r.engine.name===name))continue;
     const r=await S.loadDefaultRecord(name);
     if(r.image.sha256!==pub.sha256||!current(l))return;
@@ -70,6 +72,7 @@ async function defaults(l){
   }
 }
 export async function prepareOpening(l){
+  if(l.p.id==='D10')return;
   if(l.p.id==='D04'){await loadTraces(l);return;}
   if(l.p.id==='D00'){
     l.titleRun ||= await S.loadDefaultRecord(ndl);
@@ -102,7 +105,7 @@ function dictionary(l){
     (l.p.id===t.first_slide?btn('back','first','回到首次出现页 '+t.first_slide):`<a target="_blank" rel="noopener" href="#${E(t.first_slide)}">另页看首次出现处 · ${E(t.first_slide)} ↗</a>`));
 }
 function brief(l){
-  const v=l.v,words=readingWords[l.p.id]||({D00:['文本行','图像分类'],D01:['边界框','置信度'],D02:['序列预测','图像分割'],D03:['版面分析','文本检测'],D04:['基线','手写文本识别']})[l.p.id];
+  const v=l.v,words=routeWords[l.p.id]||readingWords[l.p.id]||({D00:['文本行','图像分类'],D01:['边界框','置信度'],D02:['序列预测','图像分割'],D03:['版面分析','文本检测'],D04:['基线','手写文本识别']})[l.p.id];
   const t=words.includes(v.short)&&terms.find(x=>x.term===v.short);
   return `<aside class="folio-terms">${row(list(words.map(s=>[s,s]),'short',v.short)+(t?btn('word',t.term,'读完整词条')+btn('short',t.term,'收起'):''))}
     <p aria-live="polite">${E(t?t.fields.problem:'点词查简释 · 第六周候选，未经教师确认')}</p></aside>`;
@@ -340,11 +343,21 @@ function paint(l){
   if(alpha)alpha.oninput=()=>{v.d04Alpha=+alpha.value;canvas.style.opacity=v.d04Alpha/100;l.persist();};
   if(poly)poly.oninput=()=>{v.d04Count=+poly.value;drawSvg(l,svg,t,i);l.querySelector('[data-poly-out]').textContent='前 '+v.d04Count+' 条';l.persist();};
 }
-const opKey=b=>b?.dataset?.op?{op:b.dataset.op,val:b.dataset.val}:null;
+const opKey=b=>b?.dataset?.op?{op:b.dataset.op,val:b.dataset.val,
+  label:b.tagName==='BUTTON'?b.textContent:undefined}:null;
 function jump(l,target){
   if(!target)return;
   if(target==='top'){l.closest('deck-container').querySelector('[data-entry=concepts]').focus();return;}
   const all=[...l.querySelectorAll('[data-op]')];
+  // 翻框或翻段以后，按钮指向的值随之改变，方向不变。末尾不把回车转给反向按钮。
+  if(isRoute(l)&&target.label){
+    const button=all.find(b=>b.tagName==='BUTTON'&&b.dataset.op===target.op&&b.textContent===target.label);
+    if(button){
+      const dest=button.disabled?button.parentElement:button;
+      if(button.disabled)dest.tabIndex=-1;
+      dest.focus({preventScroll:true});return;
+    }
+  }
   (all.find(b=>b.dataset.op===target.op&&b.dataset.val===target.val&&!b.disabled)||
     all.find(b=>b.dataset.op===target.op&&!b.disabled)||l.querySelector('[data-op=back],button:not(:disabled),select'))?.focus({preventScroll:true});
 }
@@ -369,6 +382,7 @@ async function operation(l,k,val,key,file){
   l.nextFocus=key;
   if(k==='word')l.beforeWord=l.status;
   l.status='';
+  if(isRoute(l)&&await routeOp(l,r,st,k,val,file)){l.persist();l.render();return;}
   if(isReading(l)&&await readingOp(l,r,st,k,val,file)){l.persist();l.render();return;}
   if(['word','origin','resources','guide','catalog','raw'].includes(k)){
     if(k==='word')v.term=val||v.short||l.p.concepts[0]||'文本行';
@@ -403,7 +417,7 @@ async function operation(l,k,val,key,file){
           const z=l.querySelector('[role=status]');if(z&&!signal.aborted)z.textContent=msg;
         },{pageId:l.p.id,detectOnly:v.liveMode==='detect',signal}):await S.importRecord(file);
         if(output.engine.params?.experiment)throw Error('这是实验行记录，请在对应实验页核读。原选择保留。');
-        pick(v,output);l.status=k==='run'?'已完成本机运行。':'已回装同图记录。';
+        pick(v,output);if(l.p.id==='D12')v.responseKey=pageKey(output);l.status=k==='run'?'已完成本机运行。':'已回装同图记录。';
       }
       l.persist();
     });
@@ -484,6 +498,7 @@ function body(l,r){
     const lines=x?[info(x,r),'课件归类 · '+(x.class_norm||'未分类'),x.text??'仅定位，未识读',JSON.stringify(regionBBox(x)),JSON.stringify(x.raw_fragment??{class:x.class,score:x.det_score})]:['请重新选择区域'];
     return pane('选中区域 · '+(x?.id||''),readParts(v,'rawPart',lines.flatMap(s=>chunks(s,108)))+btn('back','','返回'));
   }
+  if(isRoute(l))return routeBody(l,r);
   if(isReading(l))return readingBody(l,r);
   return l.p.id==='D00'?start(l):l.p.id==='D04'?manuscript(l):scan(l,r);
 }
@@ -493,14 +508,15 @@ export function showOpening(l){
   const focus=l.nextFocus||(l.contains(a)&&opKey(a));
   l.nextFocus=null;
   l.visionRecord=r;
-  const labels=same().map((t,i)=>[i,`${engineLabel(t)} · ${mode(t)} ${t.engine.params?.detectOnly?'只检测':''} #${i+1}`]);
-  const bar=v.panel||id==='D00'||id==='D04'?'':row((labels.length?sel('record',labels,same().indexOf(r),'同图记录'):'')+
+  const records=same();
+  const labels=records.map((t,i)=>[i,`${engineLabel(t)} · ${mode(t)} ${t.engine.params?.detectOnly?'只检测':''} #${i+1}`]).filter(([i])=>routeAvailable(l,records[i]));
+  const bar=id==='D10'&&!v.panel?note('讲义 3.1 · 结构示意'):v.panel||id==='D00'||id==='D04'?'':row((labels.length&&id!=='D15'&&id!=='D12'?sel('record',labels,same().indexOf(r),'同图记录'):'')+
     btn('origin','','出处')+btn('resources','','材料与记录'));
   const message=/未缓存|校验失败，请到/.test(l.status)?'模型未缓存或未通过校验。请到课前检查页准备，原记录保留。':l.status;
-  l.innerHTML=`<div class="folio${isReading(l)?' rd ' + id:''}">
+  l.innerHTML=`<div class="folio${isReading(l)?' rd ' + id:isRoute(l)?' routes ' + id:''}">
     <header><div><span>${id} / ${E(l.p.section)} · ${l.p.minutes} 分钟</span><h1>${E(l.p.title)}</h1></div>
     ${bar||(v.panel?'':note(id==='D04'?'Kraken · CPU 课前回放 ／ 标注示意':'原页与检索 · 课前回放'))}</header>
-    <div class="folio-alert"><span role="status">${E(message)}</span>${l.busy&&l.job&&(v.resourceTab==='现场'||isReading(l)&&!v.panel)?btn('cancel','','取消保存'):''}</div>
+    <div class="folio-alert"><span role="status">${E(message)}</span>${l.busy&&l.job&&(v.resourceTab==='现场'||(isReading(l)||isRoute(l))&&!v.panel)?btn('cancel','','取消保存'):''}</div>
     ${body(l,r)}${v.panel?'':brief(l)}</div>`;
   const stage=l.querySelector('.v5-viewer-stage');
   if(stage){
@@ -513,9 +529,11 @@ export function showOpening(l){
     hydrateViewer(l,'scan-'+state.material.image.sha256);maps(l,r);
   }
   if(!v.panel&&id==='D04')paint(l);
-  if(stage&&isReading(l))hydrateViewer(l,'scan-'+state.material.image.sha256);
+  if(stage&&(isReading(l)||isRoute(l)))hydrateViewer(l,'scan-'+state.material.image.sha256);
   jump(l,focus);
   if(isReading(l)&&!v.panel)readingHydrate(l);
+  if(isRoute(l)&&!v.panel)routeHydrate(l);
 }
 
+routeTools({row,btn,sel,list,spread,pageImage,note,showCrop,ranges,nav,scope,mode,readParts,pick});
 readingTools({row,btn,sel,list,spread,pageImage,note,showCrop,ranges,frac,nav,scope,mode,readParts,pick});

@@ -66,3 +66,5 @@ export function hydrateD15(l) {
   hydrateShell(l);
   for (const b of l.querySelectorAll('[data-d15]')) b.onclick = () => { l.v.d15Cat = +b.dataset.d15; l.persist(); l.render(); };
 }
+
+export { EXAMPLES, IMG, shot };
