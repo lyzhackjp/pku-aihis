@@ -32,10 +32,10 @@ async def main():
         await pres.close()
         # 2 B 静态
         await aud.evaluate("location.hash='#D22'"); await aud.wait_for_timeout(400)
-        before = await aud.evaluate("getComputedStyle(document.querySelector('deck-slide[slide-id=\"D22\"] .caret')).animationName")
+        before = await aud.evaluate("getComputedStyle(document.querySelector('deck-slide[slide-id=\"D22\"] .prob i')).animationName")
         await aud.locator("body").click(position={"x": 5, "y": 880}); await aud.keyboard.press("b"); await aud.wait_for_timeout(200)
-        after = await aud.evaluate("[document.body.classList.contains('low-power'), getComputedStyle(document.querySelector('deck-slide[slide-id=\"D22\"] .caret')).animationName]")
-        check("B 静态：body.low-power 生效，D22 光标闪烁动画关闭", after[0] and before != "none" and after[1] == "none", (before, after))
+        after = await aud.evaluate("[document.body.classList.contains('low-power'), getComputedStyle(document.querySelector('deck-slide[slide-id=\"D22\"] .prob i')).animationName]")
+        check("B 静态：body.low-power 生效，D22 概率条始终静止", after[0] and before == "none" and after[1] == "none", (before, after))
         await aud.keyboard.press("b")
         # 3 输入框内方向键不翻页
         await aud.evaluate("location.hash='#D21'"); await aud.wait_for_timeout(400)

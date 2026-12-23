@@ -320,24 +320,85 @@ class ModelPanel extends HTMLElement {
 const LAST = new Map();
 class LiveExtract extends HTMLElement {
   connectedCallback() {
-    if (this._b) return this.render(); this._b = true;
+    if (this._b) {
+      if(this.getAttribute('key')==='d23')for(const ev of ['w7-live','w7-materials','w7-pack'])document.addEventListener(ev,this.onLive);
+      return this.render();
+    }
+    this._b = true;
     this.k = 'w7-live-' + (this.getAttribute('key') || 'x');
     this.s = Object.assign({ task: 'B', engine: 'api', qwen: 'qwen3-0.6b', input: this.getAttribute('input') || 'songshi', paste: '', tok: 'unicode', labels: 'person, location, official title, date', threshold: '0.3', maxTokens: '4096', hint: true }, store.get(this.k, {}));
     if (!QWEN[this.s.qwen]) this.s.qwen = 'qwen3-0.6b'; // 旧设置里可能存着已去掉的 1.7B
     if (this.getAttribute('input') && this.hasAttribute('lock-input')) this.s.input = this.getAttribute('input');
     this.consent = ''; this.busy = false; this.progress = ''; this.last = LAST.get(this.k) || null; this.abort = null;
-    this.addEventListener('click', (e) => { const b = e.target.closest('[data-lx]'); if (b) this.act(b.dataset.lx); });
-    this.addEventListener('change', (e) => { const t = e.target; if (t.dataset.ls) { this.s[t.dataset.ls] = t.type === 'checkbox' ? t.checked : t.value; this.save(); if (t.dataset.ls === 'input') this.consent = ''; this.render(); } if (t.type === 'file' && t.files?.[0]) t.files[0].text().then((x) => { this.s.paste = x; this.s.input = 'paste'; this.save(); this.render(); }); });
-    this.addEventListener('input', (e) => { const t = e.target; if (t.dataset.lt) { this.s[t.dataset.lt] = t.value; this.save(); } });
+    const d23=this.getAttribute('key')==='d23';
+    if(d23&&this.last){
+      this.which=this.s.resultItem??0;
+      this.resultView=this.s.resultView||'value';
+    }
+    this.addEventListener('click', (e) => {
+      const b=e.target.closest('[data-lx]');
+      if(!b)return;
+      this.act(b.dataset.lx);
+      if(d23 && b.dataset.turn)this.querySelector('[data-turn="'+b.dataset.turn+'"]')?.focus({preventScroll:true});
+    });
+    this.addEventListener('change', (e) => {
+      const t=e.target;
+      if(t.dataset.ls){
+        this.s[t.dataset.ls]=t.type==='checkbox'?t.checked:t.value;
+        if(t.dataset.ls==='input')this.consent='';
+        this.save();
+        this.render();
+      }
+      if(t.type==='file' && t.files?.[0])t.files[0].text().then(x=>{
+        this.s.paste=x;
+        this.s.input='paste';
+        if(d23){this.resetPastePage();this.consent='';}
+        this.save();
+        this.render();
+      });
+    });
+    this.addEventListener('input', (e) => {
+      const t=e.target;
+      if(!t.dataset.lt)return;
+      this.s[t.dataset.lt]=t.value;
+      if(d23&&t.dataset.lt==='paste')this.resetPastePage();
+      this.save();
+      // 输入中保留光标和选区，失焦时不重建即将点击的翻段按钮。
+      if(d23 && t.dataset.lt==='paste'){
+        this.consent='';
+        const box=this.querySelector('.lx-pages');
+        if(box)box.innerHTML=this.d23Reader(t.value||'当前没有正文，可改用公开选段。');
+      }
+    });
     this.onLive = () => { if (!this.busy && !this.contains(document.activeElement)) this.render(); };
     document.addEventListener('w7-live', this.onLive); document.addEventListener('w7-materials', this.onLive); document.addEventListener('w7-pack', this.onLive);
     this.render();
+  }
+  disconnectedCallback(){
+    if(this.getAttribute('key')==='d23')for(const ev of ['w7-live','w7-materials','w7-pack'])document.removeEventListener(ev,this.onLive);
   }
   save() { store.set(this.k, this.s); }
   current() { const o = inputOptions().find((x) => x.key === this.s.input) || inputOptions()[0]; if (o.key === 'paste') o.text = this.s.paste || ''; return o; }
   engineLabel() { if (this.s.task === 'NER') return 'GLiNER multi v2.1（浏览器内）'; return this.s.engine === 'qwen' ? `${QWEN[this.s.qwen].label}（浏览器内）` : profileLabel(profile()); }
   needsConsent() { return this.s.task !== 'NER' && this.s.engine === 'api' && !isLocalUrl(profile()?.baseUrl || ''); }
   async act(a) {
+    if (this.getAttribute('key')==='d23') {
+      const [k,v]=a.split(':');
+      if (this.busy && k!=='stop') return;
+      if (['pane','read','part','item'].includes(k)) {
+        if(k==='pane')this.s.pane=v;
+        if(k==='read')this.s.resultView=this.resultView=v;
+        if(k==='item')this.s.resultItem=this.which=+v;
+        if(k==='part'&&this.pageKey){
+          const positions=this.s.positions??={};
+          positions[this.pageKey]={part:+v,stamp:this.pageStamp};
+        }
+        this.save();
+        this.render();
+        this.querySelector('[data-lx="'+a+'"]')?.focus({preventScroll:true});
+        return;
+      }
+    }
     if (a === 'models') return openModels();
     if (a === 'importer') return openImporter();
     if (a === 'consent') { this.consent = this.consentKey(); return this.render(); }
@@ -346,7 +407,9 @@ class LiveExtract extends HTMLElement {
     if (a === 'toev') return this.toEvidence();
     if (a === 'json' && this.last) download(`现场抽取_${this.last.task}_${this.last.date.slice(0, 19).replace(/:/g, '')}.json`, JSON.stringify(this.last, null, 1), 'application/json');
   }
-  consentKey() { const o = this.current(); return `${o.key}|${(o.text || '').length}|${profile()?.baseUrl}|${profile()?.model}`; }
+  consentKey() { const o = this.current();
+    if(this.getAttribute('key')==='d23')return JSON.stringify([o.key,o.text,this.s.task,profile()?.baseUrl,profile()?.model]);
+    return `${o.key}|${(o.text || '').length}|${profile()?.baseUrl}|${profile()?.model}`; }
   async llm(messages, { maxTokens, schema, onProgress }) {
     if (this.s.engine === 'qwen') {
       if (!STATUS.qwen[this.s.qwen]) await loadQwen(this.s.qwen, onProgress);
@@ -361,6 +424,7 @@ class LiveExtract extends HTMLElement {
     const o = this.current(); const text = (o.text || '').trim(); if (!text) { this.progress = '输入为空：先选材料、导入材料包或粘贴文字。'; return this.render(); }
     if (this.needsConsent() && this.consent !== this.consentKey()) { this.progress = '请先确认发送范围。'; return this.render(); }
     const task = this.s.task, maxTokens = Math.max(64, Math.min(32768, parseInt(this.s.maxTokens, 10) || 4096));
+    if(this.getAttribute('key')==='d23')this.consent='';
     this.busy = true; this.progress = '开始…'; this.render();
     const rec = { id: crypto.randomUUID(), kind: '现场抽取', task, date: new Date().toISOString(), page: this.getAttribute('key'),
       input: { key: o.key, label: o.label, loc: o.loc, chars: text.length, sha256: await sha256(text), text },
@@ -398,7 +462,15 @@ class LiveExtract extends HTMLElement {
       }
       this.progress = '';
     } catch (e) { rec.error = e.message; rec.request ||= e.request; rec.response ||= e.raw; rec.seconds ||= e.seconds; this.progress = '失败：' + e.message; }
-    finally { this.busy = false; this.abort = null; this.last = rec; LAST.set(this.k, rec); runPut(rec); this.render(); }
+    finally { this.busy = false; this.abort = null; this.last = rec;
+      if(this.getAttribute('key')==='d23'){
+        this.s.pane='out';
+        this.s.resultItem=this.which=0;
+        this.s.resultView=this.resultView=rec.error?'meta':'value';
+        for(const key of Object.keys(this.s.positions||{}))if(key.startsWith('out:'))delete this.s.positions[key];
+        this.save();
+      }
+      LAST.set(this.k, rec); runPut(rec); this.render(); }
   }
   /* 结果转成证据表行：位置来源按事后对齐的状态写，判断类型照模型的 basis；“处理人”写模型与日期，并注明未核。 */
   rows() {
@@ -411,9 +483,84 @@ class LiveExtract extends HTMLElement {
     return (r.spans || []).map((s) => ({ text: sentenceAt(text, s.start, s.end), loc, orig: s.text, norm: '', kind: '不确定', reason: `GLiNER：${GL_MAP[s.label] || s.label}，分数 ${s.score}`, locsrc: '模型报告', who }));
   }
   toEvidence() {
-    const mat = this.getAttribute('ev-mat') || this.current().mat || 'mine'; const add = this.rows(); const rows = W.Evidence.rows(mat);
+    const mat = this.getAttribute('ev-mat') || (this.getAttribute('key')==='d23'?inputOptions().find(x=>x.key===this.last?.input?.key)?.mat:this.current().mat) || 'mine'; const add = this.rows(); const rows = W.Evidence.rows(mat);
     const n0 = rows.length; for (const x of add) if (!rows.some((y) => y.orig === x.orig && y.text === x.text)) rows.push(x);
     W.Evidence.save(mat, rows); this.progress = `已写入证据表（${mat === 'dnsr' ? '大日本史料' : mat === 'songshi' ? '宋史王珪传' : '我的材料'}）${rows.length - n0} 行；重复的行未再写入。位置来源与判断类型照模型输出，需逐行核对。`; this.render();
+  }
+  // 仅第七周 D23 把现场输入、设置、运行与结果分步显示。
+  resetPastePage(){
+    if(this.s.positions)delete this.s.positions['input:paste'];
+    this.part=0;
+  }
+  d23Reader(text,key='input:paste') {
+    const {manuscriptParts,at}=window.W7Folio;
+    // 本机只记段号和内容校验值，不为书签另存材料文本。相同入口换了正文就从头读。
+    let stamp=0;
+    for(let j=0;j<text.length;j++)stamp=(Math.imul(31,stamp)+text.charCodeAt(j))|0;
+    this.pageKey=key;
+    this.pageStamp=text.length+'-'+stamp;
+    const saved=this.s?.positions?.[key];
+    const parts=manuscriptParts(text),i=at(saved?.stamp===this.pageStamp?saved.part:0,parts.length);
+    this.part=i;
+    const turn=(dir,n,t)=>'<button data-turn="'+dir+'" data-lx="part:'+((i+n+parts.length)%parts.length)+'">'+t+'</button>';
+    return '<div class="facsimile manuscript">'+esc(parts[i])+'</div>'+(parts.length>1?
+      '<div class="op-line">'+turn('prev',-1,'上一段')+(i+1)+' / '+parts.length+turn('next',1,'下一段')+'</div>':'');
+  }
+  project(html) {
+    const s=this.s,o=this.current(),r=this.last;
+    const base=document.createElement('template');
+    base.innerHTML=html;
+    const get=q=>base.content.querySelector(q)?.outerHTML||'';
+    const steps=[['input','材料'],['settings','做法'],['run','运行'],['out','结果']];
+    const pane=s.pane||'settings';
+    const nav=steps.map(([id,title])=>'<button data-lx="pane:'+id+'" aria-pressed="'+(pane===id)+'">'+title+'</button>').join('');
+    const arrow=(a,t)=>'<button data-lx="'+a+'">'+t+'</button>';
+    const read=text=>{
+      const view=this.resultView||'value';
+      const key=pane==='input'?'input:'+o.key:'out:'+view+(view==='value'?':'+(this.which||0):'');
+      return '<div class="lx-pages">'+this.d23Reader(text,key)+'</div>';
+    };
+    const pair=(l,b)=>'<div class="op-duo"><section>'+l+'</section><section>'+b+'</section></div>';
+    const line=t=>'<div class="op-line">'+t+'</div>';
+    const note=t=>'<p class="op-hint">'+esc(t)+'</p>';
+    const grid=base.content.querySelector('.live-grid'),input=grid.firstElementChild;
+    input.remove();
+    let body;
+    if(pane==='input'){
+      body=pair(input.outerHTML+get('[data-lx=importer]')+get('.field:has(textarea)')+get('input[type=file]'),
+        note(o.loc)+read(o.text||'当前没有正文，可改用公开选段。'));
+    }else if(pane==='settings'){
+      body=get('.live-bar')+grid.outerHTML+get('.live > .sub');
+    }else if(pane==='run'){
+      const needs=s.task!=='NER'&&s.engine==='api'&&!ready();
+      body=pair(note(o.label)+note(this.engineLabel())+
+        (needs?note('模型服务未就绪。请先配置服务，或返回 A 型、B 型看保存回放。')+get('[data-lx=models]'):
+          get('.consent')||note('请先核对材料与模型。浏览器内模型首次运行需下载权重。')),
+        (needs?'<button data-lx="run" disabled>运行</button>':get('[data-lx=run]'))+get('[data-lx=stop]')+
+        '<div class="lx-progress op-msg" role="status">'+esc(this.progress||'尚未启动本次运行。')+'</div>');
+    }else if(!r)body=line(note('没有现场记录。上方 A 型、无约束和 B 型均为课前回放。'));
+    else{
+      const rows=r.error?[]:this.rows(),i=window.W7Folio.at(this.which,rows.length);
+      const meta=[r.input.label,r.engine.label,r.model,r.endpoint,r.engine.format,r.seconds+' 秒',r.finish_reason,
+        r.usage&&JSON.stringify(r.usage),r.error||r.parse,r.validation?.join('、'),r.first_prompt].filter(Boolean).join('\n');
+      const raw=r.response||r.calls?.map(c=>c.response).join('\n')||JSON.stringify(r.spans||[]);
+      const record=rows[i],rule=r.task==='A'&&Array.isArray(r.parsed?.persons)?window.W7L.rules(r.parsed.persons,r.input.text):[];
+      const point=r.extractions?.[i]||r.spans?.[i];
+      const span=point?.start!=null?'['+point.start+', '+point.end+')':'';
+      const val=record?[record.orig,record.norm,record.text,record.reason,record.locsrc,span].join('\n'):'未读出可写入的行。';
+      const modes=[['value','逐项'],['input','原文'],['raw','原答'],['meta','记录'],['rules','规则']];
+      const view=this.resultView||'value';
+      body='<div class="live-result">'+line(modes.map(([k,l])=>'<button data-lx="read:'+k+'" aria-pressed="'+(k===view)+'">'+l+'</button>').join(''))+
+        pair(note(r.task+' · '+r.date.slice(0,19)+' · '+rows.length+' 项')+
+          note([r.parse,r.validation?.length===0?'schema 校验：全部合规':'',r.langextract?.tokenizer,r.gliner?.model,r.model].filter(Boolean).join(' · '))+
+          (rows.length?line(arrow('item:'+((i+rows.length-1)%rows.length),'上一项')+(i+1)+' / '+rows.length+arrow('item:'+((i+1)%rows.length),'下一项')):'')+
+          line((rows.length?get('[data-lx=toev]'):'')+arrow('json','导出本次记录'))+note(this.progress),
+          read(({input:r.input.text,value:val,raw,meta,rules:r.task==='A'?rule.map(x=>x.join(' ')).join('\n')||'没有触发规则。':'时间规则用于 A 型人物卡。'})[view]))+'</div>';
+    }
+    Deck.rerender(this,'<div class="live onsite">'+line(nav)+body+'</div>');
+    // HTML 解析 textarea 时会吃掉首个换行，按保存的原文回填。
+    const paste=this.querySelector('textarea[data-lt="paste"]');
+    if(paste && paste.value!==s.paste)paste.value=s.paste;
   }
   resultHtml() {
     const r = this.last; if (!r) return '<p class="sub">尚未运行。</p>';
@@ -471,10 +618,11 @@ class LiveExtract extends HTMLElement {
       ${needC ? `<p class="consent ${consented ? 'ok' : ''}">${consented ? '已确认' : '发送前确认'}：将把“${esc(o.label)}”共 ${(o.text || '').length} 字发送到 <code>${esc(c?.baseUrl || '')}</code>（${esc(c?.model || '')}）。${consented ? '' : ' <button class="small" data-lx="consent">确认发送这段文字</button>'}</p>` : ''}
       <p><button data-lx="run" ${this.busy || (needC && !consented) ? 'disabled' : ''}>${this.busy ? '运行中…' : '运行'}</button> ${this.busy && s.engine === 'api' && s.task !== 'NER' ? '<button class="small" data-lx="stop">中止</button>' : ''} <span class="lx-progress sub" role="status">${esc(this.progress)}</span></p>
       <div class="live-result">${this.resultHtml()}</div></div>`;
+    if(this.getAttribute('key')==='d23')return this.project(html);
     Deck.rerender(this, html);
   }
 }
-LiveExtract.prototype.act = (function (orig) { return function (a) { if (a.startsWith('set:')) { const [, k, v] = a.split(':'); this.s[k] = v; this.save(); this.render(); return; } return orig.call(this, a); }; })(LiveExtract.prototype.act);
+LiveExtract.prototype.act = (function (orig) { return function (a) { if(this.busy&&this.getAttribute('key')==='d23'&&a!=='stop')return; if (a.startsWith('set:')) { const [, k, v] = a.split(':'); this.s[k] = v; this.save(); this.render(); return; } return orig.call(this, a); }; })(LiveExtract.prototype.act);
 
 /* ================= 顶栏与对外接口 ================= */
 let panel = null;

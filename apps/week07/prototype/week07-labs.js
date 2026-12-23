@@ -1,4 +1,4 @@
-/* 第七周测试原型的页面组件：内嵌证据表、D14、D25、D27、D30。
+/* 第七周测试原型的页面组件：内嵌证据表、D27、D30。
  * 依赖 deck-core.js（window.Deck）与 week07-core.js（window.W7）。正式开发时逐个移植为 Stencil 组件。 */
 (() => {
   'use strict';
@@ -101,58 +101,6 @@
     if ((m = s.match(/^\.\.\/(\d{4})$/))) return { ok: true, a: null, b: +m[1], text: `${m[1]} 年以前`, qual: '开放区间' };
     return { ok: false };
   }
-  /* ================= D25 源位置对齐 ================= */
-  const D25_SRC = { songshi: '王珪，字禹玉，成都華陽人，後徙舒。……熙寧三年，拜參知政事。', tang: '王珪，字叔玠，諡懿。', dnsr: '八日……今日九州大樹入洛、於武衞（構内本光院）在所令一見、' };
-  const D25_PRESETS = [['tang', '叔玠'], ['tang', '叔珠'], ['songshi', '參知政事'], ['songshi', '王禹玉'], ['dnsr', '九州大樹']];
-  class AlignLab extends PackLab {
-    get key() { return 'w7-d25'; }
-    defaults() { return { view: 'live', srcKey: 'tang', src: D25_SRC.tang, ext: '叔珠', tok: 'unicode', th: '0.75', lesser: true, runIdx: 0 }; }
-    init() { this.addEventListener('click', (e) => { const b = e.target.closest('[data-preset]'); if (!b) return; const [k, x] = D25_PRESETS[+b.dataset.preset]; Object.assign(this.s, { srcKey: k, src: this.srcText(k), ext: x }); this.save(); }); }
-    srcText(k) { const P = this.pack; if (P && k === 'songshi') return P.texts.songshi_wanggui_excerpt.text; if (P && k === 'dnsr') return P.texts.dnsr_p1_excerpt.text; return D25_SRC[k]; }
-    render() {
-      const page = pageById('D25'); const s = this.s;
-      if (s.view === 'run') return this.renderRun(page);
-      const r = W.align(s.src, s.ext, { tokenizer: s.tok, threshold: +s.th, lesser: s.lesser === true || s.lesser === 'true' });
-      const toks = (arr, hit) => arr.map((t) => `<span class="tok ${hit && t.s >= hit[0] && t.e <= hit[1] ? 'hit' : ''}">${esc(t.t)}</span>`).join('');
-      const hit = r.start != null ? [r.start, r.end] : null;
-      const hlSrc = hit ? esc(s.src.slice(0, hit[0])) + `<mark>${esc(s.src.slice(hit[0], hit[1]))}</mark>` + esc(s.src.slice(hit[1])) : esc(s.src);
-      const badge = { match_exact: '精确对上 MATCH_EXACT', match_lesser: '部分对上 MATCH_LESSER', match_fuzzy: '模糊对上 MATCH_FUZZY' }[r.status] || '无位置';
-      const srcRow = { match_exact: '事后精确对齐', match_lesser: '事后精确对齐（部分）', match_fuzzy: '事后模糊对齐' }[r.status] || '—';
-      const cmp = hit ? (() => { const a = [...s.ext], b = [...s.src.slice(hit[0], hit[1])]; const n = Math.max(a.length, b.length); return `<table class="cmp"><tr><th>抽取值</th>${Array.from({ length: n }, (_, i) => `<td class="${a[i] === b[i] ? '' : 'bad'}">${esc(a[i] || '·')}</td>`).join('')}</tr><tr><th>高亮原文</th>${Array.from({ length: n }, (_, i) => `<td class="${a[i] === b[i] ? '' : 'bad'}">${esc(b[i] || '·')}</td>`).join('')}</tr></table>`; })() : '';
-      rerender(this, `<div class="tabs">${seg('view', [['live', '对齐规则（实时）'], ['run', 'LangExtract 实跑记录']], s.view)}</div>` + flowShell(page, [
-        { title: '抽取的文字', why: '模型先输出文字，位置是程序事后到原文里找的。', body: `<div class="presets">${D25_PRESETS.map(([k, x], i) => `<button class="small" data-preset="${i}">${esc(x)}</button>`).join('')}</div><label class="field">抽取值 <input data-k="ext" value="${esc(s.ext)}"></label><label class="field">原文 <textarea data-k="src" rows="4">${esc(s.src)}</textarea></label>` },
-        { title: '分词', why: '默认把一串连续汉字当成一个词元。', body: seg('tok', [['regex', '默认 [^\\W\\d_]+'], ['unicode', '按字（UnicodeTokenizer）']], s.tok) + `<p class="sub">原文 ${r.srcTokens.length} 个词元：</p><div class="toks">${toks(r.srcTokens, hit)}</div><p class="sub">抽取值 ${r.extTokens.length} 个词元：</p><div class="toks">${toks(r.extTokens)}</div>` },
-        { title: '精确与模糊匹配', why: '先找完整词元串，再找部分，最后才模糊。', body: `<fieldset><legend>部分精确（MATCH_LESSER）</legend><label><input type="checkbox" data-k="lesser" ${s.lesser === true ? 'checked' : ''}> 接受部分精确（默认开）</label></fieldset>
-          <fieldset><legend>模糊匹配的选项</legend><label class="field">覆盖阈值 <input type="range" min="0.25" max="1" step="0.05" data-k="th" value="${esc(s.th)}"> ${f2(+s.th)}（默认 0.75）</label><p class="sub">另有密度门槛：命中数／窗口长 ≥ 1/3。</p></fieldset><p>${esc(r.detail)}</p>` },
-        { title: '对齐状态与位置', why: '高亮只说明这里有相近的文字，还要逐字比对。', body: `<p class="badge ${r.status || 'none'}">${esc(badge)}</p><p class="srcbox">${hlSrc}</p>${cmp}
-          <table class="locsrc">${[['人工标出', '研究者自己记卷页'], ['模型报告', '模型在输出中写出位置'], ['事后精确对齐', '程序找到完全相同的字符串'], ['事后模糊对齐', '程序找到“大部分相同”的一段']].map(([a, b]) => `<tr class="${srcRow.startsWith(a) ? 'on' : ''}"><td>${a}</td><td class="sub">${b}</td></tr>`).join('')}</table>
-          <p class="sub">规则按 LangExtract 提交 3a68580 的 resolver.py 实现；36 个用例与其对齐器逐一相同（验收记录）。</p>` },
-      ], { active: 3 }));
-    }
-    renderRun(page) {
-      const P = this.pack;
-      if (!W.Pack.has('runs.d25_langextract', 'texts.dnsr_p1_excerpt')) { rerender(this, `<div class="tabs">${seg('view', [['live', '对齐规则（实时）'], ['run', 'LangExtract 实跑记录']], 'run')}</div>` + W.packGate('LangExtract 实跑记录（runs.d25_langextract）')); return; }
-      const R = P?.runs?.d25_langextract;
-      if (!R) { rerender(this, `<div class="tabs">${seg('view', [['live', '对齐规则（实时）'], ['run', 'LangExtract 实跑记录']], 'run')}</div><p class="warn">材料包中没有 LangExtract 运行记录。</p>`); return; }
-      const i = Math.min(+this.s.runIdx || 0, R.runs.length - 1), run = R.runs[i];
-      const text = run.input === 'songshi_wanggui' ? P.texts.songshi_wanggui_excerpt.text : P.texts.dnsr_p1_excerpt.text;
-      const ST = ['match_exact', 'match_lesser', 'match_fuzzy', '无位置'];
-      const sel = +this.s.ex || 0, ex = run.extractions[sel];
-      const hl = ex && ex.start != null ? esc(text.slice(0, ex.start)) + `<mark>${esc(text.slice(ex.start, ex.end))}</mark>` + esc(text.slice(ex.end)) : esc(text);
-      const keep = this.querySelector('.runlist')?.scrollTop || 0;
-      rerender(this, `<div class="tabs">${seg('view', [['live', '对齐规则（实时）'], ['run', 'LangExtract 实跑记录']], 'run')}</div>
-        <div class="runpage"><div class="runlist"><p class="sub">LangExtract ${esc(R.langextract_commit)} · Qwen3-4B-Instruct-2507 Q4_K_M（JSON 模式，温度 0）· 2026-10-28 本地实际运行</p>
-          <table class="dist"><tr><th>输入</th><th>分词</th><th>原文词元</th>${ST.map((x) => `<th>${x.replace('match_', '')}</th>`).join('')}</tr>
-          ${R.runs.map((x, k) => `<tr class="${k === i ? 'on' : ''}" data-set="runIdx:${k}"><td>${x.input === 'songshi_wanggui' ? '王珪传' : '大日本史料'}</td><td>${esc(x.tokenizer)}</td><td>${x.n_tokens_input}</td>${ST.map((s) => `<td>${x.status_distribution[s] || 0}</td>`).join('')}</tr>`).join('')}</table>
-          <p class="sub">点表格一行切换；点下面一条看它在原文中的位置。</p>
-          <ol class="exlist">${run.extractions.map((e, k) => `<li class="${k === sel ? 'on' : ''} st-${e.status || 'none'}" data-set="ex:${k}"><b>${esc(e.class)}</b> ${esc(e.text)} <span class="sub">${esc(e.status || '无位置')}${e.source_span && e.source_span !== e.text ? ' → 原文“' + esc(e.source_span) + '”' : ''}</span></li>`).join('')}</ol></div>
-          <div class="runsrc"><p class="srcbox">${hl}</p></div></div>`);
-      const rl = this.querySelector('.runlist'); if (rl) rl.scrollTop = keep;
-      this.querySelector('.runsrc mark')?.scrollIntoView({ block: 'center' });
-    }
-  }
-  register('align-lab', AlignLab);
-
   /* ================= D27 五类计数与 F1 ================= */
   const D27_ITEMS = [
     ...['王珪', '永', '太宗', '帝（指太宗）', '蔡確', '司馬光'].map((t) => [t, 'correct']),

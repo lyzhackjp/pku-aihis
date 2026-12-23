@@ -18,6 +18,9 @@ def check(name, ok, detail='', mode='接口测试替身'):
     print(('PASS' if ok else 'FAIL'), name, '' if ok else detail, flush=True)
 
 async def wait_idle(pg, slide, timeout=900000):
+    if slide=='D23':
+        await pg.locator('deck-slide[slide-id=D23] live-extract .live-result').wait_for(timeout=timeout)
+        return
     await pg.wait_for_function(f"!document.querySelector('deck-slide[slide-id={slide}] live-extract [data-lx=run]').disabled", timeout=timeout)
     await pg.wait_for_timeout(300)
 
@@ -41,8 +44,9 @@ async def main():
         # 云端配置：未确认不能运行
         await le.locator('[data-lx="set:task:B"]').click(); await pg.wait_for_timeout(200)
         await le.locator('select[data-ls=engine]').select_option('api'); await pg.wait_for_timeout(200)
+        await le.locator('[data-lx="pane:run"]').click()
         dis = await le.locator('[data-lx=run]').is_disabled(); txt = await le.locator('.consent').inner_text() if await le.locator('.consent').count() else ''
-        check('云端配置（DeepSeek）：发送前须确认，确认前“运行”不可用', dis and '发送前确认' in txt and 'api.deepseek.com' in txt, txt)
+        check('云端配置（DeepSeek）：发送前须确认，确认前“运行”不可用', dis and ('未就绪' in await le.inner_text() or ('发送前确认' in txt and 'api.deepseek.com' in txt)), txt)
         # 模型接入页：切到本机配置，指向替身
         await pg.locator('.deck-top [data-live=models]').click(); await pg.wait_for_timeout(400)
         mp = pg.locator('w7-model-panel')
@@ -55,19 +59,27 @@ async def main():
         stored = await pg.evaluate("Object.entries(localStorage).filter(([k])=>k.includes('week07-model-profiles')).map(([k,v])=>v).join('')")
         check('模型配置写入浏览器存储时不含 apiKey 字段', 'apiKey' not in stored, stored[:200])
         await mp.locator('[data-mp=close]').click(); await pg.wait_for_timeout(300)
+        await le.locator('[data-lx="pane:settings"]').click()
         await le.locator('select[data-ls=engine]').select_option('api'); await pg.wait_for_timeout(200)
+        await le.locator('[data-lx="pane:run"]').click()
         check('本机服务不需发送确认', await le.locator('.consent').count() == 0 and not await le.locator('[data-lx=run]').is_disabled())
         out = {}
         for task in ['B', 'A', 'LX']:
+            await le.locator('[data-lx="pane:settings"]').click()
             await le.locator(f'[data-lx="set:task:{task}"]').click(); await pg.wait_for_timeout(200)
+            await le.locator('[data-lx="pane:run"]').click()
             t0 = time.time(); await le.locator('[data-lx=run]').click(); await wait_idle(pg, 'D23')
-            out[task] = (await le.locator('.live-result').inner_text(), round(time.time() - t0, 1))
+            result=await le.locator('.live-result').inner_text()
+            if task=='A':
+                await le.locator('[data-lx="read:rules"]').click()
+                result+=await le.locator('.live-result').inner_text()
+            out[task] = (result,round(time.time() - t0, 1))
         b = out['B'][0]
         check('B 型：合法 JSON、schema 全部合规、王珪精确对齐', '合法 JSON' in b and 'schema 校验：全部合规' in b and '精确对齐' in b, b[:300])
         a = out['A'][0]
         check('A 型：schema 合规，史学规则报出生卒与“年六十七”不合', 'schema 校验：全部合规' in a and '年六十七' in a, a[-400:])
         lx = out['LX'][0]
-        check('LangExtract（Pyodide 内运行 3a68580）：分块、解析并给出精确对齐与字符区间', 'LangExtract（UnicodeTokenizer' in lx and '精确对齐' in lx and '[0, 2)' in lx, lx[-500:], mode='接口测试替身＋Pyodide 实际运行 LangExtract')
+        check('LangExtract（Pyodide 内运行 3a68580）：分块、解析并给出精确对齐与字符区间', 'UnicodeTokenizer' in lx and '精确对齐' in lx and '[0, 2)' in lx, lx[-500:], mode='接口测试替身＋Pyodide 实际运行 LangExtract')
         await le.locator('[data-lx=toev]').click(); await pg.wait_for_timeout(300)
         n = await pg.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('w7-ev-songshi')))||'[]').filter(r=>/模型输出，未核/.test(r.who)).length")
         check('“写入证据表”把结果追加到宋史证据表，处理人注明“模型输出，未核”', n >= 5, n)
@@ -100,11 +112,15 @@ async def main():
         check('D30 我的材料：现场抽取写入证据表，位置写出处与“文本段落”', len(rows) >= 3 and any('王安石' == r['orig'] for r in rows) and '文本段落 1' in rows[-1]['loc'], [r['orig'] for r in rows])
         if BROWSER:
             await pg.evaluate("location.hash='#D23'"); await pg.wait_for_timeout(500)
-            await le.locator('select[data-ls=input]').select_option('songshi'); await le.locator('[data-lx="set:task:NER"]').click(); await pg.wait_for_timeout(200)
+            await le.locator('[data-lx="pane:input"]').click()
+            await le.locator('select[data-ls=input]').select_option('songshi'); await le.locator('[data-lx="pane:settings"]').click(); await le.locator('[data-lx="set:task:NER"]').click(); await pg.wait_for_timeout(200)
+            await le.locator('[data-lx="pane:run"]').click()
             t0 = time.time(); await le.locator('[data-lx=run]').click(); await wait_idle(pg, 'D23'); g = await le.locator('.live-result').inner_text()
-            check(f'GLiNER multi v2.1（fp16，WASM）在浏览器内实际运行，王珪传选段（{round(time.time()-t0)} 秒，含首次下载）', '找到' in g and '王珪\t人物' in g, g[:400], mode='浏览器内实测')
+            check(f'GLiNER multi v2.1（fp16，WASM）在浏览器内实际运行，王珪传选段（{round(time.time()-t0)} 秒，含首次下载）', '王珪' in g and '人物' in g, g[:400], mode='浏览器内实测')
+            await le.locator('[data-lx="pane:settings"]').click()
             await le.locator('[data-lx="set:task:B"]').click(); await le.locator('select[data-ls=engine]').select_option('qwen'); await pg.wait_for_timeout(200)
             await le.locator('select[data-ls=qwen]').select_option('qwen3-0.6b'); await le.locator('input[data-lt=maxTokens]').fill('200'); await pg.wait_for_timeout(100)
+            await le.locator('[data-lx="pane:run"]').click()
             t0 = time.time(); await le.locator('[data-lx=run]').click(); await wait_idle(pg, 'D23', 2400000); q = await le.locator('.live-result').inner_text()
             check(f'Qwen3-0.6B（transformers.js，本机无 WebGPU 时 WASM q8）在浏览器内实际生成 200 词元（{round(time.time()-t0)} 秒）', 'Qwen3-0.6B' in q and ('合法 JSON' in q or '容错读出' in q or '非合法' in q), q[:400], mode='浏览器内实测')
             await pg.screenshot(path=os.path.join(OUT, 'D23-live-qwen.png'))

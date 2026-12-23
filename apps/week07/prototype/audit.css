@@ -1,0 +1,85 @@
+/* 第七周 D22–D26 · 候选，未经教师确认。 */
+.folio.audit {
+  & .op-heading h1 {line-height:1.36}
+  & .op-work .choices {justify-content:center}
+  & .op-duo .choices {justify-content:start}
+  & .op-source {line-height:1.5}
+  & .op-quote {font-size:clamp(26px,2.48vw,43px)}
+  & :is(textarea,select) {width:100%;max-width:100%;min-width:0;background:#fffef9;color:var(--ink)}
+  & textarea {display:block;padding:.4em;font-size:16px;line-height:1.4;border:1px solid var(--rule);resize:none}
+  & .jump {display:flex;min-width:0;max-width:100%;gap:.6em;align-items:center;white-space:nowrap}
+  & .jump select {flex:1}
+  & .tick {display:flex;align-items:center;gap:.42em;width:fit-content}
+  & .tick input {width:1.2em;height:1.2em;accent-color:var(--jade)}
+  & .slider {display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:.7em}
+  & .slider input {padding:0;accent-color:var(--jade)}
+  & output {font:600 1.15em/1.3 ui-monospace,monospace;color:var(--jade)}
+  & .prob {display:grid;gap:12px;grid-template-columns:4.7em 3em 1fr 4em;font-variant-numeric:tabular-nums;align-items:center}
+  & .prob strong {color:var(--jade);text-align:right}
+  & .prob i {height:.62em;background:#e1e6dd}
+  & .prob b {display:block;height:100%;background:var(--jade)}
+  & .masked strong {color:var(--rust)}
+  & .masked code {text-decoration:line-through;color:var(--rust)}
+  & .trail,& .tokens {display:flex;flex-wrap:wrap;gap:6px}
+  & .trail span,& .tokens span {padding:.3em .64em;font:600 1.25em/1.5 ui-monospace,monospace;border:1px solid var(--rule)}
+  & .trail .now {border:2px solid var(--rust);color:var(--rust)}
+  & .trail .done {background:var(--jade);color:var(--paper)}
+  & .english {font:clamp(18px,1.75vw,27px)/1.42 Georgia,serif}
+  & .facsimile {font:clamp(17px,1.42vw,23px)/1.5 ui-monospace,monospace;white-space:pre-wrap;tab-size:2}
+  & .manuscript {line-break:anywhere;min-height:1lh;white-space:break-spaces}
+  & .values {display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  & .values>div {padding:.6em;border-top:3px solid var(--rule)}
+  & .values .active {border-color:var(--jade);background:#e4efe6}
+  & :is(.dist,.matrix)>div {display:grid;align-items:center;grid-template-columns:repeat(4,1fr);gap:.2em;text-align:center;padding:.45em 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+  & .matrix {font-size:clamp(16px,1.35vw,22px);line-height:1.35}
+  & .matrix>div {grid-template-columns:repeat(2,1fr)}
+  & .dist>div:has([aria-pressed=true]) {color:var(--jade);font-weight:700;background:#e8eee5}
+  & a {color:var(--jade)}
+  & .onsite {display:grid;gap:1.3vh}
+  & .onsite .lx-pages {display:grid;gap:6px;min-width:0}
+  & .onsite .op-line {justify-content:center}
+  & .onsite select {max-width:100%}
+  & .onsite .live-grid {display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+  & .onsite .live-grid label {font-size:inherit}
+  & .onsite input[type=checkbox] {width:1.2em}
+  & .onsite button.on {background:var(--jade);color:var(--paper)}
+  & .onsite button:disabled {opacity:.6}
+  & .onsite .live-bar {justify-content:center}
+  & .onsite .seg {flex-wrap:wrap;justify-content:center}
+  & .onsite .seg button {font-size:15px}
+  & .onsite .consent {margin:0}
+  & .onsite .live-result {display:grid;gap:6px}
+}
+@media (max-width:760px) {
+  .folio.audit {
+    & .op-heading h1 {font-size:23px}
+    & .op-duo {gap:10px}
+    & .op-duo>* {gap:6px}
+    & .op-duo>*+* {padding-top:9px}
+    & .op-quote {font-size:22px}
+    & .op-source {font-size:18px;line-height:1.38}
+    & .op-work {gap:9px}
+    & .op-work>.choices {justify-content:center}
+    & .op-work .choices {gap:2px}
+    & .op-work :is(button,.choices button) {padding:5px 5px}
+    & .op-line {gap:4px}
+    & .tick {font-size:15px}
+    & .tokens span {font-size:16px;padding:.15em .4em}
+    & .op-duo:has(.slider) .op-hint {line-height:1.35}
+    & .op-duo:has(.slider) .op-source {line-height:1.3}
+    & .op-duo:has(.slider)>section {gap:5px}
+    & .op-label {font-size:14px;letter-spacing:.02em}
+    & .prob {font-size:15px;gap:5px}
+    & .facsimile {font-size:16px;line-height:1.35}
+    & .dist>div {padding:.27em 0}
+    & .matrix>div {padding:.19em 0}
+    & .values>div {padding:.3em}
+    & .onsite textarea[data-lt=paste] {box-sizing:border-box;height:calc(3lh + .8em + 2px)}
+    & .onsite .live-grid {grid-template-columns:minmax(0,1fr);gap:6px}
+    & .onsite .live-grid label {font-size:14px}
+    & .onsite .seg button {font-size:14px}
+    & .onsite .live-bar {gap:4px}
+    & .onsite .seg {gap:3px}
+    & .op-foot button {padding:5px}
+  }
+}
