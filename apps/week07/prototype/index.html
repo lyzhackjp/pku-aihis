@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="opening.css">
 <link rel="stylesheet" href="records.css">
 <link rel="stylesheet" href="identity.css">
+<link rel="stylesheet" href="extract.css">
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
 <script src="week07-core.js"></script>
@@ -14,6 +15,7 @@
 <script src="opening.js"></script>
 <script src="records.js"></script>
 <script src="identity.js"></script>
+<script src="extract.js"></script>
 <!-- 现场抽取、模型接入与材料导入（ES 模块；须经 HTTP 打开：本机服务或 GitHub Pages，见 apps/week07/README.md）。assemble 之后手工加入。 -->
 <script type="module" src="live/w7-live.js"></script>
 </head><body><div id="app"></div>
@@ -64,21 +66,21 @@
 <deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 3.2" header-title="地名有起止年：建寧府的三段" transition="地名也要放到时间轴上：同一个名字在不同年份所指的范围不同。" theme="light" layout="flow4" mode="浏览器实时筛选 · 据 Berman 2003 所举实例" notes="目的：知道历史地名要链接到带起止年的记录，而不是今天的坐标。
 范例引导：拖动至边界内外，再看把“成都華陽”径改成今地名会丢掉什么。
 机制背景：首尾年均计入。名称和类型不变，辖境变化使记录分段，隶属关系另记。"><place-time-lab></place-time-lab><div slot="footer">D16 · 浏览器实时筛选；建寧府三条实例据 Berman 2003 数据模型说明。</div></deck-slide>
-<deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 3.3" header-title="同现与在场：人名地名同句之后还要判断" transition="有了人、时、地，最常见的关系是“某人某时在某地”；它需要判断，而不能只靠同现读出。" theme="light" layout="flow4" mode="浏览器实时（学生判断；统计在打包的英文训练集上实时计算）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：分清同现与在场，并练习写出判断理由。
-范例引导：先尚通公記例：在武衞的是没写出的主语近卫尚通。两分钟练习做 HIPE 例。和标注者不同不要紧，理由写得出来就行。
-机制背景：HIPE 数据为 CC BY-NC-SA 4.0，仅打包英文训练集并在页脚注明许可；307／152 由页面从数据重算，与讲义数字核对。"><presence-lab></presence-lab><div slot="footer">D17 · 浏览器实时；HIPE-2026-data v1.0（CC BY-NC-SA 4.0）英文训练集；概述据 arXiv:2606.25935v1 摘要。</div></deck-slide>
-<deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 3.3" header-title="真冲突与伪冲突：1846 号王珪卒后两年任知州" transition="把时间轴用起来就能发现矛盾，而矛盾要分真伪。" theme="light" layout="diagram" mode="保存结果回放（原书文本与 CBDB 单机版记录）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：区分真伪冲突与各自的处理方式。
-范例引导：先伪后真；在“王圭卒”处停下，提出讲义的开放问题：另有其人，还是王珪之误写。
-机制背景：推断照讲义标为“本讲推断”；四库本与点校本未对校（未决问题）。"><conflict-lab></conflict-lab><div slot="footer">D18 · 保存结果回放：《建炎以來繫年要錄》四库本卷 169、170、175（维基文库）；CBDB 单机版 2026-10-24。</div></deck-slide>
-<deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 教案 4.1" header-title="命名实体识别的三条路线" transition="前三节的辨认、链接、系年过去都靠手工；先看机器怎样把人名、地名、时间、官职认出来。" theme="light" layout="diagram" mode="静态内容（论文报告的数字与条件，未复现）" notes="目的：建立三条路线的脉络，以及“分数依赖条件”的意识。
-范例引导：每张卡只念条件与一句结论；在 GuNER 与 EvaHan 之间停下，对比条件变化与分数下降。最后两分钟预测错法。
-机制背景：EvaHan2025 摘要写共 12 类实体；讲义“《史记》六类、二十四史三类、中医六类”需对正文核对（design.md 待核 2）。论文结果只放条件与数字，“本讲推论”另列。"><ner-stages></ner-stages><div slot="footer">D19 · 静态内容；数字据各评测与论文摘要，未复现。</div></deck-slide>
-<deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 教案 4.1" header-title="BIO 标注：给每个字贴标签" transition="第二条路线把识别看成给每个字贴标签；先在一句史料上手动标一次。" theme="light" layout="flow4" mode="浏览器实时（词表为教学构造的小表，非 MARKUS）" notes="目的：理解 BIO 标签与边界、类型判断。
-范例引导：把“充”改成 O，看“俞充”断成“俞”；说明“充”既可能是名字一部分也可能是动词。
-机制背景：词表匹配为最长匹配；词表在页面上可见可改，标明教学构造。"><bio-lab></bio-lab><div slot="footer">D20 · 浏览器实时；例句据讲义 @fig-bio，词表为教学构造。</div></deck-slide>
-<deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 教案 4.2" header-title="三种数据形态：表、JSON 与 JSON Schema" transition="识别出来的东西要让程序也能读，先分清三种形态的数据。" theme="light" layout="flow4" mode="浏览器实时（自写的 JSON Schema 子集校验：type、required、enum、items）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：分清三种形态，知道 JSON Schema 相当于“表头加填表须知”。
-范例引导：念 Buneman 原句；然后把卒年改成“不詳”，问：这张表怎样才能写“原文未见”？
-机制背景：校验器不新增依赖，只实现本讲两种 schema 用到的关键字；完整 schema 取自运行记录。扩充十的“表／树／图”比较放在备注口述。"><shape-lab></shape-lab><div slot="footer">D21 · 浏览器实时校验；数据据《宋史·王珪传》选段，定义据 Buneman 1997。</div></deck-slide>
+<deck-slide slide-id="D17" data-status="implemented" kicker="D17 / 教案 3.3" header-title="同现与在场：人名地名同句之后还要判断" transition="有了人、时、地，最常见的关系是“某人某时在某地”；它需要判断，而不能只靠同现读出。" theme="light" layout="flow4" mode="浏览器实时统计 · 训练集标注与课堂判断分列" notes="目的：分清同现与在场，并练习写出判断理由。
+范例引导：日记里谁在观看？本传里谁过魏？再给两分钟在县报署名例写两项判断与理由。
+机制背景：at 看刊日前，isAt 看刊日当天。训练集 isAt 只见 TRUE 与 FALSE。日记与本传只问事件本身。"><presence-lab></presence-lab><div slot="footer">D17 · 浏览器实时；HIPE-2026-data v1.0（CC BY-NC-SA 4.0）英文训练集；概述据 arXiv:2606.25935v1 摘要。</div></deck-slide>
+<deck-slide slide-id="D18" data-status="implemented" kicker="D18 / 教案 3.3" header-title="真冲突与伪冲突：1846 号王珪卒后两年任知州" transition="把时间轴用起来就能发现矛盾，而矛盾要分真伪。" theme="light" layout="diagram" mode="保存结果回放 · 公开录文与讲义例题，CBDB 详档仅课堂导入" notes="目的：区分真伪冲突与各自的处理方式。
+范例引导：先核熙寧三年十二月丁卯。再点卒条，核卷 170 的正文和小注各指哪一年。
+机制背景：误并只作本讲推断。卷 169 与卷 170 的官称相差一“權”字。四库本与点校本未对校。课堂包读 API，讲义另核单机版。"><conflict-lab></conflict-lab><div slot="footer">D18 · 保存结果回放：《建炎以來繫年要錄》四库本卷 169、170、175（维基文库）；CBDB 单机版 2026-10-24。</div></deck-slide>
+<deck-slide slide-id="D19" data-status="implemented" kicker="D19 / 教案 4.1" header-title="命名实体识别的三条路线" transition="前三节的辨认、链接、系年过去都靠手工；先看机器怎样把人名、地名、时间、官职认出来。" theme="light" layout="diagram" mode="教学构造 · 课堂预测与论文报告值，未复现" notes="目的：建立三条路线的脉络，以及“分数依赖条件”的意识。
+范例引导：留两分钟写三种预测。先看所取文本与类别，再查分数。生成补全与片段分类分开。
+机制背景：两次评测任务与参赛系统不同，不能把最佳分数差当成同一模型换文体的降幅。EvaHan 分组类别数待核。"><ner-stages></ner-stages><div slot="footer">D19 · 静态内容；数字据各评测与论文摘要，未复现。</div></deck-slide>
+<deck-slide slide-id="D20" data-status="implemented" kicker="D20 / 教案 4.1" header-title="BIO 标注：给每个字贴标签" transition="第二条路线把识别看成给每个字贴标签；先在一句史料上手动标一次。" theme="light" layout="flow4" mode="浏览器实时 · 词表为教学构造" notes="目的：理解 BIO 标签与边界、类型判断。
+范例引导：先改“充”，再恢复讲义标法。向小词表加入“俞充”，看单字误报怎样减少。
+机制背景：每次先选字再选标签。码点从 0 起，右端不含。词表从左向右优先最长，差异相对当前手标。"><bio-lab></bio-lab><div slot="footer">D20 · 浏览器实时；例句据讲义 @fig-bio，词表为教学构造。</div></deck-slide>
+<deck-slide slide-id="D21" data-status="implemented" kicker="D21 / 教案 4.2" header-title="三种数据形态：表、JSON 与 JSON Schema" transition="识别出来的东西要让程序也能读，先分清三种形态的数据。" theme="light" layout="flow4" mode="浏览器实时 · 两份随课规则的子集校验" notes="目的：分清三种形态，知道 JSON Schema 相当于“表头加填表须知”。
+范例引导：用卒年示范缺键与空值。换 B 型查看依据的取值范围。问格式通过后还缺哪一步。
+机制背景：核 type、properties、required、enum、items。生卒年放宽只作用于 A 型副本。称呼表取固定例，不能用格式通过证明年份。"><shape-lab></shape-lab><div slot="footer">D21 · 浏览器实时校验；数据据《宋史·王珪传》选段，定义据 Buneman 1997。</div></deck-slide>
 <deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 教案 4.2" header-title="约束解码：每一步屏蔽不合 schema 的词元" transition="现在让模型按格式输出靠的是约束解码；看清它保证了什么。" theme="light" layout="flow4" mode="教学构造（候选词元与概率为示意；状态机按 schema 实时构建）" notes="目的：知道约束解码保证格式、不保证内容，必填字段会逼出编造。
 范例引导：先不允许 null 走一遍，停在只剩数字的一步，问：模型“想”编吗？再开 null。念 OpenAI 文档“Limitations”一句。
 机制背景：此页不调用模型，候选词元为构造；真实运行结果在 D23 回放。嵌套 JSON 需要上下文无关文法，口述带过。"><constrain-lab></constrain-lab><div slot="footer">D22 · 教学构造（候选词元示意）；机制据 Willard &amp; Louf 2023 与两家官方文档。</div></deck-slide>
