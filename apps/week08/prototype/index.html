@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="week08-d12.css">
 <link rel="stylesheet" href="week08-d18.css">
 <link rel="stylesheet" href="opening.css">
+<link rel="stylesheet" href="inquiry.css">
 <script src="data/site.js"></script>
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
@@ -18,6 +19,7 @@
 <script src="week08-d12.js"></script>
 <script src="week08-labs2.js"></script>
 <script src="week08-labs3.js"></script>
+<script src="inquiry.js"></script>
 <script src="week08-d18.js"></script>
 <script src="week08-labs4.js"></script>
 <!-- 浏览器内模型与通用导入页握手（ES 模块；须经 HTTP 打开：本机服务或 GitHub Pages）。由 scripts/assemble-prototype.mjs 补入。 -->
@@ -40,24 +42,24 @@
 <deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 教案 1.3" header-title="图上的规律从哪里来？" transition="王珪的星形图已经给出了答案的一半：规律是真的，但它可能是来源的规律。" theme="light" layout="diagram" mode="浏览器实时 · 缺失值为教学构造" notes="目的：把“规律从哪里来”的四种来源变成四个可以动手查的问题。
 范例引导：先比较两表“缺在哪里”。追问能否从未收录推出没有关系。进阶练习留给课后。
 机制背景：缺失值表为教学构造，每种算法前后使用同一组政体。差距消失不足以推出相反时序。"><source-lab></source-lab><div slot="footer">D04 · 讲义 1.3 · 扩充甲八 · C-24、C-25　·　候选，未经教师确认</div></deck-slide>
-<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="词频与上下文：“相”字会怎样误导" transition="第一种方法从字词开始：数一数、看一看上下文。" theme="light" layout="flow4" mode="浏览器实时（计数、KWIC 与 n-gram 在页面内完成；“用法建议”为按前后一字的粗规则，学生逐条改正）" notes="目的：让学生体会 KWIC 必须与词频一起看，以及东亚文字的切分问题。
-范例引导：两分钟练习；收回时念出“相繼”“丞相”的例子。
-机制背景：切分按字、按二字串两种，可去虚词；材料可换练习材料二、《華陽集》任一卷或全部、頼山陽『寛政九年日記』（NDL 公开本『偉人日記』所收，默认检索“至”）、Pepys 日记 1660 年（Project Gutenberg，英文按词计数，默认检索“my Lord”）或使用者导入的文本；KWIC 可按左、右侧排序。"><kwic-lab></kwic-lab><div slot="footer">D05 · 浏览器实时；练习材料一（《宋史》卷三一二选段 788 字）据讲义附录与维基文库，《華陽集》据维基文库四庫全書本；日文据 NDL 公开本『偉人日記』，英文据 Project Gutenberg #4200。</div></deck-slide>
+<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="四个“相”，几处指宰相？" transition="第一种方法从字词开始：数一数、看一看上下文。" theme="light" layout="flow4" mode="浏览器实时计数" notes="目的：让学生体会 KWIC 必须与词频一起看，以及东亚文字的切分问题。
+范例引导：逐条核“相顧”“相位”“宰相”“相公”。另换《華陽集》找“相繼”“丞相”。
+机制背景：切分按字、按二字串两种，可去虚词；材料可换练习材料二、《華陽集》任一卷或全部、頼山陽『寛政九年日記』（NDL 公开本『偉人日記』所收，默认检索“至”）、Pepys 日记 1660 年（Project Gutenberg，英文按词计数，默认检索“my Lord”）或使用者导入的文本；KWIC 可按左、右侧排序。 默认选段取第七周公开录文，788 个字符含标点。"><kwic-lab></kwic-lab><div slot="footer">D05 · 讲义 2.1 · 用法由相邻字初判，逐处回读再改。</div></deck-slide>
 <deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 2.2" header-title="互文性 · 阈值会漏掉哪些诗句？" transition="从一个字转到一句诗，试着把筛选的门槛调低一点。" theme="light" layout="diagram" mode="论文照录 · 字面现算 · 本机推理可选" notes="目的：让学生区分筛选得到的候选、注家的提示和诗人取法的证据。
 范例引导：从谢朓和杜甫读起。先问哪两个字相同，再把滑块向左移两格。打开出处，读仇兆鳌的例子。换到 CN03，问只有一个“思”字相同的两句为什么也能入选。
 机制背景：讲义说高于 0.9，本页沿用达到阈值即入选。表 2 十例的“编辑距离”栏与最长公共子序列比保留两位小数后一致，不能据此认定作者采用了哪种算法。现场句向量与论文所用模型不同，未计算时不计入分母。"><sim-lab></sim-lab><div slot="footer">第八周　讲义 2.2　·　扩充甲三　·　案例 C-10、C-11　｜　候选，未经教师确认</div></deck-slide>
-<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.3" header-title="主题与分类：主题是词的共现，名字由人起" transition="从句子再放大到整批文献：主题模型找的是哪些词常一起出现。" theme="light" layout="flow4" mode="浏览器实时（《華陽集》各篇与 Pepys 日记 1660 年各条上的 LDA 折叠吉布斯采样）＋保存结果回放（三种语言语料的 LDA 与 BERTopic，scikit-learn 1.9.1、BERTopic 0.17.4，2026-11-02—03 在课前环境实际运行；语料与结果只在本机材料包）" notes="目的：主题名是解释，要回原文抽查；主题也可能首先分出了文体。
+<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.3" header-title="读过三篇，还这样命名吗？" transition="从句子再放大到整批文献：主题模型找的是哪些词常一起出现。" theme="light" layout="flow4" mode="浏览器实时 LDA · 本机回放" notes="目的：主题名是解释，要回原文抽查；主题也可能首先分出了文体。
 范例引导：两分钟命名练习：先起名，再读三篇，再看原研究者的命名。
-机制背景：英文 Martha Ballard 日记（DoHistory 录文 9,999 条，对照 Blevins 2010 的命名与词表）；中文《清实录》台湾资料选辑（6,184 条，按字与按二字串，对照 Miller 2013 的分类，语料范围不同）；日文『上井覚兼日記』无公开全文，改用 JBDB『梅颸日記』事件注记（20,033 条），复现山田等 2014 只用人名的做法。公开版用《華陽集》各篇与 Pepys 日记 1660 年（英文，Project Gutenberg）在浏览器内运行；《華陽集》按文体交叉，显示主题先分出制詞与碑志；Blevins 十个主题与 Miller 六个主题的原命名在页内列出，可直接对照。"><topic-lab></topic-lab><div slot="footer">D07 · 浏览器实时＋保存结果回放；三种语言语料与结果在本机材料包；公开语料《華陽集》据维基文库四庫全書本，Pepys 据 Project Gutenberg #4200；原研究命名据 Blevins 2010、Miller 2013。</div></deck-slide>
-<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 3.1" header-title="网络建模：节点、边、方向与查重" transition="构网的第一件事是定义：节点代表什么，边代表什么。" theme="light" layout="flow4" mode="浏览器实时（在边表上互转、查重）；CBDB 课堂导入" notes="目的：能读懂边表与邻接矩阵；查重查向在计算之前。
-范例引导：先做四人网络的互转，再切到王珪边表点“查重”。
-机制背景：查重规则：同一对人（不论方向）出现多条记录即列出，并显示各自的关系类型；不自动合并，由使用者决定。"><model-lab></model-lab><div slot="footer">D08 · 浏览器实时；四人网络据讲义 @fig-adj（教学构造），王珪边表据 CBDB 2026-10-22 原始数据。</div></deck-slide>
-<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 3.2" header-title="交给 Gephi：表头、布局与导出" transition="定义好的边表可以交给 Gephi、NetworkX 或 igraph；本页先在浏览器里走一遍同样的流程。" theme="light" layout="flow4" mode="浏览器实时（表头转换、力导向布局与导出）" notes="目的：知道布局只是为了好读。
+机制背景：英文 Martha Ballard 日记（DoHistory 录文 9,999 条，对照 Blevins 2010 的命名与词表）；中文《清实录》台湾资料选辑（6,184 条，按字与按二字串，对照 Miller 2013 的分类，语料范围不同）；日文『上井覚兼日記』无公开全文，改用 JBDB『梅颸日記』事件注记（20,033 条），复现山田等 2014 只用人名的做法。公开版用《華陽集》各篇与 Pepys 日记 1660 年（英文，Project Gutenberg）在浏览器内运行；《華陽集》按文体交叉，检验是否分出制詞与碑志；Blevins 十个主题与 Miller 六个主题的原命名在页内列出，可直接对照。 浏览器内折叠吉布斯采样。另三组材料只回放课前保存的 LDA 与 BERTopic 结果。"><topic-lab></topic-lab><div slot="footer">D07 · 讲义 2.3 · 主题词由模型选出，名称由读者拟定。</div></deck-slide>
+<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 3.1" header-title="谁推荐了俞充？" transition="构网的第一件事是定义：节点代表什么，边代表什么。" theme="light" layout="flow4" mode="浏览器实时 · 教学构造与边表" notes="目的：能读懂边表与邻接矩阵；查重查向在计算之前。
+范例引导：切换四人矩阵方向，再查俞充。练习取讲义图前五行，贾黯一行在公开节录中缺，另列第六行周必大。
+机制背景：查重规则：同一对人（不论方向）出现多条记录即列出，并显示各自的关系类型；不自动合并，由使用者决定。"><model-lab></model-lab><div slot="footer">D08 · 讲义 3.1 · 先读关系类型，再查同一对人的其他记录。</div></deck-slide>
+<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 3.2" header-title="换一种布局，关系也变了吗？" transition="定义好的边表可以交给 Gephi、NetworkX 或 igraph；本页先在浏览器里走一遍同样的流程。" theme="light" layout="flow4" mode="浏览器实时 · 简化力导向布局" notes="目的：知道布局只是为了好读。
 范例引导：改两次布局参数，指出节点的度与邻居没有变。
-机制背景：布局为浏览器内简化的力导向算法（Fruchterman–Reingold 式），不是 Gephi 的 ForceAtlas2；Gephi 逐步截图待课前环境实际操作。"><gephi-lab></gephi-lab><div slot="footer">D09 · 浏览器实时；表头规则据 Gephi 文档（Source、Target、Type、Id、Label）。</div></deck-slide>
-<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 3.3" header-title="指标怎样解释：度低而介数高" transition="图画出来以后，Gephi 的统计面板会给出十几种指标；先在七人小网上把三种算一遍。" theme="light" layout="flow4" mode="浏览器实时（Brandes 算法计算介数）＋教学构造（七人小网）；美第奇婚姻网据 Padgett 数据（NetworkX 示例数据）" notes="目的：会读度与介数，理解“度低介数高”，并把指标翻译成“在现存记录中……”。
+机制背景：浏览器内简化的 Fruchterman–Reingold 式布局与 Gephi 的 ForceAtlas2 分开讲。Gephi 截图须另载本机包与配图。"><gephi-lab></gephi-lab><div slot="footer">D09 · 讲义 3.2 · 本页模拟排布，Gephi 实机操作另查截图。</div></deck-slide>
+<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 3.3" header-title="添一条边，谁还经过丁？" transition="图画出来以后，Gephi 的统计面板会给出十几种指标；先在七人小网上把三种算一遍。" theme="light" layout="flow4" mode="浏览器实时 · 无向简单图" notes="目的：会读度与介数，理解“度低介数高”，并把指标翻译成“在现存记录中……”。
 范例引导：先请学生预测，再点“甲—己”。切到美第奇，问：介数比第二名高出多少；再说明这份示例数据只有婚姻一种关系。
-机制背景：介数按讲义未作标准化；进阶层逐对列出最短路径，社群用贪心模块度算法，换随机种子可见边缘节点换群。"><metric-lab></metric-lab><div slot="footer">D10 · 浏览器实时；七人小网据讲义 @fig-toy（教学构造），佛罗伦萨婚姻网据 Padgett 与 Ansell 编码、NetworkX 3.x 所附数据。</div></deck-slide>
+机制背景：未标准化介数按 Brandes 算法计算。进阶逐对看最短路径，换种子观察贪心局部移动的社群划分。"><metric-lab></metric-lab><div slot="footer">D10 · 讲义 3.3 · 介数按无序点对计算，未作标准化。</div></deck-slide>
 <deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 3.4" header-title="比较结构：密度、度分布与零模型" transition="单看一张网很难判断形状的意义；把它与别的网、与随机网络放在一起比。" theme="light" layout="flow4" mode="浏览器实时（度保持重连生成零模型）" notes="目的：比较的前提是边的含义可比；结构影响要与零模型对照。
 范例引导：先看密度相同而结构不同的两张网，再生成随机网络。
 机制背景：零模型用度保持重连（双边交换），交换次数为边数的 10 倍；随机种子可设，结果可复现。"><compare-lab></compare-lab><div slot="footer">D11 · 浏览器实时；各网络来源见材料说明。</div></deck-slide>

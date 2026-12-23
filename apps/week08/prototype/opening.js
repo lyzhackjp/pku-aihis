@@ -546,7 +546,7 @@
         ${line(a.id===b.id?'两栏是同一份表。请换一栏再比较。':'按原表行数比较。材料说明据各自数据卡，行数不等于人数。')}</div>`;
     }
   }
-  window.W8Opening={filtered,resources,missing,passages,focusId,restore};
+  window.W8Opening={Opening,words,btn,group,select,numbered,line,box,band,intro,jump,split,filtered,resources,missing,passages,focusId,restore};
   register('hero-cover8',Cover);
   register('wanggui-lab',Relations);
   register('distant-stages',Distance);

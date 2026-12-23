@@ -1,4 +1,4 @@
-/* 第八周页面组件（二）：D10、D11、D12、D13、D20、D23、D24。依赖 week08-labs.js 导出的 window.W8L。 */
+/* 第八周页面组件（二）：D11、D12、D13、D20、D23、D24。依赖 week08-labs.js 导出的 window.W8L。 */
 (() => {
   'use strict';
   const { esc, store, pageById, pageLink, download, flowShell, rerender, register } = window.Deck;
@@ -10,62 +10,14 @@
 
   /* 在材料上叠加使用者加删的边，得到“工作中的”无向图。 */
   function workGraph(m, edits) {
-    const base = W.graph(m, { directed: false, allNodes: true }), key = (a, b) => [a, b].sort().join('|');
+    const base = W.graph(m, { directed: false, allNodes: true }), key = (a, b) => JSON.stringify([a, b].map(String).sort());
     const set = new Map(base.edges.map((e) => [key(e.s, e.t), e]));
     for (const [a, b, op] of edits) { if (!base.index.has(String(a)) || !base.index.has(String(b))) continue; const k = key(a, b); if (op === 'add') set.set(k, { s: a, t: b, w: 1, recs: [{ type: '（本页添加）' }], added: true }); else set.delete(k); }
     return { nodes: base.nodes, index: base.index, directed: false, edges: [...set.values()], records: set.size };
   }
 
-  /* ================= D10 指标怎样解释 ================= */
-  class MetricLab extends Lab {
-    defaults() { return { mat: 'toy7', edits: [], pick: null, seed: '1', sp: '' }; }
-    render() {
-      const m = this.mat(this.s.mat);
-      if (!m) { rerender(this, `${W.matSelect('network', this.s.mat)}${this.s.mat === 'cbdb-wanggui' ? W.gate('CBDB 边表', 'CBDB 王珪记录') : '<p class="nil">材料缺</p>'}`); return; }
-      if (this.s.editsMat !== this.s.mat) { this.s.edits = []; this.s.pick = null; this.s.spA = ''; this.s.spB = ''; this.s.editsMat = this.s.mat; }   // 换材料时清掉上一份材料上的加删
-      const g0 = workGraph(m, []), g = workGraph(m, this.s.edits);
-      const big = g.nodes.length > 400;
-      const b0 = big ? null : W.betweenness(g0), b = big ? null : W.betweenness(g), st = W.stats(g), st0 = W.stats(g0), cc = st.cc;
-      const P = this.s.mat === 'toy7' ? toyP(g) : posFor(g, m.id, { w: 520, h: 300 });
-      const change = b ? g.nodes.map((n, i) => Math.abs(b[i] - b0[i])) : [];
-      const maxCh = Math.max(0, ...change);
-      const order = g.nodes.map((n, i) => i).sort((x, y) => (b ? b[y] - b[x] : 0) || st.deg[y] - st.deg[x]);
-      const top = order.slice(0, 16);
-      const col1 = `${W.drawGraph(g, P, { key: 'D10|' + m.id, w: 520, h: this.s.mat === 'toy7' ? 260 : 300, labels: 'all', hi: new Set([this.s.pick, ...g.nodes.filter((n, i) => maxCh > 0 && change[i] === maxCh).map((n) => n.id)].filter(Boolean)), size: (i) => 8 + (b ? Math.sqrt(b[i]) * 1.6 : 0), edgeColor: (e) => (e.added ? '#a33' : null) })}
-        <p class="sub">${this.s.pick ? `已选 <b>${esc(this.s.pick)}</b>，再点另一个点：两点之间有边则删去，无边则添加。` : '点一个点，再点另一个点，即在两点之间添加或删除一条边。'} 点的大小随介数变化。</p>
-        <p>${this.s.mat === 'toy7' ? '<button class="small" data-preset="jiaji">在甲与己之间添一条边（讲义的问题）</button> ' : ''}<button class="small" data-preset="reset">恢复原网</button></p>`;
-      const row = (i) => `<tr class="${maxCh > 0 && change[i] === maxCh ? 'on' : ''}"><td>${esc(g.nodes[i].label)}</td><td>${st.deg[i]}${st.deg[i] !== st0.deg[i] ? ` <small>（原 ${st0.deg[i]}）</small>` : ''}</td><td>${b ? f2(b[i], b[i] % 1 ? 2 : 0) : '—'}${b && Math.abs(b[i] - b0[i]) > 1e-9 ? ` <small>（原 ${f2(b0[i], b0[i] % 1 ? 2 : 0)}）</small>` : ''}</td><td>${f2(cc[i])}</td></tr>`;
-      const col2 = `<table class="steps"><tr><th>节点</th><th>度</th><th>介数（未标准化）</th><th>聚类系数</th></tr>${top.map(row).join('')}</table>
-        ${g.nodes.length > top.length ? `<p class="sub">按介数排序，只列前 ${top.length} 个（共 ${g.nodes.length}）。</p>` : ''}
-        <p>节点 ${st.n}、边 ${st.m}；密度 D = 2m／n(n−1) = 2×${st.m}／(${st.n}×${st.n - 1}) = <b>${f2(st.density)}</b></p>`;
-      const maxDeg = Math.max(...st.deg), maxB = b ? Math.max(...b) : 0;
-      const col3 = `<p class="okbox">度最高：${g.nodes.filter((n, i) => st.deg[i] === maxDeg).map((n) => esc(n.label)).join('、')}（${maxDeg}）；介数最高：${b ? g.nodes.filter((n, i) => b[i] === maxB).map((n) => esc(n.label)).join('、') + `（${f2(maxB, maxB % 1 ? 2 : 0)}）` : '—'}</p>
-        ${this.s.mat === 'toy7' ? `<p class="sub">讲义 @fig-betw：丁 9，丙、戊 8，其余 0。丁的度只有 2，介数却最高。</p>` : ''}
-        ${this.s.mat === 'padgett' ? `<p class="sub">在这份 15 个家族的婚姻网中，美第奇的度（6）与介数（47.5）都是最高，介数约为第二名的两倍。讲义说“美第奇家族的联系并不最多”，是就 Padgett 与 Ansell 把婚姻、经济、庇护关系合起来的编码而言（讲义注明读取深度为二手），与这份只含婚姻的示例数据不同。</p>` : ''}
-        <details data-adv><summary>进阶：最短路径逐对列出</summary><p>${g.nodes.length <= 40 ? `起点 <select data-k="spA">${g.nodes.map((n) => `<option ${this.s.spA === n.id ? 'selected' : ''}>${esc(n.id)}</option>`).join('')}</select> 终点 <select data-k="spB">${g.nodes.map((n) => `<option ${this.s.spB === n.id ? 'selected' : ''}>${esc(n.id)}</option>`).join('')}</select>` : '只对 40 个点以内的小网列出。'}</p>
-          ${g.nodes.length <= 40 && this.s.spA && this.s.spB && g.index.has(this.s.spA) && g.index.has(this.s.spB) ? (() => { const ps = W.allShortestPaths(g, this.s.spA, this.s.spB); return ps.length ? `<p>共 ${ps.length} 条最短路径（长 ${ps[0].length - 1}）：</p><ul>${ps.map((p) => `<li>${p.map(esc).join(' → ')}</li>`).join('')}</ul><p class="sub">每对点计 1，由经过各点的路径分摊（有 k 条时各计 1/k）。</p>` : '<p>两点不连通。</p>'; })() : ''}</details>`;
-      const part = W.communities(g, Number(this.s.seed) || 1), Q = W.modularity(g, part), ncom = new Set(part).size;
-      const col4 = `<p>“在现存记录中，两群之间有记录的关系都经过丁”是指标本身说的话；“丁是两群之间的掮客”是解释，要补史料。</p>
-        <details data-adv2><summary>进阶：社群与模块度</summary><p>随机种子 <input type="number" data-k="seed" value="${esc(this.s.seed)}" style="width:4em">：分为 ${ncom} 群，模块度 Q = ${f2(Q, 3)}</p>
-          ${W.drawGraph(g, P, { w: 520, h: this.s.mat === 'toy7' ? 260 : 300, labels: g.nodes.length <= 30 ? 'all' : 'none', color: (i) => W.PALETTE[part[i] % W.PALETTE.length] })}
-          <p class="sub">Q = (1/2m) Σ<sub>ij</sub> [A<sub>ij</sub> − k<sub>i</sub>k<sub>j</sub>/2m] δ(c<sub>i</sub>, c<sub>j</sub>)：同群两点之间“实际有边”减去“按度随机连线的期望”，再求和。算法为贪心的局部移动（Louvain 第一阶段），换种子时边缘的点可能换群。</p></details>`;
-      rerender(this, `${W.matSelect('network', this.s.mat)}${flowShell(pageById('D10'), [{ title: '选网络', body: col1 }, { title: '加删一条边', body: col2 }, { title: '看指标变化', body: col3 }, { title: '翻译成史学语言', body: col4 }])}`);
-    }
-    init() {
-      this.addEventListener('click', (e) => {
-        const p = e.target.closest('[data-preset]')?.dataset.preset;
-        if (p === 'jiaji') { this.s.edits = [['甲', '己', 'add']]; this.s.pick = null; this.save(); return; }
-        if (p === 'reset') { this.s.edits = []; this.s.pick = null; this.save(); return; }
-        const nd = e.target.closest('[data-node]'); if (!nd) return;
-        const id = nd.dataset.node;
-        if (!this.s.pick) { this.s.pick = id; this.save(); return; }
-        if (this.s.pick === id) { this.s.pick = null; this.save(); return; }
-        const m = this.mat(this.s.mat), g = workGraph(m, this.s.edits), has = g.edges.some((x) => (x.s === this.s.pick && x.t === id) || (x.s === id && x.t === this.s.pick));
-        this.s.edits = [...this.s.edits, [this.s.pick, id, has ? 'del' : 'add']]; this.s.pick = null; this.save();
-      });
-    }
-  }
-  register('metric-lab', MetricLab);
+  window.W8L.workGraph = workGraph;
+  window.W8L.toyP = toyP;
 
   /* ================= D11 比较结构与零模型 ================= */
   class CompareLab extends Lab {
