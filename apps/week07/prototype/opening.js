@@ -101,10 +101,10 @@
     dialog.onclose=()=>{dialog.remove();if(origin.isConnected)origin.focus({preventScroll:true});};
     draw();dialog.showModal();
   }
-  function foot(n,s) {
+  function foot(n,s,source) {
     const names=words[n], term=terms.find(t=>t.term===s.word&&names.includes(t.term));
     return `<footer class="op-foot"><div class="op-line">${names.map(t=>btn('word:'+t,t,t===term?.term)).join('')}${btn('book',term?'完整词条':'查概念')}</div>
-      <div aria-live="polite">${esc(term?.definition||[
+      <div aria-live="polite">${esc(term?.definition||source||[
         '『後法成寺尚通公記』卷三 · 永正五年六月十四日条，节录略去编者括注。',
         '按名与按编号 · 课堂导入后查看 2026 年 10 月 28 日的查询与智能体记录。',
         '1928 年本 · NDL 3450611 · 本文第 1 页，PDF 页序 29。目验转录，仍须对照页影。',
@@ -498,6 +498,7 @@
       if(n===4)purpose(this,s);
     }
   }
+  window.W7Folio={btn,tabs,hint,label,at,chunks,pager,glossary,words,foot,packInput,deck};
   for(const tag of keys)register(tag,class extends Opening {});
   document.addEventListener('click',e=>{
     const link=e.target.closest('[data-entry="concepts"]');

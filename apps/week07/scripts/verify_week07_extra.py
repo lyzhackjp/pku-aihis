@@ -47,11 +47,12 @@ async def main():
         check("输入框内打字与方向键不翻页（停在 D08）", await aud.evaluate("location.hash") == "#D08")
         # 3b 2026-10-28 晚教师意见：D05 新增一行只加一行；D04 填写示例；输入法组字（CDP 模拟拼音“wang”→“王珪”）不被重绘打断
         await aud.evaluate("location.hash='#D05'"); await aud.wait_for_timeout(400)
-        rows = 'deck-slide[slide-id="D05"] .evtable tbody tr'
+        rows = 'deck-slide[slide-id="D05"] select[data-k=row] option'
         n0 = await aud.locator(rows).count(); await aud.locator('deck-slide[slide-id="D05"] [data-ev="add"]').click(); await aud.wait_for_timeout(300)
         n1 = await aud.locator(rows).count()
         check("D05 点一次“新增一行”只增加一行", n1 == n0 + 1, (n0, n1))
-        await aud.locator(f'deck-slide[slide-id="D05"] [data-ev="del:{n1 - 1}"]').click(); await aud.wait_for_timeout(200)
+        for action in ('view:io','delete','confirm'):
+            await aud.locator(f'deck-slide[slide-id="D05"] [data-op="{action}"]').click()
         await aud.evaluate("location.hash='#D04'"); await aud.wait_for_timeout(400)
         await aud.locator('deck-slide[slide-id="D04"] [data-fx="example"]').click(); await aud.wait_for_timeout(300)
         vals = await aud.evaluate("[...document.querySelectorAll('deck-slide[slide-id=D04] input[data-arr]')].map(n=>n.value)")

@@ -1,0 +1,68 @@
+/* 候选，未经教师确认。沿用第七周的画幅、固定查词区与键盘焦点。 */
+.folio.rec {
+  & .op-duo {gap:3.6vw}
+  & .op-duo>section {grid-template-columns:minmax(0,1fr)}
+  & .op-duo>section+section {padding-left:3.6vw}
+  & .op-duo>section>button {justify-self:start}
+  & .op-quote {font-size:clamp(25px,2.3vw,44px)}
+  & .op-quote mark {font:600 .7em/1.45 var(--book);padding:.08em .3em}
+  & .op-line>input {flex:1}
+  & .op-line>.rec-field {display:flex}
+  & .rec-field {display:grid;grid-template-columns:5.4em minmax(0,1fr);align-items:center;gap:.55em}
+  & .rec-cell {display:grid;gap:3px}
+  & .rec-field input,& .rec-field select,& textarea {font-size:clamp(16px,1.27vw,21px);line-height:1.42}
+  & textarea {display:block;background:#fffef9;border:1px solid var(--rule);border-radius:4px;resize:none;padding:.35em .55em}
+  & textarea:is([data-c=orig],[data-c=text]),& .rec-text {font-family:var(--book)}
+  & .rec-text {font-size:clamp(19px,1.7vw,30px);line-height:1.62;white-space:pre-line}
+  & .rec-code,& textarea.rec-edit {font:clamp(16px,1.34vw,24px)/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+  & textarea.rec-edit {height:11em}
+  & .rec-code {background:#ebece0;border-left:3px solid var(--jade);padding:.65em}
+  & .rec-code button {display:inline;font:inherit;color:var(--jade);font-weight:650;padding:0;border-radius:1px}
+  & .rec-code button[aria-pressed=true] {background:var(--jade);color:white}
+  & .rec-cols {display:grid;grid-template-columns:1fr 1fr;list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+  & .rec-cols li {padding:.28em .45em;border-bottom:1px solid var(--rule)}
+  & .rec-cols .on {color:#fff;background:var(--jade)}
+  & .rec-wall {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  & .rec-wall button {border:1px solid var(--rule);padding:.63em .15em;font:600 clamp(17px,1.5vw,26px)/1.4 var(--book)}
+  & .rec-wall small {display:block;font:500 clamp(13px,1vw,18px)/1.55 sans-serif}
+  & .rec-wall button:not([aria-pressed=true]) small {color:var(--jade)}
+  & .rec-wall button:is([data-type=封爵],[data-type=諡號],[data-type=本传绰号]):not([aria-pressed=true]) small {color:var(--rust)}
+  & .rec-credit .op-line {justify-content:space-between}
+  & .rec-credit .op-hint {font-size:13px}
+  & [data-result] {display:grid;gap:.38em}
+  & [data-check] {font-size:.92em;color:var(--rust)}
+  & .op-line :is(.pack-gate,.pack-err) {font-size:14px}
+}
+@media(max-width:760px){
+  .folio.rec {
+    padding-top:7px;gap:6px;
+    & .op-heading {padding-bottom:6px}
+    & .op-work {gap:8px}
+    & .op-duo {gap:8px}
+    & .op-duo>section {gap:5px}
+    & .op-duo>section+section {padding:7px 0 0}
+    & button,& .choices button,& .op-foot button {padding:5px 6px}
+    & .op-line {gap:5px}
+    & .op-line>.choices {gap:1px}
+    & .op-quote {font-size:22px;line-height:1.32}
+    & .op-foot {min-height:99px;padding-top:6px}
+    & .rec-text {font-size:17px;line-height:1.45}
+    & .rec-field {font-size:14px;grid-template-columns:4.8em minmax(0,1fr);gap:5px}
+    & .rec-field :is(input,select),& textarea {padding:4px 5px;font-size:16px;line-height:1.35}
+    & .rec-cell {font-size:14px;gap:2px}
+    & .rec-wall {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+    & .rec-wall button {padding:4px 0;font-size:16px}
+    & .rec-wall small {font-size:13px}
+    & .rec-code,& textarea.rec-edit {line-height:1.43;font-size:15px}
+    & .rec-code {padding:4px}
+    & .rec-code button {padding:0}
+    & .rec-cols {font-size:14px;grid-template-columns:repeat(4,1fr)}
+    & .rec-cols li {padding:4px 1px;text-align:center}
+    & .rec-credit .op-hint {flex:1;font-size:12px}
+    & [data-result] {gap:2px}
+    & [data-check] {font-size:14px}
+    & .op-hint,& .op-msg {line-height:1.4}
+  }
+  evidence-table.rec .op-work>.op-line:first-child {justify-content:space-between}
+  evidence-table.rec .op-line>.choices button {padding:5px 3px}
+}

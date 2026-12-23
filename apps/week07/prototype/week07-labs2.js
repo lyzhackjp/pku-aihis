@@ -1,4 +1,4 @@
-/* 第七周测试原型第二批页面：D07、D08、D10—D12、D16—D24、D26、D28、D29 与概念表（v5 五块）。
+/* 第七周测试原型第二批页面：D10—D12、D16—D24、D26、D28、D29 与概念表（v5 五块）。
  * 依赖 deck-core.js（window.Deck）、week07-core.js（window.W7）、week07-labs.js（window.W7L）。 */
 (() => {
   'use strict';
@@ -9,64 +9,6 @@
   const pct = (n) => (n * 100).toFixed(2) + '%';
   const strip = (s) => String(s || '').replace(/[\s　]/g, '');
   const hl = (text, words, cls = 'mk') => { let h = esc(text); for (const w of [...new Set(words)].filter(Boolean).sort((a, b) => b.length - a.length)) h = h.split(esc(w)).join(`<mark class="${cls}">${esc(w)}</mark>`); return h; };
-
-  /* ================= D07 一人多名 ================= */
-  const D07_TIME = { 字: '成年后取字，生前即用', 諡號: '谥号只出现在身后文献', 封爵: '有起始年份，此前的记载不会这样称呼', 小字: '幼时之名', '室名、別號': '自号，时人与后世均用', 名: '本名', 号: '自号', 初名: '后来改名前的名' };
-  class AliasLab extends PackLab {
-    get key() { return 'w7-d07'; }
-    defaults() { return { who: '1845', pick: '' }; }
-    render() {
-      const p = P(), page = pageById('D07'); if (!W.Pack.has('cbdb', 'ndl')) return gate(this, 'CBDB 1762、1845、33013 与 NDL 典拠 00269218 原始数据');
-      let cards = [], title = '';
-      if (this.s.who === 'ndl') {
-        const r = p.ndl.records['00269218']; title = r.prefLabel.literalForm + '（NDL 典拠 00269218）';
-        cards = (r.altLabel || []).map((a) => ({ name: a.literalForm, type: a.description || '异称（典拠未注类型）' }));
-        const ex = [].concat(r.exactMatch || []).map((x) => (x.uri || x)).filter((u) => typeof u === 'string');
-        cards.push({ name: '对应', type: '外部规范档', extra: ex.map((u) => u.replace(/^https?:\/\//, '')).join('；') });
-      } else {
-        const per = cbdbPerson(p.cbdb.persons[this.s.who]); title = `${per.BasicInfo.ChName}（CBDB ${this.s.who}，${per.BasicInfo.Dynasty}，${per.BasicInfo.YearBirth}—${per.BasicInfo.YearDeath}）`;
-        cards = arr(per.PersonAliases, 'Alias').map((a) => ({ name: a.AliasName, type: a.AliasType }));
-        if (this.s.who === '1845') cards.push({ name: '三旨相公', type: '时人绰号', extra: '讲义据《宋史》本传补；CBDB 别名表未收', added: true });
-      }
-      const pick = cards.find((c) => c.name === this.s.pick);
-      const colors = { 字: 'c1', 諡號: 'c2', 封爵: 'c3', 小字: 'c4', '室名、別號': 'c5', 号: 'c5', 名: 'c6', 初名: 'c4', 时人绰号: 'c7' };
-      rerender(this, `${seg('who', [['1762', '王安石'], ['1845', '北宋王珪'], ['33013', '唐代王珪'], ['ndl', '新井白石']], this.s.who)}
-        <h3>${esc(title)}</h3><div class="alias-wall">${cards.map((c) => `<button class="alias ${colors[c.type] || 'c0'} ${c.added ? 'added' : ''} ${c.name === this.s.pick ? 'on' : ''}" data-set="pick:${esc(c.name)}"><b>${esc(c.name)}</b><small>${esc(c.type)}</small></button>`).join('')}</div>
-        <p class="note-box">${pick ? `<b>${esc(pick.name)}</b>（${esc(pick.type)}）：${esc(D07_TIME[pick.type] || pick.extra || '类型照规范库原值')}${pick.name === '岐國公' ? '。王珪封岐國公在元丰八年，此前的记载不会这样称呼他。' : ''}${pick.name === '三旨相公' ? '。《宋史》本传：上殿进呈云“取聖旨”，上可否讫云“領聖旨”，退谕禀事者云“已得聖旨”。称“三旨相公”透露了作者的态度。' : ''}${pick.extra && D07_TIME[pick.type] ? '；' + esc(pick.extra) : ''}` : '点一个称呼，看它的类型带着什么时间与立场信息。'}</p>
-        <p class="sub">类型照规范库原值显示（CBDB AliasType、NDL altLabel description），不另造类型；数据为材料包中 2026-10-28 的接口返回。</p>`);
-    }
-  }
-  register('alias-lab', AliasLab);
-
-  /* ================= D08 称呼标注练习 ================= */
-  const D08_TYPES = ['姓名', '字', '名', '省称', '对称', '封爵', '谥号', '绰号', '官名称人', '本姓＋名', '初名', '时人称呼', '其他'];
-  const D08_REF = { songshi: [['王珪', '姓名'], ['禹玉', '字'], ['珪', '省称'], ['公', '对称'], ['岐國公', '封爵'], ['文恭', '谥号'], ['三旨相公', '绰号']],
-    dnsr: [['足利義尹', '名'], ['源義尹', '本姓＋名'], ['九州大樹', '时人称呼'], ['義材', '初名'], ['義稙', '名'], ['流れ公方', '绰号']] };
-  class NamingLab extends PackLab {
-    get key() { return 'w7-d08'; }
-    defaults() { return { mat: 'songshi', add: '', marks: { songshi: [], dnsr: [] }, show: false }; }
-    init() {
-      this.addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (!b) return; const [a, v] = b.dataset.n.split('|'); const L = this.s.marks[this.s.mat];
-        if (a === 'add' && this.s.add.trim() && !L.some((x) => x[0] === this.s.add.trim())) { L.push([this.s.add.trim(), '其他']); this.s.add = ''; }
-        if (a === 'del') L.splice(+v, 1); this.save(); });
-      this.addEventListener('change', (e) => { if (e.target.dataset.ty != null) { this.s.marks[this.s.mat][+e.target.dataset.ty][1] = e.target.value; this.save(); } });
-      this.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target.dataset.k === 'add') { e.preventDefault(); this.querySelector('[data-n="add|"]')?.click(); } });
-    }
-    render() {
-      const p = P(), page = pageById('D08'); const s = this.s; const L = s.marks[s.mat];
-      const text = s.mat === 'songshi' ? (p?.texts?.songshi_wanggui_excerpt?.text || '（导入材料包后显示选段）') : (p?.teach?.reference?.['dnsr_9-1_p1_reference'] || p?.texts?.dnsr_p1_excerpt?.text || '（导入本机材料包后显示）');
-      const count = (w) => text.split(w).length - 1;
-      const ref = D08_REF[s.mat]; const mine = new Set(L.map((x) => x[0]));
-      rerender(this, flowShell(page, [
-        { title: '原文选段', why: s.mat === 'songshi' ? '传文中最常出现的称呼是单字“珪”。' : '同一页之内，同一个人至少四种叫法。', body: seg('mat', [['songshi', '王珪传选段'], ['dnsr', '大日本史料第 1 页']], s.mat) + `<pre class="srcbox small-src">${hl(text, L.map((x) => x[0]))}</pre>` },
-        { title: '标出称呼', why: '输入一个称呼，原文中所有出现处都会高亮。', body: `<div class="row3"><input data-k="add" value="${esc(s.add)}" placeholder="如 禹玉（回车加入）"><button class="small" data-n="add|">加入</button></div><ul class="marks">${L.map(([w], i) => `<li>${esc(w)} <span class="sub">${count(w)} 处</span> <button class="small" data-n="del|${i}">×</button></li>`).join('')}</ul>` },
-        { title: '标出类型', why: '类型带着时间与立场的信息。', body: L.length ? `<table class="steps">${L.map(([w, t], i) => `<tr><td>${esc(w)}</td><td><select data-ty="${i}">${D08_TYPES.map((x) => `<option ${x === t ? 'selected' : ''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</table>` : '<p class="sub">先在第 2 列加入称呼。</p>' },
-        { title: '原值与规范值', why: '规范档取固定入口，史料按当时称呼；两栏兼顾。', body: `<button class="small" data-set="show:${s.show ? '' : '1'}">${s.show ? '收起对照' : '对照'}</button>` + (s.show ? `<table class="steps"><tr><th>参照称呼</th><th>类型</th><th>你标了吗</th></tr>${ref.map(([w, t]) => `<tr class="${mine.has(w) ? 'ok' : ''}"><td>${esc(w)}${s.mat === 'dnsr' && !text.includes(w) ? ' <span class="sub">（本页外）</span>' : ''}</td><td>${t}</td><td>${mine.has(w) ? '✓' : '—'}</td></tr>`).join('')}</table>
-          ${s.mat === 'songshi' ? `<p class="warn small">单字“珪”出现 ${count('珪')} 处；“珪、確相顧失色”中“珪”紧挨另一人名，边界要判断。</p><p class="sub">参照为课件编写者据选段整理（“公”为蔡確对王珪的对称），待教师确认。</p>` : `<table class="steps"><tr><th>原值（当时称呼）</th><th>规范值（NDL 典拠首选形）</th></tr><tr><td>前將軍足利義尹</td><td>足利, 義稙, 1466-1523（001247822）</td></tr></table><p class="sub">“九州”二字含义两说并存（未决问题 U-01）；义材改名义尹的年份不标（U-02）。</p>`}` : '') },
-      ], { active: s.show ? 3 : 1 }));
-    }
-  }
-  register('naming-lab', NamingLab);
 
   /* ================= D10 襲名二部图 ================= */
   const D10_IDS = [['00272460', '1世'], ['00360993', '2世'], ['00272461', '3世'], ['00272462', '4世']];

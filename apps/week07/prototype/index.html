@@ -4,12 +4,14 @@
 <link rel="stylesheet" href="deck.css">
 <link rel="stylesheet" href="week07.css">
 <link rel="stylesheet" href="opening.css">
+<link rel="stylesheet" href="records.css">
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
 <script src="week07-core.js"></script>
 <script src="week07-labs.js"></script>
 <script src="week07-labs2.js"></script>
 <script src="opening.js"></script>
+<script src="records.js"></script>
 <!-- 现场抽取、模型接入与材料导入（ES 模块；须经 HTTP 打开：本机服务或 GitHub Pages，见 apps/week07/README.md）。assemble 之后手工加入。 -->
 <script type="module" src="live/w7-live.js"></script>
 </head><body><div id="app"></div>
@@ -31,20 +33,20 @@
 范例引导：三分钟练习后，请一位同学念出一个“写不出用途”的字段；再切到王珪例。
 机制背景：整洁数据三原则放在备注口述；“一格一个值”做不到时多开一张表，在 D21 三种数据形态处回收。"><field-lab></field-lab><div slot="footer">D04 · 浏览器实时；王珪籍贯据《宋史》卷三一二（维基文库，待改点校本）与 CBDB 1845 编者注。</div></deck-slide>
 <deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 1.3" header-title="证据表：每一格都是一次可记录的转换" transition="把第四周的证据矩阵推进到史料中的人、地、时：表中每一格都要留下转换的记录。" theme="light" layout="workbench" mode="浏览器实时（表格存当前浏览器，可导出）" notes="目的：给出全讲共用的证据表，并强调原值／规范值分栏、“未见”合法、位置来源要记。
-范例引导：逐列念一遍；在“判断类型”处切到“未见”，说明空格子与“未见”的区别，预告 4.2 的必填字段问题。
-机制背景：此表是贯穿页 D30 与对勘实践 D28 的同一组件；HIPE 的 PROBABLE 与解释字段对应“判断类型”“理由”，在 D17 回收。"><evidence-table></evidence-table><div slot="footer">D05 · 浏览器实时；示例行据讲义 @fig-evtable（『後法成寺尚通公記』永正五年六月十四日条）。</div></deck-slide>
+范例引导：核对原句、原值与规范值。选未见，记理由与位置来源。加一行再导出，读回 JSON 前核对材料。
+机制背景：沿用 D28、D30 的八列记录，保留 D03 的五项拟答。删行或重置须确认。"><evidence-table></evidence-table><div slot="footer">D05 · 浏览器实时；示例行据讲义 @fig-evtable（『後法成寺尚通公記』永正五年六月十四日条）。</div></deck-slide>
 <deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 1.4" header-title="就地标注：TEI 把证据表收进原文" transition="另一种做法是把判断直接写在原文旁边；『大日本史料』的括注就是行内标注。" theme="light" layout="flow4" mode="浏览器实时（XML 格式良好性用浏览器解析器检查）＋保存结果回放（TEI 有效性校验记录）" notes="目的：让学生能读懂 &lt;persName ref=…&gt;，看到行内标注与证据表一一对应，并体会括号不配对的代价。
-范例引导：先点 persName，再点 when；然后当场删掉 &lt;/persName&gt;，请学生看报错。最后问讲义的两分钟问题：史料汇编选哪种，校注本选哪种。
-机制背景：浏览器只能检查“格式良好”，不能检查 TEI schema“有效”；有效性显示的是 2026-10-27 的校验记录。when 用格里历：此日儒略历 1508-07-11，格里历 1508-07-21（D14 可复算）。"><tei-lab></tei-lab><div slot="footer">D06 · 浏览器实时（格式检查）＋保存结果回放（tei_all 校验）；示例为讲义教学构造。</div></deck-slide>
-<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.1" header-title="一人多名：称呼的类型带着时间与立场" transition="上一节留下“畠山尾州”填哪个名字的问题；先看一个人为什么会有许多名字。" theme="light" layout="diagram" mode="保存结果回放（规范库原始数据）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：让学生看到称呼类型可用于断代与判断立场。
-范例引导：切到北宋王珪，依次点“禹玉”“岐國公”“文恭”；最后点“三旨相公”，指出 CBDB 别名表里没有它。
-机制背景：称呼类型照规范库原值显示，不另造类型；“三旨相公”标为“讲义据《宋史》补，库中未收”。"><alias-lab></alias-lab><div slot="footer">D07 · 保存结果回放：CBDB 与 NDL 典拠原始数据（2026-10-28 重取；讲义据 10-22 查询）；“三旨相公”据《宋史》卷三一二。</div></deck-slide>
-<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 2.1" header-title="足利义尹的四种叫法与王珪传中的称呼" transition="同一页史料之内，同一个人就有四种叫法；规范档与编年史料各有取法。" theme="light" layout="flow4" mode="浏览器实时（学生标注；参照答案为讲义所列）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：练习识别称呼与类型，并落到原值／规范值两栏。
-范例引导：三分钟练习。收回时数一数单字“珪”出现了几次，指出它在“珪、確”处的歧义。官名称人（細川民部少輔、畠山尾州）口述，与日期绑定。
-机制背景：“九州大樹”的含义按讲义并存两说，页面标注“未决问题”；义材改名年份不显示（讲义附录未决问题）。参照答案只列讲义明确给出的称呼。"><naming-lab></naming-lab><div slot="footer">D08 · 浏览器实时；选段据维基文库《宋史》卷三一二，义尹称呼据『大日本史料』9-1 第 1—2 页与 NDL 典拠 001247822。</div></deck-slide>
-<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 2.2" header-title="同名异人：靠哪些字段把四个王珪分开" transition="反过来，多人共用一个名字；偶然的同名要靠字段比对来分开。" theme="light" layout="flow4" mode="浏览器实时（在保存的规范库记录上筛选）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：看到消歧依靠的就是传统考证用的字段。
-范例引导：先只勾“时代”，再加“官职”；说明 CBDB 并入地方志时的三步规则（同地多次任官→跨志比对→外部佐证）都来自史学常识。
-机制背景：筛选是确定性的字段比较，不打分；“34 条”中其余 30 条只显示编号与时代（若原始 HTML 中有）。"><namesake-lab></namesake-lab><div slot="footer">D09 · 浏览器实时筛选；记录据 CBDB 接口 2026-10-28 重取；讲义据 10-22 查询 原始 JSON，三步规则据 Tsui DH2020 摘要。</div></deck-slide>
+范例引导：点 ref、cert，再看 when。删去人名结束标签，复原后看日期属性冲突的校验记录。
+机制背景：格里历日期写在 when。2026-10-27 原件用 tei_all P5 4.12.0、Jing 和 Schematron 校验。"><tei-lab></tei-lab><div slot="footer">D06 · 浏览器实时（格式检查）＋保存结果回放（tei_all 校验）；示例为讲义教学构造。</div></deck-slide>
+<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.1" header-title="一人多名：称呼的类型带着时间与立场" transition="上一节留下“畠山尾州”填哪个名字的问题；先看一个人为什么会有许多名字。" theme="light" layout="diagram" mode="保存结果回放 · NDL 典拠公开，CBDB 别名限本机导入" notes="目的：让学生看到称呼类型可用于断代与判断立场。
+范例引导：比较新井君美两条读音。查宋王珪本传的三旨相公，再从课堂包对照字、封爵与谥号。
+机制背景：本传绰号单列，追称的书写时间须与所记事发时间分开。"><alias-lab></alias-lab><div slot="footer">D07 · 保存结果回放：CBDB 与 NDL 典拠原始数据（2026-10-28 重取；讲义据 10-22 查询）；“三旨相公”据《宋史》卷三一二。</div></deck-slide>
+<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 2.1" header-title="足利义尹的四种叫法与王珪传中的称呼" transition="同一页史料之内，同一个人就有四种叫法；规范档与编年史料各有取法。" theme="light" layout="flow4" mode="浏览器实时标注 · 维基文库、目验录文和公开典拠，参照为教学拟答" notes="目的：练习识别称呼与类型，并落到原值／规范值两栏。
+范例引导：给三分钟标出称呼。查珪字的字面次数和全名。再试源義尹，切换括注。
+机制背景：九州一词两解并存，义材改称义尹年份不定。规范入口与原写法分列。"><naming-lab></naming-lab><div slot="footer">D08 · 浏览器实时；选段据维基文库《宋史》卷三一二，义尹称呼据『大日本史料』9-1 第 1—2 页与 NDL 典拠 001247822。</div></deck-slide>
+<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 2.2" header-title="同名异人：靠哪些字段把四个王珪分开" transition="反过来，多人共用一个名字；偶然的同名要靠字段比对来分开。" theme="light" layout="flow4" mode="浏览器实时筛选 · 课堂包为预取的四条王珪记录，无包用教学构造" notes="目的：看到消歧依靠的就是传统考证用的字段。
+范例引导：先限宋，再查任官。读卒年和任官冲突，改写理由，送至王珪传表。比较无匹配和生卒缺项。
+机制背景：实际记录按朝代原字段比较，生卒缺项仅按已知界限过滤。指数地址与史书籍贯分开。"><namesake-lab></namesake-lab><div slot="footer">D09 · 浏览器实时筛选；记录据 CBDB 接口 2026-10-28 重取；讲义据 10-22 查询 原始 JSON，三步规则据 Tsui DH2020 摘要。</div></deck-slide>
 <deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 2.2" header-title="襲名：歌川豊国一门的称呼重叠" transition="制度性的同名以襲名最为典型：名号作为身份传给后人。" theme="light" layout="diagram" mode="保存结果回放（NDL 典拠原始 JSON）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：看到代数是后人的编号约定，同一号可指多人。
 范例引导：点“一陽斎”，四条连线同时亮起；再切口径，念ニッポニカ原句“現在では便宜上……”。
 机制背景：二部图：左为规范档记录，右为异称；连线来自原始 JSON 的异称字段，不手工补。初名丰重者生年不显示（未决问题）。"><shumei-lab></shumei-lab><div slot="footer">D10 · 保存结果回放：NDL 典拠原始 JSON（2026-10-28 重取；讲义据 10-22 查询）；代数口径据コトバンク所收辞典。</div></deck-slide>

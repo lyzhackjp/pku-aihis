@@ -1,4 +1,4 @@
-/* 第七周测试原型的页面组件：D05、D06、D09、D14、D25、D27、D30。
+/* 第七周测试原型的页面组件：内嵌证据表、D14、D25、D27、D30。
  * 依赖 deck-core.js（window.Deck）与 week07-core.js（window.W7）。正式开发时逐个移植为 Stencil 组件。 */
 (() => {
   'use strict';
@@ -73,117 +73,12 @@
     }
   }
   function confirmReset(el) { if (el._resetArmed) { el._resetArmed = false; return true; } el._resetArmed = true; setTimeout(() => { el._resetArmed = false; }, 3000); el.querySelector('[data-ev="reset"]').textContent = '再点一次确认'; return false; }
-  register('evidence-table', EvidenceTable);
 
-  /* ================= D06 TEI ================= */
-  const TEI_DEFAULT = `<pb n="1"/>
-……<date when-custom="永正5-06-14" datingMethod="#wareki"
-      when="1508-07-21">十四日</date>、庚辰、晴、○中略、今日<persName
-  ref="#hatakeyama-hisanobu" cert="medium" resp="#ed1928">畠山尾州</persName>上洛云々、一万人計云々、
 
-<!-- 文件另一处：人物清单 -->
-<listPerson>
-  <person xml:id="hatakeyama-hisanobu">
-    <persName type="regularized">畠山尚順</persName>
-    <persName type="variant">畠山尾州</persName>
-    <note>据『大日本史料』9-1 编者括注</note>
-  </person>
-</listPerson>`;
-  const DOCUXML = `<Date Aux="公元516年:北魏孝明帝">熙平元年</Date>
-<PersonName Term="胡氏" RefId="A002046">靈太后胡氏</PersonName>`;
-  /* 证据表各列 ↔ TEI 写法（讲义 @fig-tei-map）。 */
-  const TEI_MAP = [
-    ['persName', ['text', 'orig'], '标签包住的原文本身就是原文片段与原值'],
-    ['pb', ['loc'], '<pb n="…"/> 标出页（<lb/> 标行）'],
-    ['ref', ['norm'], 'ref 指向人物清单（<listPerson>）中的条目'],
-    ['regularized', ['norm'], '清单里的首选名＝规范值；variant 保存异称'],
-    ['when', ['norm'], 'when 写格里历标准日期（换算结果）'],
-    ['when-custom', ['orig'], 'when-custom 与 datingMethod 写年号原文'],
-    ['cert', ['kind'], 'cert 写判断的确定程度'],
-    ['note', ['reason'], '<note> 写理由'],
-    ['resp', ['who'], 'resp 写负责判断的人'],
-  ];
-  class TeiLab extends PackLab {
-    get key() { return 'w7-d06'; }
-    defaults() { return { code: TEI_DEFAULT, tab: 'tei', pick: 'persName', edit: false }; }
-    init() { this.addEventListener('click', (e) => { const t = e.target.closest('[data-pick]'); if (t) this.set('pick', t.dataset.pick); }); }
-    render() {
-      const page = pageById('D06'); const { code, tab, pick, edit } = this.s;
-      const src = tab === 'tei' ? code : DOCUXML;
-      const doc = new DOMParser().parseFromString(`<root xmlns:xml="http://www.w3.org/XML/1998/namespace">${src}</root>`, 'application/xml');
-      const perr = doc.querySelector('parsererror');
-      const errText = perr ? perr.textContent.replace(/\s+/g, ' ').slice(0, 220) : '';
-      const keys = TEI_MAP.map((m) => m[0]);
-      const hl = esc(src).replace(/(&lt;\/?)([\w:-]+)|([\w:-]+)(=&quot;)/g, (all, lt, tag, attr, eq) => {
-        const k = tag || attr; const on = keys.includes(k) ? `data-pick="${k}" class="tk ${pick === k ? 'on' : ''}"` : 'class="tk0"';
-        return tag ? `${lt}<span ${on}>${tag}</span>` : `<span ${on}>${attr}</span>${eq}`;
-      });
-      const m = TEI_MAP.find((x) => x[0] === pick) || TEI_MAP[0];
-      const cols = W.Evidence.cols.map(([k, l]) => `<li class="${m[1].includes(k) ? 'on' : ''}">${esc(l)}</li>`).join('');
-      rerender(this, flowShell(page, [
-        { title: '原文一句', why: '判断就写在称呼旁边：行内标注。', body: `<p class="src-line">十四日、庚辰、晴、○中略、今日<u>畠山尾州</u>上洛云々、一万人計云々、</p><p class="sub">『後法成寺尚通公記』永正五年六月十四日条（『大日本史料』9-1 本文第 1 页）。此日儒略历 1508-07-11，格里历 1508-07-21（D14 可复算）。</p>` },
-        { title: tab === 'tei' ? 'TEI 标注' : tab === 'rec' ? 'TEI 校验记录' : 'DocuXML（DocuSky）', why: tab === 'rec' ? '2026-10-27 用 TEI 官方 tei_all 校验（教学文件夹原件）。' : '点标签名或属性名，看它对应证据表的哪一列。', body: seg('tab', [['tei', 'TEI'], ['docu', 'DocuXML'], ['rec', '校验记录']], tab) + (tab === 'tei' ? ` <button class="small" data-set="edit:${edit ? '' : '1'}">${edit ? '看高亮' : '改代码'}</button>` : '') +
-          (tab === 'rec' ? this.recView() : edit && tab === 'tei' ? `<textarea data-k="code" class="code" rows="16" spellcheck="false">${esc(code)}</textarea><button class="small" data-set="code:${esc(TEI_DEFAULT)}">恢复示例</button>` : `<pre class="code">${hl}</pre>`) },
-        { title: '对应证据表的列', why: esc(m[2]), body: `<p class="mono">${esc(m[0])}</p><ul class="evcols">${cols}</ul>` },
-        { title: '格式检查', why: '括号不配对，整份文件就读不进去。', body: (perr ? `<p class="warn"><b>XML 格式错误</b>：${esc(errText)}</p>` : '<p class="okbox"><b>格式良好</b>（浏览器 XML 解析器实时检查）</p>') +
-          `<p class="sub">浏览器只能检查“格式良好”。是否合乎 TEI 规则（有效）要用 TEI schema 校验：见第 2 列“校验记录”标签（2026-10-27，tei_all P5 4.12.0，Jing 与 Schematron）。</p>
-          <ul class="pros"><li>省去在原文之外另维护一张表（助教批注）</li><li>可能损坏原文本：覆盖原写法、括号不配对（助教批注）</li><li>XML 与 TEI 写法需要专门学习（助教批注）</li><li>人名跨页、跨行时与严格嵌套冲突（讲义补充，指南第 21 章）</li></ul>` },
-      ], { active: edit ? 1 : 2 }));
-    }
-  }
-  TeiLab.prototype.recView = function () {
-    const T = W.Pack.get()?.teach?.tei; if (!T) return W.packGate('TEI 校验记录（教学文件夹原件）');
-    const row = (k, l, jing) => { const v = T.svrl[k]; return `<tr class="${v.failed_assert || v.successful_report ? 'bad' : 'ok'}"><td>${l}</td><td>${jing}</td><td>failed-assert ${v.failed_assert}，successful-report ${v.successful_report}${v.messages.length ? '：' + esc(v.messages.join('；')) : ''}</td></tr>`; };
-    return `<table class="steps"><tr><th>文件</th><th>Jing（RELAX NG）</th><th>Schematron（SVRL）</th></tr>${row('doc1_section1-4', '讲义 1.4 片段＋最小外壳', '通过')}${row('doc2_kuozhan8', '扩充八完整示例', '通过')}${row('bad3', '对照：date 上加 notBefore', '通过')}</table>
-      <p class="sub">tei_all（TEI P5 4.12.0）；Jing 20241231；SchXslt 1.10.1＋Saxon-HE 12.5。另做两项对照（删结束标签、persName 直接放进 body），Jing 均报错。tei_all 不检查 ref、resp、datingMethod 指针所指对象是否存在。</p>
-      <details><summary>doc1_section1-4.xml</summary><pre class="code small-src">${esc(T.docs['doc1_section1-4'])}</pre></details>`;
-  };
-  register('tei-lab', TeiLab);
-
-  /* ================= D09 四个王珪 ================= */
-  const D09_IDS = ['33013', '1845', '1846', '570937'];
   function postSummary(p) {
     const po = arr(p.PersonPostings, 'Posting');
     return po.map((x) => ({ title: x.OfficeName, a: +x.FirstYear || null, b: +x.LastYear || null, addr: x.AddrName }));
   }
-  class NamesakeLab extends PackLab {
-    get key() { return 'w7-d09'; }
-    defaults() { return { dyn: '宋', office: '參知政事', addr: '', alive: '' }; }
-    render() {
-      const P = this.pack, page = pageById('D09');
-      if (!W.Pack.has('cbdb')) { rerender(this, W.packGate('CBDB 编号 33013、1845、1846、570937 的接口原始返回')); return; }
-      const people = D09_IDS.map((id) => ({ id, p: cbdbPerson(P.cbdb.persons[id]) })).filter((x) => x.p);
-      const { dyn, office, addr, alive } = this.s;
-      const steps = [];
-      let left = people.slice();
-      const test = (label, val, fn, why) => { if (!val) return; const out = left.filter((x) => !fn(x)); steps.push({ label, out: out.map((x) => x.id), why: out.map((x) => `${x.id}：${why(x)}`).join('；') || '无人排除' }); left = left.filter(fn); };
-      test(`时代＝${dyn}`, dyn, (x) => x.p.BasicInfo.Dynasty === dyn, (x) => x.p.BasicInfo.Dynasty || '无朝代');
-      test(`任官含“${office}”`, office, (x) => postSummary(x.p).some((o) => o.title.includes(office)), (x) => `${postSummary(x.p).length} 条任官中无此官`);
-      test(`籍贯含“${addr}”`, addr, (x) => (x.p.BasicInfo.IndexAddr || '').includes(addr), (x) => x.p.BasicInfo.IndexAddr || '无');
-      test(`${alive} 年在世`, alive, (x) => { const b = +x.p.BasicInfo.YearBirth || -1e9, d = +x.p.BasicInfo.YearDeath || 1e9; return b <= +alive && +alive <= d; }, (x) => `${x.p.BasicInfo.YearBirth || '?'}—${x.p.BasicInfo.YearDeath || '?'}`);
-      const card = (x) => {
-        const b = x.p.BasicInfo, po = postSummary(x.p), al = arr(x.p.PersonAliases, 'Alias');
-        const lastPost = Math.max(0, ...po.map((o) => o.b || o.a || 0));
-        const conflict = +b.YearDeath && lastPost > +b.YearDeath;
-        return `<div class="pcard ${left.includes(x) ? 'keep' : 'out'}"><b>${esc(x.id)}</b>　${esc(b.Dynasty || '—')}　${esc(b.IndexAddr || '—')}　${esc(b.YearBirth && b.YearBirth !== '0' ? b.YearBirth : '?')}—${esc(b.YearDeath || '?')}
-          <div class="sub">${al.map((a) => esc(a.AliasName) + '（' + esc(a.AliasType) + '）').join('、') || '无别名'}；任官 ${po.length} 条</div>
-          ${conflict ? `<div class="warn small">卒年 ${esc(b.YearDeath)}，最后任官年 ${lastPost}：卒后任官（真冲突，见 D18）</div>` : ''}</div>`;
-      };
-      const pick = left.length === 1 ? left[0] : null;
-      rerender(this, flowShell(page, [
-        { title: '候选', why: `按名网页共 ${P.cbdb.name_query.html_list.filter((x) => x.label === '王珪').length} 条王珪；这里取讲义所列四条的完整记录。`, body: people.map(card).join('') },
-        { title: '选比对字段', why: '时代、籍贯、官职、在世年份，都是传统考证用的字段。', body: `
-          <label class="field">时代 <select data-k="dyn">${['', '唐', '宋', '清'].map((d) => `<option ${d === dyn ? 'selected' : ''} value="${d}">${d || '（不限）'}</option>`).join('')}</select></label>
-          <label class="field">任官含 <input data-k="office" value="${esc(office)}" placeholder="如 參知政事"></label>
-          <label class="field">籍贯含 <input data-k="addr" value="${esc(addr)}" placeholder="如 東明"></label>
-          <label class="field">某年在世 <input data-k="alive" value="${esc(alive)}" placeholder="如 1071" inputmode="numeric"></label>` },
-        { title: '逐项排除', why: '每一步写明依据的字段值。', body: steps.length ? `<table class="steps"><tr><th>条件</th><th>排除</th><th>依据</th></tr>${steps.map((s) => `<tr><td>${esc(s.label)}</td><td>${esc(s.out.join('、') || '—')}</td><td class="sub">${esc(s.why)}</td></tr>`).join('')}</table>` : '<p class="sub">尚未设条件。</p>' },
-        { title: '留下的人', why: '把理由写成一句，送进证据表。', body: pick ? `<p class="big-num">CBDB ${esc(pick.id)}</p><p>理由：${esc(steps.map((s) => s.label).join('；'))}，其余候选依次排除。</p><p class="sub">按名网页上的其余 30 条只有编号，课堂上可按同样字段逐条点开。</p>` : `<p>${left.length} 人留下：${left.map((x) => x.id).join('、') || '无'}</p>` },
-      ], { active: steps.length ? 3 : 1, done: steps.length ? 2 : 0 }));
-    }
-  }
-  register('namesake-lab', NamesakeLab);
-
   /* ================= D14 年号换算（含原 D15 EDTF） ================= */
   const D14_PRESETS = [
     { label: '熙寧三年十二月丁卯', country: 'zh', era: '熙寧', y: 3, m: 12, leap: false, gz: '丁卯', fb: { first: 2112244, days: 30 } },
@@ -433,5 +328,5 @@
   }
   register('calendar-mini', CalendarMini);
 
-  window.W7L = { PackLab, seg, f2, cbdbPerson, arr, personCard, D14_PRESETS, edtf, ERRTYPES, postSummary };
+  window.W7L = { PackLab, seg, f2, cbdbPerson, arr, personCard, D14_PRESETS, edtf, ERRTYPES, postSummary, EvidenceTable };
 })();
