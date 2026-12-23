@@ -122,7 +122,7 @@ async def main():
 
         # 13 第二批页面
         s = await go(pg, "D02"); await s.locator('[data-set="z:kakko"]').first.click(); await pg.wait_for_timeout(200)
-        check("D02 括注区：8 处编者括注", await s.locator("td.okc").count() == 8)
+        check("D02 括注区：8 处编者括注", "1 / 8" in await s.inner_text() and await s.locator("rect.selected").count() == 8)
         s = await go(pg, "D03"); await s.locator('[data-set="show:1"]').click(); await pg.wait_for_timeout(150)
         check("D03 参照：谁＝畠山尾州", "畠山尾州" in await s.inner_text())
         s = await go(pg, "D04"); await s.locator('[data-set="split:1"]').click(); await pg.wait_for_timeout(150)
@@ -170,7 +170,7 @@ async def main():
         check("D31 搜索 F1 显示公式", await s.locator(".ccard .formula").count() >= 1)
         # 10 首屏可见
         for pid in ("D01", "D03", "D04", "D06", "D08", "D09", "D11", "D12", "D14", "D16", "D20", "D22", "D24", "D25", "D26", "D27"):
-            s = await go(pg, pid); box = await s.locator(".flow-grid").bounding_box()
+            s = await go(pg, pid); box = await s.locator(".op-work" if pid in ("D01","D03","D04") else ".flow-grid").bounding_box()
             check(f"{pid} 演示区在 1440×900 首屏内起始", box and box["y"] < 420, box)
         # 11 合并页别名
         await pg.goto(URL + "#D13"); await pg.wait_for_timeout(500)

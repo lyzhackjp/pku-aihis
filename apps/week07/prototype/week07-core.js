@@ -17,6 +17,15 @@
   function validate(p) {
     if (!p || p.format !== 'pku-aihis-week07-pack') throw new Error('不是第七周材料包（format 字段不符）');
     for (const k of ['cbdb', 'texts', 'runs']) if (!p[k]) throw new Error('材料包缺少 ' + k);
+    // 在写入本机存储前检查本周查名与人物页共用的记录。
+    const c = p.cbdb, run = p.runs.d01_agent;
+    const info = j => j?.Package?.PersonAuthority?.PersonInfo?.Person?.BasicInfo;
+    const list = c.name_query?.html_list;
+    if (!Array.isArray(list) || !list.length || !list.every(x => x?.id && x.label) ||
+        !info(c.name_query?.json)?.PersonId ||
+        !['1845','33013'].every(id => String(info(c.persons?.[id])?.PersonId) === id) ||
+        !run?.steps?.[0]?.tool_calls?.[0]?.call?.name || !run.model || !run.final_answer)
+      throw Error('查名记录、编号记录或回放不完整');
     return p;
   }
   function merge() {
@@ -56,7 +65,8 @@
       const pub = this.loadPublic();
       const u = new URLSearchParams(location.search).get('pack');
       if (u) { try { const p = validate(await (await fetch(u)).json()); setPack(p, await idbPut(p)); await pub; return; } catch (e) { console.warn('材料包地址载入失败', e); } }
-      const p = await idbGet(); if (p) setPack(p, true);
+      const p = await idbGet();
+      if (p) { try { setPack(validate(p), true); } catch { console.warn('已存课堂包不完整，请重新导入。'); } }
       await pub;
     },
   };
@@ -71,7 +81,7 @@
     if (!e.target.matches('[data-pack-file]')) return;
     const f = e.target.files[0]; if (!f) return;
     const err = e.target.closest('.pack-gate,.pack-bar')?.querySelector('.pack-err');
-    try { await Pack.importFile(f); } catch (x) { if (err) { err.hidden = false; err.textContent = '导入失败：' + x.message + '（原有数据未改动）'; } }
+    try { await Pack.importFile(f); } catch (x) { if (err) { err.hidden = false; err.textContent = '导入失败，原有数据未改动。请检查第七周课堂包与查询记录。'; } }
   });
   /* CBDB 引注：导入本机材料包后，在用到 CBDB 的各页页脚与顶栏显示（教师 2026-10-29）。 */
   const CBDB_CITE = 'China Biographical Database（中國歷代人物傳記資料庫，CBDB），CBDB BJ 20260602，CC BY-NC-SA 4.0';

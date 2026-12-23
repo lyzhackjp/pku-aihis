@@ -6,7 +6,8 @@
     "deck-core.js",
     "week07-core.js",
     "week07-labs.js",
-    "week07-labs2.js"
+    "week07-labs2.js",
+    "opening.js"
   ],
   "deck": {
     "name": "第七周 · 条目重构、实体识别与结构化输出",

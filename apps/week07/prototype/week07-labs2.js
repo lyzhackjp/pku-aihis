@@ -1,4 +1,4 @@
-/* 第七周测试原型第二批页面：D02—D04、D07、D08、D10—D12、D16—D24、D26、D28、D29 与概念表（v5 五块）。
+/* 第七周测试原型第二批页面：D07、D08、D10—D12、D16—D24、D26、D28、D29 与概念表（v5 五块）。
  * 依赖 deck-core.js（window.Deck）、week07-core.js（window.W7）、week07-labs.js（window.W7L）。 */
 (() => {
   'use strict';
@@ -9,91 +9,6 @@
   const pct = (n) => (n * 100).toFixed(2) + '%';
   const strip = (s) => String(s || '').replace(/[\s　]/g, '');
   const hl = (text, words, cls = 'mk') => { let h = esc(text); for (const w of [...new Set(words)].filter(Boolean).sort((a, b) => b.length - a.length)) h = h.split(esc(w)).join(`<mark class="${cls}">${esc(w)}</mark>`); return h; };
-
-  /* ================= D02 页影热区 ================= */
-  const DNSR_W = 1201, DNSR_H = 1600;
-  const D02_ZONES = {
-    kobun: { label: '綱文（编者的断言）', boxes: [[810, 420, 95, 900]], text: '八日、甲戌、前將軍足利義尹、和泉堺ヲ發シ、是日、京都ニ入ル、大内義興等、之ニ從フ、', note: '前将军足利义尹从和泉的堺出发，当天进入京都，大内义兴等人随行。綱文是编者的断言，不是史料原文。' },
-    shiryo: { label: '史料（证据）', boxes: [[430, 420, 380, 760]], text: null, note: '綱文之下排列依据：『公卿補任』卷四十五一行，近卫尚通日记『後法成寺尚通公記』卷三六月七日至十八日数条。' },
-    kakko: { label: '小字括注（编者的判断）', boxes: [[790, 895, 22, 45], [752, 1165, 22, 60], [700, 1125, 22, 50], [505, 775, 22, 40], [537, 478, 22, 32], [652, 1290, 22, 55], [602, 495, 22, 30], [640, 985, 30, 80]], text: null, note: '原文写官名或本姓，编者在旁用小字注出所指：源（足利）義尹、細川民部少輔（高國）、右馬助（細川政賢）、畠山尾州（尚順）、大内左京大夫（義興）、鷹司前關白父子（政平・兼輔）、一條（冬良）。这就是九十多年前手工完成的实体链接。' },
-    midashi: { label: '上栏見出（编者摘出的索引）', boxes: [[408, 300, 355, 88]], text: '細川高國上洛ス從兵一萬人計｜近衞尚通鷹司政平等見物ス｜大内義興入洛ス｜畠山尚順上洛ス｜尚順出仕ス', note: '凡例：上栏“檢索ノ便宜マデニ、人名、地名、物名、事項等ヲ摘出スルニ止マル、之ヲ以テ萬般ヲ盡シタルニアラズ、又取捨ノ意ヲ示シタルニアラズ”——只为检索方便，不穷尽，也不表示取舍。（凡例据 PDF 页序 6，NDLOCR-Lite 识读并对照页影核读）' },
-  };
-  class DnsrPage extends PackLab {
-    get key() { return 'w7-d02'; }
-    defaults() { return { z: 'kobun' }; }
-    render() {
-      const p = P(); if (!W.Pack.has('images.dnsr_p1', 'texts.dnsr_p1_excerpt')) return gate(this, '『大日本史料』9-1 本文第 1 页页影与讲义所录节录');
-      const z = D02_ZONES[this.s.z], ref = p.teach?.reference?.['dnsr_9-1_p1_reference'] || p.texts.dnsr_p1_excerpt.text;
-      const boxes = Object.entries(D02_ZONES).map(([k, v]) => v.boxes.map(([x, y, w, h]) => `<span class="hot ${k === this.s.z ? 'on' : ''} hot-${k}" data-set="z:${k}" style="left:${pct(x / DNSR_W)};top:${pct(y / DNSR_H)};width:${pct(w / DNSR_W)};height:${pct(h / DNSR_H)}" title="${esc(v.label)}"></span>`).join('')).join('');
-      let body = z.text ? `<p class="src-line">${esc(z.text)}</p>` : '';
-      if (this.s.z === 'shiryo') body = `<pre class="srcbox">${hl(ref.split('\n').slice(2).join('\n'), ['（足利）', '（高國）', '（細川政賢）', '（構内本光院）', '（政平・兼輔）', '（冬良）', '（義興）', '（尚順）'], 'ok')}</pre>`;
-      if (this.s.z === 'kakko') body = `<table class="steps"><tr><th>原文称呼</th><th>编者括注</th><th>本讲术语</th></tr>${[['源義尹', '足利'], ['細川民部少輔', '高國'], ['右馬助', '細川政賢'], ['武衞', '構内本光院'], ['鷹司前關白父子', '政平・兼輔'], ['一條', '冬良'], ['大内左京大夫', '義興'], ['畠山尾州', '尚順']].map(([a, b]) => `<tr><td>${a}</td><td class="okc">（${b}）</td><td class="sub">${a === '武衞' ? '地点（斯波氏宅）' : '实体链接'}</td></tr>`).join('')}</table><p class="sub">“九州大樹”原页无括注（未决问题 U-01）。</p>`;
-      rerender(this, `<div class="split"><div class="page-img hotwrap"><img src="${p.images.dnsr_p1.dataUrl}" alt="${esc(p.images.dnsr_p1.note)}">${boxes}</div>
-        <div class="zone-panel">${seg('z', Object.entries(D02_ZONES).map(([k, v]) => [k, v.label]), this.s.z)}<h3>${esc(z.label)}</h3>${body}<p class="note-box">${esc(z.note)}</p>
-        <p class="sub">${esc(p.images.dnsr_p1.note)}；转录为人工参照转录（据 300 dpi 页影目验，待核，未决问题 U-05）。</p></div></div>`);
-    }
-  }
-  register('dnsr-page', DnsrPage);
-
-  /* ================= D03 拆一句 ================= */
-  const D03_SENT = [
-    ['今日畠山尾州上洛云々、一万人計云々', { who: '畠山尾州', when: '永正五年六月十四日', where: '（京都）', what: '上洛，随兵约一万人', src: '『後法成寺尚通公記』卷三，六月十四日条' }],
-    ['今日九州大樹入洛、於武衞在所令一見', { who: '九州大樹（＝足利義尹，据綱文互证）', when: '永正五年六月八日', where: '京都；观看者在武衞在所', what: '入洛；尚通在武衞在所观看', src: '『後法成寺尚通公記』卷三，六月八日条' }],
-    ['前參議從四位下源（足利）義尹、四十三、六月八日入洛', { who: '源義尹（足利）', when: '六月八日', where: '（京都）', what: '入洛，时年四十三', src: '『公卿補任』卷四十五' }],
-    ['細川民部少輔（高國）上洛、騎馬數百騎、一万人計云々', { who: '細川民部少輔（高國）', when: '六月七日', where: '（京都）', what: '上洛，骑马数百、约一万人', src: '『後法成寺尚通公記』卷三，六月七日条' }],
-    ['次及晩大内左京大夫（義興）上洛云々、是も六七千人云々', { who: '大内左京大夫（義興）', when: '六月八日晚', where: '（京都）', what: '上洛，约六七千人', src: '『後法成寺尚通公記』卷三，六月八日条' }],
-  ];
-  const D03_KEYS = [['who', '谁'], ['when', '何时'], ['where', '何地'], ['what', '做了什么'], ['src', '据什么']];
-  class SplitLab extends PackLab {
-    get key() { return 'w7-d03'; }
-    defaults() { return { i: 0, f: {}, show: false }; }
-    init() { this.addEventListener('input', (e) => { const k = e.target.dataset.f; if (k) { this.s.f[this.s.i + ':' + k] = e.target.value; store.set(this.key, this.s); } }); }
-    render() {
-      const page = pageById('D03'); const s = this.s; const [sent, ans] = D03_SENT[+s.i];
-      const val = (k) => s.f[s.i + ':' + k] || '';
-      rerender(this, flowShell(page, [
-        { title: '选一句史料', why: '綱文之下的史料；默认那一句的“谁”最难填。', body: `<ul class="sents">${D03_SENT.map(([t], i) => `<li><button class="small ${+s.i === i ? 'on' : ''}" data-set="i:${i}">${i + 1}</button> ${esc(t)}</li>`).join('')}</ul>` },
-        { title: '拆成五项', why: '每一项都能单独核对。', body: D03_KEYS.map(([k, l]) => `<label class="field">${l}<input data-f="${k}" value="${esc(val(k))}"></label>`).join('') + `<button class="small" data-set="show:${s.show ? '' : '1'}">${s.show ? '收起参照' : '对照参照'}</button>` },
-        { title: '断言与证据分列', why: '断言可以改，证据保持原样。', body: `<div class="assert-card"><b>断言</b><p>${esc(val('who') || '（谁）')}　${esc(val('when') || '（何时）')}　${esc(val('where') || '（何地）')}　${esc(val('what') || '（做了什么）')}</p></div><div class="evid-card"><b>证据</b><p class="src-line">${esc(sent)}</p><p class="sub">${esc(val('src') || '（据什么）')}</p></div>` +
-          (s.show ? `<table class="steps">${D03_KEYS.map(([k, l]) => `<tr><td>${l}</td><td>${esc(ans[k])}</td></tr>`).join('')}</table><p class="sub">参照为课件编写者据讲义 @fig-dnsr 拟；括号内为原文未写、由上下文补的部分（判断类型：推定）。</p>` : '') },
-        { title: '三种条目形式', why: '共同点：断言与证据分开存放。', body: `<table class="steps"><tr><th></th><th>綱文</th><th>factoid</th><th>CBDB</th></tr><tr><td>中心</td><td>事件</td><td>史料中的一处</td><td>人物</td></tr><tr><td>一条记录</td><td class="on">某日某人做了某事</td><td>某处史料说某人如何</td><td>某人的一项属性</td></tr><tr><td>证据</td><td>綱文之下列史料</td><td>每条连一处史料</td><td>每行一个出处字段</td></tr><tr><td>谁判断</td><td>编者立綱文</td><td>编者解读史料</td><td>编者录入；推定理由写注</td></tr></table>
-          <p class="lab-quote">“A factoid is a spot in a source that says something about a person or persons.”<br><span class="sub">所谓 factoid，就是史料中谈到某一人或某些人的一处地方。——King's College London, “What is Factoid Prosopography all about?”（项目页）</span></p>` },
-      ], { active: s.show ? 3 : 1 }));
-    }
-  }
-  register('split-lab', SplitLab);
-
-  /* ================= D04 字段由问题决定 ================= */
-  /* 填写示例（课件编写者拟，供课堂参考，待教师确认）：每个字段都写明它为哪一个判断服务；“籍贯”按记载来源拆成两栏。 */
-  const D04_EXAMPLE = { q: '北宋宰执出身何地', split: true,
-    fields: ['姓名与 CBDB 编号', '籍贯（史书所记）', '籍贯（今人推定）', '任宰执年份', '出处与位置'],
-    uses: ['确认是哪一个人：同名者（如四个王珪）靠编号区分', '回答史家如何记述其出身：照录《宋史》本传原文', '回答今人据墓志等材料的推定：与史书所记分栏，并写推定理由', '限定统计范围：只计任宰执者，年份写公元并注明换算依据', '每一格都能回到原文：书名、卷、页（说明页码体系）'] };
-  class FieldLab extends PackLab {
-    get key() { return 'w7-d04'; }
-    defaults() { return { q: '北宋宰执出身何地', fields: ['姓名', '籍贯', '任宰执年份', '', ''], uses: ['', '', '', '', ''], split: false }; }
-    init() {
-      this.addEventListener('input', (e) => { const t = e.target; if (t.dataset.fi != null) { this.s[t.dataset.arr][+t.dataset.fi] = t.value; store.set(this.key, this.s); this.querySelectorAll('[data-row]').forEach((r) => r.classList.toggle('dim', !this.s.uses[+r.dataset.row])); } });
-      this.addEventListener('click', (e) => { const a = e.target.closest('[data-fx]')?.dataset.fx; if (!a) return;
-        if (a === 'example') Object.assign(this.s, JSON.parse(JSON.stringify(D04_EXAMPLE)));
-        if (a === 'clear') Object.assign(this.s, { fields: ['', '', '', '', ''], uses: ['', '', '', '', ''] });
-        this.save(); });
-    }
-    render() {
-      const page = pageById('D04'); const s = this.s; const p = P();
-      const note = p?.cbdb ? (cbdbPerson(p.cbdb.persons['1845'])?.BasicInfo?.Notes || '').replace(/\x7f/g, '') : '';
-      const m = note.match(/According to[^.]*\.[^.]*\.[^.]*\./); const m2 = note.match(/I am accepting[^.]*\./);
-      rerender(this, flowShell(page, [
-        { title: '写下研究问题', why: '先问问题需要哪些对象。', body: `<label class="field">研究问题<textarea data-k="q" rows="3">${esc(s.q)}</textarea></label><p class="lab-quote">“On the contrary, data is the product of interpretation and transformation.”<br><span class="sub">恰恰相反，数据是解释与转换的产物。——Cosovschi, Programming Historian (2024)，引言（2026-10-28 原页核对）</span></p>` },
-        { title: '列出字段', why: '五个字段。', body: `<div class="row3"><button class="small" data-fx="example">填入示例</button><button class="small" data-fx="clear">清空字段</button></div>` + s.fields.map((f, i) => `<div data-row="${i}" class="${s.uses[i] ? '' : 'dim'}"><input data-arr="fields" data-fi="${i}" value="${esc(f)}" placeholder="字段 ${i + 1}"></div>`).join('') },
-        { title: '每个字段服务哪个判断', why: '写不出用途的字段先不要；一栏回答两个问题就拆成两栏。', body: s.fields.map((f, i) => `<input data-arr="uses" data-fi="${i}" value="${esc(s.uses[i])}" placeholder="“${esc(f || '字段')}”为哪一个判断服务">`).join('') },
-        { title: '一格拆成两栏', why: '王珪的“籍贯”有两种记载，回答的是不同问题。', body: `<div class="assert-card"><b>《宋史》卷三一二</b><p class="src-line">王珪，字禹玉，成都華陽人，後徙舒。</p><p class="sub">史家对家世的记述（维基文库录文，未决问题 U-07）</p></div>
-          <div class="evid-card"><b>CBDB 1845</b><p>指数地址：${esc(p?.cbdb ? cbdbPerson(p.cbdb.persons['1845']).BasicInfo.IndexAddr : '（导入本机材料包后显示）')}</p>${p?.cbdb ? `<p class="sub mono">${esc((m ? m[0] : '') + ' … ' + (m2 ? m2[0] : ''))}</p>` : ''}<p class="sub">编者据李清臣所撰墓志推定（接口原始返回的编者注）</p></div>
-          <button class="small" data-set="split:${s.split ? '' : '1'}">${s.split ? '合成一栏' : '拆成两栏'}</button>
-          ${s.split ? '<table class="steps"><tr><th>史书所记籍贯</th><th>今人推定籍贯</th><th>推定理由</th></tr><tr><td>成都華陽，後徙舒</td><td>東明（開封府）</td><td>CBDB 编者据墓志：曾祖葬河南、户籍转舒州、王珪葬开封东明</td></tr></table>' : '<table class="steps"><tr><th>籍贯</th></tr><tr><td class="warn">成都華陽？舒？東明？</td></tr></table>'}` },
-      ], { active: s.split ? 3 : 1 }));
-    }
-  }
-  register('field-lab', FieldLab);
 
   /* ================= D07 一人多名 ================= */
   const D07_TIME = { 字: '成年后取字，生前即用', 諡號: '谥号只出现在身后文献', 封爵: '有起始年份，此前的记载不会这样称呼', 小字: '幼时之名', '室名、別號': '自号，时人与后世均用', 名: '本名', 号: '自号', 初名: '后来改名前的名' };

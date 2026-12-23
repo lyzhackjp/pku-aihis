@@ -13,7 +13,7 @@ const app = path.resolve(import.meta.dirname, '..'), root = path.resolve(app, '.
 const proto = path.join(app, 'prototype'), out = path.join(app, 'www/pku-aihis/week07');
 
 // 1. 语法检查：经典脚本与 ES 模块分别检查。
-const classic = ['deck-core.js', 'week07-core.js', 'week07-labs.js', 'week07-labs2.js', 'data/data.js', 'data/public/week07-public-pack.js'];
+const classic = ['deck-core.js', 'week07-core.js', 'week07-labs.js', 'week07-labs2.js', 'opening.js', 'data/data.js', 'data/public/week07-public-pack.js'];
 const modules = ['live/w7-live.js', 'live/browser-worker.js', 'live/lx-worker.js', 'live/vendor/api.mjs'];
 const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'w7-check-'));
 for (const f of classic) execFileSync(process.execPath, ['--check', path.join(proto, f)]);

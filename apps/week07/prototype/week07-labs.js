@@ -1,4 +1,4 @@
-/* 第七周测试原型的页面组件：D01、D05、D06、D09、D14、D25、D27、D30。
+/* 第七周测试原型的页面组件：D05、D06、D09、D14、D25、D27、D30。
  * 依赖 deck-core.js（window.Deck）与 week07-core.js（window.W7）。正式开发时逐个移植为 Stencil 组件。 */
 (() => {
   'use strict';
@@ -33,59 +33,6 @@
       <dt>生年</dt><dd>${v(b.YearBirth)}</dd><dt>卒年</dt><dd>${v(b.YearDeath)}</dd><dt>别名</dt><dd>${al.length ? al.map((a) => `${esc(a.AliasName)}（${esc(a.AliasType)}）`).join('、') : '<span class="nil">无</span>'}</dd>
       <dt>任官</dt><dd>${po.length ? po.length + ' 条' : '<span class="nil">无</span>'}</dd><dt>亲属</dt><dd>${kin.length ? kin.length + ' 条' : '<span class="nil">无</span>'}</dd></dl>`;
   }
-  /* 智能体回答中逐条断言的核对（课件编写者对照接口返回逐项判断，2026-10-28）。 */
-  const D01_CLAIMS = [
-    ['籍贯：河南开封（即“开封府”）', 'none', '返回的籍贯是“蕭山”'],
-    ['生年不详，卒年不详', 'yes', '返回中生卒年均为空'],
-    ['“年寿约在之前”', 'yes', '照抄 YearsLivedApprox 字段“之前”'],
-    ['大致在北宋中期', 'none', '返回的朝代是“清”'],
-    ['在宋神宗时期担任宰相', 'none', '返回中无任官；这是提问里的话'],
-    ['与王安石为同族，王安石的叔父辈；其子王安石', 'none', '返回的亲属只有直系祖先王茂生与妻蔡氏'],
-    ['以上信息基于《宋史》及 CBDB', 'none', '工具只查了一次 CBDB，未查《宋史》'],
-  ];
-  class CbdbQueryLab extends PackLab {
-    get key() { return 'w7-d01'; }
-    defaults() { return { q: 'json', guess: '', reveal: false }; }
-    render() {
-      const P = this.pack, page = pageById('D01');
-      if (!W.Pack.has('cbdb', 'runs.d01_agent')) { rerender(this, W.packGate('CBDB 接口原始返回（按名 HTML 与 JSON、编号 1845／33013）与智能体运行记录')); return; }
-      const { q } = this.s; const C = P.cbdb;
-      const url = q === 'html' ? `${C.api}?name=王珪` : q === 'json' ? `${C.api}?name=王珪&o=json` : `${C.api}?id=${q}&o=json`;
-      const raw = q === 'html' ? null : q === 'json' ? C.name_query.json : C.persons[q];
-      const list = C.name_query.html_list;
-      const col2 = q === 'html'
-        ? `<p class="sub">网页列出 ${list.filter((x) => x.label === '王珪').length} 条“王珪”，另 ${list.filter((x) => x.label !== '王珪').length} 条是其亲属；只有编号，没有时代。</p><ol class="idlist">${list.map((x) => `<li class="${x.label === '王珪' ? '' : 'dim'}">${esc(x.label)} <span class="mono">${esc(x.id)}</span></li>`).join('')}</ol>`
-        : `<pre class="json">${esc(JSON.stringify(raw, null, 1).slice(0, 2600))}${JSON.stringify(raw).length > 2600 ? '\n……（全文 ' + JSON.stringify(raw).length + ' 字符）' : ''}</pre>`;
-      const p = q === 'html' ? null : cbdbPerson(raw);
-      const col3 = q === 'html' ? '<p class="note-box">人可以逐条点开辨认；程序拿到的只是一串编号。</p>' : personCard(p);
-      const run = P.runs.d01_agent;
-      let col4 = '';
-      if (q === 'json') {
-        col4 = `<p class="warn"><b>程序得到 1 条记录，不会报错。</b>这一条是清代蕭山人，没有生卒、别名、任官。</p>
-          <label class="field">你预测智能体会怎样回答？<textarea data-k="guess" rows="3">${esc(this.s.guess)}</textarea></label>
-          <button data-set="reveal:${this.s.reveal ? '' : '1'}">${this.s.reveal ? '收起运行记录' : '展开实际运行记录'}</button>
-          ${this.s.reveal && run ? this.runView(run) : ''}`;
-      } else if (q === 'html') col4 = '<p>34 条同名记录，按名网页查询需要人逐条辨认。</p>';
-      else col4 = `<p>按编号查才拿到确定的人：${q === '1845' ? '北宋王珪，1019—1085，字禹玉，封岐國公，諡文恭。' : '唐代王珪，571—639，字叔玠，諡懿，唐太宗朝侍中。'}</p>`;
-      rerender(this, flowShell(page, [
-        { title: '选择查询方式', why: '同一个名字，四种问法。', body: seg('q', [['html', '按名·网页'], ['json', '按名·机器格式'], ['1845', '编号 1845'], ['33013', '编号 33013']], q) + `<p class="mono small">${esc(url)}</p><p class="sub">接口返回于 ${esc(C.queried)} 取得（材料包）。</p>` },
-        { title: '接口原样返回', why: '机器格式只给一条，头部版本号写着 20131220。', body: col2 },
-        { title: '程序拿到的记录', why: '缺项就是缺项，程序不会提醒。', body: col3 },
-        { title: '后果', why: '错误发生在“一个名字被当成一个人”。', body: col4 },
-      ], { active: q === 'json' ? 3 : 1 }));
-    }
-    runView(run) {
-      const step1 = run.steps[0], call = step1.tool_calls[0];
-      return `<div class="runlog"><p class="sub">${esc(run.model.file)} · ${esc(run.model.runtime)} · 温度 0 · ${esc(run.date)} · 共 ${esc(run.total_seconds)} 秒 · 工具：${esc(run.tool_mode)}</p>
-        <p><b>提问</b>　${esc(run.user)}</p>
-        <p><b>第 1 轮</b>（${esc(step1.seconds)} 秒）调用 <code>${esc(call.call.name)}(${esc(JSON.stringify(call.call.arguments))})</code>，得到 ${esc(call.response_chars)} 字符（即第 2 列那一条）。</p>
-        <p><b>最终回答</b></p><pre class="answer">${esc(run.final_answer)}</pre>
-        <table class="claims"><tr><th>回答中的说法</th><th>接口返回里有吗</th><th>核对</th></tr>${D01_CLAIMS.map(([c, y, n]) => `<tr class="${y === 'yes' ? 'ok' : 'bad'}"><td>${esc(c)}</td><td>${y === 'yes' ? '有' : '没有'}</td><td>${esc(n)}</td></tr>`).join('')}</table>
-        <p class="sub">核对为课件编写者对照接口返回逐项判断。第一次运行时接口对脚本请求返回 403，记录另存于材料包（runs.d01_attempt1_403）。</p></div>`;
-    }
-  }
-  register('cbdb-query-lab', CbdbQueryLab);
-
   /* ================= D05 证据表 ================= */
   class EvidenceTable extends HTMLElement {
     connectedCallback() {
@@ -486,14 +433,5 @@
   }
   register('calendar-mini', CalendarMini);
 
-  /* ================= D00 封面 ================= */
-  class HeroCover7 extends HTMLElement {
-    connectedCallback() {
-      this.innerHTML = `<div class="hero-lab"><p class="hero-title">表中的一行，凭什么可以代替史料中的那句话？</p>
-        <div class="hero-path">${[['拆得开', '第一节 立目', 'D02'], ['认得准', '第二节 辨名', 'D07'], ['对得上', '第三节 系年', 'D14'], ['查得回', '第四、五节 抽取与勘误', 'D19']].map(([a, b, p]) => `<a href="#${p}"><b>${a}</b><small>${b}</small></a>`).join('')}</div>
-        <p class="hero-lead">今日<u>畠山尾州</u>上洛云々 → 原值“畠山尾州”｜规范值“畠山尚順”｜判断类型“推定”</p></div>`;
-    }
-  }
-  register('hero-cover7', HeroCover7);
   window.W7L = { PackLab, seg, f2, cbdbPerson, arr, personCard, D14_PRESETS, edtf, ERRTYPES, postSummary };
 })();
