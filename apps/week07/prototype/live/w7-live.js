@@ -319,9 +319,10 @@ class ModelPanel extends HTMLElement {
 /* ================= 现场抽取面板 ================= */
 const LAST = new Map();
 class LiveExtract extends HTMLElement {
+  get paged(){const k=this.getAttribute('key');return k==='d23'||k?.startsWith('d30-');}
   connectedCallback() {
     if (this._b) {
-      if(this.getAttribute('key')==='d23')for(const ev of ['w7-live','w7-materials','w7-pack'])document.addEventListener(ev,this.onLive);
+      if(this.paged)for(const ev of ['w7-live','w7-materials','w7-pack'])document.addEventListener(ev,this.onLive);
       return this.render();
     }
     this._b = true;
@@ -330,7 +331,11 @@ class LiveExtract extends HTMLElement {
     if (!QWEN[this.s.qwen]) this.s.qwen = 'qwen3-0.6b'; // 旧设置里可能存着已去掉的 1.7B
     if (this.getAttribute('input') && this.hasAttribute('lock-input')) this.s.input = this.getAttribute('input');
     this.consent = ''; this.busy = false; this.progress = ''; this.last = LAST.get(this.k) || null; this.abort = null;
-    const d23=this.getAttribute('key')==='d23';
+    if(this.hasAttribute?.('lock-input')&&this.last){
+      const o=this.current(),r=this.last.input;
+      if(r.key!==o.key||r.text!==o.text.trim()||r.loc!==o.loc)this.last=null;
+    }
+    const d23=this.paged;
     if(d23&&this.last){
       this.which=this.s.resultItem??0;
       this.resultView=this.s.resultView||'value';
@@ -375,14 +380,14 @@ class LiveExtract extends HTMLElement {
     this.render();
   }
   disconnectedCallback(){
-    if(this.getAttribute('key')==='d23')for(const ev of ['w7-live','w7-materials','w7-pack'])document.removeEventListener(ev,this.onLive);
+    if(this.paged)for(const ev of ['w7-live','w7-materials','w7-pack'])document.removeEventListener(ev,this.onLive);
   }
   save() { store.set(this.k, this.s); }
   current() { const o = inputOptions().find((x) => x.key === this.s.input) || inputOptions()[0]; if (o.key === 'paste') o.text = this.s.paste || ''; return o; }
   engineLabel() { if (this.s.task === 'NER') return 'GLiNER multi v2.1（浏览器内）'; return this.s.engine === 'qwen' ? `${QWEN[this.s.qwen].label}（浏览器内）` : profileLabel(profile()); }
   needsConsent() { return this.s.task !== 'NER' && this.s.engine === 'api' && !isLocalUrl(profile()?.baseUrl || ''); }
   async act(a) {
-    if (this.getAttribute('key')==='d23') {
+    if (this.paged) {
       const [k,v]=a.split(':');
       if (this.busy && k!=='stop') return;
       if (['pane','read','part','item'].includes(k)) {
@@ -408,7 +413,7 @@ class LiveExtract extends HTMLElement {
     if (a === 'json' && this.last) download(`现场抽取_${this.last.task}_${this.last.date.slice(0, 19).replace(/:/g, '')}.json`, JSON.stringify(this.last, null, 1), 'application/json');
   }
   consentKey() { const o = this.current();
-    if(this.getAttribute('key')==='d23')return JSON.stringify([o.key,o.text,this.s.task,profile()?.baseUrl,profile()?.model]);
+    if(this.paged)return JSON.stringify([o.key,o.text,this.s.task,profile()?.baseUrl,profile()?.model]);
     return `${o.key}|${(o.text || '').length}|${profile()?.baseUrl}|${profile()?.model}`; }
   async llm(messages, { maxTokens, schema, onProgress }) {
     if (this.s.engine === 'qwen') {
@@ -424,7 +429,7 @@ class LiveExtract extends HTMLElement {
     const o = this.current(); const text = (o.text || '').trim(); if (!text) { this.progress = '输入为空：先选材料、导入材料包或粘贴文字。'; return this.render(); }
     if (this.needsConsent() && this.consent !== this.consentKey()) { this.progress = '请先确认发送范围。'; return this.render(); }
     const task = this.s.task, maxTokens = Math.max(64, Math.min(32768, parseInt(this.s.maxTokens, 10) || 4096));
-    if(this.getAttribute('key')==='d23')this.consent='';
+    if(this.paged)this.consent='';
     this.busy = true; this.progress = '开始…'; this.render();
     const rec = { id: crypto.randomUUID(), kind: '现场抽取', task, date: new Date().toISOString(), page: this.getAttribute('key'),
       input: { key: o.key, label: o.label, loc: o.loc, chars: text.length, sha256: await sha256(text), text },
@@ -463,7 +468,7 @@ class LiveExtract extends HTMLElement {
       this.progress = '';
     } catch (e) { rec.error = e.message; rec.request ||= e.request; rec.response ||= e.raw; rec.seconds ||= e.seconds; this.progress = '失败：' + e.message; }
     finally { this.busy = false; this.abort = null; this.last = rec;
-      if(this.getAttribute('key')==='d23'){
+      if(this.paged){
         this.s.pane='out';
         this.s.resultItem=this.which=0;
         this.s.resultView=this.resultView=rec.error?'meta':'value';
@@ -483,11 +488,17 @@ class LiveExtract extends HTMLElement {
     return (r.spans || []).map((s) => ({ text: sentenceAt(text, s.start, s.end), loc, orig: s.text, norm: '', kind: '不确定', reason: `GLiNER：${GL_MAP[s.label] || s.label}，分数 ${s.score}`, locsrc: '模型报告', who }));
   }
   toEvidence() {
-    const mat = this.getAttribute('ev-mat') || (this.getAttribute('key')==='d23'?inputOptions().find(x=>x.key===this.last?.input?.key)?.mat:this.current().mat) || 'mine'; const add = this.rows(); const rows = W.Evidence.rows(mat);
+    if(this.hasAttribute('lock-input')){
+      const o=this.current(),r=this.last?.input;
+      if(!r||r.key!==o.key||r.text!==o.text.trim()||r.loc!==o.loc){
+        this.progress='本次结果与所选材料不符，未写入。';return this.render();
+      }
+    }
+    const mat = this.getAttribute('ev-mat') || (this.paged?inputOptions().find(x=>x.key===this.last?.input?.key)?.mat:this.current().mat) || 'mine'; const add = this.rows(); const rows = W.Evidence.rows(mat);
     const n0 = rows.length; for (const x of add) if (!rows.some((y) => y.orig === x.orig && y.text === x.text)) rows.push(x);
     W.Evidence.save(mat, rows); this.progress = `已写入证据表（${mat === 'dnsr' ? '大日本史料' : mat === 'songshi' ? '宋史王珪传' : '我的材料'}）${rows.length - n0} 行；重复的行未再写入。位置来源与判断类型照模型输出，需逐行核对。`; this.render();
   }
-  // 仅第七周 D23 把现场输入、设置、运行与结果分步显示。
+  // 第七周 D23 与 D30 把现场输入、设置、运行与结果分步显示。
   resetPastePage(){
     if(this.s.positions)delete this.s.positions['input:paste'];
     this.part=0;
@@ -527,6 +538,7 @@ class LiveExtract extends HTMLElement {
     input.remove();
     let body;
     if(pane==='input'){
+      if(this.hasAttribute('lock-input'))input.querySelector('select').disabled=true;
       body=pair(input.outerHTML+get('[data-lx=importer]')+get('.field:has(textarea)')+get('input[type=file]'),
         note(o.loc)+read(o.text||'当前没有正文，可改用公开选段。'));
     }else if(pane==='settings'){
@@ -538,7 +550,7 @@ class LiveExtract extends HTMLElement {
           get('.consent')||note('请先核对材料与模型。浏览器内模型首次运行需下载权重。')),
         (needs?'<button data-lx="run" disabled>运行</button>':get('[data-lx=run]'))+get('[data-lx=stop]')+
         '<div class="lx-progress op-msg" role="status">'+esc(this.progress||'尚未启动本次运行。')+'</div>');
-    }else if(!r)body=line(note('没有现场记录。上方 A 型、无约束和 B 型均为课前回放。'));
+    }else if(!r)body=line(note('没有现场记录。请先检查材料与运行条件。'));
     else{
       const rows=r.error?[]:this.rows(),i=window.W7Folio.at(this.which,rows.length);
       const meta=[r.input.label,r.engine.label,r.model,r.endpoint,r.engine.format,r.seconds+' 秒',r.finish_reason,
@@ -618,11 +630,11 @@ class LiveExtract extends HTMLElement {
       ${needC ? `<p class="consent ${consented ? 'ok' : ''}">${consented ? '已确认' : '发送前确认'}：将把“${esc(o.label)}”共 ${(o.text || '').length} 字发送到 <code>${esc(c?.baseUrl || '')}</code>（${esc(c?.model || '')}）。${consented ? '' : ' <button class="small" data-lx="consent">确认发送这段文字</button>'}</p>` : ''}
       <p><button data-lx="run" ${this.busy || (needC && !consented) ? 'disabled' : ''}>${this.busy ? '运行中…' : '运行'}</button> ${this.busy && s.engine === 'api' && s.task !== 'NER' ? '<button class="small" data-lx="stop">中止</button>' : ''} <span class="lx-progress sub" role="status">${esc(this.progress)}</span></p>
       <div class="live-result">${this.resultHtml()}</div></div>`;
-    if(this.getAttribute('key')==='d23')return this.project(html);
+    if(this.paged)return this.project(html);
     Deck.rerender(this, html);
   }
 }
-LiveExtract.prototype.act = (function (orig) { return function (a) { if(this.busy&&this.getAttribute('key')==='d23'&&a!=='stop')return; if (a.startsWith('set:')) { const [, k, v] = a.split(':'); this.s[k] = v; this.save(); this.render(); return; } return orig.call(this, a); }; })(LiveExtract.prototype.act);
+LiveExtract.prototype.act = (function (orig) { return function (a) { if(this.busy&&this.paged&&a!=='stop')return; if (a.startsWith('set:')) { const [, k, v] = a.split(':'); this.s[k] = v; this.save(); this.render(); return; } return orig.call(this, a); }; })(LiveExtract.prototype.act);
 
 /* ================= 顶栏与对外接口 ================= */
 let panel = null;

@@ -18,8 +18,8 @@ def check(name, ok, detail='', mode='接口测试替身'):
     print(('PASS' if ok else 'FAIL'), name, '' if ok else detail, flush=True)
 
 async def wait_idle(pg, slide, timeout=900000):
-    if slide=='D23':
-        await pg.locator('deck-slide[slide-id=D23] live-extract .live-result').wait_for(timeout=timeout)
+    if slide in ('D23','D30'):
+        await pg.locator(f'deck-slide[slide-id={slide}] live-extract .live-result').wait_for(timeout=timeout)
         return
     await pg.wait_for_function(f"!document.querySelector('deck-slide[slide-id={slide}] live-extract [data-lx=run]').disabled", timeout=timeout)
     await pg.wait_for_timeout(300)
@@ -100,14 +100,14 @@ async def main():
         check('通用导入页（apps/material-importer）握手并把正文片段送回第七周', '第七周已接收 1 份材料、2 个正文片段' in st, st, mode='实际运行')
         await imp.close(); await pg.bring_to_front()
         d30 = pg.locator('deck-slide[slide-id=D30]')
-        await d30.locator('[data-set="mat:mine"]').click(); await d30.locator('[data-set="stage:entry"]').click(); await d30.locator('[data-set="tab:work"]').click(); await pg.wait_for_timeout(300)
-        await d30.locator('[data-th^="mineseg|"]').first.click(); await pg.wait_for_timeout(300)
-        sents = await d30.locator('[data-th^="addsent|"]').count()
+        await d30.locator('[data-k=mat]').select_option("mine"); await d30.locator('[data-k=stage]').select_option("entry")
+        await d30.locator('[data-op=useSeg]').click()
+        sents = await d30.locator('[data-k=sentence] option').count()
         check('D30“我的材料”：选用导入片段后按句列出原文', sents == 3, sents, mode='实际运行')
-        await d30.locator('[data-th^="addsent|"]').first.click(); await d30.locator('[data-set="stage:extract"]').click(); await pg.wait_for_timeout(500)
+        await d30.locator('[data-op=add]').click(); await d30.locator('[data-k=stage]').select_option("extract"); await d30.locator('[data-op=live]').click()
         le30 = d30.locator('live-extract')
         await le30.locator('[data-lx="set:task:B"]').click(); await le30.locator('select[data-ls=engine]').select_option('api'); await pg.wait_for_timeout(200)
-        await le30.locator('[data-lx=run]').click(); await wait_idle(pg, 'D30'); await le30.locator('[data-lx=toev]').click(); await pg.wait_for_timeout(300)
+        await le30.locator('[data-lx="pane:run"]').click(); await le30.locator('[data-lx=run]').click(); await wait_idle(pg, 'D30'); await le30.locator('[data-lx="pane:out"]').click(); await le30.locator('[data-lx=toev]').click(); await pg.wait_for_timeout(300)
         rows = await pg.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.endsWith('w7-ev-mine')))||'[]')")
         check('D30 我的材料：现场抽取写入证据表，位置写出处与“文本段落”', len(rows) >= 3 and any('王安石' == r['orig'] for r in rows) and '文本段落 1' in rows[-1]['loc'], [r['orig'] for r in rows])
         if BROWSER:

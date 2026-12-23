@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="identity.css">
 <link rel="stylesheet" href="extract.css">
 <link rel="stylesheet" href="audit.css">
+<link rel="stylesheet" href="closing.css">
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
 <script src="week07-core.js"></script>
@@ -18,6 +19,7 @@
 <script src="identity.js"></script>
 <script src="extract.js"></script>
 <script src="audit.js"></script>
+<script src="closing.js"></script>
 <!-- 现场抽取、模型接入与材料导入（ES 模块；须经 HTTP 打开：本机服务或 GitHub Pages，见 apps/week07/README.md）。assemble 之后手工加入。 -->
 <script type="module" src="live/w7-live.js"></script>
 </head><body><div id="app"></div>
@@ -98,20 +100,20 @@
 <deck-slide slide-id="D26" data-status="implemented" kicker="D26 / 教案 5.1" header-title="清洗只动规范值：合并之前先问是不是同一个对象" transition="“開封”和“開封府”能合并吗？" theme="light" layout="flow4" mode="浏览器实时聚类，练习行是教学构造" notes="目的：区别写法相近与对象相同。
 范例引导：核对县与府、袭名前后，再试撤销。末尾空格显示为 ␣。
 机制背景：繁简限于小字表。最宽一档另去府州县及括注。只改规范列，各键独立。年号换历回 D14。"><clean-lab></clean-lab><div slot="footer">D26 · 讲义 5.1，教学构造，页内计算。</div></deck-slide>
-<deck-slide slide-id="D27" data-status="prototype" kicker="D27 / 教案 5.2" header-title="用小样本量出错误：五类计数与两种口径" transition="模型抽取得好不好，只能拿一份人工校订的结果来比。" theme="light" layout="flow4" mode="浏览器实时（金标准为讲义初判，教师 10-28 确认照此）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：会按五类计数，知道报告分数要说明口径，以及金标准本身也是判断。
-范例引导：三分钟练习：从“部分”“多出”各挑一条说理由（“大校”“字禹玉”）。再口述 Féral 等“一人两条被合成一条”的例子。
-机制背景：召回率需要金标准全数；讲义只给“截断以前覆盖部分”的人物，页面按讲义所列计算 R 并注明范围。kappa 留扩充七，口述带过。"><score-lab></score-lab><div slot="footer">D27 · 浏览器实时；输出据 B 型原始回复（材料包导入），金标准为讲义初判（教师已确认）。</div></deck-slide>
-<deck-slide slide-id="D28" data-status="prototype" kicker="D28 / 教案 5.3" header-title="对勘实践：填证据表、标错误、分真伪" transition="最后用一个练习把全讲串起来：两人一组，从原文、模型输出到一张可复核的表。" theme="light" layout="workbench" mode="浏览器实时（记录存当前浏览器，可导出；模型输出为保存结果回放）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：用全讲工具完成一次完整的对勘。
-范例引导：开场先讲讲义中网页抓取工具把“叔玠”写成“叔珠”的真实例子。计时 15 分钟，最后 3 分钟请两三组报告最难判断的一处。
-机制背景：证据表与贯穿页同一组件；错误类型九类照 @fig-errtypes；“不确定”处要求写判断等级与理由。"><practice-lab></practice-lab><div slot="footer">D28 · 浏览器实时记录；材料甲据维基文库《宋史》卷三一二，材料乙据 NDL 994737 与 3450611，模型输出为 2026-10-24 回放。</div></deck-slide>
-<deck-slide slide-id="D29" data-status="prototype" kicker="D29 / 结语" header-title="查得回：四个条件不会因为模型更强而自动满足" transition="回到导入的问题，把四个条件收在一起。" theme="dark" layout="hero" mode="静态内容" notes="目的：收束全讲，衔接第八周。
-范例引导：念四个条件；最后一句回到『大日本史料』编者的括注与凡例。
-机制背景：四个按钮跳转并记住来处。"><hero-end7></hero-end7><div slot="footer">D29 · 静态内容；据讲义结语。</div></deck-slide>
-<deck-slide slide-id="D30" data-status="prototype" kicker="D30 / 贯穿" header-title="贯穿：把一句史料变成可以复核的一行" transition="同一组材料、同一张证据表，沿六个阶段逐项记录；各讲解页可随时进出。" theme="light" layout="through" mode="浏览器实时（记录存当前浏览器，可导出；CBDB 以外的材料随课件发布，CBDB 课堂导入）；第 5 阶段可现场抽取（模型接入，按需）" notes="目的：让一条材料链承接整讲，每节回答它的一道检查。
-范例引导：每讲完一节回到这里填一步；默认『大日本史料』第 1 页（教师 10-28 决定），王珪传供中国史方向的同学课后做。
-机制背景：阶段计算复用：D03/D05（立目）、D08（称呼）、D09/D12（链接）、D14/D17/D18（系年）、D23/D25（抽取与对齐）、D27/D28（勘误）。TEI 导出把证据表行反向写成 &lt;persName ref cert resp&gt; 片段，说明行内标注与证据表可以互相转换（讲义 1.4 末段）。 第 5 阶段现场运行（按需）：顶栏“模型接入”配置云端 API 或本机 Ollama／LM Studio，或在浏览器内运行 Qwen3（transformers.js）、GLiNER；LangExtract 3a68580 经 Pyodide 在浏览器内分块、提示与对齐。"><through-workbench></through-workbench><div slot="footer">D30 · 贯穿记录；默认材料『大日本史料』9-1 本文第 1 页（NDL 3450611，PDM），另可选《宋史》卷三一二或同学自带材料；规范库、页影与抽取记录随材料包导入；现场抽取按需接入模型。</div></deck-slide>
-<deck-slide slide-id="D31" data-status="prototype" kicker="D31 / 附录" header-title="概念表：第七讲 30 条" transition="本讲出现的概念集中在这里，可随时查阅并回到首次出现的页面。" theme="light" layout="concepts" mode="静态内容＋客户端搜索" notes="目的：随时可查的概念附录。
-范例引导：顶栏“概念表”随时进入，再点返回来处。
-机制背景：由 typ-concepts-to-md.mjs 转换；F1 与 κ 公式条目需对照原表复核。"><concept-table7></concept-table7><div slot="footer">D31 · 静态内容；据第七周概念讲解表。</div></deck-slide>
+<deck-slide slide-id="D27" data-status="implemented" kicker="D27 / 教案 5.2" header-title="用小样本量出错误：五类计数与两种口径" transition="同一批人物，怎样才算抽对了？" theme="light" layout="flow4" mode="浏览器实时 · 讲义初判与保存回复" notes="目的：报告分数时交代人物定义与边界。
+范例引导：三分钟各选一个部分和多出项。追问一人两种身份合成一条会漏掉什么。
+机制背景：召回分母用正确、部分、错误、遗漏之和推算，初值 17。改判后可变，非全传评测。"><score-lab></score-lab><div slot="footer">D27 · 《宋史》卷三一二王珪传维基文库录文，B 型保存回复与讲义 5.2。</div></deck-slide>
+<deck-slide slide-id="D28" data-status="implemented" kicker="D28 / 教案 5.3" header-title="对勘实践：填证据表、标错误、分真伪" transition="同文两处，判断能否分开？" theme="light" layout="workbench" mode="浏览器实时标错 · 课前回放" notes="目的：把不确定与处理理由一起留下。
+范例引导：15 分钟对勘，3 分钟报告。查乙组第 15 与 49 条的晴，另比豐國条参照与识读。
+机制背景：两处晴分别在七日与十八日。豐國条和第 1 页各自核对。证据表与 D05、D30 共用。"><practice-lab></practice-lab><div slot="footer">D28 · 《宋史》卷三一二，NDL 3450611、994737，2026-10-24 保存输出。</div></deck-slide>
+<deck-slide slide-id="D29" data-status="implemented" kicker="D29 / 结语" header-title="查得回：四个条件不会因为模型更强而自动满足" transition="从表中一格回到原句。" theme="dark" layout="hero" mode="静态内容与浏览器切换" notes="目的：检查一行何以代替史料原句。
+范例引导：从称呼、同名、纪年到字形，逐项查看。
+机制背景：返回保留所选条件。下一讲再查人物表怎样进入网络、地图与时间线。"><hero-end7></hero-end7><div slot="footer">D29 · 讲义结语。</div></deck-slide>
+<deck-slide slide-id="D30" data-status="implemented" kicker="D30 / 贯穿" header-title="贯穿：把一句史料变成可以复核的一行" transition="从一句史料到一行记录。" theme="light" layout="through" mode="浏览器实时记录 · 课前回放与可选现场抽取" notes="目的：让同一行贯穿六步。
+范例引导：默认从大日本史料第 1 页选句，也可换王珪传或自己的正文。点击阶段菜单逐步检查。
+机制背景：页影与目验参照对读。按字回放使用 227 或 788 字符的节录。现场另核输入，核对权限再运行。"><through-workbench></through-workbench><div slot="footer">D30 · NDL 3450611 本文第 1 页，王珪传选段或手动导入的正文。</div></deck-slide>
+<deck-slide slide-id="D31" data-status="implemented" kicker="D31 / 附录" header-title="概念表：第七讲 30 条" transition="哪个概念能解释刚才的判断？" theme="light" layout="concepts" mode="静态内容与客户端搜索" notes="目的：把概念与首次演示对应起来。
+范例引导：搜 F1，查公式，再到 D27 看计分口径。
+机制背景：按原表分段，原文有何字段就展示何字段。"><concept-table7></concept-table7><div slot="footer">D31 · 第七周概念讲解表。</div></deck-slide>
 </deck-container></template>
 </body></html>

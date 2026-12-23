@@ -11,7 +11,8 @@
     "records.js",
     "identity.js",
     "extract.js",
-    "audit.js"
+    "audit.js",
+    "closing.js"
   ],
   "deck": {
     "name": "第七周 · 条目重构、实体识别与结构化输出",

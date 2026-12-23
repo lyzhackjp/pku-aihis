@@ -1,4 +1,4 @@
-/* 第七周测试原型的页面组件：内嵌证据表、D27、D30。
+/* 第七周测试原型的页面组件：证据表、历法与 D27、D30 的练习数据。
  * 依赖 deck-core.js（window.Deck）与 week07-core.js（window.W7）。正式开发时逐个移植为 Stencil 组件。 */
 (() => {
   'use strict';
@@ -108,125 +108,8 @@
     ...['對曰', '奇警', '騏驥方生', '千里之志', '蘭筋未就', '大校', '嫚不謹', '賊遁去', '舊皆盛服入', '便服', '衣冠在後乘', '使者愧謝', '賦詩有所感'].map((t) => [t, 'spurious']),
   ];
   const D27_MISSED = ['俞充', '皇太后', '延安郡王（哲宗）'];
-  const CAT = { correct: '正确', partial: '部分（边界不对）', spurious: '多出（不是人物）', wrong: '错误（类型或所指错）' };
-  class ScoreLab extends PackLab {
-    get key() { return 'w7-d27'; }
-    defaults() { return { cats: D27_ITEMS.map((x) => x[1]), mode: 'strict' }; }
-    init() { this.addEventListener('change', (e) => { if (e.target.dataset.i != null) { this.s.cats[+e.target.dataset.i] = e.target.value; this.save(); } }); }
-    render() {
-      const page = pageById('D27'); const s = this.s;
-      const B = W.Pack.get()?.teach?.extract?.songshi_wanggui_excerpt__B?.recovered?.mentions;
-      const fromPack = B ? B.filter((m) => m.entity_type === '人物').map((m) => m.surface) : null;
-      const n = (c) => s.cats.filter((x) => x === c).length;
-      const C = n('correct'), Pa = n('partial'), Sp = n('spurious'), Wr = n('wrong'), Mi = D27_MISSED.length, out = s.cats.length;
-      const tp = s.mode === 'strict' ? C : C + Pa;
-      const gold = C + Pa + Wr + Mi; // 本页口径：金标准提及数＝系统对上（正确、部分、错误）的提及＋遗漏
-      const P = tp / out, R = tp / gold, F = P + R ? 2 * P * R / (P + R) : 0;
-      const isDefault = s.cats.every((c, i) => c === D27_ITEMS[i][1]);
-      rerender(this, flowShell(page, [
-        { title: '金标准', why: '人工校订的结果；它本身也是判断（讲义初判，教师已确认）。', body: `<p>B 型输出覆盖的部分（截断以前）提到的人物：王珪、曾祖永、太宗、从兄琪、王倫、神宗、蔡確、司馬光等。</p><p class="sub">遗漏（因截断）：${D27_MISSED.join('、')}</p>` },
-        { title: '系统输出', why: '点下拉改判，右侧实时重算。', body: `<table class="items">${D27_ITEMS.map(([t], i) => `<tr class="c-${s.cats[i]}"><td>${esc(t)}</td><td><select data-i="${i}">${Object.entries(CAT).map(([k, l]) => `<option value="${k}" ${s.cats[i] === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`).join('')}</table>` },
-        { title: '五类对齐', why: '同一位置类型或内容错算“错误”，边界部分重叠算“部分”。', body: `<table class="bars">${[['正确', C], ['部分', Pa], ['错误', Wr], ['多出', Sp], ['遗漏', Mi]].map(([l, v]) => `<tr><td>${l}</td><td><span class="bar" style="width:${v * 9}px"></span> ${v}</td></tr>`).join('')}</table><p class="sub">系统共输出 ${out} 条${isDefault ? '（讲义初判：6／8／13，遗漏 3）' : '（已改判）'}。${fromPack ? `材料包中 B 型原始回复（容错读出）的“人物”类 ${fromPack.length} 条${fromPack.length === 27 ? '，与本页 27 条一致' : '，与本页不一致，请核对'}。` : '导入材料包后与 B 型原始回复核对。'}</p>` },
-        { title: 'P、R 与 F1', why: '报告分数要说明口径。', body: seg('mode', [['strict', '严格：边界与类型都要对'], ['lenient', '宽松：有重叠即可']], s.mode) +
-          `<div class="formula">P = ${tp} / ${out} = ${f2(P)}</div><div class="formula">R = ${tp} / ${gold} = ${f2(R)}</div><div class="formula">F₁ = 2·P·R / (P + R) = 2×${f2(P)}×${f2(R)} / (${f2(P)}+${f2(R)}) = ${f2(F)}</div>
-          <p class="sub">R 的分母为本页推算：金标准提及数 ＝ 正确＋部分＋错误＋遗漏（讲义未给 R）。讲义的数字：严格 P≈0.22，宽松 P≈0.52。</p>` },
-      ], { active: 3 }));
-    }
-  }
-  register('score-lab', ScoreLab);
-
-  /* ================= D30 贯穿 ================= */
-  const STAGES = [
-    { k: 'entry', name: '立目与字段', page: 'D05', hint: '选原文句子，拆成断言；写研究问题与字段。' },
-    { k: 'name', name: '辨名', page: 'D08', hint: '照录原值，标出称呼类型。' },
-    { k: 'link', name: '链接', page: 'D12', hint: '看候选，选规范库编号或“库中无对应”，写理由。' },
-    { k: 'date', name: '系年与在场', page: 'D14', hint: '年号换算；判断在场；标冲突真伪。' },
-    { k: 'extract', name: '抽取与对齐', page: 'D25', hint: '对照模型抽取，记下位置来源。' },
-    { k: 'check', name: '勘误', page: 'D28', hint: '按九类标错，导出。' },
-  ];
-  const CONDS = [['拆得开', ['entry']], ['认得准', ['name', 'link']], ['对得上', ['date']], ['查得回', ['extract', 'check']]];
   const DNSR_SENT = ['八日、甲戌、前將軍足利義尹、和泉堺ヲ發シ、是日、京都ニ入ル、大内義興等、之ニ從フ、', '前參議從四位下源（足利）義尹、四十三、六月八日入洛、', '今日九州大樹入洛、於武衞（構内本光院）在所令一見、', '次及晩大内左京大夫（義興）上洛云々', '今日畠山尾州（尚順）上洛云々、一万人計云々'];
   const DNSR_LINK = [['足利義尹／源義尹／九州大樹', 'NDL 典拠 001247822（足利, 義稙, 1466-1523）', '001247822'], ['大内左京大夫', '大内義興（NDL 典拠编号待查）', ''], ['畠山尾州', '畠山尚順（NDL 典拠编号待查）', ''], ['細川民部少輔', '細川高國（NDL 典拠编号待查）', '']];
   const ERRTYPES = ['遗漏', '多出（编造）', '边界错', '类型错', '写法错', '链接错', '合并或拆分', '时地冲突', '无据'];
-  class ThroughWorkbench extends PackLab {
-    get key() { return 'w7-d30'; }
-    defaults() { return { mat: 'dnsr', stage: 'entry', tab: 'work', q: '表中的一行，凭什么可以代替史料中的那句话？', done: {}, err: {} }; }
-    init() { this.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-th]'); if (!b) return; const [a, v] = b.dataset.th.split('|');
-      const rows = W.Evidence.rows(this.s.mat);
-      if (a === 'addsent') { rows.push({ text: v, loc: this.s.mat === 'dnsr' ? '『大日本史料』9-1，本文第 1 页（PDF 页序 29）' : this.s.mat === 'songshi' ? '《宋史》卷三一二《王珪传》' : (store.get('w7-mine', {}).loc || '我的材料'), orig: '', norm: '', kind: '未见', reason: '', locsrc: '人工标出', who: '' }); W.Evidence.save(this.s.mat, rows); this.mark('entry'); this.flash = `已加入证据表第 ${rows.length} 行：“${v.slice(0, 18)}${v.length > 18 ? '…' : ''}”。到“证据表 ↓”或下一阶段继续填写。`; clearTimeout(this._fl); this._fl = setTimeout(() => { this.flash = ''; if (!this.contains(document.activeElement)) this.render(); }, 6000); }
-      if (a === 'mineseg') { const sg = (window.W7Live?.segments() || []).find((x) => x.id === v); if (sg) store.set('w7-mine', { text: sg.text, segId: sg.id, loc: sg.loc }); }
-      if (a === 'minepaste') { const t = this.querySelector('[data-mine-paste]')?.value || ''; if (t.trim()) store.set('w7-mine', { text: t.trim(), loc: this.querySelector('[data-mine-loc]')?.value || '粘贴文字（出处待补）' }); }
-      if (a === 'mineclear') store.del('w7-mine');
-      if (a === 'importer') window.W7Live?.openImporter();
-      if (a === 'link') { const [i, val] = v.split('~'); rows[+i].norm = val; W.Evidence.save(this.s.mat, rows); this.mark('link'); }
-      if (a === 'err') { const [i, t] = v.split('~'); const key = this.s.mat + i; this.s.err[key] = this.s.err[key] === t ? '' : t; this.mark('check'); }
-      if (a === 'export') { const rows2 = rows.map((r, i) => ({ ...r, error: this.s.err[this.s.mat + i] || '' })); download(`贯穿证据表_${this.s.mat}.json`, JSON.stringify({ question: this.s.q, material: this.s.mat, rows: rows2 }, null, 1), 'application/json'); }
-      if (a === 'tei') download(`贯穿证据表_${this.s.mat}_TEI片段.xml`, W.Evidence.tei(rows), 'application/xml');
-      if (a === 'csv') download(`贯穿证据表_${this.s.mat}.csv`, W.Evidence.csv(rows), 'text/csv');
-      this.save();
-    }); }
-    mark(k) { this.s.done[this.s.mat + ':' + k] = true; }
-    connectedCallback() { super.connectedCallback(); if (!this._mineL) { this._mineL = () => { if (this.s.mat === 'mine' && !this.contains(document.activeElement)) this.render(); }; document.addEventListener('w7-materials', this._mineL); document.addEventListener('w7-live-ready', this._mineL); } }
-    minePicker() {
-      const segs = window.W7Live?.segments() || []; const cur = store.get('w7-mine', null);
-      return `<p>“我的材料”：选一段导入的正文，或直接粘贴。${cur?.text ? `当前：<b>${esc(cur.loc)}</b>（${cur.text.length} 字） <button class="small" data-th="mineclear|">换一段</button>` : ''}</p>
-        ${cur?.text ? '' : `<p><button class="small" data-th="importer|">打开材料导入页</button> <span class="sub">${window.W7Live ? `已导入 ${segs.length} 个正文片段` : '材料导入需经本机服务打开课件'}</span></p>
-        ${segs.length ? `<ul class="sents">${segs.slice(0, 40).map((g) => `<li><button class="small" data-th="mineseg|${esc(g.id)}">选用</button> ${esc(g.source?.title || '')}${g.pdfPage ? ' · PDF ' + g.pdfPage : ''}：${esc(g.text.slice(0, 40))}…（${g.text.length} 字）</li>`).join('')}</ul>` : ''}
-        <label class="field">或粘贴原文<textarea data-mine-paste rows="4"></textarea></label><label class="field">出处、版本与位置<input data-mine-loc placeholder="书名、卷、页；说明页码体系"></label><button class="small" data-th="minepaste|">使用这段文字</button>`}`;
-    }
-    render() {
-      const s = this.s, P = this.pack;
-      if ((s.mat === 'dnsr' && !W.Pack.has('images.dnsr_p1')) || (s.mat === 'songshi' && !W.Pack.has('texts.songshi_wanggui_excerpt'))) { rerender(this, `<div class="through"><div class="through-main">${W.packGate('『大日本史料』第 1 页页影与转录、NDL 典拠、模型抽取记录（默认材料）；《宋史·王珪传》与 CBDB 记录（另一份材料）')}</div><aside class="through-rail disabled">${this.rail()}</aside></div>`); return; }
-      const rows = W.Evidence.rows(s.mat);
-      const stage = STAGES.find((x) => x.k === s.stage);
-      let work = '';
-      const mine = store.get('w7-mine', null);
-      const sents = s.mat === 'dnsr' ? DNSR_SENT : s.mat === 'songshi' ? W.Pack.get().texts.songshi_wanggui_excerpt.text.split(/(?<=。)/).slice(0, 12) : (mine?.text || '').split(/(?<=[。！？!?；\n])/).map((x) => x.trim()).filter(Boolean).slice(0, 60);
-      const rowOf = (t) => rows.findIndex((r) => r.text === t);
-      if (s.stage === 'entry') work = (s.mat === 'mine' ? this.minePicker() : '') + (sents.length ? `<p>点一句加入证据表（“原文片段”照录）。已加入 ${sents.filter((t) => rowOf(t) >= 0).length}／${sents.length} 句；证据表共 ${rows.length} 行。</p>${this.flash ? `<p class="ok-line" role="status">${esc(this.flash)}</p>` : ''}<ul class="sents">${sents.map((t) => { const k = rowOf(t); return `<li class="${k >= 0 ? 'added' : ''}">${k >= 0 ? `<button class="small on" disabled title="已在证据表第 ${k + 1} 行">✓ 第 ${k + 1} 行</button>` : `<button class="small" data-th="addsent|${esc(t)}" title="加入证据表">＋ 加入</button>`} ${esc(t)}</li>`; }).join('')}</ul>` : '');
-      if (s.stage === 'name') work = `<p>在证据表中填“原值”（照录称呼）；称呼类型写进理由。</p><evidence-table material="${s.mat}" compact></evidence-table>`;
-      if (s.stage === 'link' && s.mat === 'mine') work = `<p>到 ${pageLink('D12', 'D12')} 看候选与对账；在证据表“规范值”中写规范库编号，库中没有就写 NIL，并在“理由”中写依据。</p><table class="steps">${rows.map((r, i) => `<tr><td>${i + 1}. ${esc(r.orig || r.text.slice(0, 16))}</td><td><button class="small" data-th="link|${i}~NIL（库中无对应）">NIL</button> <span class="sub">${esc(r.norm || '')}</span></td></tr>`).join('')}</table><evidence-table material="mine" compact></evidence-table>`;
-      else if (s.stage === 'link') work = s.mat === 'dnsr'
-        ? `<p>候选（据 NDL 典拠；未查到编号的如实写“待查”或 NIL）：</p><table class="steps">${rows.map((r, i) => `<tr><td>${i + 1}. ${esc(r.orig || r.text.slice(0, 16))}</td><td>${DNSR_LINK.map(([a, b]) => `<button class="small" data-th="link|${i}~${esc(b)}">${esc(b)}</button>`).join(' ')} <button class="small" data-th="link|${i}~NIL（库中无对应）">NIL</button></td></tr>`).join('')}</table>`
-        : `<p>为王珪选 CBDB 编号：到 ${pageLink('D09', 'D09')} 比对字段，再回来填写。</p><table class="steps">${rows.map((r, i) => `<tr><td>${i + 1}. ${esc(r.orig || r.text.slice(0, 16))}</td><td>${['CBDB 1845', 'CBDB 33013', 'CBDB 1846', 'CBDB 570937'].map((b) => `<button class="small" data-th="link|${i}~${b}">${b}</button>`).join(' ')} <button class="small" data-th="link|${i}~NIL（库中无对应）">NIL</button></td></tr>`).join('')}</table>`;
-      if (s.stage === 'date') work = `<calendar-mini></calendar-mini><p>在证据表中写入换算结果，并在理由里注明历表来源；“对不上”的地方标真伪。到 ${pageLink('D14', 'D14')} 做完整换算。</p>`;
-      if (s.stage === 'extract') {
-        const R = P?.runs?.d25_langextract; const run = s.mat === 'mine' ? null : R?.runs.find((x) => x.input === (s.mat === 'dnsr' ? 'dnsr_9-1_p1' : 'songshi_wanggui') && x.tokenizer.startsWith('Unicode'));
-        const live = `<h4>现场抽取</h4><p class="sub">接入模型后对这份材料重新抽取；“写入证据表”把结果追加到本材料的证据表，位置来源按事后对齐写，判断类型照模型输出，处理人注明“模型输出，未核”。</p><live-extract key="d30-${s.mat}" input="${s.mat === 'dnsr' ? 'dnsr_ref' : s.mat === 'songshi' ? 'songshi' : 'mine'}" ev-mat="${s.mat}"><p class="warn">现场抽取需要经本机服务打开课件（双击“启动第七周演示.command”）。</p></live-extract>`;
-        work = (run ? `<details ${s.mat === 'mine' ? '' : 'open'}><summary>课前实跑回放：LangExtract（按字分词）抽出的 ${run.extractions.length} 项</summary><p>与证据表的原值对照，写“位置来源”。</p><ol class="exlist">${run.extractions.map((e) => `<li class="st-${e.status || 'none'} ${rows.some((r) => r.orig && r.orig === e.text) ? 'on' : ''}"><b>${esc(e.class)}</b> ${esc(e.text)} <span class="sub">${esc(e.status || '无位置')}${e.attributes?.refers_to ? '；所指：' + esc(e.attributes.refers_to) : ''}</span></li>`).join('')}</ol></details>` : s.mat === 'mine' ? '' : '<p class="warn">材料包中没有这份材料的抽取记录。</p>') + live;
-      }
-      if (s.stage === 'check') work = `<p>逐行标错（九类，可再点取消）：</p><table class="steps">${rows.map((r, i) => `<tr><td>${i + 1}. ${esc(r.orig || r.text.slice(0, 16))}</td><td>${ERRTYPES.map((t) => `<button class="small ${s.err[s.mat + i] === t ? 'on' : ''}" data-th="err|${i}~${t}">${t}</button>`).join(' ')}</td></tr>`).join('')}</table>`;
-      const img = s.mat === 'dnsr' ? P.images.dnsr_p1 : null;
-      const refT = P?.teach?.reference?.['dnsr_9-1_p1_reference'];
-      const orig = s.mat === 'mine' ? (mine?.text ? `<p class="sub">${esc(mine.loc)}</p><pre class="srcbox">${esc(mine.text)}</pre>` : this.minePicker()) : s.mat === 'dnsr' ? `<div class="split"><div class="page-img"><img src="${img.dataUrl}" alt="${esc(img.note)}"><p class="sub">${esc(img.note)}</p></div>${refT ? `<div><p class="sub">人工参照转录（300 dpi 页影目验，保留编者括注；未决问题 U-05）</p><pre class="srcbox small-src">${esc(refT)}</pre></div>` : ''}</div>` : `<pre class="srcbox">${esc(P.texts.songshi_wanggui_excerpt.text)}</pre>`;
-      rerender(this, `<div class="through"><div class="through-main">
-        <div class="tabs">${seg('tab', [['work', '工作区：' + stage.name], ['orig', '原文：' + ({ dnsr: '大日本史料第 1 页', songshi: '宋史王珪传', mine: '我的材料' }[s.mat])], ['table', '证据表 ↓']], s.tab)}</div>
-        <div class="through-pane">${s.tab === 'work' ? work : s.tab === 'orig' ? orig : `<evidence-table material="${s.mat}" compact></evidence-table>`}</div>
-        <p class="sub">材料：${s.mat === 'dnsr' ? '『大日本史料』9-1 本文第 1 页（NDL 3450611，PDF 页序 29 左半；默认，教师 10-28 决定）' : s.mat === 'songshi' ? '《宋史》卷三一二《王珪传》选段（维基文库）' : '我的材料：' + esc(mine?.loc || '尚未选定')}；数据随材料包或材料导入进入本机浏览器，记录存当前浏览器。</p></div>
-        <aside class="through-rail">${this.rail()}</aside></div>`);
-    }
-    rail() {
-      const s = this.s; const done = (k) => !!s.done[s.mat + ':' + k];
-      return `<p class="eyebrow">第七周贯穿：把一句史料变成可以复核的一行</p>
-        <label class="field">问题起点<textarea data-k="q" rows="2">${esc(s.q)}</textarea></label>
-        ${seg('mat', [['dnsr', '大日本史料（默认）'], ['songshi', '宋史王珪传'], ['mine', '我的材料']], s.mat)}
-        <div class="stage-grid">${STAGES.map((x, i) => `<button data-set="stage:${x.k}" class="${s.stage === x.k ? 'on' : ''} ${done(x.k) ? 'done' : ''}">${i + 1} ${esc(x.name)}</button>`).join('')}</div>
-        <p class="note-box">${esc(STAGES.find((x) => x.k === s.stage).hint)} 讲解页：${pageLink(STAGES.find((x) => x.k === s.stage).page)}</p>
-        <ul class="conds">${CONDS.map(([c, ks]) => `<li class="${ks.every(done) ? 'on' : ''}">${c}</li>`).join('')}</ul>
-        <div class="through-actions"><button data-th="export">导出本轮记录</button><button data-th="csv">导出证据表 CSV</button><button data-th="tei">导出 TEI 片段</button></div>`;
-    }
-  }
-  register('through-workbench', ThroughWorkbench);
-
-  /* 贯穿页里的小号历法工具：复用 D14 的计算，只给预设。 */
-  class CalendarMini extends HTMLElement {
-    connectedCallback() {
-      const rows = D14_PRESETS.map((p) => { const j = p.fb.first + ((p.d || 0) ? p.d - 1 : (W.GZ.slice().indexOf(p.gz) >= 0 ? Array.from({ length: p.fb.days }, (_, i) => i).find((i) => W.GZ[W.gzIndex(p.fb.first + i)] === p.gz) : 0)); return `<tr><td>${esc(p.label)}</td><td class="mono">${W.ymd(W.julFromJdn(j))}（儒略）</td><td class="mono">${W.ymd(W.gregFromJdn(j))}（格里）</td></tr>`; });
-      this.innerHTML = `<table class="steps"><tr><th>原文</th><th>儒略历</th><th>格里历</th></tr>${rows.join('')}</table>`;
-    }
-  }
-  register('calendar-mini', CalendarMini);
-
-  window.W7L = { PackLab, seg, f2, cbdbPerson, arr, personCard, D14_PRESETS, edtf, ERRTYPES, postSummary, EvidenceTable };
+  window.W7L = { PackLab, seg, f2, cbdbPerson, arr, personCard, D14_PRESETS, edtf, D27_ITEMS, D27_MISSED, DNSR_SENT, DNSR_LINK, ERRTYPES, postSummary, EvidenceTable };
 })();

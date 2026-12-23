@@ -503,7 +503,7 @@
   document.addEventListener('click',e=>{
     const link=e.target.closest('[data-entry="concepts"]');
     const here=document.querySelector('deck-slide.current .folio');
-    if(here&&link){
+    if(here&&link&&here.n!==31){
       e.stopPropagation();
       glossary(here.s.word||words[here.n][0],link);
     }

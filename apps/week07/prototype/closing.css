@@ -1,0 +1,66 @@
+/* 候选，未经教师确认。沿用第七周纸色和查词栏。 */
+.folio.closing {
+  & .op-heading h1 {font-size:clamp(25px,2.5vw,44px)}
+  & .op-cover h1 {padding-bottom:.12em}
+  & .op-work {gap:1.55vh}
+  & .op-duo {align-items:center}
+  & .op-duo>section {gap:1.25vh}
+  & .op-line .pick {width:min(23vw,320px)}
+  & .pick {display:flex;align-items:center;gap:.6em;white-space:nowrap;min-width:0}
+  & .pick select {flex:1;width:0;text-overflow:ellipsis}
+  & label {min-width:0;display:grid;gap:.25em;color:var(--jade)}
+  & .op-work textarea {line-height:1.4;height:calc(2lh + .9em + 2px);box-sizing:border-box}
+  & input[type=search] {width:18em}
+  & .op-line button {flex:none}
+  & .op-msg {text-align:center}
+  & .cl-text {font:500 clamp(19px,1.68vw,29px)/1.5 var(--book);white-space:pre-wrap;overflow-wrap:anywhere}
+  & .cl-rate {display:grid;align-items:center;grid-template-columns:auto 1fr;gap:.28em 1em;padding:.45em 0;font-size:1.25em;font-variant-numeric:tabular-nums}
+  & .cl-rate span {text-align:right}
+  & .cl-rate div {grid-column:1/-1;background:#e2e6da;height:.7em}
+  & .cl-rate i {display:block;height:100%;background:var(--jade)}
+  & .cl-rate:nth-child(2) i {background:var(--rust)}
+  & .cl-counts {display:flex;justify-content:space-between;text-align:center}
+  & .cl-counts b {display:block;font:600 clamp(32px,4vw,72px)/1.4 var(--book);color:var(--jade)}
+  & .cl-counts span:last-child {border-left:1px solid var(--rule);padding-left:1em}
+  & .cl-check {display:flex;align-items:center;gap:1em;justify-content:center}
+  & .cl-plate {width:100%;height:30vh;object-fit:contain}
+  & .clock {font-variant-numeric:tabular-nums;color:var(--rust)}
+  & .formula {text-align:center;font-size:1.4em}
+  & .fr {display:inline-grid;vertical-align:middle}
+  & .fr span:first-child {border-bottom:1px solid currentColor}
+  & button:disabled {opacity:.65;cursor:default}
+  & .op-duo:has(.cl-rate) .op-line {justify-content:start}
+}
+@media (max-width:760px) {
+  .folio.closing {
+    padding-top:6px;gap:6px;
+    & .op-heading {display:flex;align-items:baseline;padding-bottom:5px}
+    & .op-heading .op-label {font-size:0}
+    & .op-heading h1 {font-size:21px;text-align:center;flex:1}
+    & .op-work {gap:7px}
+    & .op-work .op-line {gap:5px}
+    & .op-work .pick {font-size:15px;gap:.35em}
+    & .op-work .op-line .pick {width:auto;flex:1;max-width:65%}
+    & .op-work .op-line .pick select {padding:5px 2px}
+    & .op-work select {font-size:15px;padding:5px}
+    & input[type=search] {width:8em}
+    & .op-duo {grid-template-columns:minmax(0,1fr);gap:7px}
+    & .op-duo>section {gap:5px}
+    & .op-duo>section+section {padding-top:7px}
+    & .op-quote {font-size:21px;line-height:1.32}
+    & .op-hint {font-size:15px;line-height:1.35}
+    & .cl-text {font-size:17px;line-height:1.32}
+    & .cl-check {display:grid;gap:4px;justify-items:center}
+    & .cl-check .op-hint {font-size:14px}
+    & .cl-rate {font-size:17px;gap:.15em;padding:.15em 0}
+    & .cl-plate {height:22vh}
+    & .op-cover {gap:14px}
+    & .op-cover h1 {font-size:32px}
+    & .op-foot {min-height:99px}
+    & .op-work:has(.onsite) {gap:4px}
+    & .op-work .onsite {gap:6px}
+    & .op-work .onsite .op-duo {gap:5px}
+  }
+  .deck-shell .deck-nav:has(.cl-return) button {padding:4px;font-size:13px}
+  .deck-shell .deck-nav:has(.cl-return) .nav-pos {font-size:12px}
+}
