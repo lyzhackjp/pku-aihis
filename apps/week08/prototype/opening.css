@@ -1,0 +1,180 @@
+/* 候选，未经教师确认。仅在导入与第一节使用。 */
+.deck-shell:has(.current .w8-intro) {
+  --accent:#095f5b; --muted:#48635f; --rule:#b7c7be; --base:#f7f5ed;
+  background:var(--base); color:#162e30;
+  height:100dvh; grid-template-rows:auto 1fr 44px;
+  .deck-top,.deck-nav{padding:5px 3.6vw;gap:10px;flex-wrap:wrap;min-height:42px;border-color:var(--rule);background:var(--base)}
+  .deck-top button,.deck-nav button{padding:5px 7px;color:var(--accent);font:inherit;border:1px solid transparent}
+  .deck-top button:hover,.deck-nav button:hover{border-color:currentColor}
+  .deck-top .brand{font-size:12px}
+  .deck-name{display:none}
+  .deck-top .pack-bar{font:inherit}
+  .deck-top .pack-bar button{font:inherit}
+  main{overflow:visible}
+  .current,.slide-page{height:100%;min-height:0}
+  .slide-page{padding:1.7vh 5vw 1.3vh}
+  .slide-header{padding:0 0 1.4vh!important;display:flex;align-items:baseline;gap:22px;border-color:var(--rule);margin-bottom:1.4vh}
+  .slide-kicker,.slide-mode{color:var(--muted);font:600 14px/1.35 system-ui}
+  .slide-title{font:600 clamp(26px,2.65vw,43px)/1.2 "Songti SC","STSong",serif}
+  .slide-transition,.slide-footer{display:none}
+  .slide-mode{margin-left:auto;position:static!important;background:none;border:none}
+  .slide-body{flex:1;min-height:0;overflow:visible}
+  .theme-dark{--accent:#efbd72;--muted:#bbd5cf;--rule:#436764;--base:#0f3436;background:var(--base);color:#fff7e4}
+  .theme-dark .slide-header{display:none}
+}
+.o-return{font-weight:700;color:#095f5b}
+.deck-nav:has(.o-return) .nav-hint{display:none}
+.w8-intro,.o-book {
+  font:clamp(17px,1.45vw,24px)/1.5 "PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere;
+  button,select,input{line-height:1.32;font-size:clamp(16px,1.22vw,21px);padding:8px 14px;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:3px;max-width:100%}
+  button:hover,button[aria-pressed="true"]{background:var(--accent);color:var(--base);border-color:var(--accent)}
+  button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d9833d;outline-offset:2px}
+  a,.o-link{color:var(--accent);font-weight:600}
+  p,blockquote{margin:0;line-height:1.55}
+  h2,h3{font:600 clamp(26px,2.3vw,40px)/1.34 "Songti SC","STSong",serif;text-wrap:pretty}
+  h3{font-size:clamp(21px,1.8vw,30px)}
+  h3 small{font:normal .74em/1.4 system-ui;color:var(--muted)}
+  blockquote{font:500 1.28em/1.48 Georgia,"Songti SC",serif;color:var(--accent)}
+  .o-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .o-caption,.o-note{font:500 clamp(15px,1.15vw,20px)/1.48 system-ui;color:var(--muted)}
+  .o-caption{color:var(--accent);letter-spacing:.05em}
+  .o-select,.o-check{display:flex;align-items:center;gap:.6em;min-width:0;max-width:100%}
+  .o-select span{flex-shrink:0}
+  select{flex:1;min-width:0;background:var(--base)}
+  .o-check input{accent-color:var(--accent);width:19px;height:19px;flex:none}
+  input[data-write]{display:block;width:100%;margin-top:4px;background:#fffef9}
+}
+.w8-intro {
+  display:flex;flex:1;flex-direction:column;min-height:0;gap:1.25vh;
+  .o-main{display:flex;flex:1;flex-direction:column;min-height:0;justify-content:center;gap:1.7vh}
+  .o-terms{display:flex;align-items:center;gap:20px;border-top:1px solid var(--rule);padding-top:1.3vh;color:var(--muted);font-size:clamp(14px,1.12vw,18px)}
+  .o-terms button{font-size:inherit;padding:6px 11px}
+  .o-cover,.o-pair,.o-graph,.o-counts{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;width:100%;min-height:0}
+  :is(.o-pair,.o-cover,.o-graph,.o-counts)>div,.o-read,.o-reader,.o-compare{display:flex;align-items:flex-start;flex-direction:column;gap:clamp(12px,2vh,24px);min-width:0}
+  .o-pair>div+div{border-left:1px solid var(--rule);padding-left:4vw}
+  .o-pair>div>label,.o-graph label,.o-read>label{width:100%}
+  .o-cover{grid-template-columns:1.35fr 1fr}
+  .o-cover h2{font-size:clamp(45px,4.65vw,92px);line-height:1.17;letter-spacing:.02em}
+  .o-cover p{max-width:29em}
+  .o-cover figure{width:min(34vw,52vh);margin:0;text-align:center;justify-self:center}
+  .o-cover figcaption{font-size:.82em;color:var(--muted)}
+  .o-cover svg{width:100%;display:block}
+  .o-cover text{fill:#efbd72;font:65px Georgia;text-anchor:middle}
+  .o-cover text+text{font:15px system-ui;fill:#fff7e4}
+  .o-cover .dot{display:inline-block;width:8px;height:8px;border:1px solid currentColor;background:none;border-radius:50%;margin-right:7px}
+  .o-cover .dot.on{background:currentColor}
+  .o-summary,.o-choices{display:flex;gap:1.6vw;align-items:center;width:100%;flex-wrap:wrap}
+  .o-summary label{width:min(34vw,430px)}
+  .o-summary b{color:var(--accent);font-size:1.14em;font-variant-numeric:tabular-nums}
+  .o-summary span{font-size:.82em;color:var(--muted)}
+  .o-choices label{flex:1}
+  .o-graph,.o-counts,.o-read{flex:1;justify-content:center}
+  .o-graph .netwrap{align-items:center;height:100%;min-height:0;justify-content:center;gap:5px}
+  .o-graph .nettools{display:flex;align-items:center;justify-content:center;gap:6px;margin:0}
+  .o-graph .nettools button{font-size:15px;padding:4px 12px}
+  .o-graph svg.netsvg{display:block;width:100%;height:100%;max-height:min(46vh,420px);min-height:0;border:0;background:transparent}
+  .o-graph svg.netsvg line{stroke-width:2.7}
+  .o-graph svg text{font-size:15px;paint-order:stroke;stroke:var(--base);stroke-width:3px}
+  .o-graph .o-inspect{min-height:3.3em}
+  .o-graph .o-inspect button{font-size:15px;padding:3px 9px}
+  .o-meter{width:100%;display:grid;align-items:baseline;grid-template-columns:auto auto;gap:4px}
+  .o-meter b{font:500 clamp(30px,3vw,54px)/1.15 Georgia;justify-self:end;color:var(--accent);font-variant-numeric:tabular-nums}
+  .o-meter small{font-size:.55em;color:var(--muted)}
+  .o-track{background:#d6e1d9;grid-column:1/-1;height:12px}
+  .o-track i{display:block;background:var(--accent);height:100%}
+  table{font-size:clamp(16px,1.32vw,22px);border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px solid var(--rule);padding:3px 7px}
+  th:first-child,td:first-child{text-align:left}
+  .o-counts td:nth-child(2){color:var(--accent);font-weight:700}
+  .o-reader{width:min(100%,46em);margin:auto}
+  .o-sketch{width:82%;max-height:28vh;fill:none;stroke:var(--accent);stroke-width:3}
+  .o-bins,.o-matrix{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:7px}
+  .o-bins>div{padding:.55em;background:#e4ece4}
+  .o-bins b{display:block;color:var(--accent);padding-top:.3em}
+  .o-matrix{grid-template-columns:repeat(4,1fr)}
+  .o-matrix button{padding:8px 1px;font-size:clamp(14px,1.1vw,19px)}
+  .o-compare>label{min-width:38%}
+  .o-compare .o-pair{margin:1vh auto}
+  .o-stat{width:100%;display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);font-size:.85em}
+  .o-toy td{text-align:center}
+  .uncertain{background:#f4e0c8;color:#793810}
+}
+.o-book{--accent:#095f5b;--base:#f7f5ed;--muted:#475f59;--rule:#bacdc5;background:var(--base);color:#163335;border:0;width:min(93vw,760px);max-height:95dvh;padding:26px}
+.o-book[open]{display:grid;gap:17px}
+.o-book .o-row:first-child{justify-content:space-between}
+.o-book::backdrop{background:#0a2729be}
+@media(max-width:1080px){
+  .deck-shell:has(.current .w8-intro) .deck-top .brand{display:none}
+  .w8-intro .o-pair,.w8-intro .o-graph{gap:2vw}
+}
+@media(max-width:760px){
+  .deck-shell:has(.current .w8-intro){
+    grid-template-rows:auto 1fr auto;
+    .deck-top,.deck-nav{font-size:13px;padding:4px 9px;gap:2px;min-height:38px;justify-content:space-between}
+    .deck-top button,.deck-nav button,.deck-top .pack-bar button{padding:5px 4px}
+    .deck-top .pack-bar{display:contents}
+    .deck-top [data-act=presenter]{order:-1}
+    .slide-page{padding:10px 16px 7px}
+    .slide-mode{display:none!important}
+    .slide-header{gap:12px;padding-bottom:9px!important;margin-bottom:10px}
+    .slide-title{font-size:22px}
+    .slide-kicker{font-size:12px;white-space:nowrap}
+    .slide-body{min-height:0}
+  }
+  .deck-nav:has(.o-return){padding:4px;gap:0;font-size:12px}
+  .deck-nav:has(.o-return) button{padding:5px}
+  .w8-intro,.o-book{
+    font-size:16px;line-height:1.4;
+    .o-caption,.o-note{font-size:14px;line-height:1.4}
+    .o-row{gap:6px}
+    button,select,input{font-size:15px;padding:8px 10px}
+    h2{font-size:22px}
+    h3{font-size:19px}
+    blockquote{font-size:19px}
+    p{line-height:1.42}
+  }
+  .w8-intro{
+    gap:9px;
+    .o-main{gap:11px}
+    .o-terms{display:grid;gap:6px;font-size:13px;padding-top:7px;min-height:76px;align-content:start}
+    .o-terms button{padding:6px 9px;font-size:14px}
+    .o-pair,.o-graph,.o-counts,.o-cover{display:flex;flex-direction:column;gap:15px;align-items:stretch}
+    .o-pair>div+div{padding:12px 0 0;border:0;border-top:1px solid var(--rule)}
+    :is(.o-pair,.o-cover,.o-graph,.o-counts)>div,.o-read,.o-reader,.o-compare{gap:10px}
+    .o-summary{gap:6px 12px}
+    .o-summary label{width:100%}
+    .o-summary b{font-size:17px}
+    .o-graph{gap:5px}
+    .o-graph .netwrap{flex:1}
+    .o-graph .nettools button{font-size:14px;padding:4px 11px}
+    .o-graph svg.netsvg{max-height:27vh}
+    .o-graph .o-inspect{font-size:15px;min-height:0}
+    .o-graph .o-caption{font-size:14px}
+    .o-graph>div:last-child{gap:6px}
+    .o-graph label:has(input[data-write]){display:flex;align-items:center;gap:8px;white-space:nowrap}
+    .o-graph input[data-write]{flex:1;min-width:0}
+    .o-counts h3{font-size:16px}
+    .o-counts td,.o-counts th{padding:2px 4px;font-size:15px}
+    .o-counts>div{gap:4px}
+    .o-meter b{font-size:25px}
+    .o-meter{font-size:15px;gap:3px}
+    .o-track{height:7px}
+    .o-cover h2{font-size:34px}
+    .o-cover figure{align-self:center;width:clamp(105px,24vh,210px)}
+    .o-cover figcaption{font-size:14px}
+    .o-cover .dot{margin-right:4px}
+    .o-cover button{padding:8px}
+    .o-matrix button{padding:8px 1px;font-size:13px}
+    .o-choices{flex-direction:column;align-items:stretch;gap:9px}
+    .o-compare>label{width:100%}
+    .o-compare .o-pair{margin:0;gap:9px}
+    .o-compare .o-pair>div{gap:5px}
+    .o-stat{font-size:14px}
+    .o-toy td{padding:5px}
+  }
+  .o-book{padding:16px}
+}
+@media(max-height:675px){
+  .deck-shell:has(.current .w8-intro){height:auto;min-height:100dvh;grid-template-rows:auto 1fr auto}
+  .w8-intro .o-graph .netwrap{min-height:190px}
+}

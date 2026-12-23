@@ -300,6 +300,7 @@
       svg.classList.toggle('focus', sel != null);
       svg.querySelectorAll('g[data-node]').forEach((n) => { const i = R.g.index.get(n.dataset.node); n.classList.toggle('sel', n.dataset.node === sel); n.classList.toggle('nb', !!(nbs && nbs.has(i))); const t = n.querySelector('text'), L = NET.labels.has(k) ? NET.labels.get(k) : R.lab; if (t) t.classList.toggle('lbl-off', !(L || n.classList.contains('on') || n.dataset.node === sel || (nbs && nbs.has(i)))); });
       svg.querySelectorAll('line[data-s]').forEach((l) => l.classList.toggle('inc', sel != null && (l.dataset.s === sel || l.dataset.t === sel)));
+      if (wrap.closest('.w8-intro')) { wrap.dispatchEvent(new CustomEvent('node-choice', { bubbles: true, detail: sel })); return; }
       const info = wrap.querySelector('.netinfo'); info.hidden = sel == null; info.innerHTML = sel != null ? netInfo(k) : '';
       const tb = wrap.querySelector('.nettable'); if (!tb.hidden) tb.innerHTML = netTable(k); };
     const setView = (wrap, vb) => { NET.view.set(wrap.dataset.gkey, vb); wrap.querySelector('svg').setAttribute('viewBox', vb.map((x) => x.toFixed(1)).join(' ')); };

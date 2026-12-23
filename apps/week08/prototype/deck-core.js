@@ -1,4 +1,4 @@
-/* 第八周沿用第七周 apps/week07/prototype/deck-core.js（2026-10-29 版），未改动。
+/* 第八周沿用第七周 apps/week07/prototype/deck-core.js（2026-10-29 版），增加导入与第一节的返回位置。
  * 课程演示的通用外壳：无构建步骤的 Web Components。
  * 标签与属性沿用课程 Stencil 外壳（deck-container / deck-slide / deck-presenter）；
  * 每周的实验组件写在 weekXX-labs.js，通过 window.Deck 取用本文件的工具函数并登记组件。
@@ -145,6 +145,7 @@
       this.querySelector('.nav-pos').innerHTML = `<b>${esc(sid)}</b>　${i + 1} / ${this.slides.length}　<span class="nav-hint">方向键翻页 · Esc 地图 · P 备注 · B 静态</span>`;
       this.querySelectorAll('[data-entry]').forEach((b) => { const e = DECK.entries[b.dataset.entry]; const on = sid === e.page; b.classList.toggle('active', on); b.textContent = on ? '返回原页' : e.label; });
       this.slides[i].querySelectorAll('[data-onshow]').forEach((n) => n.onShow?.());
+      this.dispatchEvent(new CustomEvent('deck-position', { bubbles: true, detail: sid }));
       this.sync();
     }
     toggleMap(force) {
