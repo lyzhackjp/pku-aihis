@@ -1,4 +1,4 @@
-/* 第八周页面组件（四）：D14、D15、D16、D17、D18、D19、D21、D22。依赖 deck-core.js、week08-core.js、week08-labs.js（W8L）。
+/* 第八周页面组件（四）：D17、D18、D19、D21、D22。依赖 deck-core.js、week08-core.js、week08-labs.js（W8L）。
  * 底图：有天地图密钥时用天地图标准地图（有审图号）；没有密钥时，本机版只画 Natural Earth 海岸线示意（公有领域，不画国界与政区界），公开版不画底图；地名候选来自 CHGIS TGAZ 公开接口（浏览器在线查询，或本机材料包中的查询快照）。 */
 (() => {
   'use strict';
@@ -111,17 +111,37 @@
 
   /* ================= CHGIS TGAZ：快照或在线查询 ================= */
   const TG = new Map();
+  // D16 按所选年份监听共享查询。完成通知不依赖相邻页是否可见。
+  const pendingTG = new Map(), failedTG = new Set();
+  function tgStatus(yr){
+    const missing = new Set(D16_ITEMS.flatMap(it=>it.q).filter(q=>!tgGet(q,yr)));
+    return {pending:pendingTG.get(yr)||0, failed:[...missing].filter(q=>failedTG.has(tgKey(q,yr))).length};
+  }
+  function notifyTG(yr){
+    document.querySelectorAll('gazetteer-lab').forEach(page=>page.onQueryProgress?.(yr));
+  }
   const tgKey = (n, yr) => `${n}|${yr || ''}`;
   function tgGet(n, yr) { const k = tgKey(n, yr); if (TG.has(k)) return TG.get(k); const snap = LX()?.tgaz?.results?.[k]; return snap || null; }
   async function tgFetch(n, yr) {
     const u = 'https://chgis.hudci.org/tgaz/placename?fmt=json&n=' + encodeURIComponent(n) + (yr ? '&yr=' + yr : '');
-    const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); TG.set(tgKey(n, yr), j); return j;
+    const r = await fetch(u,{signal:AbortSignal.timeout(8000)}); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); if (!Array.isArray(j?.placenames)) throw Error('无法辨认查询结果'); TG.set(tgKey(n, yr), j); failedTG.delete(tgKey(n,yr)); return j;
   }
   let TGP = null;
   /* 本机快照中没有、也还没在线查过时，在后台把 D16 的全部地名查一遍（D16、D17、D18 共用）。 */
   function ensureTG(yr = '1050') {
     if (D16_ITEMS.some((it) => it.q.some((q) => tgGet(q, yr)))) return Promise.resolve(true);
-    if (!TGP) TGP = (async () => { let ok = false; for (const it of D16_ITEMS) for (const q of it.q) for (const y of [yr, '']) { try { await tgFetch(q, y); ok = true; } catch { /* 离线 */ } } return ok; })();
+    if (!TGP) TGP = (async () => {
+      let ok = false;
+      const queries=[...new Set(D16_ITEMS.flatMap(it=>it.q))];
+      const years=[...new Set([yr||'1050', '1050', ''])];
+      for(const y of years){pendingTG.set(y,queries.length);notifyTG(y);}
+      for(const q of queries) for(const y of years){
+        try{await tgFetch(q,y);ok=true;}
+        catch{failedTG.add(tgKey(q,y));}
+        finally{pendingTG.set(y,pendingTG.get(y)-1);notifyTG(y);}
+      }
+      return ok;
+    })();
     return TGP;
   }
   const parseXY = (s) => { const [x, y] = String(s || '').split(',').map(Number); return { lng: x, lat: y }; };
@@ -150,7 +170,7 @@
   }
   function gazetteerRef(yr = '1050') {
     const st = store.get('w8/D16', {}); const out = {};
-    for (const it of D16_ITEMS) { const id = st.pick?.[it.name] ?? defaultPick(it, st.yr ?? yr); const p = cands(it, st.yr ?? yr).find((x) => x.sys_id === id) || cands(it, '').find((x) => x.sys_id === id); if (p && okCoord(p)) out[it.name] = { ...p, item: it }; }
+    for (const it of D16_ITEMS) { if (st.notPlace?.[it.name]) continue; const id = st.pick?.[it.name] ?? defaultPick(it, st.yr ?? yr); const p = cands(it, st.yr ?? yr).find((x) => x.sys_id === id); if (p && p['object type']==='POINT' && okCoord(p)) out[it.name] = { ...p, item: it }; }
     return out;
   }
 
@@ -158,82 +178,16 @@
   const D14_DIRS = [
     ['back', '回原文', '抽查若干条边，读出处原文：这条关系是什么性质，是否重复，是否同时代。', '“為Y作墓誌銘｜鄭戩”一条，原文是王珪为岳母李氏所作的墓志；周必大、樓鑰的“書跋”作于王珪身后近百年。', 'D23'],
     ['sens', '敏感性', '去掉某一类边、某一来源、某一时段，看结论是否还在。', '去掉纪念文字类 73 条后，只剩 24 条、19 人。', 'D01'],
-    ['robust', '稳健性', '随机删去一定比例的边，看指标排名是否稳定。', '自我中心网络无须做；整体网络才有意义。本页第二栏在整体网络上做。', null],
-    ['indep', '独立来源', '用另一种来源构建同一张网，看是否吻合。', '用《宋史》本传与他人文集中的往来对照；本页第三栏在一篇墓志上比“同篇共现”与“明载”。', 'D12'],
+    ['robust', '稳健性', '随机删去一定比例的边，看指标排名是否稳定。', '自我中心网络无须做；整体网络才有意义。本页“删边”在整体网络上做。', null],
+    ['indep', '独立来源', '用另一种来源构建同一张网，看是否吻合。', '用《宋史》本传与他人文集中的往来对照；本页“墓志”在一篇墓志上比“同篇共现”与“明载”。', 'D12'],
   ];
   /* 练习材料二（李氏墓志节录）中的人物与明载关系；同篇共现即两两连边 */
   const LISHI = {
     people: ['李氏', '鄭戩', '王珪', '民彛', '民初', '民秀', '民度', '民用', '吕公孺'],
     alias: { 鄭戩: '鄭文肅公', 王珪: '余' },
-    stated: [['李氏', '鄭戩', '夫妻', '太尉鄭文肅公夫人李氏'], ...['民彛', '民初', '民秀', '民度', '民用'].map((x) => ['李氏', x, '母子', '子五人：' + x]),
+    stated: [['李氏', '鄭戩', '夫妻', '太尉鄭文肅公夫人李氏'], ...['民彛', '民初', '民秀', '民度', '民用'].map((x) => ['李氏', x, '母子', '子五人：民彛，著作佐郎；民初、民秀，大理評事；民度，太常寺太祝；民用，祕書省正字。']),
       ['李氏', '王珪', '岳母与女婿', '長適翰林學士、起居舍人王珪'], ['李氏', '吕公孺', '岳母与女婿', '次適三司判官、祠部郎中吕公孺'], ['鄭戩', '王珪', '知遇；姻好', '余甞被文肅之知，又有姻好之舊']],
   };
-  class VerifyLab extends Lab {
-    defaults() { return { dir: 'robust', mat: 'wang2022-shenzong', p: '20', reps: '50', seed: '1', metric: 'deg', judge: '' }; }
-    robust(m) {
-      const g = W.graph(m, { directed: false }); const p = Number(this.s.p) / 100, reps = Number(this.s.reps), r = W.rng(Number(this.s.seed));
-      const big = g.nodes.length > 400, metric = big ? 'deg' : this.s.metric;
-      const score = (gg) => (metric === 'btw' ? W.betweenness(gg) : W.stats(gg).deg);
-      const nm = (i) => g.nodes[i].label || g.nodes[i].id;
-      const base = score(g); const top = base.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([i]) => i);
-      const stay = new Array(5).fill(0); let jsum = 0; const cacheKey = [m.id, p, reps, this.s.seed, metric].join('|');
-      if (this._rk !== cacheKey) {
-        for (let t = 0; t < reps; t++) {
-          const keepE = g.edges.filter(() => r() >= p);
-          const gg = { ...g, edges: keepE }; const sc = score(gg);
-          const t5 = new Set(sc.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([i]) => i));
-          top.forEach((i, k) => { if (t5.has(i)) stay[k]++; }); jsum += top.filter((i) => t5.has(i)).length / 5;
-        }
-        this._rk = cacheKey; this._rr = { stay, jsum };
-      }
-      const R = this._rr;
-      return `<p class="sub">${esc(m.title)}：${g.nodes.length} 个节点、${g.edges.length} 条边。指标：${big ? '度（节点多，介数逐次重算太慢，只算度）' : seg('metric', [['deg', '度'], ['btw', '介数']], this.s.metric)}</p>
-        <p>随机删去 <input type="range" min="0" max="80" step="5" data-k="p" value="${esc(this.s.p)}"> <b>${esc(this.s.p)}%</b> 的边，重复 <select data-k="reps">${['20', '50', '100'].map((v) => `<option ${this.s.reps === v ? 'selected' : ''}>${v}</option>`).join('')}</select> 次，种子 <input type="number" data-k="seed" value="${esc(this.s.seed)}" style="width:4em"></p>
-        <table class="steps"><tr><th>原排名前五</th><th>原值</th><th>仍在前五的次数</th></tr>${top.map((i, k) => `<tr class="${R.stay[k] / reps >= 0.8 ? 'ok' : R.stay[k] / reps < 0.5 ? 'bad' : ''}"><td>${esc(nm(i))}</td><td>${f2(base[i], metric === 'btw' ? 1 : 0)}</td><td>${R.stay[k]}／${reps}</td></tr>`).join('')}</table>
-        <p class="okbox">平均每次保留原前五中的 ${f2((R.jsum / reps) * 100, 0)}%。</p>
-        <details data-curve><summary>按 Ryan 与 Ahnert 2021 的做法：删去比例与等级相关</summary>${(() => { const cv = this.curve(m); return `<table class="steps small"><tr><th>删去</th>${cv.map(([p]) => `<th>${p * 100}%</th>`).join('')}</tr><tr><td>度</td>${cv.map(([, d]) => `<td>${f2(d)}</td>`).join('')}</tr><tr><td>局部聚类系数</td>${cv.map(([, , c]) => `<td>${f2(c)}</td>`).join('')}</tr></table>`; })()}
-          <p class="sub">每格为删边后各节点指标与原指标的斯皮尔曼等级相关（10 次平均）。Ryan 与 Ahnert 在近代早期英国书信网上发现：多数中心度要删去六成以上的数据才明显失真，只有局部聚类系数从一开始就明显受影响（Journal of Cultural Analytics 6.3, 2021，读全文）。这张网上是否如此，看上表。</p></details>
-        <p class="sub">这测的是随机缺失。王珪的数据几乎全部来自他本人的文集，缺失是系统性的，删减实验测不出来（讲义 3.5，Ryan 与 Ahnert 2021 的模拟也只针对随机缺失）。</p>`;
-    }
-    /* Ryan 与 Ahnert 2021 的做法：按比例随机删边，计算删后各节点指标与原指标的斯皮尔曼等级相关，多次取平均。 */
-    curve(m) {
-      const ck = m.id + '|' + this.s.seed; if (this._ck === ck) return this._cv;
-      const g = W.graph(m, { directed: false }), r = W.rng(Number(this.s.seed) + 99), reps = 10;
-      const rank = (v) => { const o = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]); const R = new Array(v.length); for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) R[o[k][1]] = (i + j) / 2; i = j + 1; } return R; };
-      const sp = (a, b) => { const A = rank(a), B = rank(b), n = A.length, ma = A.reduce((x, y) => x + y, 0) / n, mb = B.reduce((x, y) => x + y, 0) / n; let c = 0, va = 0, vb = 0; for (let i = 0; i < n; i++) { c += (A[i] - ma) * (B[i] - mb); va += (A[i] - ma) ** 2; vb += (B[i] - mb) ** 2; } return va && vb ? c / Math.sqrt(va * vb) : 0; };
-      const d0 = W.stats(g).deg, c0 = W.clustering(g); const out = [];
-      for (const p of [0.1, 0.3, 0.5, 0.7, 0.9]) { let sd = 0, sc = 0; for (let t = 0; t < reps; t++) { const gg = { ...g, edges: g.edges.filter(() => r() >= p) }; sd += sp(d0, W.stats(gg).deg); sc += sp(c0, W.clustering(gg)); } out.push([p, sd / reps, sc / reps]); }
-      this._ck = ck; this._cv = out; return out;
-    }
-    cooc() {
-      const t = W.Mat.text('practice2')?.text || ''; const has = (p) => t.includes(p) || (LISHI.alias[p] && t.includes(LISHI.alias[p]));
-      const ppl = LISHI.people.filter(has); const pairs = []; ppl.forEach((a, i) => ppl.slice(i + 1).forEach((b) => pairs.push([a, b])));
-      const st = new Map(LISHI.stated.map(([a, b, r, q]) => [[a, b].sort().join('|'), [r, q]]));
-      const g = { nodes: ppl.map((id) => ({ id, label: id })), edges: pairs.map(([s, t2]) => ({ s, t: t2, w: 1, recs: [] })), directed: false, index: new Map(ppl.map((id, i) => [id, i])) };
-      const R = 130, P = ppl.map((_, i) => [160 + R * Math.cos((2 * Math.PI * i) / ppl.length - Math.PI / 2), 150 + R * Math.sin((2 * Math.PI * i) / ppl.length - Math.PI / 2)]);
-      const edgeColor = (e) => (st.has([e.s, e.t].sort().join('|')) ? '#164ec7' : '#e0a100');
-      const extra = pairs.filter(([a, b]) => !st.has([a, b].sort().join('|')));
-      return `<p class="sub">《丹陽郡夫人李氏墓誌銘》节录（练习材料二）中出现 ${ppl.length} 人（王珪自称“余”，鄭戩称“文肅公”）。按“同篇出现即连边”得 ${pairs.length} 条（黄＋蓝）；原文明载的只有 ${st.size} 条（蓝）。</p>
-        ${W.drawGraph(g, P, { w: 320, h: 300, labels: 'all', arrows: false, edgeColor, key: 'D14|lishi' })}
-        <details><summary>明载的 ${st.size} 条及原文</summary><table class="steps small">${LISHI.stated.map(([a, b, r, q]) => `<tr><td>${a}—${b}</td><td>${r}</td><td class="src-line">${esc(q)}</td></tr>`).join('')}</table></details>
-        <p class="note-box">同样的两步，Shang 与 Sang 2021 在《世说新语》上做过：1,130 则轶事中，先把同一则里出现的东晋人物两两连边，再逐条判断关系性质、去掉负面关系，留下 484 则、736 次正面关系，250 人、505 条边；直接互动（任用、馈赠）记 3 分，称许、交谈记 1 分（Journal of Historical Network Research 5, 2021，读全文）。</p>
-        <p class="okbox">共现比明载多出 ${extra.length} 条，例如 ${extra.slice(0, 4).map(([a, b]) => `${a}—${b}`).join('、')}。王珪与吕公孺是连襟，原文没有写；五个儿子与王珪的关系也没有写。</p>`;
-    }
-    render() {
-      const D = D14_DIRS.find(([k]) => k === this.s.dir) || D14_DIRS[0];
-      const col1 = `<div class="q4">${D14_DIRS.map(([k, n]) => `<button data-set="dir:${k}" class="${this.s.dir === k ? 'on' : ''}"><b>${n}</b></button>`).join('')}</div>
-        <p class="note-box"><b>${D[1]}</b>：${esc(D[2])}<br>王珪：${esc(D[3])}${D[4] ? `<br>动手：${pageLink(D[4])}` : ''}</p><p class="sub">讲义 @fig-verify-net；查重、查向见 ${pageLink('D08')}，零模型对照见 ${pageLink('D11')}。</p>`;
-      const m = this.mat(this.s.mat);
-      const col2 = `${W.matSelect('network', this.s.mat)}${m ? this.robust(m) : this.s.mat === 'cbdb-wanggui' ? W.gate('CBDB 边表', 'CBDB 王珪记录') : '<p class="sub">公开材料载入中……</p>'}`;
-      const col3 = W.Mat.text('practice2') ? this.cooc() : '<p class="sub">公开材料载入中……</p>';
-      const col4 = `<p>四个方向各检查了什么、剩下什么？</p><label class="field">我的判断<textarea data-ki="judge" rows="4" placeholder="王珪“交游广阔”这一结论：回原文……；敏感性……；稳健性……；独立来源……">${esc(this.s.judge)}</textarea></label>
-        <p class="sub">讲义的结论：王珪 24 条非纪念文字的关系里，还有俞充、李受两条重复，“書跋”四条在身后，葉祖洽“陷害Y”的追贬在身后，趙允讓一条是议论已故宗王的追尊礼制；能直接当作“生前双方交往”来算的，比表面上少得多。</p>`;
-      rerender(this, flowShell(pageById('D14'), [{ title: '选核验方向', body: col1 }, { title: '删减', body: col2 }, { title: '共现与明载', body: col3 }, { title: '判断', body: col4 }]));
-    }
-  }
-  register('verify-lab', VerifyLab);
-
-  /* ================= D15 智能体辅助网络分析 ================= */
   const FIVE = [
     ['rows', '读入核对', '报告行数、被丢弃的行及原因、类型清单', /行数|多少行|丢弃|类型清单|几行/],
     ['algo', '算法与参数', '说明所用函数与参数，列前几名及数值', /算法|函数|参数|归一/],
@@ -245,86 +199,6 @@
     padgett: [['15 个家族', /15\s*个/], ['20 条边', /20\s*条/], ['美第奇度 6（或归一化 6/14＝0.43）', /Medici[^。\n]{0,12}[（(]\s*6\s*[)）]|Medici[^。\n]{0,30}0\.428|度[^。\n]{0,10}6[^。\n]{0,10}Medici/i], ['美第奇介数 47.5（未归一）或 0.522（归一）', /47\.5|0\.52/], ['删去美第奇后 3 个连通分量', /3\s*个[^。\n]{0,4}连通分量/], ['最大分量 11 个家族', /最大[^。\n]{0,10}11\s*个/], ['美第奇的边：Acciaiuoli、Albizzi、Barbadori、Ridolfi、Salviati、Tornabuoni', /Tornabuoni/]],
     cbdb: [['97 行', /97/], ['对方 84 人', /84/], ['纪念文字类 73 条', /73/], ['去掉后剩 24 条', /24/], ['剩 19 人', /19\s*人|19\b/], ['出处含《華陽集》63 条', /63/], ['出处为 [n/a] 17 条', /17/]],
   };
-  class AgentLab extends Lab {
-    defaults() { return { run: 'agent_bad_padgett', mine: '', step: '' }; }
-    runs() { return { ...(PUB().runs || {}), ...(LX()?.runs || {}) }; }
-    render() {
-      const R = this.runs(); const keys = Object.keys(R).filter((k) => k.startsWith('agent_'));
-      const tasks = PUB().texts?.agent_tasks || {}; const tasksC = LX()?.agent_tasks_cbdb;
-      const has = (txt) => FIVE.map(([k, , , re]) => [k, re.test(txt || '')]);
-      const mine = this.s.mine || tasks.bad || '';
-      const hm = has(mine);
-      const hb = has(tasks.bad || '');
-      const chips = (h) => `<p class="chk5">${FIVE.map(([, n, d], i) => `<span class="chk ${h[i][1] ? 'yes' : 'no'}" title="${esc(d)}">${h[i][1] ? '✓' : '✗'} ${esc(n)}</span>`).join('')}</p>`;
-      const items = (t) => { const parts = String(t || '').split(/\s*(?=\b\d\.\s)/); return parts.length > 2 ? `<p>${esc(parts[0])}</p><ol class="steps-ol">${parts.slice(1).map((x) => `<li>${esc(x.replace(/^\d\.\s*/, ''))}</li>`).join('')}</ol>` : `<p>${esc(t)}</p>`; };
-      const col1 = `<p class="sub">佛罗伦萨家族婚姻网${tasksC ? '（王珪边表一份见下，本机材料包）' : ''}</p>
-        <div class="prompt bad"><span class="who">提法</span>${esc(tasks.bad || '（公开材料载入中）')}</div>${tasksC ? `<div class="prompt bad"><span class="who">提法（王珪）</span>${esc(tasksC.bad)}</div>` : ''}
-        <p class="sub">五件事一件也没写：</p>${chips(hb)}<p class="sub">讲义 @fig-agent-net：每一步都要它交出可以核对的东西。</p>`;
-      const col2 = `<textarea data-ki="mine" rows="7" class="prompt-edit" placeholder="在差的提法上改写">${esc(mine)}</textarea>
-        ${chips(hm)}<p class="sub">鼠标停在每一项上看它要求什么。<button class="small" data-check="1">重新检查</button>　关键词检查只是提醒，写到不等于写清楚。</p>`;
-      const col3 = `<div class="prompt good"><span class="who">好的提法</span>${items(tasks.good || '')}</div>${chips(has(tasks.good || ''))}${tasksC ? `<details><summary>王珪边表的好提法（本机）</summary><div class="prompt good">${items(tasksC.good)}</div></details>` : ''}`;
-      const run = R[this.s.run] || R[keys[0]];
-      let col4 = '<p class="sub">运行记录在公开材料包中；若显示为空，说明课前尚未运行。</p>';
-      if (run) {
-        const fin = run.final || ''; const which = /cbdb/.test(this.s.run) ? 'cbdb' : 'padgett';
-        const calls = run.calls || [], cur = calls[Number(this.s.step)] || null;
-        const tl = `<div class="timeline">${calls.map((c, i) => `<button data-set="step:${String(i) === this.s.step ? '' : i}" class="${String(i) === this.s.step ? 'on' : ''} ${c.forced_final ? 'forced' : c.code ? (c.result?.returncode ? 'err' : 'code') : 'ans'}" title="${c.seconds} 秒">${c.step}</button>`).join('')}</div>
-          <p class="sub">点步号看这一步：蓝＝写代码并运行，红＝代码出错，灰＝步数用完后被要求作答。</p>
-          ${cur ? `<div class="stepbox"><p class="sub">第 ${cur.step} 步，${cur.seconds} 秒${cur.usage ? '，' + cur.usage.completion_tokens + ' 个词元' : ''}</p>${cur.code ? `<pre class="code">${esc(cur.code)}</pre><p class="sub">输出（返回码 ${cur.result?.returncode}）：</p><pre class="code">${esc((cur.result?.stdout || '') + (cur.result?.stderr ? '\n' + cur.result.stderr : ''))}</pre>` : `<pre class="code">${esc(cur.reply)}</pre>`}</div>` : ''}`;
-        const truth = TRUTH[which].map(([n, re]) => [n, re.test(fin)]);
-        col4 = `<p><select data-k="run">${keys.map((k) => `<option value="${k}" ${k === this.s.run ? 'selected' : ''}>${k.replace('agent_', '').replace('_', '｜')}</option>`).join('')}</select>
-            <span class="tag ${run.finished ? '' : 'warn'}">${run.finished ? `${calls.length} 步内自行收尾` : `${run.max_steps} 步内没有收尾`}</span></p>
-          ${tl}
-          <div class="answer"><span class="who">最终回答</span>${esc(fin || '（无）')}</div>
-          <p class="sub">页面在回答中查正确数字：</p><p class="chk5">${truth.map(([n, ok]) => `<span class="chk ${ok ? 'yes' : 'no'}">${ok ? '✓' : '✗'} ${esc(n)}</span>`).join('')}</p>
-          <p class="sub small">${esc(run.model?.key || '')}（SHA-256 ${esc((run.model?.sha256 || '').slice(0, 12))}…），${esc((run.date || '').slice(0, 16))}，温度 0。</p>`;
-      }
-      rerender(this, flowShell(pageById('D15'), [{ title: '差的提法', body: col1 }, { title: '补五件事', body: col2 }, { title: '好的提法', body: col3 }, { title: '运行记录', body: col4 }]));
-    }
-    init() { this.addEventListener('click', (e) => { if (e.target.dataset.check) this.render(); }); }
-  }
-  register('agent-lab', AgentLab);
-
-  /* ================= D16 地名对账与坐标 ================= */
-  class GazetteerLab extends Lab {
-    defaults() { return { yr: '1050', sel: '舒', pick: {}, notPlace: {}, live: '' }; }
-    async fetchAll() {
-      this.s.live = 'loading'; this.save(); let n = 0, err = '';
-      for (const it of D16_ITEMS) for (const q of it.q) for (const y of [this.s.yr, '']) { if (TG.has(tgKey(q, y))) continue; try { await tgFetch(q, y); n++; } catch (e) { err = String(e.message || e); } }
-      this.s.live = err ? '在线查询失败：' + err : `已在线查询（${new Date().toLocaleString()}）`; this.save();
-    }
-    render() {
-      const yr = this.s.yr, snap = !!LX()?.tgaz, haveAny = D16_ITEMS.some((it) => it.q.some((q) => tgGet(q, yr)));
-      if (!haveAny && !this._asked) { this._asked = true; ensureTG(yr).then((ok) => { this.s.live = ok ? `已在线查询（${new Date().toLocaleString()}）` : '在线查询失败（离线？）；请导入本机材料包中的查询快照'; this.save(); }); }
-      const bins = { one: [], many: [], none: [] };
-      for (const it of D16_ITEMS) { const c = cands(it, yr); (c.length === 0 ? bins.none : c.length === 1 ? bins.one : bins.many).push([it, c]); }
-      const src = `<p class="sub">候选来源：${snap ? `本机材料包中的 CHGIS TGAZ 查询快照（${esc(LX().tgaz.queried)}）` : ''}${TG.size ? `${snap ? '＋' : ''}浏览器在线查询 chgis.hudci.org/tgaz` : ''}${!snap && !TG.size ? '在线查询中……' : ''}。${esc(this.s.live && this.s.live !== 'loading' ? this.s.live : '')} <button class="small" data-live="1">在线重新查询</button></p>`;
-      const col1 = `<p>查询年份 ${seg('yr', [['1050', '1050 年'], ['', '不限年份']], yr)}</p><table class="steps small"><tr><th>史料地名</th><th>原文</th><th>出处</th></tr>${D16_ITEMS.map((it) => `<tr data-sel="${esc(it.name)}" class="${this.s.sel === it.name ? 'on' : ''}"><td>${esc(it.name)}</td><td class="src-line">${esc(it.quote)}</td><td>${it.src === '宋史' ? '《宋史》本传' : '李氏墓志'}</td></tr>`).join('')}</table>${src}`;
-      const bin = (n, arr) => `<div class="bin"><b>${n}（${arr.length}）</b>${arr.map(([it, c]) => `<p class="small"><a href="javascript:void 0" data-sel="${esc(it.name)}">${esc(it.name)}</a> ${c.length > 1 ? `<span class="sub">${c.length} 条</span>` : ''}</p>`).join('')}</div>`;
-      const col2 = `<div class="bins">${bin('唯一匹配', bins.one)}${bin('多个候选', bins.many)}${bin('无对应', bins.none)}</div>
-        <p class="sub">按名字前缀查（接口按“名字%”匹配，所以“魏”会带出“魏州”“魏县”等）。改成“不限年份”，候选会变多；“靈武”“慶州”“永樂”在 1050 年无记录（接口对繁体的处理也不一致：“慶州”查不到，简体“庆州”才查得到隋唐的记录），宋夏战争中的城寨与西夏占据的州不在 CHGIS 的北宋州县中，或名称写法不同。</p>`;
-      const it = D16_ITEMS.find((x) => x.name === this.s.sel) || D16_ITEMS[0], cs = cands(it, yr), pick = this.s.pick?.[it.name] ?? defaultPick(it, yr);
-      const col3 = `<p><b>${esc(it.name)}</b>｜原文“${esc(it.quote)}”｜页面初判：${esc(it.kind)}</p>${it.hint ? `<p class="note small">${esc(it.hint)}</p>` : ''}
-        <label class="check-row small"><input type="checkbox" data-np="${esc(it.name)}" ${this.s.notPlace?.[it.name] ? 'checked' : ''}>这不是指地点（如封号、爵号）</label>
-        ${cs.length ? `<table class="steps small"><tr><th></th><th>CHGIS 记录</th><th>起讫</th><th>坐标</th></tr>${cs.slice(0, 30).map((p) => `<tr class="${p.sys_id === pick ? 'on' : ''}"><td><input type="radio" name="pk" data-pick="${esc(p.sys_id)}" ${p.sys_id === pick ? 'checked' : ''}></td><td>${esc(p.name)} <span class="sub">${esc(p['feature type'])}｜${esc(p['object type'])}</span><br><span class="sub">${esc(p['parent name'] || '')} ${esc(p.sys_id)}</span></td><td>${esc(p.years)}</td><td class="${okCoord(p) ? '' : 'nil'}">${okCoord(p) ? `${f2(p.lat, 2)}<br>${f2(p.lng, 2)}` : '缺<br>' + esc(p['xy coordinates'])}</td></tr>`).join('')}</table>${cs.length > 30 ? `<p class="sub">只列前 30 条。</p>` : ''}` : '<p class="nil">CHGIS 中查无此名（或年份内无记录）。只能回到史料与研究文献去考订。</p>'}
-        <p class="sub">“POLYGON”一类记录的坐标常为 0（缺），要另取治所的点。页面初选查询年份内有效、点状、有坐标的第一条（“魏”“慶”两处另作处理，见上），请逐条改正。</p>`;
-      const ref = gazetteerRef(); const pts = Object.entries(ref).filter(([n]) => !this.s.notPlace?.[n]).map(([n, p]) => ({ id: n, lng: p.lng, lat: p.lat, label: n, r_km: TYPE_R(p['feature type'], p['object type']), color: n === it.name ? '#a33' : '#164ec7' }));
-      const col4 = `${mapSvg(pts, { key: 'd16', w: 360, h: 320 })}<p class="sub">${pts.length} 个地名上图；圆圈为课件按类型设的示意误差（县 5、州府军 15、路 150 公里），不是 CHGIS 给的数。${TDT().tk ? '底图为天地图标准地图（审图号见图右下角）。' : SITE.public ? '公开版未配置天地图密钥时不画底图。' : '底图为 Natural Earth 海岸线示意。'}</p>`;
-      rerender(this, flowShell(pageById('D16'), [{ title: '史料地名', body: col1 }, { title: '候选', body: col2 }, { title: '选定', body: col3 }, { title: '上图', body: col4 }]));
-    }
-    init() {
-      this.addEventListener('click', (e) => {
-        const s = e.target.closest('[data-sel]'); if (s) { this.s.sel = s.dataset.sel; this.save(); }
-        if (e.target.dataset.live) this.fetchAll();
-      });
-      this.addEventListener('change', (e) => {
-        const p = e.target.dataset.pick; if (p) { this.s.pick = { ...this.s.pick, [this.s.sel]: p }; this.save(); }
-        const np = e.target.dataset.np; if (np) { this.s.notPlace = { ...this.s.notPlace, [np]: e.target.checked }; this.save(); }
-      });
-    }
-  }
-  register('gazetteer-lab', GazetteerLab);
-
   /* ================= D17 QGIS 与数字地图工具 ================= */
   const QGIS_FLOW = [['图层', '地图由若干图层叠成：点、线、面（矢量）与扫描图像（栅格）', '今天的底图、历史政区的面、自己的地点各为一层'], ['加载表格为点', '把含经纬度两列的 CSV 直接变成点图层', '证据表加上坐标两列即可上图；每个点仍带着原文与出处'],
     ['属性表与连接', '每个图层都有一张表；可按共同字段与别的表连接', '把“任官表”按地名编号连到“地名表”'], ['符号化', '按类别着色、按数值定大小、生成热力图', '颜色与大小来自字段，和网络图一样不是额外的证据'],
@@ -569,5 +443,5 @@ document.title+='：表格 '+pts.length+' 行，地图 '+pts.length+' 点';</scr
   }
   register('chrono-lab', ChronoLab);
 
-  window.W8L4 = { mapSvg, wgs2gcj, hav, convertEra, diffChars, gazetteerRef, cands, D16_ITEMS };
+  window.W8L4 = { mapSvg, wgs2gcj, hav, convertEra, diffChars, gazetteerRef, cands, D16_ITEMS, tgGet, tgFetch, tgStatus, ensureTG, fromLive:(q,y)=>TG.has(tgKey(q,y)), defaultPick, okCoord, TYPE_R, D14_DIRS, LISHI, FIVE, TRUTH };
 })();

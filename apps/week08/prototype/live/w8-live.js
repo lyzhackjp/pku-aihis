@@ -82,6 +82,7 @@ const W8Live = {
     return { info: r.info, model: `${EMB[key].label}（${r.info.dtype}，${r.info.pooling} 池化，浏览器内 ${new Date().toISOString().slice(0, 10)}）`, cos: pairs.map(([a, b]) => +cos(V.get(a), V.get(b)).toFixed(4)), seconds: r.seconds };
   },
   /* GLiNER 零样本实体识别：只给候选与字符位置，判断由人做。 */
+  cancelNer() { gcall0.terminate(); S.gliner = null; S.msg.gliner = '已取消'; emit(); },
   async ner(text, labels, threshold = 0.3) {
     const r = await gcall({ op: 'gliner-run', chunks: [{ text, start: 0 }], labels, threshold }, (d) => { S.msg.gliner = d.progress; emit(); });
     S.gliner = r.info; emit();
