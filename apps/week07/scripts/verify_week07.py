@@ -76,6 +76,7 @@ async def main():
         t = await s.inner_text(); check("D14 永正五年六月朔丁卯、30 天（原页“六月大盡丁卯朔”）", "丁卯" in t and "30 天（大）" in t)
         check("D14 永正五年六月八日 → 1508-07-15（格里历）、干支序号 10 甲戌", "1508-07-15（格里历）" in t and "= 10 → 甲戌" in t)
         await pg.screenshot(path=f"{SHOTS}/D14.png")
+        await s.locator('[data-op="tab:input"]').click()
         await s.locator('[data-set="country:ja"]').click()
         for k, v in (("era", "天保"), ("y", "15"), ("m", "12"), ("d", "1"), ("gz", "")):
             await s.locator(f'[data-k="{k}"]').first.fill(v)
@@ -83,8 +84,10 @@ async def main():
         check("D14 任意日期：天保十五年十二月一日 → 1845-01-08（格里历）", "1845-01-08（格里历）" in t, t[:0])
         await s.locator('[data-k="d"]').first.fill("2"); await pg.wait_for_timeout(250)
         check("D14 天保十五年十二月二日在历表中不存在（已改元弘化）", "找不到" in await s.inner_text() or "超出" in await s.inner_text())
-        await s.locator('[data-k="edtf"]').nth(1).fill("107X"); await pg.wait_for_timeout(200)
+        await s.locator('[data-op="tab:edtf"]').click()
+        await s.locator('input[data-k="edtf"]').fill("107X"); await pg.wait_for_timeout(200)
         check("D14 EDTF 107X → 1070—1079 年间", "1070—1079 年间" in await s.inner_text())
+        await s.locator('[data-op="tab:case"]').click()
         await s.locator('[data-preset="0"]').click()
         # 7 D25 对齐：36 个 LangExtract 用例；界面
         vec = json.load(open(VEC))["vectors"]
@@ -143,11 +146,11 @@ async def main():
         t = await s.inner_text(); check("D08 加入“禹玉”后对照表保留、单字“珪”计数", "禹玉" in t and "“珪”共 15 处" in t)
         s = await go(pg, "D10"); t = await s.inner_text()
         check("D10 一陽斎出现在 4 条记录（1—4 世）", "出现在 4 条记录" in t)
-        s = await go(pg, "D11"); t = await s.inner_text()
+        s = await go(pg, "D11"); await s.locator('[data-op="tab:diff"]').click(); await s.locator('[data-k="spot"]').select_option("1"); t = await s.inner_text()
         check("D11 浮世絵類考：割注缺 1／4，“按るに”不在", "缺 1／4" in t and "不在" in t, t[-400:])
         await s.locator('[data-set="mat:dnsr"]').click(); await pg.wait_for_timeout(250)
         check("D11 大日本史料：括注缺 7／8（細川政賢错位保留）", "缺 7／8" in await s.inner_text())
-        s = await go(pg, "D12"); await s.locator('[data-set="pick:1845"]').first.click(); await s.locator('[data-k="reason"]').fill("宋、参知政事、在世、字禹玉"); await pg.wait_for_timeout(250)
+        s = await go(pg, "D12"); await s.locator('[data-op="tab:match"]').click(); await s.locator('[data-set="pick:1845"]').first.click(); await s.locator('[data-k="reason"]').fill("宋、参知政事、在世、字禹玉"); await pg.wait_for_timeout(250)
         t = await s.inner_text(); check("D12 选 1845 写入标识（含 Wikidata Q16904070）", "Q16904070" in t)
         s = await go(pg, "D16"); await s.locator('[data-set="y:1455"]').click(); await pg.wait_for_timeout(150)
         check("D16 1455 年 → 第二条实例（辖境扩大）", "辖境扩大" in await s.inner_text())

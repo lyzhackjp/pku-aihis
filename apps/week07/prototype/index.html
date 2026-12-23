@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="week07.css">
 <link rel="stylesheet" href="opening.css">
 <link rel="stylesheet" href="records.css">
+<link rel="stylesheet" href="identity.css">
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
 <script src="week07-core.js"></script>
@@ -12,6 +13,7 @@
 <script src="week07-labs2.js"></script>
 <script src="opening.js"></script>
 <script src="records.js"></script>
+<script src="identity.js"></script>
 <!-- 现场抽取、模型接入与材料导入（ES 模块；须经 HTTP 打开：本机服务或 GitHub Pages，见 apps/week07/README.md）。assemble 之后手工加入。 -->
 <script type="module" src="live/w7-live.js"></script>
 </head><body><div id="app"></div>
@@ -47,21 +49,21 @@
 <deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 2.2" header-title="同名异人：靠哪些字段把四个王珪分开" transition="反过来，多人共用一个名字；偶然的同名要靠字段比对来分开。" theme="light" layout="flow4" mode="浏览器实时筛选 · 课堂包为预取的四条王珪记录，无包用教学构造" notes="目的：看到消歧依靠的就是传统考证用的字段。
 范例引导：先限宋，再查任官。读卒年和任官冲突，改写理由，送至王珪传表。比较无匹配和生卒缺项。
 机制背景：实际记录按朝代原字段比较，生卒缺项仅按已知界限过滤。指数地址与史书籍贯分开。"><namesake-lab></namesake-lab><div slot="footer">D09 · 浏览器实时筛选；记录据 CBDB 接口 2026-10-28 重取；讲义据 10-22 查询 原始 JSON，三步规则据 Tsui DH2020 摘要。</div></deck-slide>
-<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 2.2" header-title="襲名：歌川豊国一门的称呼重叠" transition="制度性的同名以襲名最为典型：名号作为身份传给后人。" theme="light" layout="diagram" mode="保存结果回放（NDL 典拠原始 JSON）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：看到代数是后人的编号约定，同一号可指多人。
-范例引导：点“一陽斎”，四条连线同时亮起；再切口径，念ニッポニカ原句“現在では便宜上……”。
-机制背景：二部图：左为规范档记录，右为异称；连线来自原始 JSON 的异称字段，不手工补。初名丰重者生年不显示（未决问题）。"><shumei-lab></shumei-lab><div slot="footer">D10 · 保存结果回放：NDL 典拠原始 JSON（2026-10-28 重取；讲义据 10-22 查询）；代数口径据コトバンク所收辞典。</div></deck-slide>
-<deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 2.2" header-title="豐國条：一个名字两个人，编者注在识读中丢失" transition="同时代的编者已经在做同样的辨析；而识读最容易丢掉的正是编者的声音。" theme="light" layout="flow4" mode="保存结果回放（NDLOCR-Lite 2026-10-24 实际运行，150 dpi）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：把第六周的识读与本周的辨认连起来：编者注最容易丢，又最为辨认所需。
-范例引导：先在页影上指出两个“豐國”分指一世与三世；再切到 OCR，看割注消失。最后两分钟问题。
-机制背景：差异按字对齐后标色；D24 的日文抽取对照以此处两种文本为输入。狂歌谐音解释照讲义（未决问题照现稿）。"><ocr-loss-lab></ocr-loss-lab><div slot="footer">D11 · 保存结果回放：NDLOCR-Lite（提交 d001dad）2026-10-24 输出；页影 NDL 994737（PDM），转录目验待核。</div></deck-slide>
-<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 2.3" header-title="实体链接与对账：机器给候选，人来选" transition="辨认出“这是谁”以后，要写成别人能复核的形式：一个规范库中的编号。" theme="light" layout="flow4" mode="浏览器实时（在导入的候选记录上做字段比对；非 OpenRefine 运行；CBDB 以外的材料随课件发布，CBDB 课堂导入）" notes="目的：养成“候选＋人工选择＋写理由”的习惯，并接受“库中无对应”是正当结论。
-范例引导：三分钟练习：每人写出排除其余 33 个王珪的依据。强调导入中的错误就在于程序替我们选了一个。
-机制背景：页面只做透明的字段吻合计数，刻意不仿造 OpenRefine 的对账分数；对账原句与界面说明放在第 2 列顶部。 原 D13 并入本页，#D13 跳转到此。"><link-lab></link-lab><div slot="footer">D12 · 浏览器实时字段比对；候选据 CBDB 2026-10-28 重取；讲义据 10-22 查询 原始返回，对账说明据 OpenRefine 手册。</div></deck-slide>
-<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 3.1" header-title="年号换算：熙寧三年何以是 1071 年" transition="前两节解决了“谁”；断言还要放到可以比较先后的时间轴上。" theme="light" layout="flow4" mode="浏览器实时（干支公式、儒略日与历表查询；中日历表为 DDBC 時間規範資料庫，CC BY-SA 3.0，随材料包导入；未导入时四个预设仍可算）" notes="目的：会用干支公式验算，看到年号年与公历年不一一对应，并分清儒略历与格里历。
-范例引导：先放熙宁例：两个丁卯日，十一月以前的排除；问讲义两分钟问题：原值与规范值怎样同时保存。再切永正例与元治例。
-机制背景：干支序号 = (JDN − 2433191) mod 60，2433191 为 1949-10-01（甲子）；已在本机复算：1071-01-14J、1508-06-28J 为丁卯（3），1508-07-05J 为甲戌（10），1508-07-11J 为庚辰（16）。历表打包后任意日期可查；日本例在 1685 年以前按宣明暦等当时历法，若历表来源与时宪历不同，页面并列两种结果。天保十五年改元弘化＝1845-01-09（时宪历推算互验，讲义注）。 原 D15（EDTF）并入第 5 列，#D15 跳转到此；EDTF 解析器只支持扩充五所列九种写法。"><calendar-lab></calendar-lab><div slot="footer">D14 · 浏览器实时；历表据 DDBC 時間規範資料庫（中、日，日本历据須賀隆数据），与 sxtwl 互验；熙宁例据《續資治通鑑》卷六十八，EDTF 据 LoC 规范。</div></deck-slide>
-<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 3.2" header-title="地名有起止年：建寧府的三段" transition="地名也要放到时间轴上：同一个名字在不同年份所指的范围不同。" theme="light" layout="flow4" mode="浏览器实时（三条实例为论文所举之例，非 CHGIS 数据下载）" notes="目的：知道历史地名要链接到带起止年的记录，而不是今天的坐标。
-范例引导：拖到 1454、1455、1733、1734 四个边界年；然后指出 4.2 中模型把“成都華陽”规范成“今四川成都华阳地区”的问题。
-机制背景：隶属关系另表记录、可单独变化，口述带过；历史地理分析留第八周。讲义注明此前曾把辖境变化误记为隶属变化，页面按更正后的表述。"><place-time-lab></place-time-lab><div slot="footer">D16 · 浏览器实时筛选；建寧府三条实例据 Berman 2003 数据模型说明。</div></deck-slide>
+<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 2.2" header-title="襲名：歌川豊国一门的称呼重叠" transition="制度性的同名以襲名最为典型：名号作为身份传给后人。" theme="light" layout="diagram" mode="Web NDL Authorities 保存结果回放 · 浏览器实时连线" notes="目的：看到代数是后人的编号约定，同一号可指多人。
+范例引导：先点国貞，再看三世异称，读辞典的“便宜上”。
+机制背景：由 altLabel 查字串，一条记录只计一次。合查齋／斎、國／国、樓／楼。二世生年有异说，图中不列。"><shumei-lab></shumei-lab><div slot="footer">D10 · 保存结果回放：NDL 典拠原始 JSON（2026-10-28 重取；讲义据 10-22 查询）；代数口径据コトバンク所收辞典。</div></deck-slide>
+<deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 2.2" header-title="豐國条：一个名字两个人，编者注在识读中丢失" transition="同时代的编者已经在做同样的辨析；而识读最容易丢掉的正是编者的声音。" theme="light" layout="flow4" mode="页影与目验节录 · NDLOCR-Lite 2026-10-24 保存结果回放" notes="目的：把第六周的识读与本周的辨认连起来：编者注最容易丢，又最为辨认所需。
+范例引导：选条题、师承和按语，再核细川政贤。留两分钟写下判断落款还须查的证据。
+机制背景：按去空白后的出现次数扣除参照正文同字，检出仍要查位置。按语和朔日单查，不混入分母。"><ocr-loss-lab></ocr-loss-lab><div slot="footer">D11 · 保存结果回放：NDLOCR-Lite（提交 d001dad）2026-10-24 输出；页影 NDL 994737（PDM），转录目验待核。</div></deck-slide>
+<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 2.3" header-title="实体链接与对账：机器给候选，人来选" transition="辨认出“这是谁”以后，要写成别人能复核的形式：一个规范库中的编号。" theme="light" layout="flow4" mode="浏览器实时比对课堂包字段 · 公开 HIPE 样本回放 · 未运行 OpenRefine" notes="目的：养成“候选＋人工选择＋写理由”的习惯，并接受“库中无对应”是正当结论。
+范例引导：留三分钟写依据。没有取得其余 30 份详档，能否说排除了所有同名者？再核版本和出处备注。
+机制背景：按朝代、任官、1070 年在世和异称逐项比对。未取、未见、缺项各自显示。原 D13 的 NIL 与版本分标签。"><link-lab></link-lab><div slot="footer">D12 · 浏览器实时字段比对；候选据 CBDB 2026-10-28 重取；讲义据 10-22 查询 原始返回，对账说明据 OpenRefine 手册。</div></deck-slide>
+<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 3.1" header-title="年号换算：熙寧三年何以是 1071 年" transition="前两节解决了“谁”；断言还要放到可以比较先后的时间轴上。" theme="light" layout="flow4" mode="DDBC 中日历表随站提供 · 浏览器实时换算 · EDTF 限教学子集" notes="目的：会用干支公式验算，看到年号年与公历年不一一对应，并分清儒略历与格里历。
+范例引导：比较前后两个丁卯。留两分钟写出熙寧三年如何与 1071 年并存。试填冲突干支，再对读天保与弘化。
+机制背景：先定月，再用 (JDN − 2433191) mod 60 验日。天保十五年十二月初二改元弘化。月内分段只接合 1 天与 29 天，先后均可。须同国、同一朝代或时期，月序与闰标一致，两段及前后月的儒略日数相接。其余短段须查原历。原 D15 并入 EDTF。"><calendar-lab></calendar-lab><div slot="footer">D14 · 浏览器实时；历表据 DDBC 時間規範資料庫（中、日，日本历据須賀隆数据），与 sxtwl 互验；熙宁例据《續資治通鑑》卷六十八，EDTF 据 LoC 规范。</div></deck-slide>
+<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 3.2" header-title="地名有起止年：建寧府的三段" transition="地名也要放到时间轴上：同一个名字在不同年份所指的范围不同。" theme="light" layout="flow4" mode="浏览器实时筛选 · 据 Berman 2003 所举实例" notes="目的：知道历史地名要链接到带起止年的记录，而不是今天的坐标。
+范例引导：拖动至边界内外，再看把“成都華陽”径改成今地名会丢掉什么。
+机制背景：首尾年均计入。名称和类型不变，辖境变化使记录分段，隶属关系另记。"><place-time-lab></place-time-lab><div slot="footer">D16 · 浏览器实时筛选；建寧府三条实例据 Berman 2003 数据模型说明。</div></deck-slide>
 <deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 3.3" header-title="同现与在场：人名地名同句之后还要判断" transition="有了人、时、地，最常见的关系是“某人某时在某地”；它需要判断，而不能只靠同现读出。" theme="light" layout="flow4" mode="浏览器实时（学生判断；统计在打包的英文训练集上实时计算）；CBDB 以外的材料随课件发布，CBDB 课堂导入" notes="目的：分清同现与在场，并练习写出判断理由。
 范例引导：先尚通公記例：在武衞的是没写出的主语近卫尚通。两分钟练习做 HIPE 例。和标注者不同不要紧，理由写得出来就行。
 机制背景：HIPE 数据为 CC BY-NC-SA 4.0，仅打包英文训练集并在页脚注明许可；307／152 由页面从数据重算，与讲义数字核对。"><presence-lab></presence-lab><div slot="footer">D17 · 浏览器实时；HIPE-2026-data v1.0（CC BY-NC-SA 4.0）英文训练集；概述据 arXiv:2606.25935v1 摘要。</div></deck-slide>

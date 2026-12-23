@@ -86,69 +86,21 @@
     { label: '永正五年六月十四日（庚辰）', country: 'ja', era: '永正', y: 5, m: 6, leap: false, d: 14, fb: { first: 2272034, days: 30 } },
     { label: '元治元年十二月十五日', country: 'ja', era: '元治', y: 1, m: 12, leap: false, d: 15, fb: { first: 2402235, days: 29 } },
   ];
-  const EDTF_EX = [['某年（确知）', '1071'], ['某年某月某日', '1071-01-14'], ['约某年（638，約）', '638~'], ['某年？（存疑）', '1071?'], ['约且存疑', '1071%'], ['十一世纪七十年代', '107X'], ['某年至某年', '1071/1075'], ['某年以后', '1158/..'], ['某年以前', '../1156']];
   function edtf(s) {
     s = String(s).trim(); let m;
     const q = (x) => ({ '~': '近似', '?': '存疑', '%': '近似且存疑' }[x] || '');
-    if ((m = s.match(/^(\d{1,4})(?:-(\d{2}))?(?:-(\d{2}))?([~?%])?$/))) return { ok: true, a: +m[1], b: +m[1], text: `${m[1]}${m[2] ? '年' + (+m[2]) + '月' : '年'}${m[3] ? (+m[3]) + '日' : ''}`, qual: q(m[4]) };
-    if ((m = s.match(/^(\d{1,3})X$/))) return { ok: true, a: +m[1] * 10, b: +m[1] * 10 + 9, text: `${m[1]}0—${m[1]}9 年间（未详数位）`, qual: '' };
-    if ((m = s.match(/^(\d{1,4})\/(\d{1,4})$/))) return { ok: true, a: +m[1], b: +m[2], text: `${m[1]} 至 ${m[2]} 年`, qual: '区间' };
-    if ((m = s.match(/^(\d{1,4})\/\.\.$/))) return { ok: true, a: +m[1], b: null, text: `${m[1]} 年以后`, qual: '开放区间' };
-    if ((m = s.match(/^\.\.\/(\d{1,4})$/))) return { ok: true, a: null, b: +m[1], text: `${m[1]} 年以前`, qual: '开放区间' };
+    if ((m = s.match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?([~?%])?$/))) {
+      const y = +m[1], mo = +(m[2] || 1), day = +(m[3] || 1);
+      const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+      if (mo < 1 || mo > 12 || day < 1 || day > [31,leap?29:28,31,30,31,30,31,31,30,31,30,31][mo-1]) return { ok: false };
+      return { ok: true, a: +m[1], b: +m[1], text: `${m[1]}${m[2] ? '年' + (+m[2]) + '月' : '年'}${m[3] ? (+m[3]) + '日' : ''}`, qual: q(m[4]) };
+    }
+    if ((m = s.match(/^(\d{3})X$/))) return { ok: true, a: +m[1] * 10, b: +m[1] * 10 + 9, text: `${m[1]}0—${m[1]}9 年间（未详数位）`, qual: '' };
+    if ((m = s.match(/^(\d{4})\/(\d{4})$/))) return +m[1] > +m[2] ? { ok: false } : { ok: true, a: +m[1], b: +m[2], text: `${m[1]} 至 ${m[2]} 年`, qual: '区间' };
+    if ((m = s.match(/^(\d{4})\/\.\.$/))) return { ok: true, a: +m[1], b: null, text: `${m[1]} 年以后`, qual: '开放区间' };
+    if ((m = s.match(/^\.\.\/(\d{4})$/))) return { ok: true, a: null, b: +m[1], text: `${m[1]} 年以前`, qual: '开放区间' };
     return { ok: false };
   }
-  class CalendarLab extends PackLab {
-    get key() { return 'w7-d14'; }
-    defaults() { return { p: 0, country: 'zh', era: '熙寧', eraId: '', y: 3, m: 12, leap: false, d: '', gz: '丁卯', cal: 'jul', edtf: '638~' }; }
-    init() {
-      this.addEventListener('click', (e) => { const b = e.target.closest('[data-preset]'); if (!b) return; const pr = D14_PRESETS[+b.dataset.preset]; Object.assign(this.s, { p: +b.dataset.preset, country: pr.country, era: pr.era, eraId: '', y: pr.y, m: pr.m, leap: pr.leap, d: pr.d || '', gz: pr.gz || '' }); this.save(); });
-    }
-    compute() {
-      const s = this.s, full = !!this.pack?.calendar;
-      const eras = full ? W.Cal.findEras(s.country, s.era) : [];
-      const era = full ? (eras.find((e) => String(e[0]) === String(s.eraId)) || eras[0]) : null;
-      let mon = null, src = '';
-      if (era) { const m = W.Cal.month(era[0], +s.y, +s.m, s.leap === true || s.leap === 'true'); if (m) { mon = { first: m[4], days: m[5], name: m[2], status: m[6] }; src = 'DDBC 時間規範資料庫（材料包，CC BY-SA 3.0）'; } }
-      if (!mon) { const pr = D14_PRESETS.find((p) => p.country === s.country && p.era === s.era && p.y === +s.y && p.m === +s.m); if (pr) { mon = { first: pr.fb.first, days: pr.fb.days }; src = '预设内置（取自 DDBC，与 sxtwl 互验）'; } }
-      return { full, eras, era, mon, src };
-    }
-    render() {
-      const page = pageById('D14'); const s = this.s; const c = this.compute(); const { mon } = c;
-      const JDN = (j) => j; const fmt = (j) => { const jul = W.ymd(W.julFromJdn(j)), gre = W.ymd(W.gregFromJdn(j)); return s.cal === 'jul' ? `${jul}（儒略历）` : `${gre}（格里历）`; };
-      let days = [];
-      if (mon) {
-        if (s.d) days = [mon.first + (+s.d) - 1].filter((j) => +s.d >= 1 && +s.d <= mon.days);
-        else if (s.gz) days = Array.from({ length: mon.days }, (_, i) => mon.first + i).filter((j) => W.GZ[W.gzIndex(j)] === s.gz);
-      }
-      const j = days[0];
-      const eraOpts = c.eras.map((e) => `<option value="${e[0]}" ${String(e[0]) === String(c.era?.[0]) ? 'selected' : ''}>${esc(e[1].join('／'))}（${esc(e[3])}·${esc(e[4])}）</option>`).join('');
-      const gzOfFirst = mon ? W.GZ[W.gzIndex(mon.first)] : '';
-      const changes = this.pack?.calendar && j ? W.Cal.eraAt(s.country, j) : [];
-      const ed = edtf(s.edtf);
-      rerender(this, flowShell(page, [
-        { title: '原文日期', why: '年号、月、日或干支，照原文。', body: `<div class="presets">${D14_PRESETS.map((p, i) => `<button class="small ${s.p === i ? 'on' : ''}" data-preset="${i}">${esc(p.label)}</button>`).join('')}</div>
-          ${seg('country', [['zh', '中国'], ['ja', '日本']], s.country)}
-          <label class="field">年号 <input data-k="era" value="${esc(s.era)}" list="w7-eras"></label>${c.eras.length > 1 ? `<label class="field">同名年号 <select data-k="eraId">${eraOpts}</select></label>` : ''}
-          <datalist id="w7-eras">${c.full ? [...new Set(W.Cal.eras(s.country).flatMap((e) => e[1]))].slice(0, 2000).map((n) => `<option value="${esc(n)}">`).join('') : ''}</datalist>
-          <div class="row3"><label class="field">年 <input data-k="y" value="${esc(s.y)}" inputmode="numeric"></label><label class="field">月 <input data-k="m" value="${esc(s.m)}" inputmode="numeric"></label><label class="field"><input type="checkbox" data-k="leap" ${s.leap === true ? 'checked' : ''}> 闰</label></div>
-          <div class="row3"><label class="field">日 <input data-k="d" value="${esc(s.d)}" placeholder="或填干支→" inputmode="numeric"></label><label class="field">干支 <input data-k="gz" value="${esc(s.gz)}" placeholder="如 丁卯"></label></div>
-          ${c.full ? '' : '<p class="sub">未导入材料包：只能算四个预设。导入后可查任意年号月日（DDBC 中日历表）。</p>'}` },
-        { title: '年号与月份（查历表）', why: '月份的起讫要查朔闰表，干支只能在已知月份内定日。', body: mon ? `<dl class="kv"><dt>年号</dt><dd>${esc(c.era ? c.era[1].join('／') + '（' + c.era[3] + '·' + c.era[4] + '）' : s.era)}</dd><dt>该月朔日</dt><dd>JDN ${mon.first}（${gzOfFirst}）＝${W.ymd(W.julFromJdn(mon.first))} 儒略</dd><dt>大小</dt><dd>${mon.days} 天（${mon.days === 30 ? '大' : '小'}）</dd><dt>月份范围</dt><dd>JDN ${mon.first}—${mon.first + mon.days - 1}</dd></dl><p class="sub">来源：${esc(c.src)}${mon.status === 'P' ? '；此月为推算（proleptic）' : ''}</p>` : `<p class="warn">历表中找不到 ${esc(s.era)}${esc(s.y)}年${s.leap ? '闰' : ''}${esc(s.m)}月。</p>` },
-        { title: '干支推算', why: '干支纪日六十日一循环，从未间断。', body: `<div class="formula">干支序号 = (儒略日数 − 2433191) mod 60</div><p class="sub">2433191 为 1949-10-01（甲子）；0 甲子，3 丁卯，10 甲戌，16 庚辰。</p>` +
-          (mon ? (s.d ? (j ? `<p class="mono">(${mon.first} + ${+s.d - 1} − 2433191) mod 60 = ${W.gzIndex(j)} → ${W.GZ[W.gzIndex(j)]}</p>` : '<p class="warn">日超出本月天数</p>') :
-            `<p>本月内的“${esc(s.gz)}”日：${days.length ? days.map((x) => `<span class="mono">JDN ${x} → (${x} − 2433191) mod 60 = ${W.gzIndex(x)}；${s.m}月${x - mon.first + 1}日</span>`).join('<br>') : '无（此月没有这一干支日）'}</p>`) : '') },
-        { title: '儒略历与格里历', why: '1582 年以前西方日期通常用儒略历；证据表里注明用的是哪一种。', body: seg('cal', [['jul', '儒略历'], ['greg', '格里历']], s.cal) + (j ? `<p class="big-num">${fmt(j)}</p><p class="sub">另一种：${s.cal === 'jul' ? W.ymd(W.gregFromJdn(j)) + '（格里历）' : W.ymd(W.julFromJdn(j)) + '（儒略历）'}</p>
-          ${changes.length > 1 ? `<p class="warn small">这一天同时属于 ${changes.map((x) => x.era[1][0] + x.m[0] + '年' + x.m[2] + '月' + x.day + '日').join('、')}（改元）</p>` : ''}
-          <p class="note-box">证据表：原值“${esc(s.era)}${esc(s.y)}年${esc(s.m)}月${esc(s.d || s.gz)}”；规范值“${W.ymd(W.julFromJdn(j))}（儒略历）”；判断类型“推定”，理由写换算依据与历表来源。</p>` : '<p class="sub">尚未定日。</p>') },
-        { title: '不确定的写法', why: '“约”“存疑”可以有规范写法（EDTF），不必硬写成确定年份。', body: `<select data-k="edtf">${EDTF_EX.map(([l, v]) => `<option value="${v}" ${s.edtf === v ? 'selected' : ''}>${esc(l)}：${v}</option>`).join('')}</select>
-          <label class="field">EDTF <input data-k="edtf" value="${esc(s.edtf)}" class="mono"></label>
-          ${ed.ok ? `<p>${esc(ed.text)}${ed.qual ? '，' + esc(ed.qual) : ''}</p><div class="tl"><span style="left:${ed.a == null ? 0 : 10}%;right:${ed.b == null ? 0 : 10}%" class="${ed.qual ? 'fuzzy' : ''}"></span></div>` : '<p class="warn">超出本页支持的九种写法</p>'}
-          <p class="sub">EDTF 用公历；中历、和历先换算，换算依据另记（LoC EDTF 规范，讲义扩充五）。</p>` },
-      ], { active: j ? 3 : 1, done: j ? 3 : 0 }));
-    }
-  }
-  register('calendar-lab', CalendarLab);
-
   /* ================= D25 源位置对齐 ================= */
   const D25_SRC = { songshi: '王珪，字禹玉，成都華陽人，後徙舒。……熙寧三年，拜參知政事。', tang: '王珪，字叔玠，諡懿。', dnsr: '八日……今日九州大樹入洛、於武衞（構内本光院）在所令一見、' };
   const D25_PRESETS = [['tang', '叔玠'], ['tang', '叔珠'], ['songshi', '參知政事'], ['songshi', '王禹玉'], ['dnsr', '九州大樹']];

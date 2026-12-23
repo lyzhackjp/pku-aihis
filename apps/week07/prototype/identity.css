@@ -1,0 +1,76 @@
+/* 候选，未经教师确认。图形和图例共用同一组读数。 */
+.folio.identity {
+  & .op-heading h1 {line-height:1.37}
+  & .family {
+    display:grid;grid-template-columns:auto minmax(60px,1fr) minmax(205px,36%);
+    position:relative;width:min(90%,860px);align-items:center;align-self:center;
+  }
+  & .family>div:first-child {text-align:center;color:var(--jade)}
+  & .family>div:last-child {grid-column:3;display:grid;grid-template-rows:repeat(4,1fr);gap:1vh;padding-block:.5vh}
+  & .family button {display:flex;align-items:center;justify-content:space-between;font:600 clamp(19px,1.55vw,27px)/1.38 var(--book)}
+  & .family button small {font:500 .78em ui-monospace,monospace}
+  /* 行高由四条记录确定，避免 SVG 固有宽高比撑高整行。 */
+  & .family svg {position:absolute;grid-column:2/3;inset:0;width:100%;height:100%;background:transparent}
+  & .family path {fill:none;stroke:var(--jade);vector-effect:non-scaling-stroke;stroke-width:2.4}
+  & .op-plate {grid-template-columns:minmax(0,44%) 1fr;grid-template-rows:minmax(0,1fr);max-height:47vh}
+  & .op-plate svg {width:100%;height:100%;background:#efece2}
+  & .op-plate rect {stroke-width:2;fill:#a94e2510}
+  & .op-plate rect.selected {stroke:var(--jade);fill:#18705f18}
+  & .op-plate rect:focus-visible {stroke:#b03c18;stroke-width:4}
+  & .op-plate .op-hint {margin-top:0}
+  & .op-line .rec-field {display:flex;gap:6px}
+  & .op-line select {width:auto}
+  & .op-source {white-space:pre-wrap}
+  & .write {display:grid;gap:6px}
+  & .checks>div {display:grid;grid-template-columns:1fr 1fr auto;border-bottom:1px solid var(--rule);padding:.62em 0;align-items:baseline}
+  & .checks strong {color:var(--jade)}
+  & .date-grid {display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:10px;align-items:end}
+  & .date-grid input[type=checkbox] {width:1em;height:1em;vertical-align:middle;accent-color:var(--jade)}
+  & .date-grid label:last-child {padding-bottom:.32em}
+  & .time-ends {display:flex;align-items:center;gap:8px;color:var(--jade);font-variant-numeric:tabular-nums}
+  & .time-ends span {border-bottom:3px solid;flex:1;text-align:center}
+  & .time-ends .uncertain {border-bottom-style:dashed}
+  & .axis {width:min(100%,1000px);align-self:center;margin:3.5vh auto 1.2vh}
+  & .periods {position:relative;height:clamp(45px,9vh,105px)}
+  & .periods button {position:absolute;height:100%;background:#dce4d6;color:var(--jade);border-radius:0;border:1px solid var(--paper);font:600 1.45em var(--book);padding:0}
+  & .periods button[aria-pressed=true] {background:var(--jade);color:white}
+  & .periods i {pointer-events:none;position:absolute;top:0;height:100%;width:3px;transform:translateX(-50%);background:var(--rust);box-shadow:0 0 0 1px var(--paper)}
+  & .periods,& .ticks {margin-inline:8px}
+  & input[type=range] {display:block;accent-color:var(--rust);padding:0;margin:10px 0 0;cursor:ew-resize}
+  & .ticks {position:relative;height:1.65em;font-variant-numeric:tabular-nums;color:var(--jade)}
+  & .ticks b {position:absolute;white-space:nowrap}
+  & .ticks b:not(:first-child,:last-child) {transform:translateX(-50%)}
+  & .ticks b:last-child {right:0}
+  & .op-line label:has([data-k=y]) {display:flex;align-items:center;gap:6px}
+  & .op-line input[data-k=y] {width:5.2em;text-align:center;font-weight:600}
+}
+@media(max-width:760px){
+  .folio.identity {
+    & .op-heading h1 {font-size:22px}
+    & .op-line>.rec-field {gap:3px}
+    & .op-line select {padding:4px 1px;max-width:114px;font-size:14px}
+    & .family {grid-template-columns:86px minmax(44px,1fr) 155px;width:100%}
+    & .family button {font-size:17px;padding:10px 6px}
+    & .family button small {font-size:13px}
+    & .family .op-hint {font-size:14px}
+    & .op-plate {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:6px;max-height:none}
+    & .op-plate>section {gap:3px}
+    & .op-plate>section:first-child {min-height:0}
+    & .op-plate .op-source {font-size:16px;line-height:1.34}
+    & .op-plate .op-label {font-size:13px}
+    & .op-work>.choices button {padding:5px 3px}
+    & .op-line input[data-k=y] {width:4.7em}
+    & .date-grid {gap:5px}
+    & .date-grid input {display:block;padding:4px;font-size:16px}
+    & .date-grid input[type=checkbox] {display:inline}
+    & .ticks {font-size:14px}
+    & .op-source {font-size:17px;line-height:1.44}
+    & .op-line .op-quote {text-align:center}
+    & .op-quote {font-size:21px}
+    & .checks>div {padding:4px}
+    & .op-foot {min-height:105px}
+    & .op-foot button {padding:5px}
+    & .time-ends {font-size:15px}
+    & .write {font-size:15px}
+  }
+}
