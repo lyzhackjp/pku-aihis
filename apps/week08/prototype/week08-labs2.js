@@ -1,4 +1,4 @@
-/* 第八周页面组件（二）：D20、D23、D24。依赖 week08-labs.js 导出的 window.W8L。 */
+/* 第八周页面组件（二）：D23、D24。依赖 week08-labs.js 导出的 window.W8L。 */
 (() => {
   'use strict';
   const { esc, store, pageById, pageLink, download, flowShell, rerender, register } = window.Deck;
@@ -18,47 +18,6 @@
 
   window.W8L.workGraph = workGraph;
   window.W8L.toyP = toyP;
-
-  class YearsLab extends Lab {
-    defaults() { return { mat: 'cbdb-wanggui', miss: null, suspect: null, incl: true, width: '10', at: '', pa: '甲', pb: '丁' }; }
-    render() {
-      const m = this.mat(this.s.mat);
-      if (!m) { rerender(this, `${W.matSelect('network', this.s.mat)}${this.s.mat === 'cbdb-wanggui' ? W.gate('CBDB 1845 号社会关系边表（Year 栏）', 'CBDB 王珪记录') : '<p class="nil">材料缺</p>'}`); return; }
-      const miss = (this.s.miss ?? (m.declare?.missing_time || []).join(',')).split(/[,，\s]+/).filter(Boolean), sus = (this.s.suspect ?? (m.declare?.suspect_time || []).join(',')).split(/[,，\s]+/).filter(Boolean);
-      const raw = {}; m.edges.forEach((e) => { const t = e.time_raw ?? (e.time != null ? String(e.time) : '（空）'); raw[t] = (raw[t] || 0) + 1; });
-      const rawRows = Object.entries(raw).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, miss.includes(k) ? '缺省' : sus.includes(k) ? '可疑' : '', miss.includes(k)]);
-      const yrs = m.edges.map((e) => { const r = e.time_raw ?? String(e.time ?? ''); const n = Number(r); return { e, r, y: r !== '' && !miss.includes(r) && Number.isFinite(n) ? n : null }; });
-      const dated = yrs.filter((x) => x.y != null), W0 = Number(this.s.width);
-      const lo = dated.length ? Math.floor(Math.min(...dated.map((x) => x.y)) / W0) * W0 : 0, hi = dated.length ? Math.max(...dated.map((x) => x.y)) : 0;
-      const slices = []; for (let a = lo; a <= hi; a += W0) slices.push([a, a + W0 - 1, dated.filter((x) => x.y >= a && x.y < a + W0).length]);
-      const at = Number(this.s.at) || (slices[0]?.[0] ?? 0), cur = slices.find((s) => s[0] === at) || slices[0];
-      const inSlice = cur ? dated.filter((x) => x.y >= cur[0] && x.y <= cur[1]) : [];
-      const birth = m.id === 'cbdb-wanggui' ? 1019 : null;
-      const col1 = `<p class="sub">时间一栏的原值（未作任何换算）：</p>${W.bars(rawRows.map(([k, v, note, dim]) => [k, v, note, dim]))}
-        <p class="sub">${m.id === 'cbdb-wanggui' ? '讲义：0 为 68 条、-1 为 11 条、1085 为 14 条，有具体年份的 4 条。1085 恰为王珪卒年；1011 早于王珪出生（1019），推测为韓國華卒年（讲义推断，待核）。' : ''}</p>`;
-      const col2 = `<label>缺省值（这些原值视为“无年份”）<input data-k="miss" value="${esc(miss.join(','))}"></label>
-        <label>可疑值（加提示，不改数据）<input data-k="suspect" value="${esc(sus.join(','))}"></label>
-        <p class="okbox">有年份 ${dated.length} 条，缺省 ${yrs.length - dated.length} 条。${sus.length ? `其中可疑值（${sus.map(esc).join('、')}）${dated.filter((x) => sus.includes(x.r)).length} 条。` : ''}${birth ? `早于事主出生（${birth}）的 ${dated.filter((x) => x.y < birth).length} 条。` : ''}</p>
-        <p class="sub">CBDB 年份 0、-1 的含义未见接口文档说明；新记录以 -9999 表示未知（据 CBDB 代码库）。页面让使用者声明，不替数据库下结论。</p>`;
-      const col3 = slices.length ? `<p>切片宽度 ${seg('width', [['5', '5 年'], ['10', '10 年'], ['20', '20 年']], this.s.width)}</p>
-        <div class="slicebars">${slices.map(([a, b, n]) => `<button data-set="at:${a}" class="${cur && a === cur[0] ? 'on' : ''}" title="${a}—${b}：${n} 条"><span style="height:${(n / Math.max(1, ...slices.map((s) => s[2]))) * 100}%"></span><i>${a}</i></button>`).join('')}</div>
-        <p class="okbox">${cur ? `${cur[0]}—${cur[1]}：${cur[2]} 条` : ''}${sus.length && cur && inSlice.some((x) => sus.includes(x.r)) ? `，其中 ${inSlice.filter((x) => sus.includes(x.r)).length} 条是可疑值 ${sus.join('、')}：这一片的“高峰”可能是编码造成的。` : ''}</p>
-        <ul class="small">${inSlice.slice(0, 12).map((x) => `<li><span class="mono">${esc(x.r)}</span>｜${esc(x.e.type || '')}｜${esc(m.nodes.find((n) => n.id === x.e.t)?.label || x.e.t)}｜${esc((x.e.ref || '').slice(0, 30))}</li>`).join('')}</ul>` : '<p class="nil">声明缺省值后没有任何有年份的记录。</p>';
-      // 进阶：时间顺序路径（小型时序网）
-      const T = this.mat('toy-temporal'); let col4 = '';
-      if (T) {
-        const ids = T.nodes.map((n) => n.id), arrive = { [this.s.pa]: -Infinity }, via = {};
-        const E = [...T.edges].sort((a, b) => a.time - b.time); for (const e of E) for (const [x, y] of [[e.s, e.t], [e.t, e.s]]) if (arrive[x] != null && arrive[x] <= e.time && (arrive[y] == null || e.time < arrive[y])) { arrive[y] = e.time; via[y] = [x, e.time]; }
-        const path = []; let c = this.s.pb; while (c && via[c]) { path.unshift(`${via[c][0]}→${c}（${via[c][1]}）`); c = via[c][0]; }
-        col4 = `<details data-adv><summary>进阶：时间顺序路径（教学构造的小型时序网）</summary><p class="sub">边：${T.edges.map((e) => `${e.s}—${e.t}（${e.time}）`).join('；')}</p>
-          <p>消息从 <select data-k="pa">${ids.map((i) => `<option ${this.s.pa === i ? 'selected' : ''}>${i}</option>`).join('')}</select> 能否传到 <select data-k="pb">${ids.map((i) => `<option ${this.s.pb === i ? 'selected' : ''}>${i}</option>`).join('')}</select>？</p>
-          <p class="okbox">${this.s.pa === this.s.pb ? '同一人。' : arrive[this.s.pb] != null ? `能：${path.join('，')}` : '不能：沿路径的边，时间必须递增。'}</p>
-          <p class="sub">把所有年份压成一张静态网，甲—乙—丙—丁是连通的；按时间顺序，甲在 1060 年才连上乙，而乙与丙的往来一次在 1055、一次在 1070，消息只能走 1070 那次。</p></details>`;
-      }
-      rerender(this, `${W.matSelect('network', this.s.mat)}${flowShell(pageById('D20'), [{ title: '看年份分布', body: col1 }, { title: '声明缺省值', body: col2 }, { title: '切片', body: col3 }, { title: '时间顺序路径', body: col4 }])}`);
-    }
-  }
-  register('years-lab', YearsLab);
 
   /* ================= D23 回读：王珪边表小任务（贯穿页） ================= */
   const STAGES = [

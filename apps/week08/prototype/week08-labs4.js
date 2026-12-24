@@ -22,6 +22,7 @@
     return [lng + dLng, lat + dLat];
   }
   const okCoord = (p) => Number.isFinite(p?.lng) && Number.isFinite(p?.lat) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 && p.lng !== 0 && p.lat !== 0;
+  const validPoint = p => Number.isFinite(p?.lng) && Number.isFinite(p?.lat) && Math.abs(p.lng)<=180 && Math.abs(p.lat)<=90;
   function fitBox(pts, pad = 1.5, min = 6, valid = okCoord) {
     const v = pts.filter(valid); if (!v.length) return [100, 18, 125, 45];
     let x0 = Math.min(...v.map((p) => p.lng)), x1 = Math.max(...v.map((p) => p.lng)), y0 = Math.min(...v.map((p) => p.lat)), y1 = Math.max(...v.map((p) => p.lat));
@@ -39,7 +40,7 @@
     const d = document.createElement('dialog'); d.className = 'zoom tdt'; d.innerHTML = `<div class="tdt-map" style="width:min(92vw,1100px);height:72vh"></div><p class="sub">底图：天地图${gs ? '（审图号：' + esc(gs) + '）' : ''}；点为本页数据。<button class="small" data-close="1">关闭</button></p>`;
     document.body.append(d); d.showModal(); d.addEventListener('click', (e) => { if (e.target.dataset.close) { d.close(); d.remove(); } });
     const go = () => { const L = window.L, m = L.map(d.querySelector('.tdt-map'), { preferCanvas: true }); (new Function('L', 'm', tdtLayers(tk, gs, TDT().credit) + 'tdtVec.addTo(m);'))(L, m);
-      const g = L.featureGroup(pts.filter(okCoord).map((p) => L.circleMarker([p.lat, p.lng], { radius: 4, color: p.color || '#164ec7' }).bindPopup(esc(p.label || p.id || '')))).addTo(m); if (pts.length) m.fitBounds(g.getBounds(), { maxZoom: 9 }); else m.setView([34, 110], 4); };
+      const g = L.featureGroup(pts.filter(key==='d19'?validPoint:okCoord).map((p) => L.circleMarker([p.lat, p.lng], { radius: 4, color: p.color || '#164ec7' }).bindPopup(esc(p.label || p.id || '')))).addTo(m); if (pts.length) m.fitBounds(g.getBounds(), { maxZoom: 9 }); else m.setView([34, 110], 4); };
     if (window.L) go(); else { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.append(c); const sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = go; document.head.append(sc); }
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-tdt]'); if (b) openTdt(b.dataset.tdt); });
@@ -56,7 +57,7 @@
   }
   function mapSvg(points, { w = 520, h = 380, bbox = null, labels = true, arrows = [], key = '', alpha = 0.85, dot = 4, coast = true } = {}) {
     if (SITE.public) coast = false; MAPS.set(key, points);
-    const B = bbox || fitBox(points, 1.5, 6, key === 'd18' ? W.geo18.valid : okCoord); const [x0, y0, x1, y1] = B; const td = TDT();
+    const B = bbox || fitBox(points, 1.5, 6, key === 'd18' ? W.geo18.valid : key === 'd19' ? validPoint : okCoord); const [x0, y0, x1, y1] = B; const td = TDT();
     let P, kmPx, tiles = '';
     if (td.tk) {
       // 先在 0 级（256 像素见全球）的墨卡托坐标中求范围，再取能放下范围的级别；整数级别取瓦片，小数部分用来放大瓦片
@@ -78,7 +79,7 @@
     if (td.tk) coast = false;
     const scs = coast && y0 < 20 && x1 > 108 && x0 < 122;
     const lines = coast ? (PUB().basemap?.coast || []).filter((l) => l.some(([a, b]) => a >= x0 - 2 && a <= x1 + 2 && b >= y0 - 2 && b <= y1 + 2)).map((l) => `<polyline points="${l.map(([a, b]) => P(a, b).map((v) => v.toFixed(1)).join(',')).join(' ')}"/>`).join('') : '';
-    const pts = points.filter(key === 'd18' ? W.geo18.valid : okCoord).map((p) => { const [x, y] = P(p.lng, p.lat); return `<g class="mpt" data-pt="${esc(p.id ?? '')}">${p.r_km ? `<circle class="err" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(2, p.r_km * kmPx).toFixed(1)}"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.size || dot}" fill="${p.color || '#164ec7'}" fill-opacity="${alpha}" ${p.ring ? 'stroke="#a33" stroke-width="2"' : ''}><title>${esc(p.label || '')} ${(key==='d18'?[p.lng,p.lat]:[p.lat,p.lng]).map(v=>v.toFixed(3)).join(', ')}</title></circle>${labels && p.label ? `<text x="${(x + 6).toFixed(1)}" y="${(y - 5).toFixed(1)}">${esc(p.label)}</text>` : ''}</g>`; }).join('');
+    const pts = points.filter(key === 'd18' ? W.geo18.valid : key === 'd19' ? validPoint : okCoord).map((p) => { const [x, y] = P(p.lng, p.lat); return `<g class="mpt" data-pt="${esc(p.id ?? '')}">${p.r_km ? `<circle class="err" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(2, p.r_km * kmPx).toFixed(1)}"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.size || dot}" fill="${p.color || '#164ec7'}" fill-opacity="${alpha}" ${p.ring ? 'stroke="#a33" stroke-width="2"' : ''}><title>${esc(p.label || '')} ${(key==='d18'||key==='d19'?[p.lng,p.lat]:[p.lat,p.lng]).map(v=>v.toFixed(3)).join(', ')}</title></circle>${labels && p.label ? `<text x="${(x + 6).toFixed(1)}" y="${(y - 5).toFixed(1)}">${esc(p.label)}</text>` : ''}</g>`; }).join('');
     const arr = arrows.filter(([a, b]) => okCoord(a) && okCoord(b)).map(([a, b, c]) => { const [xa, ya] = P(a.lng, a.lat), [xb, yb] = P(b.lng, b.lat); return `<line x1="${xa.toFixed(1)}" y1="${ya.toFixed(1)}" x2="${xb.toFixed(1)}" y2="${yb.toFixed(1)}" stroke="${c || '#a33'}" stroke-width="1.6" marker-end="url(#ah${key})"/>`; }).join('');
     // 比例尺：取 50、100、200、500、1000 公里中最接近图宽四分之一的（墨卡托下按图中心纬度计）
     const sc = [50, 100, 200, 500, 1000].reduce((a, b) => (Math.abs(b * kmPx - w / 4) < Math.abs(a * kmPx - w / 4) ? b : a));
@@ -99,16 +100,6 @@
     while ((m = re.exec(body))) { try { out.push(JSON.parse(m[0])); } catch { /* 跳过残缺项 */ } }
     return out.length ? { [key]: out, truncated: true } : null;
   }
-  /* 现场再跑一次：用“模型接入”中选定的引擎（API／本机服务，或浏览器内 Qwen3）发送与保存记录同一份提示词 */
-  async function liveRerun(lab, run, key, btn) {
-    if (!window.W8Live) { lab._liveErr = '浏览器内模型需经本机服务打开（file:// 下不可用）'; lab.render(); return; }
-    btn.disabled = true; btn.textContent = '运行中…（' + window.W8Live.engineLabel() + '）';
-    try { const r = await window.W8Live.chat([{ role: 'user', content: run.prompt }], { maxTokens: 2048, json: true }); const parsed = lenientJSON(r.text, key); lab._live = { parsed, raw: r.text, via: r.via, seconds: r.seconds, date: new Date().toLocaleString() }; lab._liveErr = parsed ? '' : '回复中没有可解析的 JSON，原文见下'; }
-    catch (e) { lab._liveErr = String(e.message || e).slice(0, 240); }
-    lab.render();
-  }
-  const liveBar = (lab) => `<p><button class="small" data-rerun="1">用模型现场再跑一次</button> <span class="sub">${window.W8Live ? '当前：' + esc(window.W8Live.engineLabel()) + '（在顶栏“模型接入”中切换）' : ''}</span>${lab._live ? ` <button class="small" data-rerun="back">回到保存的记录</button>` : ''}</p>${lab._liveErr ? `<p class="nil">${esc(lab._liveErr)}</p>${lab._live?.raw ? `<details><summary>模型原始回复</summary><pre class="code">${esc(lab._live.raw)}</pre></details>` : ''}` : ''}`;
-
   /* ================= CHGIS TGAZ：快照或在线查询 ================= */
   const TG = new Map();
   // D16 按所选年份监听共享查询。完成通知不依赖相邻页是否可见。
@@ -119,6 +110,7 @@
   }
   function notifyTG(yr){
     document.querySelectorAll('gazetteer-lab').forEach(page=>page.onQueryProgress?.(yr));
+    document.querySelectorAll('qgis-lab').forEach(page=>page.onQueryProgress?.(yr));
   }
   const tgKey = (n, yr) => `${n}|${yr || ''}`;
   function tgGet(n, yr) { const k = tgKey(n, yr); if (TG.has(k)) return TG.get(k); const snap = LX()?.tgaz?.results?.[k]; return snap || null; }
@@ -204,105 +196,9 @@
     ['属性表与连接', '每个图层都有一张表；可按共同字段与别的表连接', '把“任官表”按地名编号连到“地名表”'], ['符号化', '按类别着色、按数值定大小、生成热力图', '颜色与大小来自字段，和网络图一样不是额外的证据'],
     ['配准旧地图', '给扫描的古地图逐点指定真实坐标，使之与今图叠合', '舆图本身的绘制误差会被带进来，配准不等于纠正'], ['空间分析', '缓冲区、叠加、距离、按区域计数', '坐标有误差时，距离与计数都要打折扣'],
     ['时间控制器', '按日期字段逐年播放图层', '依赖年份字段，第五节的缺省值问题在这里同样出现'], ['打印布局', '加图例、比例尺、指北针与出处，导出图片', '论文用图要注明底图来源与坐标系']];
-  class QgisLab extends Lab {
-    defaults() { return { crs: 'wgs', step: '1', color: 'src', out: {} }; }
-    render() {
-      const ref = gazetteerRef(); if (!Object.keys(ref).length && !this._asked) { this._asked = true; ensureTG().then(() => this.render()); }
-      const rows = Object.entries(ref).map(([n, p]) => ({ id: n, name: n, lng: p.lng, lat: p.lat, src: p.item.src, type: p['feature type'] }));
-      const col1 = `<table class="steps small"><tr><th>地名</th><th>经度</th><th>纬度</th><th>出处</th></tr>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${f2(r.lng, 4)}</td><td>${f2(r.lat, 4)}</td><td>${esc(r.src)}</td></tr>`).join('')}</table>
-        <p class="sub">取自 ${pageLink('D16')} 选定的 CHGIS 记录（${rows.length} 条${rows.length ? '' : '；正在在线查询，或请导入本机材料包'}）。在 QGIS 中：图层 › 添加图层 › 添加分隔文本图层，X 字段选经度、Y 字段选纬度，几何 CRS 选 EPSG:4326（WGS 84）。</p>
-        <button class="small" data-csv="1">下载这张表（CSV）</button>`;
-      const shifted = rows.map((r) => { const [x, y] = wgs2gcj(r.lng, r.lat); return { ...r, glng: x, glat: y, d: hav([r.lng, r.lat], [x, y]) * 1000 }; });
-      const show = this.s.crs === 'gcj';
-      const col2 = `<p>${seg('crs', [['wgs', '按 WGS 84 画'], ['gcj', '误叠到 GCJ-02 底图上']], this.s.crs)}</p>
-        ${mapSvg(shifted.map((r) => ({ id: r.id, lng: r.lng, lat: r.lat, label: r.name })), { key: 'd17', w: 340, h: 260, arrows: show ? shifted.map((r) => [{ lng: r.lng, lat: r.lat }, { lng: r.glng, lat: r.glat }]) : [] })}
-        <table class="steps small"><tr><th>地名</th><th>偏移（米）</th></tr>${shifted.map((r) => `<tr><td>${esc(r.name)}</td><td>${f2(r.d, 0)}</td></tr>`).join('')}</table>
-        <p class="sub">国内地图服务（高德等）用 GCJ-02，与 WGS 84 相差数百米；在这一比例尺下几百米看不出来，放大到城市一级才看得见，偏移量见表。CSV 里的经纬度一般是 WGS 84，叠加前先确认底图用哪一种坐标系（讲义 4.2）。换算用的是公开实现中通行的公式，页面只作演示。</p>`;
-      const cats = [...new Set(rows.map((r) => r[this.s.color] || '（空）'))];
-      const col3 = `<p>按哪一栏着色：${seg('color', [['src', '出处'], ['type', 'CHGIS 类型']], this.s.color)}</p>
-        ${mapSvg(rows.map((r) => ({ id: r.id, lng: r.lng, lat: r.lat, label: r.name, color: W.PALETTE[cats.indexOf(r[this.s.color] || '（空）') % W.PALETTE.length], size: 6 })), { key: 'd17b', w: 340, h: 260 })}
-        <p class="sub">图例：${cats.map((c, i) => `<span style="color:${W.PALETTE[i % W.PALETTE.length]}">●</span> ${esc(c)}`).join('　')}。颜色来自字段，和网络图一样不是额外的证据。</p>`;
-      const out = this.s.out || {}; const need = [['legend', '图例'], ['scale', '比例尺'], ['north', '指北针'], ['src', '底图来源与地名出处'], ['crs', '坐标系'], ['shenshu', '公开发表时用有审图号的底图']];
-      const col4 = `<table class="steps small">${QGIS_FLOW.map(([a, b, c], i) => `<tr><td><b>${a}</b></td><td>${esc(b)}</td><td class="sub">${esc(c)}</td></tr>`).join('')}</table>
-        <p class="sub">讲义 @fig-qgis-flow；扩充部分丙二。</p><h4>实际操作截图</h4>${W.shotGallery('qgis', this.s.shot)}
-        <p>出图前检查：</p>${need.map(([k, n]) => `<label class="check-row small"><input type="checkbox" data-out="${k}" ${out[k] ? 'checked' : ''}>${n}</label>`).join('')}
-        <p><button class="small" data-svg="1">下载第二栏地图（SVG）</button></p>`;
-      this._rows = rows;
-      rerender(this, flowShell(pageById('D17'), [{ title: '表格上图', body: col1 }, { title: '参照系', body: col2 }, { title: '符号化', body: col3 }, { title: '出图', body: col4 }]));
-    }
-    init() {
-      this.addEventListener('click', (e) => {
-        if (e.target.dataset.csv) download('d16_地名坐标.csv', '﻿name,lng,lat,source,chgis_type\n' + (this._rows || []).map((r) => [r.name, r.lng, r.lat, r.src, r.type].join(',')).join('\n'), 'text/csv');
-        if (e.target.dataset.svg) download('d17_map.svg', this.querySelector('svg.mapsvg').outerHTML, 'image/svg+xml');
-      });
-      this.addEventListener('change', (e) => { const k = e.target.dataset.out; if (k) { this.s.out = { ...this.s.out, [k]: e.target.checked }; this.save(); } });
-    }
-  }
-  register('qgis-lab', QgisLab);
-
   /* ================= D18 大语言模型提取地点 ================= */
-  const nrm = (s) => String(s || '').replace(/[，。、；：「」『』（）\s…]/g, '').replace(/吴/g, '吳').replace(/庆/g, '慶');
   const GeoLlmLab = W.geo18.component({ Lab, hav, mapSvg, TDT, gazetteerRef, items: D16_ITEMS, lenientJSON, ensureTG });
   register('geollm-lab', GeoLlmLab);
-
-  /* ================= D19 智能体做空间分析：网页地图 ================= */
-  class WebMapLab extends Lab {
-    defaults() { return { mat: 'wang2022-shenzong', swap: false, coast: true, checks: {} }; }
-    pointsOf(m) {
-      if (!m) return [];
-      if (m.kind === 'points') return (m.rows || m.points || []).map((r, i) => ({ id: String(i), label: r.name, lat: Number(r.lat), lng: Number(r.lng), ref: r.ref, prec: r.precision }));
-      return (m.nodes || []).map((n) => ({ id: n.id, label: n.label, lat: Number(n.attrs?.lat), lng: Number(n.attrs?.lng) }));
-    }
-    render() {
-      const list = [...W.Mat.list('network').filter((m) => m.nodes?.some((n) => n.attrs?.lat != null)), ...W.Mat.list('points')];
-      const m = this.mat(this.s.mat) || list[0];
-      const sel = `<span class="matbar"><label>点表 <select data-k="mat">${list.map((x) => `<option value="${esc(x.id)}" ${x.id === m?.id ? 'selected' : ''}>${esc(x.title)}${x.kind === 'network' ? '（节点坐标）' : ''}</option>`).join('')}</select></label><button class="small" data-open-import="points">导入点表</button></span>`;
-      if (!m) { rerender(this, `${sel}<p class="sub">公开材料载入中……</p>`); return; }
-      const swap = this.s.swap === true || this.s.swap === 'true';
-      let pts = this.pointsOf(m); if (swap) pts = pts.map((p) => ({ ...p, lat: p.lng, lng: p.lat }));
-      const good = pts.filter(okCoord), bad = pts.filter((p) => !okCoord(p)), outLat = pts.filter((p) => Math.abs(p.lat) > 90);
-      const loc = new Map(); good.forEach((p) => { const k = p.lng.toFixed(4) + ',' + p.lat.toFixed(4); loc.set(k, (loc.get(k) || 0) + 1); });
-      const stacked = [...loc.entries()].sort((a, b) => b[1] - a[1]);
-      const medLat = good.map((p) => p.lat).sort((a, b) => a - b)[good.length >> 1], medLng = good.map((p) => p.lng).sort((a, b) => a - b)[good.length >> 1];
-      const suspect = outLat.length > pts.length / 2 || (good.length && medLat > medLng && medLng < 60 && medLat > 60);
-      const col1 = `${W.card(m, { compact: true })}<p class="sub">列：经度 lng、纬度 lat。导入自己的点表时，导入页会让你指明哪一栏是经度、哪一栏是纬度。</p>`;
-      const col2 = `${mapSvg(good.map((p) => ({ ...p, size: 2.5 })), { key: 'd19', w: 380, h: 320, labels: false, alpha: 0.35, coast: this.s.coast === true || this.s.coast === 'true', bbox: good.length ? null : [60, -5, 160, 60] })}
-        ${SITE.public || TDT().tk ? '' : `<p><label class="check-row small"><input type="checkbox" data-k="coast" ${this.s.coast === true || this.s.coast === 'true' ? 'checked' : ''}>底图：Natural Earth 海岸线（离线，公有领域；示意）</label></p>`}
-        <p><button class="small" data-leaflet="1">下载 Leaflet 网页</button> <span class="sub">${SITE.public ? (TDT().tk ? '网页用天地图底图（有审图号）。' : '公开版下载的网页不带底图；配置天地图密钥后用天地图。') : '网页里带离线海岸线；右上角可换 CARTO 联网底图（无审图号，只供课堂练习）' + (TDT().tk ? '，或天地图（有审图号）' : '') + '。'}Leaflet 库本身仍从 unpkg 联网载入。</span></p>`;
-      const col3 = `<p><button data-set="swap:${swap ? 'false' : 'true'}">${swap ? '换回经纬度' : '交换经纬度两栏'}</button></p>
-        ${suspect ? '<p class="nil">疑似经纬度颠倒：多数点的“纬度”超出 ±90 度，或纬度普遍大于经度（在东亚不可能）。</p>' : '<p class="sub">交换以后再看：多数点的纬度会超出 ±90 度，无法上图。</p>'}
-        <p class="sub">交换后可画的点 ${good.length}，无法画的 ${bad.length}。</p>`;
-      const c = this.s.checks || {};
-      const col4 = `<p class="okbox">表格 ${pts.length} 行，地图 ${good.length} 点。${bad.length ? `另有 ${bad.length} 行坐标缺失或越界，没有画出。` : ''}</p>
-        <p class="sub">点落在同一位置的：${stacked.filter(([, n]) => n > 1).length} 处；最多的一处 ${stacked[0]?.[1] || 0} 个点叠在 ${esc(stacked[0]?.[0] || '')}${m.id === 'wang2022-shenzong' ? '（开封：籍贯记为京城或只知道到府州的人，都落在同一个点上）' : ''}。看上去只有 ${loc.size} 个点。</p>
-        ${pts.some((p) => p.prec) ? `<p class="sub">位置精度（Pleiades 的 locationPrecision 字段）：${Object.entries(pts.reduce((o, p) => ((o[p.prec || '未注'] = (o[p.prec || '未注'] || 0) + 1), o), {})).map(([k, v]) => `${esc(k)} ${v}`).join('、')}。rough 的点只是大致位置，上图时与 precise 的点看起来一样确定。</p>` : ''}
-        ${[['n', '点数是否等于表格行数'], ['ll', '经纬度是否放反'], ['src', '每个点能否点开看到原文与出处'], ['base', '底图有无审图号（公开发表时）']].map(([k, n]) => `<label class="check-row small"><input type="checkbox" data-ck="${k}" ${c[k] ? 'checked' : ''}>${n}</label>`).join('')}
-        <p class="sub">讲义 4.4：让智能体用 Leaflet 或 ECharts 写网页地图时，检查这四件事。</p>`;
-      this._pts = good; this._title = m.title;
-      rerender(this, `${sel}${flowShell(pageById('D19'), [{ title: '上传点表', body: col1 }, { title: '生成地图', body: col2 }, { title: '交换经纬度', body: col3 }, { title: '检查四件事', body: col4 }])}`);
-    }
-    init() {
-      this.addEventListener('change', (e) => { const k = e.target.dataset.ck; if (k) { this.s.checks = { ...this.s.checks, [k]: e.target.checked }; this.save(); } });
-      this.addEventListener('click', (e) => {
-        if (!e.target.dataset.leaflet) return;
-        const data = JSON.stringify((this._pts || []).map((p) => [p.lat, p.lng, (p.label || '') + (p.ref ? '｜' + p.ref : '')]));
-        // 离线海岸线（Natural Earth，公有领域）随网页一起写入，打开即可见；联网底图换用 CARTO（OpenStreetMap 的瓦片服务器拒绝 file:// 打开的网页，返回 403）
-        const pts0 = this._pts || [], lo = (k, f) => f(...pts0.map((q) => q[k])), bb = pts0.length ? [lo('lng', Math.min) - 5, lo('lat', Math.min) - 5, lo('lng', Math.max) + 5, lo('lat', Math.max) + 5] : [60, -5, 160, 60];
-        const tdtK = TDT();
-        const coast = SITE.public ? '[]' : JSON.stringify((PUB().basemap?.coast || []).filter((l) => l.some(([x, y]) => x >= bb[0] && x <= bb[2] && y >= bb[1] && y <= bb[3])).map((l) => l.map(([x, y]) => [y, x])));
-        download('webmap.html', `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(this._title)}</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><style>html,body,#m{height:100%;margin:0}#m{background:#f7f9fa}</style></head><body><div id="m"></div><script>
-const pts=${data};const coast=${coast};const m=L.map('m',{preferCanvas:true});
-const B={};${SITE.public ? '' : `const off=L.layerGroup(coast.map(l=>L.polyline(l,{color:'#8aa0b4',weight:1,interactive:false})));B['海岸线轮廓（离线，Natural Earth；示意）']=off;
-B['CARTO 浅色底图（联网，无审图号，只供课堂练习）']=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap contributors &copy; CARTO（无审图号）'});`}
-${tdtK.tk ? tdtLayers(tdtK.tk, tdtK.gs, tdtK.credit) + "B['天地图（审图号：" + (tdtK.gs || '见天地图网站') + "）']=tdtVec;" : ''}
-const first=Object.values(B).pop();if(first)first.addTo(m);if(Object.keys(B).length>1)L.control.layers(B,{},{collapsed:false}).addTo(m);
-const g=L.featureGroup(pts.map(([a,b,t])=>L.circleMarker([a,b],{radius:3}).bindPopup(t))).addTo(m);m.fitBounds(g.getBounds());
-m.attributionControl.addAttribution(${SITE.public ? (tdtK.tk ? "''" : "'未加底图：没有审图号的底图不公开发布'") : "'海岸线轮廓为示意，不表示疆域'"});
-document.title+='：表格 '+pts.length+' 行，地图 '+pts.length+' 点';</script></body></html>`, 'text/html');
-      });
-    }
-  }
-  register('webmap-lab', WebMapLab);
 
   /* ================= 年号换算（宋：课件年号表；日本：JBDB 年号表） ================= */
   const CN = '〇一二三四五六七八九';
@@ -329,18 +225,7 @@ document.title+='：表格 '+pts.length+' 行，地图 '+pts.length+' 点';</scr
     const z = []; for (let k = 0; k < out.length; k++) { if (out[k][0] === '-' && out[k + 1]?.[0] === '+') { z.push(['~', out[k][1], out[k + 1][2]]); k++; } else z.push(out[k]); }
     return z;
   }
-  class DiffLab extends Lab {
-    defaults() { return { tab: 'bukan', pair: '0', mode: 'diff', dx: '0', dy: '0', sc: '1', half: 'L', th: '60', aligned: '', A: 'songshi_w7', B: 'WYG', paste: '', ignP: true, ignV: true, era: '熙寧三年' }; }
-    bukan() {
-      const P = PUB().bukan; if (!P) return '<p class="sub">公开材料载入中……</p>';
-      const pr = P.pairs[+this.s.pair] || P.pairs[0];
-      return `<p>${seg('pair', P.pairs.map((p, i) => [String(i), p.han]), this.s.pair)}　${seg('mode', [['side', '并排'], ['blink', '闪烁'], ['diff', '差分']], this.s.mode)}</p>
-        <div class="split2"><div><p class="sub">CODH 目次データ的当主名</p><table class="steps small"><tr><th>${esc(pr.a.label)}</th><td>${esc(pr.a.head)}</td></tr><tr><th>${esc(pr.b.label)}</th><td>${esc(pr.b.head)}</td></tr></table><p class="sub">${esc(pr.note)}</p>
-          <p class="sub">${this.s.mode === 'diff' ? `对齐 ${seg('half', [['L', '左页'], ['R', '右页'], ['all', '整幅']], this.s.half || 'L')} <button class="small" data-align="1">自动对齐</button> 乙版平移 x <input type="number" data-k="dx" value="${esc(this.s.dx)}" style="width:4em"> y <input type="number" data-k="dy" value="${esc(this.s.dy)}" style="width:4em"> 像素，缩放 <input type="number" step="0.005" data-k="sc" value="${esc(this.s.sc || '1')}" style="width:5em">，旋转 <input type="number" step="0.05" data-k="rot" value="${esc(this.s.rot || '0')}" style="width:4.5em"> 度；阈值 <input type="range" min="20" max="160" data-k="th" value="${esc(this.s.th)}"> ${esc(this.s.th)}` : ''}</p>
-          <p class="sub">差分：两版逐像素相减，差别大于阈值的标红。两次印刷的纸色、墨色、裁切不同，红点不全是改版；改刻的整块（当主名）才是要读的地方。CODH 的做法是先用特征点匹配把两图对齐（vdiff.js）；本页的“自动对齐”只搜平移、缩放与旋转（每次只对一页），书页弯曲处仍会对不齐。</p></div>
-          <div class="bukanview" data-bview>${this.s.mode === 'side' ? `<img src="${pr.a.img}" alt="${esc(pr.a.label)}"><img src="${pr.b.img}" alt="${esc(pr.b.label)}">` : this.s.mode === 'blink' ? `<div class="blink"><img src="${pr.a.img}" alt=""><img class="b" src="${pr.b.img}" alt=""></div><p class="sub">每秒交替显示两版。</p>` : '<canvas data-diff width="1200" height="800"></canvas>'}</div></div>
-        <p class="sub">${esc(P.credit)}；${esc(P.license)}。影像宽 1200 像素，原图见 IIIF：${esc(pr.a.iiif)}。</p>`;
-    }
+  class Alignment {
     /* 灰度数组：把图按缩放 sc、平移 (dx,dy)（全分辨率像素）画到 w×h 画布上，取灰度。 */
     gray(img, w, h, f, sc = 1, dx = 0, dy = 0, rot = 0) {
       const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
@@ -362,7 +247,7 @@ document.title+='：表格 '+pts.length+' 行，地图 '+pts.length+' 点';</scr
     drawDiff(auto = false) {
       const cv = this.querySelector('canvas[data-diff]'); const P = PUB().bukan; if (!cv || !P) return;
       const pr = P.pairs[+this.s.pair] || P.pairs[0]; const a = new Image(), b = new Image(); let n = 0;
-      const go = () => { if (++n < 2) return;
+      const go = () => { if (++n < 2 || !cv.isConnected || this.querySelector("canvas[data-diff]")!==cv) return;
         if (auto) { const r = this.align(a, b); this.s.dx = String(Math.round(r.dx)); this.s.dy = String(Math.round(r.dy)); this.s.sc = r.sc.toFixed(3); this.s.rot = r.rot.toFixed(2); this.s.aligned = this.s.pair + this.s.half; store.set(this.key, this.s); this.render(); return; }
         const w = a.naturalWidth, h = a.naturalHeight; cv.width = w; cv.height = h; const ctx = cv.getContext('2d');
         const blur = (g) => { const o = new Float32Array(g.length); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let s2 = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s2 += g[(y + j) * w + x + i]; o[y * w + x] = s2 / 9; } return o; };
@@ -370,78 +255,12 @@ document.title+='：表格 '+pts.length+' 行，地图 '+pts.length+' 点';</scr
         const O = ctx.createImageData(w, h); let red = 0;
         const hx0 = this.s.half === 'R' ? w / 2 : 0, hx1 = this.s.half === 'L' ? w / 2 : w;
         for (let i = 0; i < A.length; i++) { const g = A[i] * 0.6 + 100, xi = i % w; if (xi >= hx0 && xi < hx1 && Math.abs(Ab[i] - Bb[i]) > th) { O.data[4 * i] = 220; O.data[4 * i + 1] = 30; O.data[4 * i + 2] = 30; red++; } else { O.data[4 * i] = O.data[4 * i + 1] = O.data[4 * i + 2] = g; } O.data[4 * i + 3] = 255; }
-        ctx.putImageData(O, 0, 0); cv.dataset.red = red; cv.dataset.share = (red / A.length).toFixed(4); };
+        ctx.putImageData(O, 0, 0); cv.dataset.red = red;
+        if(status)status.textContent='红色差异像素 '+red.toLocaleString('zh-CN')+' 个 · 占全幅 '+(100*red/A.length).toFixed(2)+'%'; cv.dataset.share = (red / A.length).toFixed(4); };
+      const status=cv.parentElement.querySelector('output');
+      a.onerror=b.onerror=()=>{if(status)status.textContent='页影读取失败，请切回两版核读。';};
       a.onload = go; b.onload = go; a.src = pr.a.img; b.src = pr.b.img;
     }
-    textDiff() {
-      const K = LX()?.kanripo_wanggui; const W7 = W.Mat.text('songshi_w7');
-      const opts = [['songshi_w7', '维基文库（第七周选段，788 字）'], ...(K ? [['WYG', K.witnesses.WYG.label], ['master', K.witnesses.master.label]] : []), ['paste', '自己粘贴的文本']];
-      if (!K && ['WYG', 'master'].includes(this.s.B)) this.s.B = 'paste';
-      if (!K && ['WYG', 'master'].includes(this.s.A)) this.s.A = 'songshi_w7';
-      const get = (k) => (k === 'songshi_w7' ? W7?.text : k === 'paste' ? this.s.paste : K?.witnesses?.[k]?.text) || '';
-      let A = get(this.s.A), B = get(this.s.B);
-      const prep = (s) => { let t = s; if (this.s.ignP) t = t.replace(PUNCT, ''); return [...t]; };
-      let a = prep(A), b = prep(B);
-      // 维基文库是选段：只取乙本中与甲本首尾对应的一段，避免整卷都算“缺”
-      if (this.s.A === 'songshi_w7' && b.length > a.length * 1.5) { const s0 = b.join('').indexOf(a.slice(0, 6).join('')); if (s0 > 0) b = b.slice(s0); }
-      if (a.length * b.length > 6e6) return '<p class="nil">文本太长，页面只比较 2,000 字以内的两段。</p>';
-      const d = diffChars(a, b), same = (x, y) => this.s.ignV && (VMAP.get(x) || x) === (VMAP.get(y) || y);
-      const vs = d.filter(([t, x, y]) => t === '~' && same(x, y)).length, other = d.filter(([t, x, y]) => t !== '=' && !(t === '~' && same(x, y)));
-      const html = d.map(([t, x, y]) => (t === '=' ? esc(x) : t === '~' ? (same(x, y) ? `<span class="dv" title="异体字">${esc(x)}</span>` : `<del>${esc(x)}</del><ins>${esc(y)}</ins>`) : t === '-' ? `<del>${esc(x)}</del>` : `<ins>${esc(y)}</ins>`)).join('');
-      return `<p>甲 <select data-k="A">${opts.map(([v, l]) => `<option value="${v}" ${this.s.A === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select> 乙 <select data-k="B">${opts.map(([v, l]) => `<option value="${v}" ${this.s.B === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></p>
-        ${!K ? '<p class="sub">Kanripo 的两个数字本在本机材料包中（仓库未见许可证文件）；课前导入后可选。也可以把别的版本粘贴进来比较。</p>' : ''}
-        ${this.s.A === 'paste' || this.s.B === 'paste' ? `<textarea data-ki="paste" rows="3" placeholder="粘贴另一个版本">${esc(this.s.paste)}</textarea>` : ''}
-        <p><label class="check-row small"><input type="checkbox" data-k="ignP" ${this.s.ignP ? 'checked' : ''}>忽略标点</label> <label class="check-row small"><input type="checkbox" data-k="ignV" ${this.s.ignV ? 'checked' : ''}>异体字另标（课件小表 ${VARIANTS.length} 组）</label></p>
-        <p class="okbox">逐字对齐：异体字 ${vs} 处；其他差异 ${other.length} 处（删 ${other.filter(([t]) => t === '-').length}、增 ${other.filter(([t]) => t === '+').length}、改 ${other.filter(([t]) => t === '~').length}）。</p>
-        <div class="srcbox small-src difftext">${html}</div>
-        <p class="sub">删除线为甲有乙无，下划线为乙有甲无，灰底为异体字。维基文库选段中的“……”是选录时的省略，会显示为一段“乙有甲无”。数字本之间的差异多是字形与录入，不是史实；第一个标签里武鑑的改版才是时间的变化。</p>`;
-    }
-    eras() {
-      const r = convertEra(this.s.era || '');
-      return `<label>纪年 <input data-k="era" value="${esc(this.s.era)}" size="12"></label> <span class="sub">回车换算；例：熙寧三年、元豐五年、嘉祐元年、寛政九年、文政7年</span>
-        ${r ? `<p class="okbox">${esc(r.era)}${r.n}年 → 公元 <b>${r.ad}</b> 年${r.over ? `（超出该年号的 ${esc(String((LX()?.jbdb_nengo || []).find((x) => x.cNengoName === r.era)?.cMaxYears))} 年，查原文）` : ''}</p>` : `<p class="nil">年号表中未找到“${esc(this.s.era)}”。</p>`}
-        <p class="sub">${esc(PUB().eras_song?.note || '')} 日本年号：导入本机材料包时据 JBDB NengoCodes（cStartYearMinusOne＋1），否则用课件录入的江户后期年号表（待核）。年中改元、闰月、公历与农历年首的错位都不在此换算之内；要换到日，用 HuTime 的暦变换服务（讲义 5.2）。</p>`;
-    }
-    render() {
-      const body = this.s.tab === 'bukan' ? this.bukan() : this.s.tab === 'text' ? this.textDiff() : this.eras();
-      rerender(this, `${seg('tab', [['bukan', '武鑑相邻两版（图像差读）'], ['text', '王珪传几个数字本（文本差读）'], ['era', '年号换算']], this.s.tab)}<div class="tabpane">${body}</div>
-        <p class="sub">“差读”是 CODH 武鑑全集的做法：相邻两版只翻刻有变化的部分，比较两版就能得到藩的时间序列（讲义 5.2；扩充部分丁二；案例 C-20）。</p>`);
-      if (this.s.tab === 'bukan' && this.s.mode === 'diff') { const k = this.s.pair + this.s.half; this.drawDiff(this.s.aligned !== k); }
-      clearInterval(this._bl); if (this.s.tab === 'bukan' && this.s.mode === 'blink') this._bl = setInterval(() => this.querySelector('.blink')?.classList.toggle('on'), 900);
-    }
   }
-  DiffLab.prototype.init = function () { this.addEventListener('click', (e) => { if (e.target.dataset.align) { e.target.disabled = true; e.target.textContent = '对齐中…'; this.s.aligned = ''; setTimeout(() => this.drawDiff(true), 30); } }); };
-  register('diff-lab', DiffLab);
-
-  /* ================= D22 让模型排年表 ================= */
-  class ChronoLab extends Lab {
-    defaults() { return { sel: '' }; }
-    render() {
-      const run0 = PUB().runs?.['chrono_qwen3-4b']; const T = W.Mat.text('songshi_w7')?.text || '';
-      const run = run0 && this._live?.parsed ? { ...run0, parsed: this._live.parsed, model: { key: this._live.via }, date: this._live.date, live: true } : run0;
-      if (!run) { rerender(this, '<p class="sub">公开材料载入中，或课前尚未运行。</p>'); return; }
-      const NT = nrm(T); let lastEra = null;
-      const rows = (run.parsed?.rows || []).map((r, i) => {
-        const q = r.quote || '', found = q && NT.includes(nrm(q)); let c = convertEra(r.date_raw || '');
-        const named = (PUB().eras_song?.eras || []).find(([n]) => (r.date_raw || '').includes(n)); // 只提年号不带年数（如“元豐官制行”）也要记下，供后文“五年”承用
-        if (c) lastEra = c; else if (named) lastEra = { era: named[0], start: named[1] };
-        if (!c && lastEra && /^[元一二三四五六七八九十]+年/.test(r.date_raw || '')) { const n = cnNum((r.date_raw.match(/^([元一二三四五六七八九十]+)年/) || [])[1]); if (Number.isFinite(n)) c = { era: lastEra.era + '（承上文）', n, ad: lastEra.start + n - 1 }; }
-        const ym = r.year_ad == null ? null : Number(r.year_ad);
-        return { ...r, i, found, conv: c, ym, ok: c && ym != null ? c.ad === ym : null, noDate: /未记|无/.test(r.date_raw || '') };
-      });
-      const col1 = `<div class="srcbox small-src">${esc(T)}</div><p class="sub">《宋史·王珪传》较长选段（第七周练习材料一全文，维基文库）。</p>`;
-      const col2 = `<table class="steps small"><tr><th>#</th><th>原文纪年</th><th>模型公元年</th><th>事件</th></tr>${rows.map((r) => `<tr data-cr="${r.i}" class="${String(r.i) === this.s.sel ? 'on' : ''}"><td>${r.i + 1}</td><td>${esc(r.date_raw || '')}</td><td>${r.ym ?? '—'}</td><td>${esc(r.event || '')}</td></tr>`).join('')}</table>
-        <p class="sub">${esc(run.model?.key)}（${esc(run.model?.file)}），${esc(run.date)}，用时 ${run.calls?.[0]?.seconds} 秒；温度 0；要求每行逐字照抄原文引句。${run.parsed?.truncated ? '<b>回复在词元上限（1,800）处被截断，只保留了截断前完整的 ' + rows.length + ' 行；后半段（元豐八年以后）没有排出来。</b>' : ''}原文纪年一栏，模型多把整句抄了进来，没有按要求只写纪年。</p>${liveBar(this)}${run.live ? '<p class="note-box small">当前显示的是刚才现场运行的结果（浏览器实时），不是保存的记录。</p>' : ''}`;
-      const bad = rows.filter((r) => !r.found), wrong = rows.filter((r) => r.ok === false), undated = rows.filter((r) => r.noDate || r.ym == null);
-      const col3 = `<table class="steps small"><tr><th>#</th><th>引句在原文中？</th><th>页面换算</th><th>与模型一致？</th></tr>${rows.map((r) => `<tr class="${!r.found || r.ok === false ? 'bad' : ''}"><td>${r.i + 1}</td><td>${r.found ? '找到' : `<span class="nil">找不到</span>`}<br><span class="sub">${esc((r.quote || '（无）').slice(0, 30))}</span></td><td>${r.conv ? `${esc(r.conv.era)}${r.conv.n}年＝${r.conv.ad}` : '—'}</td><td>${r.ok == null ? '—' : r.ok ? '一致' : '<span class="nil">不一致</span>'}</td></tr>`).join('')}</table>`;
-      const col4 = `<p class="okbox">共 ${rows.length} 行：引句在原文中找不到的 ${bad.length} 行；年份与页面换算不一致的 ${wrong.length} 行；原文无纪年或模型未给年份的 ${undated.length} 行。</p>
-        <p class="sub">“原文未记”的行是模型据上下文或常识补的年代，要另找出处。“八年”“五年”一类只写年数的，年号承上文；页面按承上文换算，模型若换错就会在这里露出来。讲义 5.3：序列越长、时段交叠越多，模型越容易排错；东亚年号纪年未经检验。</p>
-        <details><summary>时间序列（粮价）</summary><p class="sub">清代粮价部分按教师 2026-11-02 指示暂缓（扩充部分甲七、乙六）。</p></details>`;
-      rerender(this, flowShell(pageById('D22'), [{ title: '事件表', body: col1 }, { title: '模型年表', body: col2 }, { title: '回原文', body: col3 }, { title: '粮价（暂缓）', body: col4 }]));
-    }
-    init() { this.addEventListener('click', (e) => { const r = e.target.closest('[data-cr]'); if (r) { this.s.sel = r.dataset.cr; this.save(); } const x = e.target.dataset.rerun; if (x === 'back') { this._live = null; this._liveErr = ''; this.render(); } else if (x) liveRerun(this, PUB().runs?.['chrono_qwen3-4b'], 'rows', e.target); }); }
-  }
-  register('chrono-lab', ChronoLab);
-
-  window.W8L4 = { mapSvg, wgs2gcj, hav, convertEra, diffChars, gazetteerRef, cands, D16_ITEMS, tgGet, tgFetch, tgStatus, ensureTG, fromLive:(q,y)=>TG.has(tgKey(q,y)), defaultPick, okCoord, TYPE_R, D14_DIRS, LISHI, FIVE, TRUTH };
+  window.W8L4 = { Alignment, VMAP, PUNCT, QGIS_FLOW, lenientJSON, cnNum, TDT, SITE,  mapSvg, wgs2gcj, hav, convertEra, diffChars, gazetteerRef, cands, D16_ITEMS, tgGet, tgFetch, tgStatus, ensureTG, fromLive:(q,y)=>TG.has(tgKey(q,y)), defaultPick, okCoord, TYPE_R, D14_DIRS, LISHI, FIVE, TRUTH };
 })();

@@ -15,7 +15,8 @@
     "inquiry.js",
     "week08-d18.js",
     "week08-labs4.js",
-    "evidence.js"
+    "evidence.js",
+    "atlas.js"
   ],
   "deck": {
     "name": "第八周 · 数字人文方法与人工智能",

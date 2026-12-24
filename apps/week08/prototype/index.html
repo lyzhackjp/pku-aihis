@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="opening.css">
 <link rel="stylesheet" href="inquiry.css">
 <link rel="stylesheet" href="evidence.css">
+<link rel="stylesheet" href="atlas.css">
 <script src="data/site.js"></script>
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
@@ -24,6 +25,7 @@
 <script src="week08-d18.js"></script>
 <script src="week08-labs4.js"></script>
 <script src="evidence.js"></script>
+<script src="atlas.js"></script>
 <!-- 浏览器内模型与通用导入页握手（ES 模块；须经 HTTP 打开：本机服务或 GitHub Pages）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w8-live.js"></script>
 </head><body><div id="app"></div>
@@ -80,24 +82,24 @@
 <deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 4.1" header-title="地名相同，就能落在同一个点上吗？" transition="第三种方法把记录放到地图上；上图之前先对账。" theme="light" layout="flow4" mode="浏览器实时 · 教学构造" notes="目的：上图之前要对账、保留误差。
 范例引导：先读開封和延安的上下文，再限年选记录。查不到时区分没有记录和查询失败。
 机制背景：教学例独立，不写入 D17、D18。真实候选按年份和编号保存。魏的比定存疑，慶不预选。误差圈是示意值。"><gazetteer-lab></gazetteer-lab><div slot="footer">D16 · CHGIS TGAZ 可在线查或导入本机快照。未配置底图时只标点。</div></deck-slide>
-<deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 4.2" header-title="QGIS 与数字地图工具" transition="对账后的表可以交给 QGIS；本页先看坐标参照系怎样改变点的位置。" theme="light" layout="flow4" mode="浏览器实时（坐标转换与符号化）＋静态内容（QGIS 流程表）＋本机截图（教师电脑实际操作，2026-11-04，本机材料包）" notes="目的：知道坐标参照系。
-范例引导：只演示偏移。
-机制背景：用 D16 选定的坐标：下载 CSV 供 QGIS 加载；WGS 84→GCJ-02 用公开实现中通行的加偏公式演示偏移量；按字段着色；出图检查六项。QGIS 逐步截图为教师电脑上的实际操作（含 CHGIS 坐标，只在本机材料包；打印布局一张待重做）。"><qgis-lab></qgis-lab><div slot="footer">D17 · 浏览器实时＋静态内容；QGIS 功能表据讲义 @fig-qgis-flow。</div></deck-slide>
+<deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 4.2" header-title="同一地点为何错开了？" transition="对账后的表可以交给 QGIS；本页先看坐标参照系怎样改变点的位置。" theme="light" layout="flow4" mode="浏览器实时 · QGIS 操作图另备" notes="目的：知道坐标参照系。
+范例引导：读 X、Y 两列，比较同一点的偏移。再问何时需要历史政区的面数据。
+机制背景：沿用 D16 按年份和编号选定的有效点。近似公式仅供教学。导出的示意图不含底图。"><qgis-lab></qgis-lab><div slot="footer">D17 · 讲义 4.2 · D16 所选点或教学构造 · 扩充丙二 · 候选，未经教师确认</div></deck-slide>
 <deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 4.3" header-title="坐标没动，为什么得分变了？" transition="从传文里的地名，到模型给出的坐标，中间隔着哪些判断？" theme="light" layout="diagram" mode="预存抽取或现场重跑 · 浏览器实时计分" notes="目的：区分引句核对、位置判断和距离计分。
 范例引导：先让学生指出两点各从哪里来，再问原句可否证明坐标。读“請立延安郡王為太子”，延安可列进王珪的行程吗？
 机制背景：公开包 Qwen3-4B-Instruct-2507 留下 13 行。测试点只改纬度，按球面距离不超过容限计入。成都華陽按包含关系配到成都。换 D16 则用选定的地名库点，缺有效参照回表，分母为空时不报百分比。自报半径只取有效值。引句、地名分别核读。此比例不能作 His-Geo 的 F1。"><geollm-lab></geollm-lab><div slot="footer">D18 · 讲义 4.3　案例 C-19　｜　《宋史》卷三一二王珪传、王珪《華陽集》卷五十一　｜　预存抽取据 2026 年 11 月 3 日本机记录。</div></deck-slide>
-<deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 教案 4.4" header-title="智能体做空间分析：网页地图与审图号" transition="让智能体画一张网页地图很容易；检查它要看四件事。" theme="light" layout="flow4" mode="浏览器实时（底图为天地图标准地图，有审图号；密钥由教师申请，只在本机材料包与发布构建中，不入 Git；无密钥时本机版为 Natural Earth 海岸线示意，公开版不画底图）" notes="目的：能检查一张网页地图。
-范例引导：交换经纬度。
-机制背景：默认点表为王裕华神宗朝官员及亲属的籍贯坐标（2,106 人）；“表格 N 行，地图 N 点”；交换经纬度后越界点计数；同一坐标上叠放的点计数（开封 338 人）；另有 Pleiades 罗马时代意大利圆形剧场、族群两张公开点表（带位置精度字段）；可下载一个 Leaflet 网页（内含离线海岸线，可换 CARTO 联网底图；OpenStreetMap 瓦片拒绝 file:// 打开的网页，故不用；无审图号，只供练习）。"><webmap-lab></webmap-lab><div slot="footer">D19 · 浏览器实时；点表据王裕华 2022 复制数据（CC0）与 Pleiades（CC BY 3.0），底图：天地图标准地图（审图号 GS（2026）4921号）；无密钥时本机版为 Natural Earth 海岸线示意（北纬 20° 以南不画），公开版不画底图。</div></deck-slide>
-<deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 教案 5.1" header-title="缺省的年份与时序切片" transition="第四种方法把记录排在时间轴上；先看时间这一栏本身。" theme="light" layout="flow4" mode="浏览器实时（在本机材料包的 CBDB 边表上切片）＋教学构造（小型时序网，演示时间顺序路径）；CBDB 课堂导入" notes="目的：知道缺省年份会制造假的变化，时间原值要另存。
-范例引导：先放全部年份的柱状图，问 1085 年的高柱；再关缺省值。
-机制背景：CBDB 年份 0、-1 的含义未见接口文档说明（讲义写“可能的含义”，教师 11-02“先这样”）；页面让使用者在导入时声明缺省值，不替数据库下结论。"><years-lab></years-lab><div slot="footer">D20 · 浏览器实时＋教学构造；王珪边表 Year 栏据 CBDB 2026-10-22 原始数据。</div></deck-slide>
-<deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 教案 5.2" header-title="时代、纪年与差读" transition="时间的表示本身要换算；相邻版本之间的差异也是时间信息。" theme="light" layout="flow4" mode="浏览器实时（武鑑两版影像逐像素差分、文本逐字对齐、年号换算）" notes="目的：知道差读是比较相邻版本。
-范例引导：找三处变化。
-机制背景：武鑑：CODH 武鑑全集嘉永四年、五年两版大成武鑑的同一幅（薩摩、紀州），影像经 IIIF 取得（CC BY-SA）；差分可手动平移对齐。文本：维基文库选段与 Kanripo《宋史》卷三一二的 WYG、master 两个分支（本机）逐字对齐，异体字另标。年号：宋代年号表为课件录入（待对 CBDB 核），日本年号据 JBDB NengoCodes（本机）。"><diff-lab></diff-lab><div slot="footer">D21 · 浏览器实时；武鑑影像据 CODH 武鑑全集（CC BY-SA 4.0），Kanripo 文本在本机材料包。</div></deck-slide>
-<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 教案 5.3" header-title="让模型排年表；时间序列（粮价暂缓）" transition="最后一步可以交给模型排年表，但每一行都要回原文。" theme="light" layout="flow4" mode="保存结果回放（本地 Qwen3-4B 对公开文本的一次实际运行）＋浏览器实时（逐行回原文、年号换算核对；可现场再跑一次）" notes="目的：年表也要回原文。
-范例引导：只看一行。
-机制背景：提示要求每行给出原文纪年写法、公元年、事件与逐字引句；页面检查引句能否在原文中找到，并按年号表（“八年”等承上文）换算核对模型的公元年。粮价部分按教师指示暂缓。"><chrono-lab></chrono-lab><div slot="footer">D22 · 保存结果回放＋浏览器实时；年表由本地 Qwen3-4B-Instruct-2507 在课前环境实际生成。</div></deck-slide>
+<deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 教案 4.4" header-title="表里的人都上图了吗？" transition="让智能体画一张网页地图很容易；检查它要看四件事。" theme="light" layout="flow4" mode="浏览器实时 · 点表复算" notes="目的：能检查一张网页地图。
+范例引导：切到意大利点表，交换两列。纬度没有越界，能证明坐标放对了吗？
+机制背景：经纬度保留四位小数后分组。底图按配置载入，导出不携带天地图访问参数。"><webmap-lab></webmap-lab><div slot="footer">D19 · 讲义 4.4 · 王裕华 2022（CC0）或 Pleiades（CC BY 3.0） · 候选，未经教师确认</div></deck-slide>
+<deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 教案 5.1" header-title="1085 年为何特别多？" transition="第四种方法把记录排在时间轴上；先看时间这一栏本身。" theme="light" layout="flow4" mode="浏览器实时 · 路径为教学构造" notes="目的：知道缺省年份会制造假的变化，时间原值要另存。
+范例引导：先看公开节录，去掉 0 与 −1，再单看 1085。查 1011 年早于王珪出生的那一行。
+机制背景：按原值分类。可疑值只标记。消息须严格随时间递增，同年不转发。"><years-lab></years-lab><div slot="footer">D20 · 讲义 5.1 · CBDB 1845 · 练习三 · 扩充甲五 · 候选，未经教师确认</div></deck-slide>
+<deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 教案 5.2" header-title="《武鑑》两版改了哪里？" transition="时间的表示本身要换算；相邻版本之间的差异也是时间信息。" theme="light" layout="flow4" mode="浏览器实时 · 影像与文字差读" notes="目的：知道差读是比较相邻版本。
+范例引导：先读薩摩两版当主名，再改阈值。纪州目次的方块照录。
+机制背景：影像用平移、缩放和旋转近似对齐。Kanripo 和 JBDB 只在本机包。年号换算只到年。"><diff-lab></diff-lab><div slot="footer">D21 · 讲义 5.2 · CODH 武鑑全集 · CC BY-SA 4.0 · C-20 · 候选，未经教师确认</div></deck-slide>
+<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 教案 5.3" header-title="引句能证实年份吗？" transition="最后一步可以交给模型排年表，但每一行都要回原文。" theme="light" layout="flow4" mode="保存结果回放 · 浏览器实时核读" notes="目的：年表也要回原文。
+范例引导：对照第 16、17、18 行，区分明载、承前和无年数三种情形。
+机制背景：模型输出截断。按传文位置核引句，逐年复算。新跑次与保存结果分列，清代粮价暂缓。"><chrono-lab></chrono-lab><div slot="footer">D22 · 讲义 5.3 · 《宋史》卷三一二 · Qwen3-4B 回放 · 候选，未经教师确认</div></deck-slide>
 <deck-slide slide-id="D23" data-status="prototype" kicker="D23 / 第六节" header-title="回读：王珪边表小任务" transition="前五节讲了四种方法各自怎样看格局；现在用十五分钟把“问来源、回原文”在一张小图上走完。" theme="light" layout="through" mode="浏览器实时（记录存当前浏览器，可导出）；CBDB 课堂导入" notes="目的：把“选尺度、看格局、问来源、回原文”完整走一次。
 范例引导：计时 13 分钟；提前完成的小组改用“推荐”与“弹劾”两类关系重做。
 机制背景：四阶段与 D00 的四个动作一一对应；记录键按页命名（w8/D23），导入旧记录先验证，坏文件不覆盖。"><readback-through></readback-through><div slot="footer">D23 · 浏览器实时；材料为练习材料一至三与 CBDB 1845 号边表。</div></deck-slide>

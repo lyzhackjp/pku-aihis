@@ -1,0 +1,43 @@
+/* 候选，未经教师确认。D17、D19–D22。 */
+.w8-intro.atlas {
+  .i-strip,.a-check,.o-track,.a-shift,.a-canvas,figure{width:100%}
+  .o-pair>div{min-width:0}
+  .a-check{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}
+  input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
+  .a-shift{background:#e7eee6;max-height:32vh;font:16px system-ui;fill:#284f49}
+  .mapsvg [data-pt]{cursor:pointer}
+  .mapsvg [data-pt]:hover circle{fill:#ad4622;stroke:#ad4622;stroke-width:6px}
+  .mapsvg+.sub,.mapbar{font-size:15px;margin:0}
+  .a-canvas canvas,figure img{display:block;width:100%;max-height:36vh;object-fit:contain}
+  figure{margin:0;text-align:center}
+  figcaption,output{display:block;font-size:clamp(15px,1.28vw,21px);line-height:1.5;margin-top:6px}
+  .a-flip:not(.alt) figure+figure,.a-flip.alt figure:first-child{display:none}
+  .a-read{font:500 clamp(19px,1.85vw,28px)/1.5 "Songti SC",serif}
+  .a-read .variant{background:#c2dfd8;color:#0b4f4e}
+  .a-read .change{background:#f6d7b6;color:#863614}
+  textarea{font-size:16px;padding:6px}
+  .o-terms{min-height:7vh}
+}
+@media(max-width:760px){
+  .w8-intro.atlas{
+    >.o-row:first-child{flex-wrap:nowrap;gap:4px}
+    >.o-row:first-child button{padding:8px 5px;flex:1;white-space:nowrap;font-size:14px}
+    .o-main>.i-strip,.i-strip{gap:6px;display:flex;flex-wrap:wrap;align-items:center}
+    .i-strip>.o-select{flex:1;min-width:0;width:auto}
+    .o-pair{justify-content:center}
+    .o-main>.o-pair>div{gap:9px}
+    .a-shift,.mapsvg{max-height:20vh}
+    .mapsvg+.sub,.mapbar{font-size:13px}
+    .o-pair:has(figure) {gap:8px}
+    .o-pair figure img{max-height:18vh}
+    .o-pair .shot img,.a-canvas canvas{max-height:22vh}
+    .a-read{font-size:18px}
+    .i-strip button,.o-row button{padding:7px 8px}
+    .o-terms{min-height:76px}
+    .o-terms .o-row button{font-size:14px;padding:6px}
+    .a-check{gap:5px}
+    .i-call{font-size:20px}
+    .i-bar{gap:6px}
+    .a-canvas output,figcaption{font-size:14px}
+  }
+}
