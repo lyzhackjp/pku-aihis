@@ -47,7 +47,9 @@
     const deck = host.closest('deck-container');
     const from = deck.ids[deck.cur];
     if (!deck.ids.includes(id) || id===from) return;
-    trail.push({from,id,origin,host,control:focusId(origin)});
+    // 从概念表出发时，每一层分别记住分组、查询、所读词条与段号。
+    const resume=from==='D25'?host.rememberLookup?.():null;
+    trail.push({from,id,origin,host,control:focusId(origin),resume});
     if (stage) deck.querySelector('readback-through').set('stage',stage);
     moving = true;
     deck.go(id);
@@ -61,9 +63,16 @@
     if (!trail.length) return;
     const t=trail.at(-1), back=document.createElement('button');
     back.className='o-return';
+    if(['D23','D24','D25'].some(page=>page===t.from||page===id)){
+      back.dataset.escape='true';
+      const hint=deck.querySelector('.nav-hint');
+      if(hint)hint.textContent=hint.textContent.replace('Esc 地图','Esc 返回');
+    }
     back.textContent='返回 '+t.from;
     back.onclick=()=>{
-      trail.pop(); moving=true; deck.go(t.from); moving=false;
+      trail.pop();
+      t.resume?.();
+      moving=true; deck.go(t.from); moving=false;
       if (t.origin?.isConnected) t.origin.focus({preventScroll:true});
       else restore(t.host,t.control);
     };
@@ -98,14 +107,21 @@
       }
       const target=b.dataset.v;
       d.close(); d.remove(); origin.focus({preventScroll:true});
-      if(k==='visit') travel(host,target,origin);
+      if(k==='visit') {
+        if(target==='D25')host.closest('deck-container').querySelector('concept-table')?.lookup(t.term);
+        travel(host,target,origin);
+      }
     };
     d.oncancel=ev=>{ev.preventDefault();d.close();d.remove();origin.focus({preventScroll:true});};
     document.body.append(d); paint(); d.showModal();
   }
   document.addEventListener('click',ev=>{
+    // 从讲解页或词条跨页时，顶部、底部共用同一条返回路径。
+    const deck=ev.target.closest?.('button.entry.active[data-entry]')?.closest('deck-container');
+    const back=deck?.querySelector('deck-slide.current .r-end') && deck.querySelector('.o-return');
+    if(back){ev.stopPropagation();back.click();return;}
     const b=ev.target.closest?.('[data-entry="concepts"]'), h=b?.closest('deck-container')?.querySelector('deck-slide.current .w8-intro');
-    if(h){ev.stopPropagation();dictionary(h,b,h.s.term||h.terms[0]);}
+    if(h && h.id8!=='D25'){ev.stopPropagation();dictionary(h,b,h.s.term||h.terms[0]);}
   },true);
 
   class Opening extends HTMLElement {

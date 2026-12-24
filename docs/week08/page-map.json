@@ -916,21 +916,21 @@
   "id": "D23",
   "section": "第六节",
   "anchor": "readback",
-  "title": "回读：王珪边表小任务",
+  "title": "从王珪的边表回到史料",
   "layout": "through",
   "minutes": 15,
   "transition": "前五节讲了四种方法各自怎样看格局；现在用十五分钟把“问来源、回原文”在一张小图上走完。",
   "question": "你从图上挑出的格局，来自史实、来源的构成，还是编码的约定？",
   "student_operation": "两人一组按四步填记录：读两张图、挑一个格局、回读三条原文、下判断；可导出为 Markdown。",
-  "observable_output": "侧栏显示四步完成情况；第一步的两张图与 D01 共用计算；第三步所选原文记下位置；导出的记录单与讲义附录模板一致。",
+  "observable_output": "比较两图，选出格局，逐条记出处与判断。按材料分存，导出完整引文或备份。",
   "lesson_evidence": "讲义第六节与附录“回读记录单（模板）”、练习材料一至三。",
-  "mode": "浏览器实时（记录存当前浏览器，可导出）；CBDB 课堂导入",
+  "mode": "浏览器实时",
   "notes": {
-   "purpose": "把“选尺度、看格局、问来源、回原文”完整走一次。",
-   "guide": "计时 13 分钟；提前完成的小组改用“推荐”与“弹劾”两类关系重做。",
-   "mechanism": "四阶段与 D00 的四个动作一一对应；记录键按页命名（w8/D23），导入旧记录先验证，坏文件不覆盖。"
+   "purpose": "辨别格局来自史实、材料构成还是编码。",
+   "guide": "讲义分步为三、二、七、三分钟。课堂也可两人一组做十三分钟，另留两分钟报告。提前做完可对照推荐与弹劾。",
+   "mechanism": "公开节录三十行，另导入课堂全表九十七行。用 D01 的取边规则。墓志纪年与 D14 同。记录按边表分存，恢复时核材料和引文。"
   },
-  "footer": "D23 · 浏览器实时；材料为练习材料一至三与 CBDB 1845 号边表。",
+  "footer": "D23 · 四步填表。勾号表示已记录，出处栏仍须查原书。",
   "concepts": [],
   "extension": null,
   "cases": [],
@@ -941,28 +941,35 @@
   "data": "",
   "demo": "",
   "theme": "light",
-  "status": "prototype",
-  "through": "all"
+  "status": "implemented",
+  "through": "all",
+  "steps": [
+   "读图",
+   "格局",
+   "回读",
+   "判断",
+   "记录"
+  ]
  },
  {
   "id": "D24",
   "section": "结语",
   "anchor": "conclusion",
-  "title": "读得回：远看给出问题，回读给出论据",
+  "title": "一篇墓志，几条关系？",
   "layout": "hero",
   "minutes": 5,
   "transition": "回到中心问题：机器的阅读发现规律之后，怎样回到史学本身的理解之中。",
   "question": "这一讲的四个动作，你在自己的材料上能做到哪一步？",
-  "student_operation": "回看四个动作；点任一动作回到对应页。",
-  "observable_output": "四个动作与王珪例子的一句话总结；下一讲的衔接。",
+  "student_operation": "依次换看单位、分布、来源与墓志原句，回到相应课页，再比较仿真所问的问题。",
+  "observable_output": "同一个例子在四步中可说明的范围，以及下一讲的问题。",
   "lesson_evidence": "讲义结语。",
-  "mode": "静态内容",
+  "mode": "浏览器实时",
   "notes": {
    "purpose": "收束全讲，并衔接第九讲。",
    "guide": "念四个动作，停在“回原文”。",
    "mechanism": "下一讲转向历史模拟与仿真，方向与本讲相反。"
   },
-  "footer": "D24 · 静态内容；据讲义结语。",
+  "footer": "D24 · 据讲义结语，墓志节录见练习材料二。",
   "concepts": [],
   "extension": null,
   "cases": [],
@@ -973,27 +980,34 @@
   "data": "",
   "demo": "",
   "theme": "dark",
-  "status": "prototype"
+  "status": "implemented",
+  "steps": [
+   "选尺度",
+   "看格局",
+   "问来源",
+   "回原文",
+   "下一讲"
+  ]
  },
  {
   "id": "D25",
   "section": "附录",
   "anchor": "glossary",
-  "title": "概念表",
+  "title": "第八周概念表",
   "layout": "concepts",
   "minutes": 0,
   "transition": "本讲概念汇总，随时可查，每条链接到首次出现的页。",
   "question": "这个概念在哪一页第一次出现？",
-  "student_operation": "搜索或点选概念，读定义与例子；点“首次出现”跳到页面。",
-  "observable_output": "34 条概念，分组显示。",
+  "student_operation": "按组或中英文查词，逐段看讲解，去首见页再返回。可在本机导入修订稿。",
+  "observable_output": "五组共 34 条。查阅时保留检索条件，坏文件保留原表。",
   "lesson_evidence": "第八周《概念讲解表》。",
-  "mode": "静态内容",
+  "mode": "浏览器实时",
   "notes": {
    "purpose": "供随时查阅。",
    "guide": "课上不专门讲。",
    "mechanism": "由 typ-concepts-to-md.mjs 从概念讲解表转换。"
   },
-  "footer": "D25 · 静态内容；据第八周《概念讲解表》。",
+  "footer": "D25 · 据第八周《概念讲解表》。首见按课件页表登记。",
   "concepts": [],
   "extension": null,
   "cases": [],
@@ -1004,6 +1018,11 @@
   "data": "",
   "demo": "",
   "theme": "light",
-  "status": "prototype"
+  "status": "implemented",
+  "steps": [
+   "查词",
+   "读法",
+   "导入"
+  ]
  }
 ]

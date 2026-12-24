@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="inquiry.css">
 <link rel="stylesheet" href="evidence.css">
 <link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="closing.css">
 <script src="data/site.js"></script>
 <script src="data/data.js"></script>
 <script src="deck-core.js"></script>
@@ -26,6 +27,7 @@
 <script src="week08-labs4.js"></script>
 <script src="evidence.js"></script>
 <script src="atlas.js"></script>
+<script src="closing.js"></script>
 <!-- 浏览器内模型与通用导入页握手（ES 模块；须经 HTTP 打开：本机服务或 GitHub Pages）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w8-live.js"></script>
 </head><body><div id="app"></div>
@@ -100,14 +102,14 @@
 <deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 教案 5.3" header-title="引句能证实年份吗？" transition="最后一步可以交给模型排年表，但每一行都要回原文。" theme="light" layout="flow4" mode="保存结果回放 · 浏览器实时核读" notes="目的：年表也要回原文。
 范例引导：对照第 16、17、18 行，区分明载、承前和无年数三种情形。
 机制背景：模型输出截断。按传文位置核引句，逐年复算。新跑次与保存结果分列，清代粮价暂缓。"><chrono-lab></chrono-lab><div slot="footer">D22 · 讲义 5.3 · 《宋史》卷三一二 · Qwen3-4B 回放 · 候选，未经教师确认</div></deck-slide>
-<deck-slide slide-id="D23" data-status="prototype" kicker="D23 / 第六节" header-title="回读：王珪边表小任务" transition="前五节讲了四种方法各自怎样看格局；现在用十五分钟把“问来源、回原文”在一张小图上走完。" theme="light" layout="through" mode="浏览器实时（记录存当前浏览器，可导出）；CBDB 课堂导入" notes="目的：把“选尺度、看格局、问来源、回原文”完整走一次。
-范例引导：计时 13 分钟；提前完成的小组改用“推荐”与“弹劾”两类关系重做。
-机制背景：四阶段与 D00 的四个动作一一对应；记录键按页命名（w8/D23），导入旧记录先验证，坏文件不覆盖。"><readback-through></readback-through><div slot="footer">D23 · 浏览器实时；材料为练习材料一至三与 CBDB 1845 号边表。</div></deck-slide>
-<deck-slide slide-id="D24" data-status="prototype" kicker="D24 / 结语" header-title="读得回：远看给出问题，回读给出论据" transition="回到中心问题：机器的阅读发现规律之后，怎样回到史学本身的理解之中。" theme="dark" layout="hero" mode="静态内容" notes="目的：收束全讲，并衔接第九讲。
+<deck-slide slide-id="D23" data-status="implemented" kicker="D23 / 第六节" header-title="从王珪的边表回到史料" transition="前五节讲了四种方法各自怎样看格局；现在用十五分钟把“问来源、回原文”在一张小图上走完。" theme="light" layout="through" mode="浏览器实时" notes="目的：辨别格局来自史实、材料构成还是编码。
+范例引导：讲义分步为三、二、七、三分钟。课堂也可两人一组做十三分钟，另留两分钟报告。提前做完可对照推荐与弹劾。
+机制背景：公开节录三十行，另导入课堂全表九十七行。用 D01 的取边规则。墓志纪年与 D14 同。记录按边表分存，恢复时核材料和引文。"><readback-through></readback-through><div slot="footer">D23 · 四步填表。勾号表示已记录，出处栏仍须查原书。</div></deck-slide>
+<deck-slide slide-id="D24" data-status="implemented" kicker="D24 / 结语" header-title="一篇墓志，几条关系？" transition="回到中心问题：机器的阅读发现规律之后，怎样回到史学本身的理解之中。" theme="dark" layout="hero" mode="浏览器实时" notes="目的：收束全讲，并衔接第九讲。
 范例引导：念四个动作，停在“回原文”。
-机制背景：下一讲转向历史模拟与仿真，方向与本讲相反。"><hero-end8></hero-end8><div slot="footer">D24 · 静态内容；据讲义结语。</div></deck-slide>
-<deck-slide slide-id="D25" data-status="prototype" kicker="D25 / 附录" header-title="概念表" transition="本讲概念汇总，随时可查，每条链接到首次出现的页。" theme="light" layout="concepts" mode="静态内容" notes="目的：供随时查阅。
+机制背景：下一讲转向历史模拟与仿真，方向与本讲相反。"><hero-end8></hero-end8><div slot="footer">D24 · 据讲义结语，墓志节录见练习材料二。</div></deck-slide>
+<deck-slide slide-id="D25" data-status="implemented" kicker="D25 / 附录" header-title="第八周概念表" transition="本讲概念汇总，随时可查，每条链接到首次出现的页。" theme="light" layout="concepts" mode="浏览器实时" notes="目的：供随时查阅。
 范例引导：课上不专门讲。
-机制背景：由 typ-concepts-to-md.mjs 从概念讲解表转换。"><concept-table></concept-table><div slot="footer">D25 · 静态内容；据第八周《概念讲解表》。</div></deck-slide>
+机制背景：由 typ-concepts-to-md.mjs 从概念讲解表转换。"><concept-table></concept-table><div slot="footer">D25 · 据第八周《概念讲解表》。首见按课件页表登记。</div></deck-slide>
 </deck-container></template>
 </body></html>

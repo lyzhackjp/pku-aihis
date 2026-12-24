@@ -11,7 +11,7 @@ import {pageIds, scriptIds, slideIds, PRIVATE_MARKERS} from './lib.mjs';
 
 const app = path.resolve(import.meta.dirname, '..'), root = path.resolve(app, '../..');
 const proto = path.join(app, 'prototype'), out = path.join(app, 'www/pku-aihis/week08');
-const classic = ['opening-data.js', 'opening.js', 'week08-labs3.js', 'inquiry.js', 'week08-labs4.js', 'evidence.js', 'atlas.js', 'deck-core.js', 'week08-core.js', 'week08-labs.js', 'week08-labs2.js', 'data/data.js', 'data/public/week08-public-pack.js'];
+const classic = ['opening-data.js', 'opening.js', 'week08-labs3.js', 'inquiry.js', 'week08-labs4.js', 'evidence.js', 'atlas.js', 'closing.js', 'deck-core.js', 'week08-core.js', 'week08-labs.js', 'week08-labs2.js', 'data/data.js', 'data/public/week08-public-pack.js'];
 const modules = ['live/w8-live.js', 'live/browser-worker.js', 'live/models.js'];
 const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'w8-check-'));
 for (const f of classic) execFileSync(process.execPath, ['--check', path.join(proto, f)]);
