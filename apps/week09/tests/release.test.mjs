@@ -21,7 +21,7 @@ test('公开材料包不含本机材料（章太炎全集录文、运行记录�
   for (const e of pub.packs.flatMap(p => p.entries)) if (e.sendable === false || e.visibility === '本机材料包') assert.ok(!e.text, e.id);
 });
 test('密钥不落盘：源码不把 Key 写入存储，仓库内无疑似密钥', async () => {
-  for (const f of ['w09-core.js', 'w09-labs1.js', 'w09-labs2.js', 'w09-labs3.js', 'live/w9-live.js']) {
+  for (const f of ['w09-core.js', 'w09-labs1.js', 'w09-labs2.js', 'w09-labs3.js', 'simulation.js', 'live/w9-live.js']) {
     const t = await fs.readFile(path.join(proto, f), 'utf8');
     assert.ok(!/sk-[A-Za-z0-9]{24,}/.test(t), f);
     assert.ok(!/store\.set\(\s*['"][^'"]*key/i.test(t), f + ' 把 Key 写入存储');

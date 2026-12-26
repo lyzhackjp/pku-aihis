@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="opening-answers.css">
 <link rel="stylesheet" href="opening-conditions.css">
 <link rel="stylesheet" href="scrutiny.css">
+<link rel="stylesheet" href="simulation.css">
 <script src="data/data.js"></script>
 <script src="data/w09-public.js"></script>
 <script src="data/w09-kinds.js"></script>
@@ -22,6 +23,7 @@
 <script src="opening-answers.js"></script>
 <script src="opening-conditions.js"></script>
 <script src="scrutiny.js"></script>
+<script src="simulation.js"></script>
 <!-- 模型接入（ES 模块；须经 HTTP 打开）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w9-live.js"></script>
 </head><body><div id="app"></div>
@@ -57,21 +59,21 @@
 <deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 3.1" header-title="按成文时间分史料" transition="指定的史料本身也有成文的时间，后见之明会带着&quot;有出处&quot;的外表进来。" theme="light" layout="flow4" mode="浏览器实时 · 不发送" notes="目的：让学生看到&quot;有依据&quot;不等于&quot;守住了时点&quot;；这一校验也是全讲所有模型调用的闸门。
 范例引导：先演示错放的一条，再让学生改时点。
 机制背景：模块 source-gate：输入史料包与时点，输出 {ok, late[], blocked[], prompt_sources[]}；D01、D05、D07、D12、D13 发出请求前都调用。成文时间不详的条目视为&quot;待确认&quot;。"><gate-lab></gate-lab><div slot="footer">D09 · 成文时间、发送许可和有无录文分别核对。</div></deck-slide>
-<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 3.2" header-title="围栏之外的知识：时代锁定与知识编辑" transition="史料可以分层，模型参数里的后世知识却关不掉。" theme="light" layout="diagram" mode="静态内容；事实小网为教学构造（据原文结论）" notes="目的：说明改模型本身也守不住边界：编辑会漏，微调会溢出。
+<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 3.2" header-title="围栏之外的知识：时代锁定与知识编辑" transition="史料可以分层，模型参数里的后世知识却关不掉。" theme="light" layout="diagram" mode="教学构造 · 研究对照" notes="目的：说明改模型本身也守不住边界：编辑会漏，微调会溢出。
 范例引导：时间不足时只讲 RippleEdits 结论（讲义附录压缩办法）。
-机制背景：事实网的节点与边是本课构造，页面标&quot;教学构造&quot;；&quot;没有改变&quot;的标记只表达原文的总体结论，不代表任何具体模型的实验结果。"><ripple-lab></ripple-lab><div slot="footer">D10 · 静态内容＋教学构造；各研究读取深度见讲义 3.2 出处注。</div></deck-slide>
-<deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 3.2" header-title="推模型一把：激活引导" transition="不改参数，也可以在生成时把模型往一个方向推。" theme="light" layout="flow4" mode="实际操作（外部网站 Neuronpedia）；二维演示为教学构造（浏览器实时）；复现表为静态内容；截图为保存结果回放" notes="目的：讲清&quot;改激活&quot;的几何意思，以及强度与条理之间的取舍。
+机制背景：事实网的节点与边是本课构造，页面标&quot;教学构造&quot;；&quot;没有改变&quot;的标记只表达原文的总体结论，不代表任何具体模型的实验结果。"><ripple-lab></ripple-lab><div slot="footer">D10 · 连线提示需要复查的关联。图中去留出自课堂设定。</div></deck-slide>
+<deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 3.2" header-title="推模型一把：激活引导" transition="不改参数，也可以在生成时把模型往一个方向推。" theme="light" layout="flow4" mode="教学构造 · 截图回放" notes="目的：讲清&quot;改激活&quot;的几何意思，以及强度与条理之间的取舍。
 范例引导：约 3 分钟；Steer 页打不开、排队或预设改名时，放课前截图并口头说明加向量、减向量两种操作。
-机制背景：页面不调用 Neuronpedia API、不嵌入其页面、不发送课程史料（教师 2026-11-10 答第 3、4 项）；引导设置只作记录。不放&quot;邪恶 Qwen&quot;的敌意输出原文。"><steer-lab></steer-lab><div slot="footer">D11 · 外部网站实际操作＋教学构造＋静态内容；Cats Mode 机理据 Neuronpedia 页面（2026-11-10 浏览器查看）。</div></deck-slide>
-<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 3.3" header-title="输出的身份：模拟条件卡" transition="模拟的输出只是解释候选，所以每次都附一张条件卡。" theme="light" layout="workbench" mode="浏览器实时（完整性检查与史料校验）；预置卡为静态内容；生成请求后的调用为实际调用" notes="目的：把&quot;模拟只是解释候选&quot;落到一张可复现的记录上。
+机制背景：页面不调用 Neuronpedia API、不嵌入其页面、不发送课程史料（教师 2026-11-10 答第 3、4 项）；引导设置只作记录。不放&quot;邪恶 Qwen&quot;的敌意输出原文。"><steer-lab></steer-lab><div slot="footer">D11 · 二维的 α 与模型特征的强度分开读。</div></deck-slide>
+<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 3.3" header-title="输出的身份：模拟条件卡" transition="模拟的输出只是解释候选，所以每次都附一张条件卡。" theme="light" layout="workbench" mode="浏览器实时 · 回放与调用" notes="目的：把&quot;模拟只是解释候选&quot;落到一张可复现的记录上。
 范例引导：3 分钟填卡；先填&quot;人物与时点&quot;&quot;指定史料&quot;&quot;用途&quot;三栏。
-机制背景：条件卡结构见 data-structures；&quot;温度&quot;一栏须如实写明接口是否接受温度（见第一步待决事项 8）。"><card-lab></card-lab><div slot="footer">D12 · 浏览器实时＋静态内容；七栏据讲义 @fig-card，四张全样据扩充部分乙一。</div></deck-slide>
-<deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 教案 4.1" header-title="1906 年的梁与章" transition="从一个人走到两个人：让两位论战者在 1906 年对谈三轮。" theme="light" layout="workbench" mode="实际调用（小框架经共用接口）＋保存结果回放；对照原文为静态内容；规则式对谈为教学构造" notes="目的：看两人对谈怎样放大人物模拟的三种毛病，并把&quot;仿真&quot;引进来。
+机制背景：条件卡结构见 data-structures；&quot;温度&quot;一栏须如实写明接口是否接受温度（见第一步待决事项 8）。"><card-lab></card-lab><div slot="footer">D12 · 模拟输出是待检验的解释。先核提示，再读回答。</div></deck-slide>
+<deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 教案 4.1" header-title="1906 年的梁与章" transition="从一个人走到两个人：让两位论战者在 1906 年对谈三轮。" theme="light" layout="workbench" mode="保存结果回放 · 可现场调用" notes="目的：看两人对谈怎样放大人物模拟的三种毛病，并把&quot;仿真&quot;引进来。
 范例引导：约 5 分钟；对谈过长时只放第一轮，其余用预存记录（附录&quot;阻碍与替代路径&quot;）。两个角色由同一模型驱动，不各用一个模型。
-机制背景：dialogue-framework 按扩充部分乙二的伪代码：主持人定顺序与字数上限，行动者拼提示，每步写仿真记录；发出前对每个行动者的史料调用 source-gate（时点 1906）。"><dialogue-lab></dialogue-lab><div slot="footer">D13 · 实际调用＋保存结果回放分步标注；梁一方据维基文库本，章一方据《章太炎全集》第三卷（1984）录文（本机材料包）。</div></deck-slide>
-<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 4.2" header-title="长得出来才算解释：谢林模型" transition="仿真从机制出发，问它能不能长出与史料相符的格局。" theme="light" layout="flow4" mode="浏览器实时（页面内运行多主体模型）" notes="目的：说明&quot;生成式解释&quot;：能长出来，只说明这是一种可能的解释。
+机制背景：dialogue-framework 按扩充部分乙二的伪代码：主持人定顺序与字数上限，行动者拼提示，每步写仿真记录；发出前对每个行动者的史料调用 source-gate（时点 1906）。"><dialogue-lab></dialogue-lab><div slot="footer">D13 · 两人共用同一驱动。第二、三轮题目为候选。</div></deck-slide>
+<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 4.2" header-title="长得出来才算解释：谢林模型" transition="仿真从机制出发，问它能不能长出与史料相符的格局。" theme="light" layout="flow4" mode="浏览器实时 · 规则仿真" notes="目的：说明&quot;生成式解释&quot;：能长出来，只说明这是一种可能的解释。
 范例引导：课上拖两三次 θ 即可；NetLogo Web 只作外链（丙二）。
-机制背景：模块 schelling（固定随机种子可复现）；转折点数值只由页面实际运行得出，不预先写死（讲义与扩充部分都没有写具体值）。"><schelling-lab></schelling-lab><div slot="footer">D14 · 浏览器实时；模型规则据 Schelling 1971 的描述，邻居定义与搬家方式为本页实现，页面注明。</div></deck-slide>
+机制背景：模块 schelling（固定随机种子可复现）；转折点数值只由页面实际运行得出，不预先写死（讲义与扩充部分都没有写具体值）。"><schelling-lab></schelling-lab><div slot="footer">D14 · 能生成相似的格局，还须检验别的解释。</div></deck-slide>
 <deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.3" header-title="族谱里的仿真：逆向仿真" transition="反过来：已知格局，找能长出它的参数。" theme="light" layout="flow4" mode="教学构造（页面内浏览器实时计算）；研究设置与结果为静态内容" notes="目的：讲清正向与逆向仿真的区别，以及拟合对象是族谱记载而不是全部事实。
 范例引导：时间不足时只讲四步与&quot;女性记录不全&quot;一点。
 机制背景：模块 ga-fit（与 D21 共用）；页面标&quot;规则简化／数字为示例&quot;。"><ga-lab></ga-lab><div slot="footer">D15 · 教学构造；Yang 等 2009 读全文（JASSS 开放获取）。</div></deck-slide>

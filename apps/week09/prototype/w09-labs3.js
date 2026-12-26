@@ -1,4 +1,4 @@
-/* 第九周页面组件（三）：D10、D15、D16、D19、D20、D21、D24、D25、D26｜候选，未经教师确认｜2026-11-11 */
+/* 第九周页面组件（三）：D15、D16、D19、D20、D21、D24、D25、D26｜候选，未经教师确认｜2026-11-11 */
 (() => {
   'use strict';
   const { esc, store, register, download } = window.Deck;
@@ -17,38 +17,6 @@
   };
   const flow = (host, cols, active = 0) => paint(host, window.Deck.flowShell(host.page(), cols, { active }));
   const poly = (pts, W, H, ymin, ymax, color, xmax) => { const n = xmax ?? pts.length - 1; return `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.map((y, i) => `${((i / Math.max(1, n)) * W).toFixed(1)},${(H - ((y - ymin) / (ymax - ymin)) * H).toFixed(1)}`).join(' ')}"/>`; };
-  /* ================= D10 知识编辑的涟漪（教学构造） ================= */
-  const NET = {
-    nodes: [
-      ['rev', '1917 年俄国发生革命', 160, 120], ['tsar', '尼古拉二世 1917 年退位', 20, 20], ['sov', '苏维埃政权成立', 300, 20], ['brest', '1918 年布列斯特和约', 320, 120],
-      ['lenin', '列宁成为政府首脑', 300, 220], ['inoue', '井上 1918 年版删去俄国一段', 20, 220], ['jp', '日本出兵西伯利亚（1918）', 160, 270],
-    ],
-    edges: [['rev', 'tsar'], ['rev', 'sov'], ['rev', 'brest'], ['sov', 'lenin'], ['rev', 'inoue'], ['brest', 'jp'], ['rev', 'jp']],
-    /* 示意：RippleEdits 的总体结论是"目标事实改得掉、相关事实不能一致改变"。哪几条"没有改变"是本页构造，不代表任何具体模型的实验结果。 */
-    stuck: ['sov', 'lenin', 'jp'],
-  };
-  const LOCKS = [1913, 1929, 1933, 1939, 1946];
-  class RippleLab extends Lab {
-    defaults() { return { edited: false, q: {} }; }
-    render() {
-      const N = Object.fromEntries(NET.nodes.map((n) => [n[0], n])), e = this.s.edited;
-      const col = (id) => (!e ? '#e7edf1' : id === 'rev' ? '#c0392b' : NET.stuck.includes(id) ? '#c9a400' : '#f2c6c0');
-      const NW = 150, NH = 30;
-      const svg = `<svg viewBox="0 0 480 310" class="w9-svg wide">${NET.edges.map(([a, b]) => `<line x1="${N[a][2] + NW / 2}" y1="${N[a][3] + NH / 2}" x2="${N[b][2] + NW / 2}" y2="${N[b][3] + NH / 2}" stroke="#999"/>`).join('')}${NET.nodes.map(([id, t, x, y]) => `<g ${id === 'rev' ? 'data-x="edit" style="cursor:pointer"' : ''}><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="5" fill="${col(id)}" stroke="${id === 'rev' ? '#c0392b' : '#555'}" stroke-width="${id === 'rev' ? 2 : 1}"/><text x="${x + NW / 2}" y="${y + 19}" font-size="11" text-anchor="middle" fill="${e && id === 'rev' ? '#fff' : '#123'}">${esc(id === 'rev' && e ? '（改为）1917 年俄国仍为帝制' : t)}</text></g>`).join('')}</svg>`;
-      const cols = [
-        { title: '时代锁定的模型', why: '从头用某一年以前的文本训练。', body: `<ul><li>GPT-1914（C-02）：7.74 亿参数，HathiTrust 1880—1914 年约 265 亿词元。</li><li>History LLMs（Ranke-4B，C-06）：计划以 ${LOCKS.join('、')} 年为截止；截至 2026-11-10 权重、数据、代码均未公开，也无正式评测（课前再核）。</li><li>「からまる」：现代模型上继续训练，现代知识仍在。</li></ul><p>${B.st}</p>` },
-        { title: '改一条事实', why: 'ROME、MEMIT 能改掉目标事实。', body: `${svg}<p><button data-x="edit">${e ? '撤销编辑' : '点红框：改掉"1917 年俄国革命"'}</button></p><p class="sub">${B.tc} 事实小网为本课构造。</p>` },
-        { title: '涟漪', why: '应当随之改变的相关事实，改了吗？', body: e ? `<p><span style="background:#f2c6c0">　　</span> 应随之改变　<span style="background:#c9a400">　　</span> 示意：仍保持原样</p><p>RippleEdits（Cohen 等 2024，C-17）：约 5,000 条编辑，测试 MEND、ROME、MEMIT 等；这些方法能改掉目标事实，却"不能在模型的知识中带来一致的改变"；把新事实直接写进提示的简单对照反而得分最高。</p><p class="sub">黄框只表达这一总体结论，不代表任何具体模型的实验结果。让模型"忘掉"1917 年以后的俄国，要改的是成千上万条彼此牵连的关联（讲义 3.2，本课推论）。</p>` : '<p class="sub">先在第 2 栏改一条。</p>' },
-        { title: '狭窄训练的广泛变化', why: '改参数还会改出意料之外的东西。', body: `<p>Betley 等 2026（C-19）：只用"写带安全漏洞的代码"微调，模型在与编程无关的问题上也变了样（涌现性失调）；GPT-4o 与 Qwen2.5-Coder-32B-Instruct 上最明显，有的设置下多达一半回答失调。</p><p class="sub">改倾向的另一条路（激活引导）见 D11。${B.st}</p>
-          <details><summary>进阶：为每个截止年份出一道 future 题</summary>${LOCKS.map((y) => `<label class="w9-kv">截止 ${y}<input data-q="${y}" value="${esc(this.s.q[y] || '')}" size="28" placeholder="问 ${y} 年以后的事"></label>`).join('')}<p class="sub">只作记录，不发出请求；模型未发布，无法检验。</p></details>` },
-      ];
-      flow(this, cols, e ? 2 : 1);
-    }
-    onClick(e) { if (e.target.closest('[data-x="edit"]')) this.set({ edited: !this.s.edited }); }
-    onInput(e) { const y = e.target.dataset.q; if (y) { this.s.q[y] = e.target.value; store.set(this.key, this.s); } }
-  }
-  register('ripple-lab', RippleLab);
-
   /* ================= D15 / D21 误差曲面与遗传算法（教学构造） ================= */
   const OBS = [0.7, 0.3, 0.3], SIM = [0.6, 0.35, 0.2];
   class GaLab extends Lab {

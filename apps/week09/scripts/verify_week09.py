@@ -101,7 +101,7 @@ with sync_playwright() as p:
     s = go('D14'); t = s.inner_text()
     check('D14 小格 s = 3/7 ≈ 0.43，θ = 0.5 判不满意', 's = 3/7 ≈ 0.43' in t and '不满意' in t)
     s.locator('button[data-x="run"]').click(); page.wait_for_timeout(800)
-    sv = s.inner_text(); check('D14 运行到停后 S 上升、U 下降到 0 附近', 'S = ' in sv, [l for l in sv.split('\n') if l.startswith('S =')][:1])
+    sv = s.inner_text(); check('D14 至多 80 步后显示 S 和 U', 'S = ' in sv and 'U = ' in sv, [l for l in sv.split('\n') if l.startswith('S =')][:1])
 
     s = go('D17'); check('D17 纳什议价小表选出 (3,3)', '选出：合约甲 (3,3)' in s.inner_text())
     check('D17 页面写明"规则简化／数字为示例"', '规则简化／数字为示例' in s.inner_text())
@@ -112,6 +112,7 @@ with sync_playwright() as p:
     check('D11 α = 1.5 时越过边界', '已越过边界' in s.inner_text())
 
     s = go('D12'); s.locator('select[data-o="cid"]').select_option('card-bad'); page.wait_for_timeout(300)
+    s.locator('[data-k="col"]').select_option('1')
     check('D12 错卡被报出', '未通过' in s.inner_text() and '清代學術概論' in s.inner_text())
 
     # 回放：模式为回放时，Kimi 一格取到测试包里的回放记录，标"预存回放"

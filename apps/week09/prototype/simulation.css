@@ -1,0 +1,103 @@
+/* 第九周 D10–D14 · 候选，未经教师确认 */
+.o-active .sm {
+  height:100%;display:flex;flex-direction:column;gap:clamp(12px,2vh,22px);
+  color:var(--ink);font:clamp(18px,1.42vw,24px)/1.56 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+.sm * {min-width:0;box-sizing:border-box}
+.sm :is(nav,.sm-row,.sm-values){display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sm :is(p,h2,figure){margin:0}
+.sm nav {gap:1.2vw}
+.o-active .sm :is(button,select,input,textarea) {
+  font:inherit;line-height:1.35;max-width:100%;padding:6px 12px;color:var(--ink);background:transparent;
+  border:1px solid #95aca2;border-radius:4px
+}
+.o-active .sm :is(select,textarea,input){background:#fffef9}
+.o-active .sm button[aria-pressed=true],.o-active .sm button:not(:disabled):hover{background:var(--jade);color:#fff}
+.sm button:disabled {opacity:.55}
+.o-active .sm nav button {padding:6px 18px}
+.sm label {display:grid;gap:4px;color:var(--muted);align-items:center;grid-template-columns:auto 1fr}
+.sm label :is(input,textarea){grid-column:1/-1;width:100%;accent-color:var(--jade)}
+.sm label b {color:var(--rust)}
+.sm :is(nav,button,select,.sm-row,.sm-fields,.sm-note) {font-size:clamp(16px,1.26vw,21px)}
+.sm>.sm-row>select{max-width:34%}
+.sm-view,.sm-view section,.sm-origin,.sm-book {display:flex;gap:clamp(12px,2vh,22px);flex-direction:column;justify-content:center}
+.sm-view {flex:1;min-height:0}
+.sm-pair {display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center;padding:0 3vw}
+.sm-pair section {align-items:stretch}
+.sm h2 {font:700 clamp(28px,2.45vw,44px)/1.35 var(--song)}
+.sm strong,.sm-large {color:var(--jade);font:600 clamp(24px,1.85vw,33px)/1.44 var(--song)}
+.sm a {color:var(--jade);text-decoration:underline;text-underline-offset:.2em}
+.sm .sm-note {color:var(--muted);line-height:1.5}
+.sm .sm-warn,.sm-values b:last-child {color:var(--rust)}
+.sm-origin small {font-size:1em;color:var(--rust)}
+.sm-origin button {align-self:flex-start}
+.sm-tree {display:grid;gap:8px;border-left:2px solid var(--line)}
+.sm-tree>div {display:flex;align-items:center;gap:1em;line-height:1.9}
+.sm-tree>div::before{content:"";width:2vw;height:2px;background:var(--line)}
+.sm-tree b {margin-left:auto}
+.sm-book .sm-row {font-size:16px;color:var(--muted)}
+.sm-text {white-space:pre-wrap;font:clamp(18px,1.46vw,24px)/1.55 var(--song);overflow-wrap:anywhere}
+.sm-fields {display:grid;grid-template-columns:repeat(3,1fr);gap:16px 28px}
+.sm-fields label:last-child{grid-column:1/-1}
+.sm .sm-vector,.sm canvas,.sm .sm-qr,.sm-trace {display:block;margin:auto;max-width:100%;height:min(40vh,400px);width:auto}
+.sm-trace {height:18vh}
+.sm-vector text,.sm-trace text {font-size:16px;fill:var(--ink)}
+.sm canvas {height:min(43vh,390px);aspect-ratio:1}
+.sm .sm-qr {height:22vh}
+.sm .w9-shots {display:block}
+/* 放大层移到 body 后，仍须给图两边各留出 10px 内边距。 */
+body:has(deck-slide.current[slide-id="D11"]) .w9-zoom img {
+  max-width:min(90vw,calc(94vw - 20px));
+  max-height:min(82vh,calc(94vh - 78px));
+}
+.sm .w9-shots button img {width:100%;height:40vh;object-fit:contain}
+.sm .sm-example {display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(25vh,230px);margin:0 auto 10px}
+.sm-example span {display:grid;place-items:center;aspect-ratio:1;color:white;font-weight:700}
+.sm-example span:nth-child(3){color:var(--muted)}
+.sm-example span:nth-child(5){outline:3px solid var(--ink);outline-offset:-3px}
+.sm-values {color:var(--jade);justify-content:space-between}
+.sm-values b {font-size:1.09em}
+.sm [data-case] {text-align:center}
+.sm [data-case] p {margin-top:8px}
+@media(max-width:760px){
+  .o-active .sm{font-size:16px;line-height:1.48;gap:11px}
+  .sm :is(nav,.sm-row,.sm-values){gap:6px}
+  .sm :is(nav,button,select,.sm-row,.sm-fields,.sm-note,.sm-book .sm-row){font-size:14px}
+  .o-active .sm :is(nav button,button,select,input,textarea){padding:6px 8px;font-size:15px}
+  .sm nav {justify-content:flex-start}
+  .sm .sm-pair {display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:0}
+  .sm .sm-pair section,.sm .sm-view,.sm .sm-origin,.sm .sm-book {gap:9px}
+  .sm .sm-pair section+section {border-top:1px solid var(--line);padding-top:13px}
+  .sm h2 {font-size:23px}
+  .sm strong,.sm-large {font-size:20px}
+  .sm-tree{gap:4px}
+  .sm-tree>div {line-height:1.65}
+  .sm-tree>div::before {width:18px}
+  .sm .sm-vector {height:202px;max-width:100%}
+  .sm .sm-qr {height:138px}
+  .sm .w9-shots button img {height:184px}
+  .sm canvas {height:208px}
+  .sm .sm-trace {height:84px}
+  .sm .sm-example {width:128px}
+  .sm>.sm-row>select {max-width:32%;flex:1}
+  .sm>.sm-row>select[data-k=cid] {max-width:39%}
+  .o-active .sm>.sm-row select[data-k=driver] {flex:0 0 108px;padding-inline:4px}
+  .o-active .sm>.sm-row select:is([data-k=step],[data-k=session],[data-k=cid]) {padding-inline:4px}
+  .sm .sm-fields {grid-template-columns:repeat(2,1fr);gap:10px}
+  .sm .sm-text {font-size:17px;line-height:1.47}
+  .sm .sm-values b {font-size:16px}
+  .sm .sm-row button {padding:6px}
+  .o-active [slide-id=D10] .slide-header h1,.o-active [slide-id=D14] .slide-header h1 {font-size:21px}
+}
+.sm .sm-alert {color:#794023;background:#f5e7bb;padding:5px 8px}
+.sm-phase {width:100%;table-layout:fixed;font-size:1.1em}
+.sm-phase caption {text-align:left;margin-bottom:12px;font-weight:600}
+.sm-phase :is(th,td) {text-align:center;padding:15px 0}
+@media(max-width:760px){
+ .sm-phase {font-size:14px;border-spacing:1px}
+ .sm-phase th:first-child{width:44px}
+ .sm-phase :is(th,td){padding:13px 0}
+ .sm-phase caption {font-size:16px}
+ .sm nav button {flex:auto}
+}

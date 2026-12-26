@@ -12,7 +12,7 @@ function fixture() {
   }};
   const context=vm.createContext({window,HTMLElement:class{addEventListener(){} querySelector(){return null;}},location:{search:''},CustomEvent:class{},
     URLSearchParams,setTimeout(){},document:{addEventListener(){},dispatchEvent(){},querySelector(){return null;}}});
-  for (const file of ['data/data.js','data/w09-public.js','data/w09-cards.js','w09-lib.js','w09-core.js','w09-labs1.js','w09-labs2.js','w09-labs3.js','opening.js','opening-answers.js','opening-conditions.js','scrutiny.js']) {
+  for (const file of ['data/data.js','data/w09-public.js','data/w09-cards.js','w09-lib.js','w09-core.js','w09-labs1.js','w09-labs2.js','w09-labs3.js','opening.js','opening-answers.js','opening-conditions.js','scrutiny.js','simulation.js']) {
     if (file==='opening.js') window.Deck.DATA=window.DECK_DATA;
     vm.runInContext(read(file),context,{filename:file});
   }

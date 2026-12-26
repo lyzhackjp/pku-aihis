@@ -68,6 +68,9 @@
     const replays=(j.replays || []).map(asReplay);
     const additions=uniqueReplays(replays,M.replays);
     uniqueReplays(replays,T.runs);
+    const combined=[...M.replays,...additions,...T.runs];
+    window.W9.validateDialogue?.(additions.filter(r=>!r.run_id&&r.format==='w09-sim/v1'),combined,true);
+    window.W9.validateDialogue?.(T.sims,combined);
     for (const p of j.packs || []) {
       const cur = M.packs.find((x) => x.id === p.id);
       if (!cur) M.packs.push(p); else for (const e of p.entries) { const i = cur.entries.findIndex((x) => x.id === e.id); if (i >= 0) cur.entries[i] = e; else cur.entries.push(e); }
@@ -108,6 +111,7 @@
     if (rec.runs.some(r=>!validId(r.run_id) || r.run_id==='R-figcheck' || !validId(r.mode) ||
         (r.reply!=null && typeof r.reply!=='string') || invalidMessages(r))) throw Error('运行记录或提示无效。');
     uniqueReplays(rec.runs,M.replays);
+    window.W9.validateDialogue?.(rec.sims,[...rec.runs,...M.replays]);
     const replies=new Map(),versions=new Map();
     for (const r of [FIGCHECK,...M.replays,...rec.runs]) {
       if(r.run_id && window.W9?.answerTools)versions.set(r.run_id,window.W9.answerTools.revision([r]));
