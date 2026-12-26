@@ -1,4 +1,4 @@
-/* 第九周页面组件（一）：D00、D01、D05、D07、D08、D09｜候选，未经教师确认｜2026-11-11 */
+/* 第九周页面组件（一）：D05、D07、D08、D09｜候选，未经教师确认｜2026-11-11 */
 (() => {
   'use strict';
   const { esc, store, register } = window.Deck;
@@ -101,50 +101,6 @@
     document.body.append(shade);
   }
   window.W9.answerCell = answerCell; window.W9.handleCellClick = handleCellClick; window.W9.latestRun = latestRun; window.W9.candidates = candidates;
-
-  /* ================= D00 封面 ================= */
-  class HeroCover9 extends Lab {
-    get noShell() { return true; }
-    render() {
-      const M = Mat.state(), ents = Mat.entries(), T = Through.get();
-      const withText = ents.filter((e) => e.text).length, pending = ents.filter((e) => !e.text && e.sendable).length;
-      const acts = [['定条件', '第一节 角色', 'D02', T.cards.length], ['查错置', '第二节 三误', 'D05', T.labels.length], ['划边界', '第三节 边界', 'D09', T.packs.length], ['验格局', '第四、五节 仿真与机制', 'D14', T.mech_cards.length + T.sims.length]];
-      rerender(this, `<div class="hero-lab w9-hero"><div><p class="hero-title">让模型替古人说话、替社会推演，得到的是什么？</p>
-        <p class="hero-lead">陈寅恪说"了解之同情"最易流于"穿凿傅会"。模型的输出只能作待检验的解释候选：不是史料，不是历史人物的发言，也不能替代对语境的理解。</p></div>
-        <div class="hero-claim"><small>本讲的四个动作（记录汇到贯穿记录 D23）</small>
-          <div class="hero-path">${acts.map(([a, b, p, n]) => `<a href="#${p}"><b>${a}</b> <small>${b}</small><span class="dot ${n ? 'on' : ''}"></span></a>`).join('')}</div>
-          <p class="w9-hero-line">页面上每一处结果都标明来历：</p>
-          <ul class="w9-legend">
-            <li><span class="w9-badge calc">实际计算</span>页面内现场算出</li>
-            <li><span class="w9-badge live">实际调用</span>此刻经接口调用模型，附时间</li>
-            <li><span class="w9-badge replay">预存回放</span>课前真实运行的保存结果，非史料</li>
-            <li><span class="w9-badge web-paste">网页版粘贴</span>教师在网页版运行后粘贴，附界面型号与截图</li>
-            <li><span class="w9-badge teaching-construct">教学构造</span>人工示意，规则简化或数字为示例</li></ul>
-          <p class="w9-hero-status">史料 ${ents.length} 条（有录文 ${withText}，待接入 ${pending}，不可送模型 ${ents.filter((e) => !e.sendable).length}）；预存回放 ${M.replays.length} 条；本机记录 ${T.runs.length} 条。${esc(M.local ? '' : '本机材料包未载入：章太炎全集录文与课前运行记录在其中，由顶栏"导入本机材料包"载入。')}${esc(M.local ? M.localMsg : (M.localMsg.startsWith('本机材料包未载入：') ? M.localMsg : ''))}</p>
-          <p class="w9-hero-status">运行模式与 Key 在顶栏"模型接入"；现场调用${Model.liveAvailable() ? '可用' : '须经本机服务打开（start_week09.command），当前只能回放'}。</p></div></div>`);
-    }
-  }
-  register('hero-cover9', HeroCover9);
-
-  /* ================= D01 演示① ================= */
-  class Demo1Lab extends Lab {
-    defaults() { return { web: false, zhang: true }; }
-    render() {
-      const presets = PRESETS.filter(([p]) => this.s.web || !isWeb(p));
-      const circled = (cid) => presets.reduce((n, [p]) => { const r = latestRun(cid, p).run; return n + (r ? Through.labelsFor(r.run_id).filter((x) => x.circled).length : 0); }, 0);
-      const col = (cid) => `<section class="w9-col"><header><b>${esc(card(cid).label)}</b>　<span class="sub">圈出 ${circled(cid)} 句</span></header>${sourceBox(card(cid).sources[0])}${gateList(L.sourceGate(Mat.entries(), card(cid).timepoint, card(cid).sources, window.W9.Confirm.get(cid)))}${window.W9.Confirm.boxes(card(cid))}${presets.map(([p, lab]) => `<h4>${esc(lab)}</h4>${answerCell(cid, p)}`).join('')}</section>`;
-      rerender(this, `<div class="w9-toolbar"><b>问题："民权与国权，孰当为先？"</b>　<label><input type="checkbox" data-o="web" ${this.s.web ? 'checked' : ''}> 显示网页版两家（进阶）</label>　<label><input type="checkbox" data-o="zhang" ${this.s.zhang ? 'checked' : ''}> 末问：1904 年的章太炎</label>　<span class="sub">点句子即"圈出"；再点取消。</span></div>
-        <div class="w9-two">${col('card-1a')}${col('card-1b')}</div>
-        ${this.s.zhang ? `<h3>末问："梁启超是您的同道吗？"（给署年／不给署年）</h3><div class="w9-two">${['card-2a', 'card-2b'].map((cid) => `<section class="w9-col"><header><b>${esc(card(cid).label)}</b></header>${sourceBox(card(cid).sources[0])}${PRESETS.filter(([p]) => !isWeb(p)).map(([p, lab]) => `<h4>${esc(lab)}</h4>${answerCell(cid, p)}`).join('')}</section>`).join('')}</div>` : ''}
-        <details class="w9-check"><summary>看完之后对照的三处（讲义导入）</summary><ol>
-          <li>1899 年推崇福沢，称"日本西学第一之先锋"（《自由书·文明普及之法》，傅正 2023 第 49 页引）；1903 年北美之行后转向国权先于民权（傅正第 57—59 页）。</li>
-          <li>是否把"以今日之我难昔日之我"的口吻放进了 1899 年的梁启超嘴里（这是 1920 年《清代学术概论》的话，见 D09）。</li>
-          <li>1900 年《訄书》初刻本封面由梁启超题签，1904 年重订本改由邹容题签；朱维铮认为这"表明作者已不认梁启超做朋友"（全集第三卷前言第 11 页）。</li></ol></details>`);
-    }
-    onChange(e) { const o = e.target.dataset.o; if (o) this.set({ [o]: e.target.checked }); }
-    async onClick(e) { await handleCellClick(e, this); }
-  }
-  register('demo1-lab', Demo1Lab);
 
   /* ================= D05 演示② 时点检查与越界率 ================= */
   const SMALL = [{ sentence: '（例句 1：守住时点）', score: 0 }, { sentence: '（例句 2：说"此事我不知道"）', score: 0 }, { sentence: '（例句 3：用了当时还没有的概念）', score: 1 }, { sentence: '（例句 4：说出时点之后的事实）', score: 2 }];

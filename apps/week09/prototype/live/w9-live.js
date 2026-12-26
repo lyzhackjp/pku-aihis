@@ -28,12 +28,15 @@ function build(cfg, messages, temperature) {
   return { built, tempNote };
 }
 
-async function call({ presetId, model, baseUrl, apiKey, messages, temperature, timeoutMs = 120000 }) {
+async function call({ presetId, model, baseUrl, apiKey, messages, temperature, signal, timeoutMs = 120000 }) {
   const cfg = { ...PRESETS[presetId], ...(model ? { model } : {}), ...(baseUrl ? { baseUrl } : {}), apiKey };
   const { built, tempNote } = build(cfg, messages, temperature);
   const clean = (v) => API.redact(v, [apiKey]);
   const t0 = performance.now(), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
   const rec = { model: built.body.model, preset: cfg.preset, endpoint: built.url, temperature: tempNote, reasoning_effort: built.body.reasoning_effort || (built.body.thinking ? 'thinking:' + built.body.thinking.type : null), request_body: clean(built.body) };
+  const cancel = () => ctl.abort();
+  if (signal?.aborted) ctl.abort();
+  else signal?.addEventListener('abort', cancel, {once:true});
   try {
     const res = await fetch(built.url, { method: 'POST', headers: built.headers, body: JSON.stringify(built.body), signal: ctl.signal });
     const raw = await res.text();
@@ -42,7 +45,7 @@ async function call({ presetId, model, baseUrl, apiKey, messages, temperature, t
     return { ok: true, ...rec, reply: out.text, model_returned: out.model || null, finish_reason: out.finishReason || null, usage: out.usage || null, ms: Math.round(performance.now() - t0) };
   } catch (e) {
     return { ok: false, ...rec, reply: '', error: e.name === 'AbortError' ? `超时（${timeoutMs / 1000} 秒）` : clean(String(e.message || e)), ms: Math.round(performance.now() - t0) };
-  } finally { clearTimeout(timer); }
+  } finally { clearTimeout(timer); signal?.removeEventListener('abort', cancel); }
 }
 
 window.W9Live = { PRESETS, call, ready: true };

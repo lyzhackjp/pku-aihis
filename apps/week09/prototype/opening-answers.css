@@ -1,0 +1,69 @@
+/* 候选，未经教师确认。仅 D01、D02。 */
+demo1-lab.w9-lab, roles-lab.w9-lab {display:block; height:100%; width:100%; min-width:0; min-height:0;}
+.oa-page {display:flex; flex-direction:column; height:100%; color:var(--ink); gap:clamp(7px,1.2vh,15px); font-size:clamp(15px,1.26vw,20px); line-height:1.4;}
+.oa-page :is(button,select,input,textarea) {min-width:0; padding:5px 11px; font:inherit; line-height:1.32; color:var(--ink); background:#fff9; border:1px solid var(--line); border-radius:5px;}
+.oa-page :is(button,select):hover:not(:disabled) {border-color:var(--jade); color:var(--jade);}
+.oa-page :is(button,select):disabled {opacity:.54; cursor:default;}
+.oa-page :is(button,select) {white-space:nowrap;}
+.oa-page :focus-visible {outline:2px solid var(--rust); outline-offset:2px;}
+.oa-bar, .oa-line, .oa-topline, .oa-tally, .oa-fields {display:flex; align-items:center; gap:10px; min-width:0;}
+.oa-bar {justify-content:center;}
+.oa-bar select {font-weight:600;}
+.oa-title {text-align:center; font:700 clamp(21px,2vw,32px)/1.3 'Songti SC',serif;}
+.oa-topline {justify-content:space-between; color:var(--jade);}
+.oa-topline b {font:700 clamp(19px,1.6vw,26px)/1.3 'Songti SC',serif; color:var(--ink);}
+.oa-grid {display:grid; flex:1; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(15px,2.1vw,36px);}
+.oa-triple {grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.45vw;}
+.oa-lane {display:flex; flex-direction:column; gap:8px; min-width:0; min-height:0; border-block-start:3px solid var(--jade); padding-top:8px;}
+.oa-lane:nth-child(2) {border-color:var(--rust);}
+.oa-lane:nth-child(3) {border-color:#9a814b;}
+.oa-line {font-size:clamp(14px,1.16vw,18px); color:var(--muted);}
+.oa-line strong {font:700 1.48em/1.15 'Songti SC',serif; color:var(--ink); margin-right:auto; font-variant-numeric:tabular-nums;}
+.oa-line b, .oa-note {margin-left:auto; color:var(--rust); font-weight:600;}
+.oa-line .oa-note:empty {display:none;}
+.oa-pager {border-bottom:1px solid var(--line); padding-bottom:7px;}
+.oa-piece, .oa-empty {flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; align-items:stretch;}
+.oa-empty {background:linear-gradient(90deg,#477d7212,#477d7206); gap:8px; padding-inline:1em; color:var(--muted);}
+.oa-empty b {color:var(--ink); font:600 1.36em/1.2 'Songti SC',serif;}
+.oa-page button.oa-quote {font:600 clamp(18px,1.5vw,23px)/1.55 'Songti SC',serif; letter-spacing:0; white-space:normal; overflow-wrap:anywhere; border:1px solid transparent; background:transparent; text-align:left; padding:.3em .45em; color:var(--ink);}
+.oa-page button.oa-quote:disabled {opacity:1;}
+.oa-page button.oa-quote.oa-selected {background:#f8e5cf; color:#7f341e; border-color:var(--rust);}
+.oa-tip, .oa-tally {text-align:center; justify-content:center; color:var(--muted);}
+.oa-tip a {font-weight:600; color:var(--jade);}
+.oa-tally {gap:4vw; padding-block:5px; border-bottom:1px solid var(--line);}
+.oa-tally b {color:var(--jade); font-variant-numeric:tabular-nums;}
+.oa-page > .oa-line {justify-content:center;}
+.oa-reading {max-width:990px; margin:0 auto;}
+.oa-text {flex:1; min-height:0; white-space:pre-wrap; overflow-wrap:anywhere; border-block:1px solid var(--line); padding:1em .5em; font:500 clamp(19px,1.56vw,24px)/1.65 'Songti SC',serif;}
+.oa-check {color:var(--rust); text-align:center; margin-bottom:8px;}
+.oa-foot .oa-bar {font-variant-numeric:tabular-nums;}
+.oa-form {display:flex; flex:1; min-height:0; flex-direction:column; gap:10px; padding-block:10px; border-top:1px solid var(--line);}
+.oa-form small {color:var(--muted); font-size:.92em;}
+.oa-form label {flex:1; min-width:0; display:grid; gap:2px;}
+.oa-form textarea {flex:1; min-height:0; resize:none;}
+.oa-form [data-msg] {color:var(--rust);}
+.oa-form [data-oa=save] {background:var(--jade); color:white;}
+@media (max-width:760px) {
+  .oa-page {font-size:14px; gap:7px;}
+  .oa-page :is(button,select,input,textarea) {padding:5px 6px; min-height:30px;}
+  .oa-bar,.oa-line,.oa-fields,.oa-topline {gap:5px; justify-content:space-between;}
+  .oa-bar select {max-width:49%;}
+  .oa-title {font-size:17px;}
+  .oa-topline b {font-family:inherit; font-size:14px;}
+  .oa-topline span {font-size:13px; text-align:right;}
+  .oa-grid {grid-template-columns:100%; grid-template-rows:repeat(2,minmax(0,1fr)); gap:8px;}
+  .oa-triple {grid-template-rows:repeat(3,minmax(0,1fr)); gap:7px;}
+  .oa-lane {gap:4px; border-width:2px; padding-top:5px;}
+  .oa-line {font-size:13px;}
+  .oa-line select {max-width:35%; padding-inline:2px;}
+  .oa-line strong {font-size:16px;}
+  .oa-page button.oa-quote {font-size:16px; padding:3px 5px; line-height:1.4;}
+  .oa-pager {padding-bottom:3px; border:0;}
+  .oa-empty {gap:2px;}
+  .oa-empty b {font-size:16px;}
+  .oa-tip {font-size:13px;}
+  .oa-tally {padding-block:2px;}
+  .oa-text {padding:10px 4px; font-size:18px; line-height:1.62;}
+  .oa-long {overflow-y:auto; overscroll-behavior:contain;}
+  .oa-form {gap:9px;}
+}

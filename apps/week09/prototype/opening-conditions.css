@@ -1,0 +1,61 @@
+/* 候选，未经教师确认。第九周开篇，条件图与历史共情。 */
+:is(cond-lab,empathy-lab).w9-lab { display:block; height:100%; width:100%; min-height:0; }
+.oc {display:grid; grid-template-rows:auto minmax(0,1fr); height:100%; min-width:0; gap:clamp(10px,2vh,22px); color:var(--ink); font-size:clamp(17px,1.45vw,23px); line-height:1.52; overflow-wrap:anywhere;}
+.oc * {box-sizing:border-box;min-width:0}
+.oc .oc-row {display:flex; align-items:center; gap:8px;}
+.oc button,.oc a {font-size:clamp(15px,1.3vw,20px); letter-spacing:normal; line-height:1.4; padding:7px 15px; font-weight:500;}
+.oc .oc-row button{min-height:37px;}
+.oc a {color:var(--jade); text-decoration:underline; text-underline-offset:4px; padding:0;display:inline-block;}
+.oc a+a {margin-left:1em}
+.oc small {display:block; color:var(--muted); font-size:clamp(15px,1.22vw,19px); line-height:1.48;}
+.oc strong {display:block; font:600 clamp(23px,2.05vw,34px)/1.45 "Songti SC","STSong",serif; color:var(--ink);}
+.oc .oc-grid {display:grid; grid-template-columns:30% 1fr; gap:5%; align-items:center; }
+.oc .oc-grid.oc-even {grid-template-columns:1fr 1fr; gap:5%;}
+.oc .oc-stack {display:flex; flex-direction:column; gap:clamp(10px,2vh,26px); align-items:center; position:relative;}
+.oc .oc-stack::before {content:''; position:absolute; inset:2px 50%; border-left:2px dotted var(--muted);}
+.oc .oc-stack button {position:relative; display:flex; align-items:center; gap:1.1em; width:85%; text-align:left; font:600 clamp(22px,2.2vw,37px)/1.35 "Songti SC","STSong",serif; padding:clamp(13px,2.35vh,28px) 7%; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:0; box-shadow:0 4px 0 -1px var(--paper),0 4px 0 0 var(--line);}
+.oc .oc-stack button:first-child {width:72%}
+.oc .oc-stack button:last-child {width:98%}
+.oc .oc-stack button span {font:500 .6em/1.5 ui-monospace,monospace; color:var(--rust); }
+.oc .oc-body,.oc .oc-scene,.oc .oc-parts {display:grid; align-content:center; gap:clamp(12px,2.1vh,24px);}
+.oc .oc-scene {justify-self:center; width:min(100%,990px); }
+.oc .oc-pair {display:grid;grid-template-columns:1fr 1fr; gap:5%; }
+.oc .oc-pair div,.oc .oc-limit {border-top:2px solid var(--jade); padding-top:.55em;}
+.oc .oc-pair div:last-child,.oc .oc-limit {border-color:var(--rust)}
+.oc .oc-pair b {display:block; color:var(--jade); margin-bottom:.4em;}
+.oc .oc-pair div:last-child b {color:var(--rust)}
+.oc .oc-example {padding-top:1em; border-top:1px solid var(--line)}
+.oc .oc-example strong {margin:.35em 0;}
+.oc .oc-parts button {display:grid; grid-template-columns:1fr auto; gap:2px 10px; text-align:left; white-space:normal; padding:9px 15px; font-size:clamp(16px,1.32vw,21px);}
+.oc .oc-parts button:disabled {color:var(--ink);opacity:1; cursor:default;}
+.oc .oc-parts button span {grid-column:1;}
+.oc .oc-parts em {grid-column:2;grid-row:1/3;align-self:center;}
+.oc .oc-parts em,.oc .oc-bars em {font:normal 1.35em/1.2 Georgia,serif; font-variant-numeric:tabular-nums}
+.oc button[aria-pressed=true], .oc button[aria-pressed=true] span {color:white; background:var(--jade); border-color:var(--jade);}
+.oc .oc-bars {display:grid; gap:1.2em}
+.oc .oc-bars>div {display:grid; grid-template-columns:6em 1fr minmax(2em,auto); align-items:center; gap:.65em;}
+.oc .oc-bars span {display:block; height:1.2em; background:color-mix(in srgb,var(--jade) 10%,transparent);}
+.oc .oc-bars i {display:block; height:100%; background:var(--jade)}
+.oc .oc-quote {overflow-wrap:anywhere; border-left:4px solid var(--rust); padding-left:.7em;}
+@media (max-width:760px) {
+  .oc {font-size:16px;line-height:1.45;gap:12px;}
+  .oc .oc-grid,.oc .oc-grid.oc-even {grid-template-columns:1fr;gap:14px; align-content:center;}
+  .oc .oc-row,.oc .oc-stack {gap:6px;}
+  .oc .oc-stack {flex-direction:row;}
+  .oc .oc-stack::before {display:none;}
+  .oc .oc-row button,.oc .oc-stack button {padding:7px 4px;flex:1; font-size:15px;}
+  .oc .oc-stack button {display:block; width:auto; text-align:center; font:600 17px/1.35 "Songti SC","STSong",serif;}
+  .oc .oc-stack button span {display:block; font-size:13px;}
+  .oc .oc-body,.oc .oc-scene,.oc .oc-parts {gap:10px;}
+  .oc .oc-pair {grid-template-columns:1fr;gap:9px;}
+  .oc .oc-pair b {margin-bottom:2px;}
+  .oc .oc-example {padding-top:.5em;}
+  .oc strong {font-size:20px;line-height:1.35;}
+  .oc small {font-size:14px;line-height:1.38;}
+  .oc .oc-parts {gap:7px;}
+  .oc .oc-parts button {font-size:15px;display:block; position:relative; padding:7px 28px 7px 10px;line-height:1.4;}
+  .oc .oc-parts b {margin-right:.6em;}
+  .oc .oc-parts em {position:absolute;right:7px;top:50%;transform:translateY(-50%);}
+  .oc .oc-bars {gap:.65em;}
+  .oc .oc-row.oc-turn button {padding:4px; min-height:32px;}
+}

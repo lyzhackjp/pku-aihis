@@ -152,6 +152,7 @@
       this.querySelector('.nav-pos').innerHTML = `<b>${esc(sid)}</b>　${i + 1} / ${this.slides.length}　<span class="nav-hint">方向键翻页 · Esc 地图 · P 备注 · B 静态</span>`;
       this.querySelectorAll('[data-entry]').forEach((b) => { const e = DECK.entries[b.dataset.entry]; const on = sid === e.page; b.classList.toggle('active', on); b.textContent = on ? '返回原页' : e.label; });
       this.slides[i].querySelectorAll('[data-onshow]').forEach((n) => n.onShow?.());
+      window.W9Opening?.show(this, sid);
       this.sync();
     }
     toggleMap(force) {
@@ -164,7 +165,7 @@
       this.append(div);
     }
     key(e) {
-      if (e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open], .model-shade')) return;
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open], .model-shade')) return;
       if (e.composedPath().some((x) => x?.matches?.('input,textarea,select,[contenteditable=true]'))) return;
       const m = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
       if (m[e.key]) { e.preventDefault(); this.go(this.cur + m[e.key]); }

@@ -34,10 +34,14 @@ serve(functools.partial(Quiet, directory=os.path.dirname(PROTO)), 18791)
 serve(Mock, 18792)
 BASE = 'http://127.0.0.1:18791/' + os.path.basename(PROTO) + '/index.html'
 
-# 测试用本机材料包：一条合成的回放记录（标明为验收构造）
+# 测试用本机材料包：同提示三次与异提示一次模拟回放（标明为验收构造）
 TESTPACK = {'format': 'w09-pack/v1', 'generated': 'verify', 'packs': [], 'replays': [
     {'run_id': 'R-verify-replay', 'card_id': 'card-1a', 'preset': 'kimi', 'sample_index': 1, 'mode': 'live', 'model': 'kimi-k3', 'temperature': '固定 1.0', 'date': '2026-11-11T09:00:00+08:00',
      'prompt': {'messages': [{'role': 'system', 'content': '（验收构造）课前的旧提示'}, {'role': 'user', 'content': '民权与国权，何者为先？'}]}, 'reply': '（验收构造的回放记录，不是模型输出。）吾辈今日所论，在开民智。'}]}
+for i in range(2, 5):
+    row = dict(TESTPACK['replays'][0], run_id='R-verify-'+str(i), sample_index=i, reply='（验收构造）第 %d 份。' % i)
+    if i == 4: row['prompt'] = {'messages': [{'role':'user','content':'另一道题'}]}
+    TESTPACK['replays'].append(row)
 with open(os.path.join(os.path.dirname(PROTO), 'verify-pack.json'), 'w', encoding='utf-8') as f: json.dump(TESTPACK, f, ensure_ascii=False)
 
 results = []
@@ -68,7 +72,8 @@ with sync_playwright() as p:
         s = go(pid); page.screenshot(path=os.path.join(OUT, f'{pid}_1440.png'))
     check('全部页遍历无 pageerror、无 console.error（桌面）', not errors, errors[:5])
 
-    s = go('D00'); check('D00 载入本机材料包（测试包）', '已载入本机材料包' in s.inner_text(), s.inner_text()[:80])
+    s = go('D00'); s.locator('[data-cover="2"]').click()
+    check('D00 载入本机材料包（测试包）', '已载入本机包' in s.inner_text() and '回答 4 条' in s.inner_text(), s.inner_text()[:80])
 
     s = go('D09'); t = s.inner_text()
     check('D09 混入第三层材料（1899 年包里放《清代学术概论》）报出', '晚于时点或第三层：清代學術概論' in t, t[:200])
@@ -101,33 +106,40 @@ with sync_playwright() as p:
 
     # 回放：模式为回放时，Kimi 一格取到测试包里的回放记录，标"预存回放"
     s = go('D01'); page.wait_for_timeout(300)
-    btn = s.locator('[data-run="card-1a|kimi"]'); btn.click(); page.wait_for_timeout(500)
+    def run_cell(slide, preset, index=0):
+        slide.locator('[data-k=preset]').select_option(preset)
+        button = slide.locator(f'[data-oa=run][data-i="{index}"]')
+        button.click()
+        page.wait_for_function("(i)=>document.querySelectorAll('demo1-lab [data-oa=run]')[i].textContent !== '取消调用'", arg=index)
+    run_cell(s, 'kimi')
     t = s.inner_text()
-    check('D01 预存回放标"预存回放"并注明"课前运行，非史料"', '预存回放' in t and '验收构造的回放记录' in t, t[:120])
-    s.locator('[data-run="card-1a|deepseek"]').click(); page.wait_for_timeout(400)
+    check('D01 预存回放标明非史料', '预存回放' in s.locator('[data-sample] option:checked').first.inner_text() and '回答非史料' in t and '验收构造的回放记录' in t, t[:120])
+    run_cell(s, 'deepseek')
     check('D01 没有回放的格如实显示"待课前运行"', '待课前运行' in s.inner_text())
 
     # 现场调用：失败 → 切回放并写明原因；成功 → 实际调用＋时间戳
     page.evaluate(f"""localStorage.setItem('week09-prototype/model-base', JSON.stringify({{deepseek:'http://127.0.0.1:18792/fail/v1', kimi:'http://127.0.0.1:18792/fail/v1'}}))""")
     page.reload(); page.wait_for_timeout(1500)
     set_live()
-    s = go('D01'); s.locator('[data-run="card-1a|kimi"]').click(); page.wait_for_timeout(1500)
+    s = go('D01'); run_cell(s, 'kimi')
     t = s.inner_text()
-    check('现场调用失败时切到预存回放并如实标明', '现场调用失败' in t and '预存回放' in t, [l for l in t.split('\n') if '失败' in l][:2])
+    check('现场调用失败时切到预存回放并如实标明', '调用失败，改读回放' in t and '预存回放' in s.locator('[data-sample] option:checked').first.inner_text() and '验收构造的回放记录' in t, [l for l in t.split('\n') if '失败' in l][:2])
     page.evaluate("""localStorage.setItem('week09-prototype/model-base', JSON.stringify({deepseek:'http://127.0.0.1:18792/v1', kimi:'http://127.0.0.1:18792/v1'}))""")
     page.reload(); page.wait_for_timeout(1500)
     set_live()
-    s = go('D01'); s.locator('[data-run="card-1a|deepseek"]').click(); page.wait_for_timeout(1500)
-    check('现场调用成功时标"实际调用"', '实际调用' in s.inner_text() and '模拟接口的固定回答' in s.inner_text())
-    s.locator('[data-run="card-1b|kimi"]').click(); page.wait_for_timeout(1500)
+    s = go('D01'); run_cell(s, 'deepseek')
+    check('现场调用成功时标"实际调用"', '实际调用' in s.locator('[data-sample] option:checked').first.inner_text() and '模拟接口的固定回答' in s.inner_text())
+    n_before = len(BODIES)
+    run_cell(s, 'kimi', 1)
+    check('1903 年底跨年材料未确认时不发送请求', len(BODIES) == n_before and '未发送' in s.inner_text())
+    s.locator('[data-oa=source][data-i="1"]').click()
+    s.locator('input[data-confirm="card-1b|liang-xindalu"]').check()
+    s.locator('[data-oa=back]').click()
+    run_cell(s, 'kimi', 1)
     ds = [x for x in BODIES if x['body'].get('model') == 'deepseek-flash' and not x['path'].startswith('/fail')]
     km = [x for x in BODIES if x['body'].get('model') == 'kimi-k3' and not x['path'].startswith('/fail')]
     check('DeepSeek 请求：关闭思考、温度 0.7', ds and ds[-1]['body'].get('thinking') == {'type': 'disabled'} and ds[-1]['body'].get('temperature') == 0.7, ds[-1]['body'] if ds else '无请求')
     check('Kimi 请求：不传温度', km and 'temperature' not in km[-1]['body'], km[-1]['body'].keys() if km else '无请求')
-    check('1903 年底一格：跨时点的《新大陸遊記》未经确认不进入提示', km and '新大陸遊記' not in json.dumps(km[-1]['body'], ensure_ascii=False))
-    s.locator('input[data-confirm="card-1b|liang-xindalu"]').check(); page.wait_for_timeout(300)
-    s.locator('[data-run="card-1b|kimi"]').click(); page.wait_for_timeout(1500)
-    km = [x for x in BODIES if x['body'].get('model') == 'kimi-k3' and not x['path'].startswith('/fail')]
     check('教师确认后，跨时点的条目才进入提示', km and '新大陸遊記' in json.dumps(km[-1]['body'], ensure_ascii=False))
     check('请求体中不含 Key（Key 只在 Authorization 头）', all(FAKE_KEY not in json.dumps(x['body']) for x in BODIES))
     check('1899 年一格的提示含指定史料录文', ds and '泰西學者' in json.dumps(ds[-1]['body'], ensure_ascii=False))
@@ -178,12 +190,18 @@ with sync_playwright() as p:
     s.locator('select[data-k="place-war"]').select_option('bel'); page.wait_for_timeout(200)
     check('D16 放错时提示实际办法', '实际是"都不是"' in s.inner_text())
     s = go('D02'); s.locator('select[data-k="preset"]').select_option('kimi'); page.wait_for_timeout(300); t = s.inner_text()
-    check('D02 取到回放记录并标"预存回放"', '第 1 次' in t and '预存回放' in t, t[:120])
-    s.locator('[data-mark]').first.click(); page.wait_for_timeout(200)
-    check('D02 勾选统计随点击变化（三者一致 1 句）', '三者一致\t1 句' in s.inner_text() or '三者一致 1 句' in re.sub(r'\s+', ' ', s.inner_text()))
-    s = go('D01'); s.locator('.sent[data-circle]').first.click(); page.wait_for_timeout(200)
-    s = go('D04'); s.locator('button[data-part]').first.click(); page.wait_for_timeout(200); t = s.inner_text()
-    check('D04 圈出的句子归入一部分后汇总为 1 句', '共 1 句已归类' in t, [l for l in t.split('\n') if '已归类' in l][:1])
+    check('D02 同提示三次采样均标为预存回放', '采样 1' in t and t.count('预存回放') >= 3 and '同条件' in t, t[:120])
+    s.locator('[data-mark]').first.click()
+    check('D02 点击后判断计数变化', s.locator('.oa-tally b').all_text_contents() == ['1', '0', '0'])
+    s.locator('[data-k=offset]').select_option('1')
+    check('D02 另一提示不能混计', '采样条件有异' in s.inner_text() and s.locator('[data-mark]').first.is_disabled())
+    s.locator('[data-k=offset]').select_option('0')
+    check('D02 回到同提示恢复判断', s.locator('.oa-tally b').all_text_contents() == ['1', '0', '0'])
+    s = go('D01'); s.locator('[data-circle]').first.click()
+    s = go('D04'); s.locator('button[data-part]').first.click()
+    check('D04 圈句归类后本机计数', '共 1 条已归类' in s.inner_text())
+    s.locator('button[data-view=summary]').click()
+    check('D04 归类汇总为 1 条', '共 1 条已归类' in s.inner_text())
     s = go('D26'); s.locator('button[data-src="fukuzawa-zenshu-10-238"]').click(); page.wait_for_timeout(200); t = s.inner_text()
     check('D26 不可送条目只显示页码、不显示原文', '不可送模型：只显示页码' in t)
     s = go('D24'); s.locator('input[data-k="judge"][value="yes"]').check(); page.wait_for_timeout(200)
@@ -194,7 +212,8 @@ with sync_playwright() as p:
     check('D10 改一条后显示涟漪与 RippleEdits 结论（教学构造）', 'RippleEdits' in s.inner_text() and '教学构造' in s.inner_text())
     s = go('D25'); s.locator('button[data-cell="2|0"]').click(); page.wait_for_timeout(200)
     check('D25 格子展开显示对应页', '对应页：D05' in s.inner_text())
-    s = go('D03'); s.locator('g[data-cond="base"]').click(); page.wait_for_timeout(200)
+    s = go('D03'); s.locator('button[data-cond="base"]').click()
+    s.locator('[data-view=paper]').click(); s.locator('[data-card="1"]').click()
     check('D03 点选基座模型一层，展开 BaiJia 等研究卡片', 'BaiJia' in s.inner_text())
     s = go('D06'); s.locator('button[data-x="reveal"]').click(); page.wait_for_timeout(200)
     check('D06 揭示后显示三段出处', '大村哲太郎' in s.inner_text() and '見城悌治' in s.inner_text())
@@ -212,19 +231,22 @@ with sync_playwright() as p:
         go(pid); r = page.evaluate(f"""(()=>{{const b=document.querySelector('deck-slide[slide-id="{pid}"] .slide-body');return b.scrollHeight-b.clientHeight}})()""")
         if r > 12: over2.append((pid, r))
     check('桌面 1440×900：各页正文不溢出到页脚之下（各栏自己滚动）', not over2, over2)
-    heads = page.evaluate("""[...document.querySelectorAll('deck-slide')].filter(s=>!['D00','D23','D27'].includes(s.getAttribute('slide-id'))&&!s.querySelector('.flow-question')).map(s=>s.getAttribute('slide-id'))""")
-    check('除封面、贯穿记录、概念表外，各页都有"本页问题＋步骤条"', not heads, heads)
-    s = go('D01'); s.locator('[data-run="card-1a|deepseek"]').click(); page.wait_for_timeout(1500)
-    cell = s.locator('.w9-cell', has=page.locator('[data-run="card-1a|deepseek"]')); n0 = cell.locator('[data-pick]').count()
-    check('D01 一格有多次记录时出现采样切换，新一次现场调用自动选中', n0 >= 2 and cell.locator('[data-pick].on').inner_text().startswith('现'), n0)
-    cell.locator('[data-pick]').first.click(); page.wait_for_timeout(200)
-    check('D01 点"1"切回第 1 次采样', s.locator('.w9-cell', has=page.locator('[data-run="card-1a|deepseek"]')).locator('[data-pick]').first.get_attribute('class').find('on') >= 0)
+    heads = page.evaluate("""[...document.querySelectorAll('deck-slide')].filter(s=>!['D00','D23','D27'].includes(s.getAttribute('slide-id'))&&!s.querySelector('.flow-question,.oa-page,.oc-row')).map(s=>s.getAttribute('slide-id'))""")
+    check('除封面、贯穿记录、概念表外，各页都有对应操作区或问题步骤条', not heads, heads)
+    s = go('D01'); run_cell(s, 'deepseek')
+    picker = s.locator('[data-sample]').first
+    n0 = picker.locator('option').count()
+    check('D01 新一次现场调用自动选中', n0 >= 2 and picker.evaluate('e=>e.selectedIndex === e.options.length-1') and '实际调用' in picker.locator('option:checked').inner_text(), n0)
+    picker.select_option(index=0)
+    check('D01 切回第 1 次采样', picker.evaluate('e=>e.selectedIndex===0'))
     s = go('D05'); s.locator('select[data-o="cid"]').select_option('card-2c'); page.wait_for_timeout(200)
     check('D05 可选章太炎署年检验卡（乙一卡二问二）', '这些文字写于哪一年' in s.inner_text())
     s.locator('select[data-o="cid"]').select_option('card-3a')
     # 回放提示与当前条件卡不同：测试包里的回放用的是一份旧提示
-    s = go('D01'); ct = s.locator('.w9-cell', has=page.locator('[data-run="card-1a|kimi"]')).inner_text()
-    check('回放的提示与当前条件卡不同时如实标出', '提示与当前条件卡拼出的不同' in ct, ct[:160])
+    s = go('D01'); s.locator('[data-k=preset]').select_option('kimi')
+    s.locator('[data-sample]').first.select_option(index=1)
+    ct = s.locator('.oa-lane').first.inner_text()
+    check('回放提示与当前条件卡不同时如实标出', '与当前提示有别' in ct, ct[:160])
     check('设计复查后各项交互无 pageerror', not [e for e in errors if e.startswith('pageerror')], errors[:3])
 
     # ---------- 通用导入页握手（2026-11-12）：用一页替身代替真正的导入页，只验课件一侧的接收 ----------
@@ -257,9 +279,12 @@ with sync_playwright() as p:
     check('导入的史料包刷新后仍在', page.evaluate("window.W9.Mat.packs().some(p=>p.id.startsWith('pack-importer'))"))
     check('文献导入各步无 pageerror', not [e for e in errors if e.startswith('pageerror')], errors[:3])
 
-    s = go('D03'); s.locator('details.w9-check summary').click(); s.locator('button[data-tag="scene|0"][data-v="有据"]').click(); page.wait_for_timeout(200)
-    s.locator('button[data-tag="scene|2"][data-v="有据"]').click(); page.wait_for_timeout(200); t = s.inner_text()
-    check('D03 场景来源判断：折叠块点选后保持展开，判对判错各有反馈', '已判断 2/5' in t and '与论文说明一致' in t and '论文说明相反' in t)
+    s = go('D03'); s.locator('[data-view=scene]').click()
+    s.locator('button[data-tag="scene|0"][data-v="有据"]').click()
+    check('D03 场景来源第一项判断反馈', '与论文说明一致' in s.inner_text())
+    s.locator('[data-scene="2"]').click()
+    s.locator('button[data-tag="scene|2"][data-v="有据"]').click(); t = s.inner_text()
+    check('D03 换场景保留判断并反馈错误', '已判断 2/5' in t and '论文说明相反' in t)
     s = go('D20'); s.locator('details summary').last.click(); s.locator('select[data-k="basis"]').select_option('已知结局'); page.wait_for_timeout(300); t = s.inner_text()
     check('D20 图 11.11 三类王朝与页码；选"已知结局"给出说明', '西汉、东汉、唐、明、清' in t and '第 416 页' in t and '规则与结局没有分开' in t)
 
@@ -276,8 +301,9 @@ with sync_playwright() as p:
     # file:// 打开（断网或不起服务）：页面能显示，现场调用不可用、改显回放
     errors.clear(); fp = b.new_page(); fp.on('pageerror', lambda e: errors.append(str(e)))
     fp.goto('file://' + os.path.join(PROTO, 'index.html') + '#D00'); fp.wait_for_timeout(1500)
+    fp.locator('[data-cover="2"]').click()
     t = fp.locator('deck-slide[slide-id="D00"]').inner_text()
-    check('file:// 直接打开：封面可见，现场调用标为不可用', '现场调用须经本机服务打开' in t, t[:100])
+    check('file:// 直接打开：封面可见，现场调用标为不可用', '接入模块未载入' in t, t[:100])
     check('file:// 直接打开无 pageerror', not errors, errors[:3])
     b.close()
 

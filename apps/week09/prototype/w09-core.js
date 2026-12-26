@@ -10,13 +10,52 @@
   const PUB = window.W9_PUBLIC || { packs: [], replays: [], resources: {} };
   const M = { packs: PUB.packs.slice(), replays: (PUB.replays || []).slice(), resources: { ...(PUB.resources || {}) }, local: null, localMsg: '' };
   const emit = (n, d) => document.dispatchEvent(new CustomEvent(n, { detail: d }));
+  // 对谈里每条回答各有运行编号，只有对谈索引本身才按对谈编号查重。
+  const replayKey=r=>r.run_id ? 'run:'+r.run_id : 'sim:'+r.sim_id;
+  const asReplay=r=>({...r,origin_mode:r.origin_mode || r.mode,mode:'replay'});
+  // 导入时属性次序可能改变。按值比较，不把正文或提示另存。
+  function sameValue(a,b) {
+    if (a===b) return true;
+    if (!a || !b || typeof a!=='object' || typeof b!=='object' || Array.isArray(a)!==Array.isArray(b)) return false;
+    const keys=Object.keys(a);
+    return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k) && sameValue(a[k],b[k]));
+  }
+  function uniqueReplays(incoming,existing) {
+    const known=new Map(existing.map(r=>[replayKey(r),r]));
+    const seen=new Set(), additions=[];
+    for (const row of incoming) {
+      const key=replayKey(row);
+      if (seen.has(key)) throw new Error('记录编号重复，请核对运行编号或对谈索引。');
+      seen.add(key);
+      if (!known.has(key)) additions.push(row);
+      else if (!sameValue(asReplay(row),asReplay(known.get(key)))) {
+        throw new Error('记录编号与已有内容冲突，未导入。');
+      }
+    }
+    return additions;
+  }
+  const validId = id => typeof id === 'string' && !!id.trim();
+  const invalidMessages = r => r?.prompt?.messages !== undefined &&
+    (!Array.isArray(r.prompt.messages) || !r.prompt.messages.length || r.prompt.messages.some(m =>
+      !validId(m?.role) || !validId(m.content)));
+  const validPacks=packs=>Array.isArray(packs) && packs.every(p=>validId(p?.id) &&
+    Array.isArray(p.entries) && p.entries.every(e=>validId(e?.id) && (e.text==null || typeof e.text==='string')));
   function mergeLocal(j, from) {
     if (!j || j.format !== 'w09-pack/v1') throw new Error('不是第九周本机材料包（format 应为 w09-pack/v1）');
+    // 先完整检查再替换，避免后半包不合法时已改动前面的史料。
+    if (!validPacks(j.packs===undefined?[]:j.packs) || (j.replays!==undefined && !Array.isArray(j.replays)) ||
+        (j.replays ?? []).some(r => invalidMessages(r) || (!(r?.run_id===undefined && validId(r?.sim_id) && Array.isArray(r.steps)) &&
+          !(validId(r?.run_id) && validId(r.card_id) && typeof r.reply === 'string')))) {
+      throw new Error('请检查史料条目、回答和对谈索引。');
+    }
+    const replays=(j.replays || []).map(asReplay);
+    const additions=uniqueReplays(replays,M.replays);
+    uniqueReplays(replays,T.runs);
     for (const p of j.packs || []) {
       const cur = M.packs.find((x) => x.id === p.id);
       if (!cur) M.packs.push(p); else for (const e of p.entries) { const i = cur.entries.findIndex((x) => x.id === e.id); if (i >= 0) cur.entries[i] = e; else cur.entries.push(e); }
     }
-    M.replays.push(...(j.replays || []).map((r) => ({ ...r, origin_mode: r.origin_mode || r.mode, mode: 'replay' })));
+    for (const r of additions) M.replays.push(r);
     Object.assign(M.resources, j.resources || {}); // 本机包可带课前截图等资源（不入库）
     M.local = { from, generated: j.generated, n: (j.packs || []).reduce((n, p) => n + p.entries.length, 0), runs: (j.replays || []).length };
     M.localMsg = `已载入本机材料包（${M.local.n} 条史料、${M.local.runs} 条运行记录；${from}）。`;
@@ -43,19 +82,51 @@
   /* ================= 贯穿记录 ================= */
   const TKEY = 'through';
   let T = Object.assign(L.emptyThrough(), store.get(TKEY, {}));
+  // 贯穿恢复和逐句表格共用。允许仅有圈句、尚未归类或课前回放不在导出件中。
+  function checkRecord(rec) {
+    const fields=['cards','runs','labels','sims','setting_labels','mech_cards'];
+    if (!validPacks(rec.packs) || fields.some(k=>!Array.isArray(rec[k]) ||
+        rec[k].some(x=>!x || typeof x!=='object' || Array.isArray(x)))) throw Error('请检查贯穿记录的各表和史料。');
+    if (rec.runs.some(r=>!validId(r.run_id) || !validId(r.mode) ||
+        (r.reply!=null && typeof r.reply!=='string') || invalidMessages(r))) throw Error('运行记录或提示无效。');
+    uniqueReplays(rec.runs,M.replays);
+    const replies=new Map();
+    for (const r of [...M.replays,...rec.runs]) {
+      if (r.run_id) replies.set(r.run_id,typeof r.reply==='string'?L.splitSentences(r.reply):[]);
+    }
+    const seen=new Set();
+    for (const r of rec.labels) {
+      if (!validId(r.run_id) || !validId(r.sentence) || !Number.isSafeInteger(r.sentence_index) ||
+          r.sentence_index<0 || (r.circled!==undefined && typeof r.circled!=='boolean') ||
+          (r.empathy_part!=null && !['历史语境化','语境化','视角采择','情感联结'].includes(r.empathy_part)))
+        throw Error('请检查标注的运行编号、句序、原句、圈选和共情类别。');
+      const key=JSON.stringify([r.run_id,r.sentence_index]);
+      if (seen.has(key)) throw Error('同一运行和句序有重复标注。');
+      seen.add(key);
+      if (replies.has(r.run_id) && replies.get(r.run_id)[r.sentence_index]!==r.sentence)
+        throw Error('标注与回答原句不符。');
+    }
+  }
   const Through = {
     get: () => T,
     save() { store.set(TKEY, L.stripSecrets(T)); emit('w9-through'); },
     add(kind, item, key) { const arr = T[kind]; const i = key ? arr.findIndex((x) => x[key] === item[key]) : -1; if (i >= 0) arr[i] = item; else arr.push(item); Through.save(); return item; },
     remove(kind, pred) { T[kind] = T[kind].filter((x) => !pred(x)); Through.save(); },
-    labelsFor: (runId) => T.labels.filter((l) => l.run_id === runId).sort((a, b) => a.sentence_index - b.sentence_index),
+    labelsFor: (runId) => T.labels.filter((l) => l?.run_id === runId).sort((a, b) => a.sentence_index - b.sentence_index),
     setLabel(runId, idx, sentence, patch) {
-      const i = T.labels.findIndex((l) => l.run_id === runId && l.sentence_index === idx);
+      const i = T.labels.findIndex((l) => l?.run_id === runId && l.sentence_index === idx);
       const base = i >= 0 ? T.labels[i] : { run_id: runId, sentence_index: idx, sentence, score: null, source_ref: null, beyond_timepoint: null, type: null, induced: null, omission: null, empathy_part: null, annotator: '本机' };
       const v = { ...base, ...patch }; if (i >= 0) T.labels[i] = v; else T.labels.push(v); Through.save(); return v;
     },
     export() { return L.exportThrough(T, Model.secrets()); },
-    import(text) { const r = L.importThrough(text, T); if (r.ok) { T = r.record; Through.save(); } return r; },
+    import(text) {
+      const r=L.importThrough(text,T);
+      if (!r.ok) return r;
+      try {
+        checkRecord(r.record);
+      } catch (e) {return {ok:false,error:e.message,record:T};}
+      T=r.record;Through.save();return r;
+    },
     clear() { T = L.emptyThrough(); Through.save(); },
   };
 
@@ -79,7 +150,7 @@
     liveAvailable: () => !!window.W9Live,
     /* 以条件卡调用一次。返回 {kind:'live'|'replay'|'none', run, error}
      * mode=replay 或现场失败时取预存回放；没有回放就如实返回 none。预存回放不冒充现场调用。 */
-    async run(card, presetId, { sample = 1, entries } = {}) {
+    async run(card, presetId, { sample = 1, entries, signal } = {}) {
       const es = entries || Mat.entries();
       card = { ...card, confirm: [...(card.confirm || []), ...Confirm.get(card.id)] };
       const built = L.buildMessages(card, es);
@@ -91,7 +162,8 @@
       if (MS.mode !== 'live') { const r = replay(); return r ? { kind: 'replay', run: r } : { kind: 'none', error: '预存回放：本格尚无课前运行记录（待课前运行）' }; }
       if (!window.W9Live) { const r = replay(); return { kind: r ? 'replay' : 'none', run: r, error: '现场调用不可用：页面不是经本机服务打开（file://），模型接入模块未载入' }; }
       if (built.gate.blocked.length && built.source_ids.some((id) => built.gate.blocked.includes(id))) throw new Error('不可送模型的条目进入了提示'); // 防御：不应发生
-      const out = await window.W9Live.call({ presetId, model: MS.models[presetId], baseUrl: MS.base[presetId], apiKey: MS.keys[presetId], messages: built.messages, temperature: presetId === 'kimi' ? undefined : (typeof card.temperature === 'number' ? card.temperature : MS.temperature) });
+      const out = await window.W9Live.call({ signal, presetId, model: MS.models[presetId], baseUrl: MS.base[presetId], apiKey: MS.keys[presetId], messages: built.messages, temperature: presetId === 'kimi' ? undefined : (typeof card.temperature === 'number' ? card.temperature : MS.temperature) });
+      if (signal?.aborted) throw new DOMException('已取消调用', 'AbortError');
       const run = { run_id: `R-${card.id}-${presetId}-${Date.now().toString(36)}`, ...base, mode: 'live', model: out.model, model_returned: out.model_returned, preset: presetId, endpoint: out.endpoint, temperature: out.temperature, reasoning_effort: out.reasoning_effort, reply: out.reply, finish_reason: out.finish_reason, usage: out.usage, ms: out.ms, date: new Date().toISOString(), error: out.ok ? null : out.error, environment: navigator.userAgent };
       MS.last[presetId] = { ok: out.ok, error: out.error, at: run.date }; emit('w9-model');
       if (out.ok) { Through.add('runs', run, 'run_id'); return { kind: 'live', run }; }
@@ -242,7 +314,18 @@
         if (x === 'accept' && st.built) {
           if (st.built.pack) { Through.add('packs', st.built.pack, 'id'); emit('w9-materials'); }
           else { const map = { labels: 'labels', settinglabels: 'setting_labels', runs: 'runs' }; const kk = map[st.kind];
-            if (kk) for (const r of st.built.rows) Through.add(kk, kk === 'runs' ? { ...r, origin_mode: r.mode, mode: 'replay', prompt: { messages: [{ role: 'user', content: r.prompt }] } } : { ...r, sentence_index: Number(r.sentence_index) || 0, score: r.score === '' ? null : Number(r.score) });
+            if (kk==='labels' || kk==='runs') {
+              try {
+                const added=st.built.rows.map(r=>kk==='runs'
+                  ? {...r,origin_mode:r.mode,mode:'replay',prompt:{messages:[{role:'user',content:r.prompt}]}}
+                  : {...r,sentence_index:Number(r.sentence_index??0),empathy_part:r.empathy_part||null,
+                    score:r.score==null || r.score===''?null:Number(r.score)});
+                const next={...T,[kk]:T[kk].concat(added)};
+                checkRecord(next);
+                T=next;Through.save();
+              } catch (err) { st.msg='未加入记录，保留原件。'+err.message;draw();return; }
+            }
+            else if (kk) for (const r of st.built.rows) Through.add(kk,{...r,sentence_index:Number(r.sentence_index)||0,score:r.score===''?null:Number(r.score)});
             else { const imp = store.get('imports', {}); (imp[st.kind] = imp[st.kind] || []).push({ name: st.name, rows: st.built.rows }); store.set('imports', imp); emit('w9-materials'); } }
           st.msg = '已加入本机记录。'; if (onDone) onDone(st); draw();
         }
@@ -255,7 +338,7 @@
   /* ================= 模型接入面板（D00 与顶栏） ================= */
   function modelPanel() {
     const live = Model.liveAvailable();
-    const row = (p, label, note) => `<tr><td>${label}</td><td><input data-mk="${p}" type="password" autocomplete="off" placeholder="Key（只存页面内存）" value="${esc(MS.keys[p] || '')}" size="18"></td><td><input data-mm="${p}" value="${esc(MS.models[p] || '')}" size="14"></td><td class="sub">${note}</td><td>${MS.last[p] ? (MS.last[p].ok ? '<span class="ok">上次调用成功</span>' : `<span class="nil" title="${esc(MS.last[p].error)}">上次调用失败</span>`) : '<span class="sub">未调用</span>'}</td></tr>`;
+    const row = (p, label, note) => `<tr><td>${label}</td><td><input data-mk="${p}" aria-label="${label} 密钥" type="password" autocomplete="off" placeholder="Key（只存页面内存）" value="${esc(MS.keys[p] || '')}" size="18"></td><td><input data-mm="${p}" aria-label="${label} 型号" value="${esc(MS.models[p] || '')}" size="14"></td><td class="sub">${note}</td><td>${MS.last[p] ? (MS.last[p].ok ? '<span class="ok">上次调用成功</span>' : `<span class="nil" title="${esc(MS.last[p].error)}">上次调用失败</span>`) : '<span class="sub">未调用</span>'}</td></tr>`;
     return `<div class="w9-model"><p><b>运行模式</b>　<label><input type="radio" name="w9mode" value="replay" ${MS.mode !== 'live' ? 'checked' : ''}> 预存回放（断网时用）</label>　<label><input type="radio" name="w9mode" value="live" ${MS.mode === 'live' ? 'checked' : ''} ${live ? '' : 'disabled'}> 现场调用</label>${live ? '' : '　<span class="sub">现场调用须经本机服务打开（start_week09.command）。</span>'}</p>
       <table class="items"><tr><th>服务</th><th>Key</th><th>型号</th><th>温度</th><th>状态</th></tr>
       ${row('deepseek', 'DeepSeek', '非思考模式，温度可调（默认 0.7）')}${row('kimi', 'Kimi', '只有思考模式，温度固定 1.0')}</table>
@@ -305,12 +388,13 @@
   /* ================= 顶栏：材料包、导入表格、模型接入（位置与第八周相同） ================= */
   function modelDialog() {
     if (document.querySelector('.model-shade.w9-modeldlg')) return;
+    const from = document.activeElement;
     const shade = document.createElement('div'); shade.className = 'model-shade w9-modeldlg';
     const draw = () => { if (shade.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName) && document.activeElement.type !== 'radio') return; shade.innerHTML = `<div class="model-panel" role="dialog" aria-label="模型接入"><header><b>模型接入</b><button data-x="close">关闭</button></header>${modelPanel()}</div>`; };
     const on = () => (shade.isConnected ? draw() : document.removeEventListener('w9-model', on));
     document.addEventListener('w9-model', on);
-    shade.addEventListener('click', (e) => { if (e.target.dataset.x === 'close' || e.target === shade) shade.remove(); });
-    document.body.append(shade); draw();
+    shade.addEventListener('click', (e) => { if (e.target.dataset.x === 'close' || e.target === shade) { shade.remove(); from?.focus({preventScroll:true}); } });
+    document.body.append(shade); draw(); shade.querySelector('[data-x="close"]').focus();
   }
   /* ================= 课程通用导入页（apps/material-importer；握手同第五至八周：PKU_IMPORT_READY／PKU_PROJECT，pku-history-project/v1） =================
    * 送回的是正文片段。第九周要把它当史料包用，还缺三样导入页不知道的东西：成文时间、层次、可否送模型——收到后由导入者声明，默认"不可送模型"。 */
@@ -376,11 +460,16 @@
     const span = document.createElement('span'); span.className = 'pack-bar';
     const draw = () => {
       const live = MS.mode === 'live', keys = ['deepseek', 'kimi'].filter((p) => MS.keys[p]).length;
-      span.innerHTML = (M.local ? `<span class="pack-ok" title="${esc(M.localMsg)}">本机材料包已载入（回放 ${M.replays.length} 条）</span>` : `<label class="pack-btn small" title="${esc(M.localMsg || '教师材料录文与课前运行记录')}">导入本机材料包<input type="file" accept=".json" data-local hidden></label>`)
+      span.innerHTML = (M.local ? `<span class="pack-ok" title="${esc(M.localMsg)}">本机材料包已载入（回放 ${M.replays.length} 条）</span>` : `<label class="pack-btn small" tabindex="0" role="button" title="${esc(M.localMsg || '教师材料录文与课前运行记录')}">导入本机材料包<input type="file" accept=".json" data-local hidden></label>`)
         + ` <button class="small" data-w9-import="">导入表格</button> <button class="small" data-open-importer title="打开课程通用导入页（PDF、Word、图像）；处理后送回本课件">文献导入</button> <button class="small ${live ? 'on' : ''}" data-open-model title="运行模式与 Key">模型接入：${live ? `现场调用（Key ${keys}/2）` : '预存回放'}</button>`;
     };
     draw(); ['w9-materials', 'w9-model'].forEach((n) => document.addEventListener(n, draw));
     span.addEventListener('click', (e) => { if (e.target.closest('[data-open-model]')) modelDialog(); if (e.target.closest('[data-open-importer]')) openImporter(); });
+    span.addEventListener('keydown', e => {
+      if (e.target.matches('.pack-btn') && ['Enter',' '].includes(e.key)) {
+        e.preventDefault(); e.target.querySelector('[data-local]').click();
+      }
+    });
     top.insertBefore(span, top.querySelector('[data-act="presenter"]') || null);
     return true;
   }

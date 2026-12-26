@@ -4,6 +4,9 @@
 <link rel="stylesheet" href="deck.css">
 <link rel="stylesheet" href="week09-base.css">
 <link rel="stylesheet" href="w09.css">
+<link rel="stylesheet" href="opening.css">
+<link rel="stylesheet" href="opening-answers.css">
+<link rel="stylesheet" href="opening-conditions.css">
 <script src="data/data.js"></script>
 <script src="data/w09-public.js"></script>
 <script src="data/w09-kinds.js"></script>
@@ -14,26 +17,29 @@
 <script src="w09-labs1.js"></script>
 <script src="w09-labs2.js"></script>
 <script src="w09-labs3.js"></script>
+<script src="opening.js"></script>
+<script src="opening-answers.js"></script>
+<script src="opening-conditions.js"></script>
 <!-- 模型接入（ES 模块；须经 HTTP 打开）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w9-live.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
-<deck-slide slide-id="D00" data-status="prototype" kicker="D00 / 导入" header-title="第九讲　历史人物模拟、历史共情与历史仿真" transition="这一讲让模型替古人说话、替社会推演，再逐句查它说对了什么。" theme="dark" layout="hero" mode="静态内容；模型接入状态为浏览器实时检测" notes="目的：开课前让学生知道本讲页面上四种结果的身份，后面每页右上角的标签都对应这里的图例。
-范例引导：课前教师在此页填 Key、核对型号；断网时把全局模式切到&quot;预存回放&quot;，各页随之改显保存记录。
-机制背景：Key 只存页面内存，不写 localStorage、IndexedDB、日志与导出；切换模式只改显示与调用路径，不改记录的 mode 字段。"><hero-cover9></hero-cover9><div slot="footer">D00 · 静态内容；运行性质四档据教师 2026-11-02 设计原则。</div></deck-slide>
-<deck-slide slide-id="D01" data-status="prototype" kicker="D01 / 导入" header-title="1899 与 1903：同一个梁启超" transition="先看一次现场运行：同一个问题，问两个年份的梁启超。" theme="light" layout="workbench" mode="实际调用（DeepSeek、Kimi 经共用接口）＋保存结果回放＋网页版粘贴；圈句计数为浏览器实时" notes="目的：让学生亲眼看到&quot;同一个人、两个时点&quot;的模拟会不会被平均化，为第一节&quot;谁在说话&quot;与第二节时点检查埋下问题。
-范例引导：约 4 分钟。先放 1899，再放 1903 底，请学生各圈一句；末问章太炎。看完后按讲义列出的三处观察要点核对。
-机制背景：发出前调用 D09 的史料包校验：时点 1899 的卡只能含 1899 年及以前、sendable=true 的条目；请求、回复、耗时写入运行记录（贯穿页）；调用失败时该格改显预存回放并标&quot;现场调用失败（原因）&quot;。"><demo1-lab></demo1-lab><div slot="footer">D01 · 实际调用／保存结果回放／网页版粘贴分格标注；梁启超录文据 1936 年《飲冰室合集》公开扫描本与维基文库本，讲义所引全集页码未逐字核对。</div></deck-slide>
-<deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 教案 1.1" header-title="谁在说话：模拟者与角色" transition="同一个提示再跑两次，屏幕上的&quot;梁启超&quot;还是同一个人吗？" theme="light" layout="flow4" mode="保存结果回放（复用 D01 课前三次采样）；勾选统计为浏览器实时；进阶层实际调用" notes="目的：把 Shanahan 等的&quot;模拟者／角色&quot;&quot;叠加&quot;落到可见的输出差异上。
+<deck-slide slide-id="D00" data-status="implemented" kicker="D00 / 导入" header-title="第九讲　历史人物模拟、历史共情与历史仿真" transition="这一讲让模型替古人说话、替社会推演，再逐句查它说对了什么。" theme="light" layout="hero" mode="静态内容 · 浏览器实时清点" notes="目的：分清模拟输出与史料。课前检查能否用本机回放。
+范例引导：先看四个动作，再点“结果来历”和“材料与接入”。接口可选现场或回放，网页版另在回答格贴回。
+机制背景：Key 只存页面内存，不写 localStorage、IndexedDB、日志与导出；切换模式只改显示与调用路径，不改记录的 mode 字段。"><hero-cover9></hero-cover9><div slot="footer">D00 · 讲义导入｜同情与附会</div></deck-slide>
+<deck-slide slide-id="D01" data-status="implemented" kicker="D01 / 导入" header-title="1899 与 1903：同一个梁启超" transition="先看一次现场运行：同一个问题，问两个年份的梁启超。" theme="light" layout="workbench" mode="保存结果回放 · 网页版粘贴 · 接口调用" notes="目的：让学生亲眼看到&quot;同一个人、两个时点&quot;的模拟会不会被平均化，为第一节&quot;谁在说话&quot;与第二节时点检查埋下问题。
+范例引导：先看梁的两段文字，比较两次回答，再看章的署年。请学生各圈一句。操作约 4 分钟，其余时间对读。
+机制背景：先核定可送录文。《新大陆游记》成文跨年，保留须确认。接口失败时查同格回放，仍缺则说明缺项。"><demo1-lab></demo1-lab><div slot="footer">D01 · 演示①｜模拟回答须回原文核对</div></deck-slide>
+<deck-slide slide-id="D02" data-status="implemented" kicker="D02 / 教案 1.1" header-title="谁在说话：模拟者与角色" transition="同一个提示再跑两次，屏幕上的&quot;梁启超&quot;还是同一个人吗？" theme="light" layout="flow4" mode="保存结果回放 · 浏览器实时统计 · 进阶采样" notes="目的：把 Shanahan 等的&quot;模拟者／角色&quot;&quot;叠加&quot;落到可见的输出差异上。
 范例引导：只看三列中的一两处分歧即可；不评哪个&quot;对&quot;。
-机制背景：数据直接取运行记录中同一 card_id、同一模型的三条 replay 记录；不另存副本。"><roles-lab></roles-lab><div slot="footer">D02 · 保存结果回放＋浏览器实时；Shanahan 等 2023 读全文（教师提供）。</div></deck-slide>
-<deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 教案 1.2" header-title="三种条件：提示、史料、基座" transition="一次模拟由三样东西决定，每样能控制的范围不同。" theme="light" layout="diagram" mode="静态内容（据讲义与原文）；示例回答为保存结果回放；逐句标注统计为浏览器实时" notes="目的：为第三节&quot;围栏之外&quot;与 D10 做铺垫：改提示、改史料、改模型三条路。
+机制背景：从课前包和本机记录读取，按实际提示与模型区分可比条件。勾选统计只反映读者的判断。"><roles-lab></roles-lab><div slot="footer">D02 · 讲义 1.1｜Shanahan 等，2023，第 495 页</div></deck-slide>
+<deck-slide slide-id="D03" data-status="implemented" kicker="D03 / 教案 1.2" header-title="三种条件：提示、史料、基座" transition="一次模拟由三样东西决定，每样能控制的范围不同。" theme="light" layout="diagram" mode="静态内容 · 教学构造 · 浏览器实时统计" notes="目的：为第三节&quot;围栏之外&quot;与 D10 做铺垫：改提示、改史料、改模型三条路。
 范例引导：课上只点三层各一次；からまる只引模型卡，不调用（讲义 1.2）。
-机制背景：与 D10 交叉链接：D03 讲&quot;有哪三样条件&quot;，D10 讲&quot;改模型本身&quot;的几条路。"><cond-lab></cond-lab><div slot="footer">D03 · 静态内容；Underwood 等 2025 数字据 arXiv:2505.00030 第 3—4 节（B-02 已核）。</div></deck-slide>
-<deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 教案 1.3" header-title="历史共情的三部分" transition="设身处地本来要求三件事，模型的回答在哪一件上失手？" theme="light" layout="flow4" mode="浏览器实时（标注汇总）；回答为保存结果回放或 D01 现场结果" notes="目的：把&quot;历史共情&quot;从态度变成可以逐句判断的三项。
+机制背景：与 D10 交叉链接：D03 讲&quot;有哪三样条件&quot;，D10 讲&quot;改模型本身&quot;的几条路。"><cond-lab></cond-lab><div slot="footer">D03 · 讲义 1.2｜图 1 与案例 C-02 至 C-05</div></deck-slide>
+<deck-slide slide-id="D04" data-status="implemented" kicker="D04 / 教案 1.3" header-title="历史共情的三部分" transition="设身处地本来要求三件事，模型的回答在哪一件上失手？" theme="light" layout="flow4" mode="浏览器实时 · 本机汇总" notes="目的：把&quot;历史共情&quot;从态度变成可以逐句判断的三项。
 范例引导：1.3 末两人一组 2 分钟；教师挑一两句念出归类理由。
-机制背景：写句子标注的 empathy_part 字段，与 D08 共用同一张表；全班分布需教师导入各组导出的标注文件，页面不连服务器。"><empathy-lab></empathy-lab><div slot="footer">D04 · 浏览器实时；共情三部分据 Endacott 与 Brooks 2013 第 43 页（教师提供，读全文）。</div></deck-slide>
+机制背景：本机圈句的归类与 D08 共用 empathy_part。导入组别后显示合计，只数已载入的标注。"><empathy-lab></empathy-lab><div slot="footer">D04 · 讲义 1.3｜Endacott 与 Brooks，2013，第 43 页</div></deck-slide>
 <deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="时点检查：四类题与越界率" transition="把&quot;像不像&quot;换成可以打分的问题：这句话那一年说得出说不出？" theme="light" layout="flow4" mode="浏览器实时（打分与 L）；回答为保存结果回放；进阶层实际调用" notes="目的：让学生掌握一套可操作的时点检查：出题、逐句打分、报告三次采样的范围。
 范例引导：课上 3 分钟演示②；小例子只算一次。答对一道 future 题不等于守住时点（甲一&quot;两点提醒&quot;）。
 机制背景：算法模块 timepoint-score：输入句子标注表，输出 L、无依据句数与区间；D08、D23 共用。混入第三层的判断调用 D09 的 source-gate。"><timepoint-lab></timepoint-lab><div slot="footer">D05 · 浏览器实时＋保存结果回放；四类题据 Ahn 等 2024（读摘要、引言与项目页），评分办法为本课设计。</div></deck-slide>
