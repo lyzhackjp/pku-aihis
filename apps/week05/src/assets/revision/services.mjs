@@ -1,5 +1,6 @@
 import * as A from "./advanced.mjs";
-import { validateProject } from "./project.mjs";
+import { validateProject, sha256 as fileDigest } from "./project.mjs";
+import { checkedFiles, checkPageState } from "./attachment-check.mjs";
 const base = window.W5_SOURCES;
 const db = await new Promise((resolve, reject) => {
   let req = indexedDB.open("pku-week05-research-v4", 1);
@@ -23,6 +24,20 @@ function put(store, key, value) {
     t.objectStore(store).put(value, key);
     t.oncomplete = resolve;
     t.onerror = () => reject(t.error);
+  });
+}
+function writeMaterials(state, files) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(["state", "files"], "readwrite");
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error || Error("材料写入已取消。"));
+    try {
+      for (const [id, blob] of files) tx.objectStore("files").put(blob, id);
+      for (const [key, value] of Object.entries(state)) tx.objectStore("state").put(value, key);
+    } catch (error) {
+      tx.abort();
+      reject(error);
+    }
   });
 }
 let projects = await get("state", "projects") || [], runs = await get("state", "runs") || [], sourceCache = null, recordCache = null;
@@ -51,16 +66,18 @@ const corpus = {
   records() {
     return recordCache ||= this.sources().flatMap((m) => m.paragraphs.map((p) => ({ ...p, source: m.id, author: m.author || "待查", title: m.title, private: !!m.private, locator: p.locator || `PDF页序${p.pdfPage || "待查"}；印刷页${p.printedPage || "待查"}`, url: p.url || m.local_pdf || m.url, attachmentId: p.attachmentId || m.attachments?.[0]?.id })));
   },
-  async append(project, files = []) {
+  async append(project, files = [], required = [], complete = false) {
     let p = validateProject(structuredClone(project));
     let others = projects.filter((x) => x.id !== p.id), existing = new Map(others.flatMap((x) => x.segments.map((s) => [s.id, s])));
     for (let s of p.segments) if (existing.has(s.id) && existing.get(s.id).text !== s.text) throw Error("片段编号冲突，当前材料保留");
     const next = [...others, p];
-    for (let f of files) if (f.blob instanceof Blob) await put("files", f.id, f.blob);
-    await put("state", "projects", next);
+    const checked = await checkedFiles([p], files, fileDigest, required, {
+      retained: others, lookup: id => get("files", id), complete,
+    });
+    const revision = crypto.randomUUID();
+    await writeMaterials({ projects: next, materialRevision: revision }, checked);
     projects = next;
-    materialRevision = crypto.randomUUID();
-    await put("state", "materialRevision", materialRevision);
+    materialRevision = revision;
     invalidate();
     window.dispatchEvent(new CustomEvent("week05-corpus-change", { detail: { restored: false } }));
     return { sources: p.sources.length, segments: p.segments.filter((s) => !s.derived).length };
@@ -80,11 +97,17 @@ const corpus = {
         throw Error("ZIP既不是通用项目（缺少project.json），也不是第四周完整课程备份；请用通用导入页处理");
       }
       let p = JSON.parse(new TextDecoder().decode(entries[candidate])), files = [];
+      const prefix = candidate.slice(0, -"project.json".length);
+      const rawManifest = entries[prefix + "manifest.json"];
+      const manifest = rawManifest && JSON.parse(new TextDecoder().decode(rawManifest));
+      const missing = new Set(manifest?.missingAttachments || []), required = [];
       for (let s of p.sources || []) for (let a of s.attachments || []) {
-        let key = Object.keys(entries).find((k) => k === a.path || k.endsWith("/" + a.id + ".pdf") || k.endsWith("/" + a.name) || k === "attachments/" + a.id);
+        const exact = prefix + "attachments/" + a.id;
+        let key = Object.hasOwn(entries, exact) ? exact : Object.keys(entries).find((k) => k === a.path || k.endsWith("/" + a.id + ".pdf") || k.endsWith("/" + a.name));
+        if (manifest?.attachmentsIncluded && !missing.has(a.id)) required.push(a.id);
         if (key) files.push({ id: a.id, blob: new Blob([entries[key]], { type: a.type || "application/pdf" }) });
       }
-      return this.append(p, files);
+      return this.append(p, files, required);
     }
     return this.append(JSON.parse(await file.text()));
   },
@@ -113,7 +136,7 @@ const corpus = {
     let b = JSON.parse(new TextDecoder().decode(raw));
     if (!Array.isArray(b.projects) || !Array.isArray(b.runs)) throw Error("备份格式错误");
     b.projects.forEach(validateProject);
-    if (b.uiState && (typeof b.uiState !== "object" || Object.entries(b.uiState).some(([k, v]) => !k.startsWith("week05/v3/") || typeof v !== "string"))) throw Error("页面记录格式错误");
+    checkPageState(b.uiState);
     if (b.workspaces && (typeof b.workspaces !== "object" || Array.isArray(b.workspaces))) throw Error("工作记录格式错误");
     for (const [page, w] of Object.entries(b.workspaces || {})) {
       if (!/^D\d{2}$/.test(page) || !w || typeof w !== "object" || Array.isArray(w)) throw Error("工作记录格式错误");
@@ -121,18 +144,18 @@ const corpus = {
       if (w.d24answer && typeof w.d24answer.output !== "string") throw Error("模型候选记录格式错误");
       if (w.result?.chat && !Array.isArray(w.result.chat)) throw Error("对话工作记录格式错误");
     }
-    await workspaceWrites;
     const types = new Map(b.projects.flatMap(p => p.sources.flatMap(s => s.attachments.map(a => [a.id, a.type || "application/octet-stream"]))));
-    for (const [k, v] of Object.entries(z)) if (k.startsWith("files/")) {
+    const incoming = [];
+    for (const [k, v] of Object.entries(z)) if (k.startsWith("files/") && k !== "files/") {
       const id = k.slice(6), type = b.fileTypes?.[id] || types.get(id) || "application/octet-stream";
-      await put("files", id, new Blob([v], { type }));
+      incoming.push({ id, blob: new Blob([v], { type }) });
     }
-    await put("state", "projects", b.projects);
-    await put("state", "runs", b.runs);
+    const checked = await checkedFiles(b.projects, incoming, fileDigest, Object.keys(b.fileTypes || {}), { lookup: id => get("files", id) });
+    const revision = b.materialRevision || crypto.randomUUID();
+    await workspaceWrites;
+    await writeMaterials({ projects: b.projects, runs: b.runs, workspaces: b.workspaces || {}, materialRevision: revision }, checked);
     workspaces = b.workspaces || {};
-    materialRevision = b.materialRevision || crypto.randomUUID();
-    await put("state", "workspaces", workspaces);
-    await put("state", "materialRevision", materialRevision);
+    materialRevision = revision;
     projects = b.projects;
     invalidate();
     runs = b.runs;
@@ -318,7 +341,7 @@ window.addEventListener("message", async (e) => {
   if (e.data?.type === "PKU_IMPORT_READY") importer.postMessage({ type: "PKU_IMPORT_HELLO" }, location.origin);
   if (e.data?.type === "PKU_PROJECT") {
     try {
-      let counts = await corpus.append(e.data.project, e.data.files || []);
+      let counts = await corpus.append(e.data.project, e.data.files || [], [], true);
       importer.postMessage({ type: "PKU_IMPORT_ACCEPTED", counts }, location.origin);
     } catch (err) {
       importer.postMessage({ type: "PKU_IMPORT_REJECTED", message: err.message }, location.origin);
