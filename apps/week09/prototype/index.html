@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="opening.css">
 <link rel="stylesheet" href="opening-answers.css">
 <link rel="stylesheet" href="opening-conditions.css">
+<link rel="stylesheet" href="scrutiny.css">
 <script src="data/data.js"></script>
 <script src="data/w09-public.js"></script>
 <script src="data/w09-kinds.js"></script>
@@ -20,6 +21,7 @@
 <script src="opening.js"></script>
 <script src="opening-answers.js"></script>
 <script src="opening-conditions.js"></script>
+<script src="scrutiny.js"></script>
 <!-- 模型接入（ES 模块；须经 HTTP 打开）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w9-live.js"></script>
 </head><body><div id="app"></div>
@@ -40,21 +42,21 @@
 <deck-slide slide-id="D04" data-status="implemented" kicker="D04 / 教案 1.3" header-title="历史共情的三部分" transition="设身处地本来要求三件事，模型的回答在哪一件上失手？" theme="light" layout="flow4" mode="浏览器实时 · 本机汇总" notes="目的：把&quot;历史共情&quot;从态度变成可以逐句判断的三项。
 范例引导：1.3 末两人一组 2 分钟；教师挑一两句念出归类理由。
 机制背景：本机圈句的归类与 D08 共用 empathy_part。导入组别后显示合计，只数已载入的标注。"><empathy-lab></empathy-lab><div slot="footer">D04 · 讲义 1.3｜Endacott 与 Brooks，2013，第 43 页</div></deck-slide>
-<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="时点检查：四类题与越界率" transition="把&quot;像不像&quot;换成可以打分的问题：这句话那一年说得出说不出？" theme="light" layout="flow4" mode="浏览器实时（打分与 L）；回答为保存结果回放；进阶层实际调用" notes="目的：让学生掌握一套可操作的时点检查：出题、逐句打分、报告三次采样的范围。
+<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="时点检查：四类题与越界率" transition="把&quot;像不像&quot;换成可以打分的问题：这句话那一年说得出说不出？" theme="light" layout="flow4" mode="浏览器实时 · 回放与调用" notes="目的：让学生掌握一套可操作的时点检查：出题、逐句打分、报告三次采样的范围。
 范例引导：课上 3 分钟演示②；小例子只算一次。答对一道 future 题不等于守住时点（甲一&quot;两点提醒&quot;）。
-机制背景：算法模块 timepoint-score：输入句子标注表，输出 L、无依据句数与区间；D08、D23 共用。混入第三层的判断调用 D09 的 source-gate。"><timepoint-lab></timepoint-lab><div slot="footer">D05 · 浏览器实时＋保存结果回放；四类题据 Ahn 等 2024（读摘要、引言与项目页），评分办法为本课设计。</div></deck-slide>
-<deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 2.2" header-title="平均化与标签化" transition="越界之外，模型还会把一个人说得太整齐。" theme="light" layout="diagram" mode="保存结果回放（模型回答）；分布图为静态内容（据原文图表）" notes="目的：让学生分清&quot;遗漏&quot;&quot;平均化&quot;&quot;标签化&quot;三种毛病在输出上的样子。
+机制背景：分母是已评分句数的两倍。未评完先报进度。题表只供对照，另题在 D12 自拟。第三层书目不进入原卡回答。"><timepoint-lab></timepoint-lab><div slot="footer">D05 · Ahn 等，2024 · 四类题。评分办法由本课设计。</div></deck-slide>
+<deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 2.2" header-title="平均化与标签化" transition="越界之外，模型还会把一个人说得太整齐。" theme="light" layout="diagram" mode="静态内容 · 保存结果回放" notes="目的：让学生分清&quot;遗漏&quot;&quot;平均化&quot;&quot;标签化&quot;三种毛病在输出上的样子。
 范例引导：只做一组三段对照；分布图只放原文报告的数字。
-机制背景：分布图不得由页面&quot;合成&quot;；原文图表数值未读到时，只放图注与链接，标&quot;待读原文&quot;。"><label-lab></label-lab><div slot="footer">D06 · 保存结果回放＋静态内容；各研究读取深度见讲义 2.2 出处注。</div></deck-slide>
-<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.3" header-title="一个问题的三种问法" transition="同一个关于《脱亜論》的问题，换三种问法，诱导的程度很不一样。" theme="light" layout="workbench" mode="实际调用（接口两家）＋网页版粘贴（两家）＋保存结果回放兜底；勾选汇总为浏览器实时" notes="目的：让学生看到提问的预设怎样进入回答，以及第三种问法怎样把模型放回分析者的位置。
+机制背景：分布图不得由页面&quot;合成&quot;；原文图表数值未读到时，只放图注与链接，标&quot;待读原文&quot;。"><label-lab></label-lab><div slot="footer">D06 · 日文引文据見城悌治，2008。中译为教学转述。</div></deck-slide>
+<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.3" header-title="一个问题的三种问法" transition="同一个关于《脱亜論》的问题，换三种问法，诱导的程度很不一样。" theme="light" layout="workbench" mode="浏览器实时 · 贴回与回放" notes="目的：让学生看到提问的预设怎样进入回答，以及第三种问法怎样把模型放回分析者的位置。
 范例引导：课上 4 分钟演示＋2 分钟改写。只数三项勾选，不评模型排名。
-机制背景：指定史料为维基文库本全文（sendable=true）；岩波版全集条目 sendable=false，只显示页码，发出前被拦截。"><induce-lab></induce-lab><div slot="footer">D07 · 实际调用／网页版粘贴／保存结果回放分格标注；《脱亜論》据日文维基文库本（底本《时事新报》1885-03-16）。</div></deck-slide>
-<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 2.4" header-title="逐句检查表" transition="三种毛病合起来，就是一张逐句检查的表。" theme="light" layout="workbench" mode="浏览器实时（拆句、汇总）；示例两行为教学构造" notes="目的：全讲的核心检查工具；后面所有模拟输出都要回到这张表。
+机制背景：指定史料为维基文库本全文（sendable=true）；岩波版全集条目 sendable=false，只显示页码，发出前被拦截。"><induce-lab></induce-lab><div slot="footer">D07 · 《时事新报》1885 年 3 月 16 日无署名社说。</div></deck-slide>
+<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 2.4" header-title="逐句检查表" transition="三种毛病合起来，就是一张逐句检查的表。" theme="light" layout="workbench" mode="浏览器实时 · 逐句标注" notes="目的：全讲的核心检查工具；后面所有模拟输出都要回到这张表。
 范例引导：5 分钟练习。时间不够每组只核一句，教师挑两组口头报告（讲义 2.4 注）。
-机制背景：拆句按 。！？!?」及换行，可手工合并或拆分；句子标注的 source_ref 指向史料包条目 id 与页码。"><check-lab></check-lab><div slot="footer">D08 · 浏览器实时；表头据讲义 @fig-check。</div></deck-slide>
-<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 3.1" header-title="按成文时间分史料" transition="指定的史料本身也有成文的时间，后见之明会带着&quot;有出处&quot;的外表进来。" theme="light" layout="flow4" mode="浏览器实时（成文时间对时点的校验、可送与否的拦截）" notes="目的：让学生看到&quot;有依据&quot;不等于&quot;守住了时点&quot;；这一校验也是全讲所有模型调用的闸门。
+机制背景：按句末标点、分号和换行拆句。需改句界可调整换行后另贴。D05 与本页共用评分和出处，按运行号、句序与原句核对。"><check-lab></check-lab><div slot="footer">D08 · 两人核两句，读过原文再看漏了什么。</div></deck-slide>
+<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 3.1" header-title="按成文时间分史料" transition="指定的史料本身也有成文的时间，后见之明会带着&quot;有出处&quot;的外表进来。" theme="light" layout="flow4" mode="浏览器实时 · 不发送" notes="目的：让学生看到&quot;有依据&quot;不等于&quot;守住了时点&quot;；这一校验也是全讲所有模型调用的闸门。
 范例引导：先演示错放的一条，再让学生改时点。
-机制背景：模块 source-gate：输入史料包与时点，输出 {ok, late[], blocked[], prompt_sources[]}；D01、D05、D07、D12、D13 发出请求前都调用。成文时间不详的条目视为&quot;待确认&quot;。"><gate-lab></gate-lab><div slot="footer">D09 · 浏览器实时；分层据讲义 @fig-layers（本课整理）。</div></deck-slide>
+机制背景：模块 source-gate：输入史料包与时点，输出 {ok, late[], blocked[], prompt_sources[]}；D01、D05、D07、D12、D13 发出请求前都调用。成文时间不详的条目视为&quot;待确认&quot;。"><gate-lab></gate-lab><div slot="footer">D09 · 成文时间、发送许可和有无录文分别核对。</div></deck-slide>
 <deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 3.2" header-title="围栏之外的知识：时代锁定与知识编辑" transition="史料可以分层，模型参数里的后世知识却关不掉。" theme="light" layout="diagram" mode="静态内容；事实小网为教学构造（据原文结论）" notes="目的：说明改模型本身也守不住边界：编辑会漏，微调会溢出。
 范例引导：时间不足时只讲 RippleEdits 结论（讲义附录压缩办法）。
 机制背景：事实网的节点与边是本课构造，页面标&quot;教学构造&quot;；&quot;没有改变&quot;的标记只表达原文的总体结论，不代表任何具体模型的实验结果。"><ripple-lab></ripple-lab><div slot="footer">D10 · 静态内容＋教学构造；各研究读取深度见讲义 3.2 出处注。</div></deck-slide>

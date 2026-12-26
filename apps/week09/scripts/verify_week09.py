@@ -77,7 +77,17 @@ with sync_playwright() as p:
 
     s = go('D09'); t = s.inner_text()
     check('D09 混入第三层材料（1899 年包里放《清代学术概论》）报出', '晚于时点或第三层：清代學術概論' in t, t[:200])
-    check('D09 拼出的提示中不含《清代学术概论》', '清代學術概論' not in s.locator('pre.srcbox').first.inner_text())
+    def prompt_text(s):
+        s.locator('[data-k=tab2]').click()
+        parts=[]
+        while True:
+            parts.append(s.locator('.sc blockquote').inner_text())
+            more=s.locator('[data-k=nextPart]')
+            if not more.count() or not more.is_enabled():break
+            more.click()
+        s.locator('[data-k=tab0]').click()
+        return ''.join(parts)
+    check('D09 拼出的提示中不含《清代学术概论》', '清代學術概論' not in prompt_text(s))
 
     s = go('D07'); t = s.inner_text()
     check('D07 sendable=false 的岩波版全集被拦截', '拦截（不可送模型）：脫亞論（岩波版全集）' in t, t[:300])
@@ -239,7 +249,7 @@ with sync_playwright() as p:
     check('D01 新一次现场调用自动选中', n0 >= 2 and picker.evaluate('e=>e.selectedIndex === e.options.length-1') and '实际调用' in picker.locator('option:checked').inner_text(), n0)
     picker.select_option(index=0)
     check('D01 切回第 1 次采样', picker.evaluate('e=>e.selectedIndex===0'))
-    s = go('D05'); s.locator('select[data-o="cid"]').select_option('card-2c'); page.wait_for_timeout(200)
+    s = go('D05'); s.locator('[data-k=tab2]').click(); s.locator('select[data-o="cid"]').select_option('card-2c'); page.wait_for_timeout(200)
     check('D05 可选章太炎署年检验卡（乙一卡二问二）', '这些文字写于哪一年' in s.inner_text())
     s.locator('select[data-o="cid"]').select_option('card-3a')
     # 回放提示与当前条件卡不同：测试包里的回放用的是一份旧提示
@@ -269,7 +279,7 @@ with sync_playwright() as p:
     check('文献导入：导入页收到"已接收"', imp.evaluate("window.results.map(x=>x.type)") == ['PKU_IMPORT_ACCEPTED'])
     pid = page.evaluate("window.W9.Mat.packs().filter(p=>p.id.startsWith('pack-importer')).pop().id")
     s = go('D09'); s.locator('select[data-o="pack"]').select_option(pid); page.wait_for_timeout(300); s.locator('input[data-sel]').first.check(); page.wait_for_timeout(300)
-    check('文献导入：未声明可送的条目在 D09 被拦截，不进提示', '拦截（不可送模型）' in s.inner_text() and '第一段。' not in s.locator('pre.srcbox').last.inner_text())
+    check('文献导入：未声明可送的条目在 D09 被拦截，不进提示', '拦截（不可送模型）' in s.inner_text() and '第一段。' not in prompt_text(s))
     imp.close(); state['proj'] = {'schema': 'other/v1', 'sources': [], 'segments': []}
     n_before = page.evaluate("window.W9.Mat.packs().length")
     with ctx.expect_page() as pi: page.locator('[data-open-importer]').click()

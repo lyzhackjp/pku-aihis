@@ -11,7 +11,7 @@ import {pageIds, scriptIds, slideIds, PRIVATE_MARKERS} from './lib.mjs';
 
 const app = path.resolve(import.meta.dirname, '..'), root = path.resolve(app, '../..');
 const proto = path.join(app, 'prototype'), out = path.join(app, 'www/pku-aihis/week09');
-const classic = ['deck-core.js', 'w09-lib.js', 'w09-core.js', 'w09-labs1.js', 'w09-labs2.js', 'w09-labs3.js', 'opening.js', 'opening-answers.js', 'opening-conditions.js', 'data/data.js', 'data/w09-public.js', 'data/w09-cards.js', 'data/w09-kinds.js'];
+const classic = ['deck-core.js', 'w09-lib.js', 'w09-core.js', 'w09-labs1.js', 'w09-labs2.js', 'w09-labs3.js', 'opening.js', 'opening-answers.js', 'opening-conditions.js', 'scrutiny.js', 'data/data.js', 'data/w09-public.js', 'data/w09-cards.js', 'data/w09-kinds.js'];
 const modules = ['live/w9-live.js', 'live/vendor/api.mjs'];
 const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'w9-check-'));
 for (const f of classic) execFileSync(process.execPath, ['--check', path.join(proto, f)]);

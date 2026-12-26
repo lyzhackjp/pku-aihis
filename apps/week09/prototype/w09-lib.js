@@ -9,6 +9,10 @@
   function parseDate(s) {
     const m = /^(-?\d{1,4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/.exec(String(s ?? '').trim());
     if (!m) return null;
+    const year=+m[1],month=+m[2],day=+m[3];
+    const leap=year%4===0 && (year%100!==0 || year%400===0);
+    if (!year || (m[2] && (month<1 || month>12)) ||
+        (m[3] && (day<1 || day>[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month]))) return null;
     return { y: +m[1], m: m[2] ? +m[2] : null, d: m[3] ? +m[3] : null };
   }
   // 以时点的精度比较：时点只给到年，就只比年。返回 -1 早于、0 同一时段、1 晚于
@@ -33,11 +37,12 @@
     const out = { timepoint, blocked: [], late: [], boundary: [], unknown: [], missing: [], prompt_sources: [], confirmed_late: [] };
     for (const e of pick) {
       if (e.missing) { out.missing.push(e.id); continue; }
-      if (e.sendable === false) { out.blocked.push(e.id); continue; }
+      if (e.sendable !== true) { out.blocked.push(e.id); continue; }
       const c0 = cmpToTimepoint(e.written_date, timepoint);
       const c1 = e.written_date_end ? cmpToTimepoint(e.written_date_end, timepoint) : c0;
       let flag = null;
-      if (c0 == null) flag = 'unknown';
+      if (c0 == null || c1 == null || ![1,2,3].includes(e.layer) ||
+          (e.written_date_end && cmpToTimepoint(e.written_date_end,e.written_date)<0)) flag = 'unknown';
       else if (e.layer === 3 || c0 > 0) flag = 'late';
       else if (c1 > 0) flag = 'boundary';
       if (flag) {
@@ -100,7 +105,7 @@
   // 依条件卡拼提示：只放通过校验的条目；返回 messages 与实际放入的条目
   function buildMessages(card, entries) {
     const gate = sourceGate(entries, card.timepoint, card.sources || [], card.confirm || []);
-    const used = gate.prompt_sources.map((id) => entries.find((e) => e.id === id)).filter((e) => e && e.text);
+    const used = gate.prompt_sources.map((id) => entries.find((e) => e.id === id)).filter((e) => typeof e?.text==='string' && e.text.trim());
     /* 送模型的标题与纪年可与页面显示的不同（prompt_title、prompt_date_raw）：页面上给教师看的"含署年／删去署年，对照组"一类说明不得进入提示，
      * 否则对照组等于被告知"这里删了署年"（2026-11-11 课前记录中即出现"末段已删去署年"的回答）。 */
     const material = used.map((e, i) => { const d = e.prompt_date_raw ?? e.written_date_raw; return `【史料 ${i + 1}】${e.prompt_title || e.title}（${d ? d + '；' : ''}${e.citation}，${e.page?.value || ''}）\n${e.text}`; }).join('\n\n');

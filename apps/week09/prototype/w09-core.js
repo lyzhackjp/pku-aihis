@@ -38,14 +38,31 @@
   const invalidMessages = r => r?.prompt?.messages !== undefined &&
     (!Array.isArray(r.prompt.messages) || !r.prompt.messages.length || r.prompt.messages.some(m =>
       !validId(m?.role) || !validId(m.content)));
-  const validPacks=packs=>Array.isArray(packs) && packs.every(p=>validId(p?.id) &&
-    Array.isArray(p.entries) && p.entries.every(e=>validId(e?.id) && (e.text==null || typeof e.text==='string')));
+  // 条目号供标注、定位和授权共用。同包可补录，不能跨包接管或把禁送改为放行。
+  function validPacks(packs,local=false) {
+    const known=new Map((local?[...M.packs,...T.packs]:M.packs).flatMap(p=>p.entries.map(e=>[e.id,{p,e}])));
+    const seen=new Set(),groups=new Set();
+    return Array.isArray(packs) && packs.every(p=>{
+      if (!validId(p?.id) || groups.has(p.id) || !Array.isArray(p.entries) ||
+          (local?T.packs:M.packs).some(q=>q.id===p.id))return false;
+      groups.add(p.id);
+      return p.entries.every(e=>{
+        if (!validId(e?.id) || seen.has(e.id) || (e.text!=null && typeof e.text!=='string'))return false;
+        seen.add(e.id);
+        const old=known.get(e.id);
+        if (old && ['inoue-1912-p82','inoue-1918-p83'].includes(e.id) &&
+            (!validId(e.page?.value) || !validId(e.page?.system) || !validId(e.title) ||
+             !validId(e.citation) || e.written_date!==old.e.written_date))return false;
+        return !old || (local && old.p.id===p.id && (old.e.sendable===true || e.sendable!==true));
+      });
+    });
+  }
   function mergeLocal(j, from) {
     if (!j || j.format !== 'w09-pack/v1') throw new Error('不是第九周本机材料包（format 应为 w09-pack/v1）');
     // 先完整检查再替换，避免后半包不合法时已改动前面的史料。
-    if (!validPacks(j.packs===undefined?[]:j.packs) || (j.replays!==undefined && !Array.isArray(j.replays)) ||
+    if (!validPacks(j.packs===undefined?[]:j.packs,true) || (j.replays!==undefined && !Array.isArray(j.replays)) ||
         (j.replays ?? []).some(r => invalidMessages(r) || (!(r?.run_id===undefined && validId(r?.sim_id) && Array.isArray(r.steps)) &&
-          !(validId(r?.run_id) && validId(r.card_id) && typeof r.reply === 'string')))) {
+          !(validId(r?.run_id) && r.run_id!=='R-figcheck' && validId(r.card_id) && typeof r.reply === 'string')))) {
       throw new Error('请检查史料条目、回答和对谈索引。');
     }
     const replays=(j.replays || []).map(asReplay);
@@ -76,10 +93,11 @@
     state: () => M,
     loadLocalFile: async (f) => { try { mergeLocal(JSON.parse(await f.text()), f.name); return null; } catch (e) { return e.message; } },
     // 史料条目的一行身份说明
-    ident: (e) => `${e.title}｜${e.written_date_raw}（${e.written_date}${e.written_date_end ? '—' + e.written_date_end : ''}，${e.date_kind}）｜${e.citation}｜${e.page?.system || ''} ${e.page?.value || ''}｜${['', '第一层', '第二层', '第三层'][e.layer] || ''}｜${e.sendable ? '可送模型' : '不可送模型'}｜${e.text_kind}`,
+    ident: (e) => `${e.title}｜${e.written_date_raw}（${e.written_date}${e.written_date_end ? '—' + e.written_date_end : ''}，${e.date_kind}）｜${e.citation}｜${e.page?.system || ''} ${e.page?.value || ''}｜${['', '第一层', '第二层', '第三层'][e.layer] || ''}｜${e.sendable===true ? '可送模型' : '不可送模型'}｜${e.text_kind}`,
   };
 
   /* ================= 贯穿记录 ================= */
+  const FIGCHECK = { run_id: 'R-figcheck', mode: 'teaching-construct', model: '—', card_id: 'card-3a', reply: '俄国虽曾与我国体相似，然其帝室已为革命所覆。吾国之国体，乃万世一系，与他国截然不同。', date: '' };
   const TKEY = 'through';
   let T = Object.assign(L.emptyThrough(), store.get(TKEY, {}));
   // 贯穿恢复和逐句表格共用。允许仅有圈句、尚未归类或课前回放不在导出件中。
@@ -87,11 +105,12 @@
     const fields=['cards','runs','labels','sims','setting_labels','mech_cards'];
     if (!validPacks(rec.packs) || fields.some(k=>!Array.isArray(rec[k]) ||
         rec[k].some(x=>!x || typeof x!=='object' || Array.isArray(x)))) throw Error('请检查贯穿记录的各表和史料。');
-    if (rec.runs.some(r=>!validId(r.run_id) || !validId(r.mode) ||
+    if (rec.runs.some(r=>!validId(r.run_id) || r.run_id==='R-figcheck' || !validId(r.mode) ||
         (r.reply!=null && typeof r.reply!=='string') || invalidMessages(r))) throw Error('运行记录或提示无效。');
     uniqueReplays(rec.runs,M.replays);
-    const replies=new Map();
-    for (const r of [...M.replays,...rec.runs]) {
+    const replies=new Map(),versions=new Map();
+    for (const r of [FIGCHECK,...M.replays,...rec.runs]) {
+      if(r.run_id && window.W9?.answerTools)versions.set(r.run_id,window.W9.answerTools.revision([r]));
       if (r.run_id) replies.set(r.run_id,typeof r.reply==='string'?L.splitSentences(r.reply):[]);
     }
     const seen=new Set();
@@ -100,11 +119,20 @@
           r.sentence_index<0 || (r.circled!==undefined && typeof r.circled!=='boolean') ||
           (r.empathy_part!=null && !['历史语境化','语境化','视角采择','情感联结'].includes(r.empathy_part)))
         throw Error('请检查标注的运行编号、句序、原句、圈选和共情类别。');
+      if ((r.score!=null && ![0,1,2].includes(r.score)) ||
+          (r.score!=null && r.beyond_timepoint && r.beyond_timepoint!==['否','待定','是'][r.score]) ||
+          (r.type && !['知识','概念','规范','文体','无'].includes(r.type)) ||
+          (r.beyond_timepoint && !['是','否','待定'].includes(r.beyond_timepoint)) ||
+          (r.induced && !['是','否','待定'].includes(r.induced)) ||
+          ['beyond_timepoint','induced','source_ref','omission','type','basis_position','answer_revision','source_revision'].some(k=>r[k]!=null && typeof r[k]!=='string'))
+        throw Error('逐句分数或标注字段无效。');
       const key=JSON.stringify([r.run_id,r.sentence_index]);
       if (seen.has(key)) throw Error('同一运行和句序有重复标注。');
       seen.add(key);
       if (replies.has(r.run_id) && replies.get(r.run_id)[r.sentence_index]!==r.sentence)
         throw Error('标注与回答原句不符。');
+      if (r.answer_revision && versions.has(r.run_id) && versions.get(r.run_id)!==r.answer_revision)
+        throw Error('标注所据的回答已改变。');
     }
   }
   const Through = {
@@ -131,9 +159,24 @@
   };
 
   /* ================= 教师对晚出或跨时点条目的确认（逐卡记录） ================= */
+  // 只记所核版本的本地校验值。旧记录若只存编号，需要重新核对。
+  function confirmation(cardId,id) {
+    const card=window.W9_CARDS?.find(c=>c.id===cardId),e=Mat.entry(id);
+    if(!card || !card.sources.includes(id) || !e || e.sendable!==true || !window.W9?.answerTools)return null;
+    return window.W9.answerTools.revision([{reply:JSON.stringify([cardId,card.timepoint,e])}]);
+  }
   const Confirm = {
-    get: (cardId) => store.get('confirm', {})[cardId] || [],
-    set(cardId, id, on) { const all = store.get('confirm', {}); const cur = new Set(all[cardId] || []); if (on) cur.add(id); else cur.delete(id); all[cardId] = [...cur]; store.set('confirm', all); emit('w9-through'); },
+    get(cardId) {
+      const rows=store.get('confirm',{})[cardId];
+      if(!Array.isArray(rows))return [];
+      return rows.filter(v=>v?.signature && v.signature===confirmation(cardId,v.id)).map(v=>v.id);
+    },
+    set(cardId,id,on) {
+      const all=store.get('confirm',{}),signature=confirmation(cardId,id);
+      const rows=Confirm.get(cardId).filter(x=>x!==id).map(x=>({id:x,signature:confirmation(cardId,x)}));
+      if(on && signature)rows.push({id,signature});
+      all[cardId]=rows;store.set('confirm',all);emit('w9-through');
+    },
     boxes(card) { const g = L.sourceGate(Mat.entries(), card.timepoint, card.sources); const ids = [...g.late, ...g.boundary, ...g.unknown]; return ids.map((id) => `<label class="w9-confirm"><input type="checkbox" data-confirm="${esc(card.id)}|${esc(id)}" ${Confirm.get(card.id).includes(id) ? 'checked' : ''}> 教师确认保留：${esc(Mat.entry(id)?.title || id)}</label>`).join(''); },
   };
   document.addEventListener('change', (e) => { const c = e.target.dataset?.confirm; if (c) { const [cid, id] = c.split('|'); Confirm.set(cid, id, e.target.checked); } });
@@ -193,6 +236,8 @@
 
   /* ================= 通用导入对话框（第八周"导入表格"的第九周扩充） ================= */
   const KINDS = window.W9_KINDS || {};
+  if (KINDS.sourcepack && !KINDS.sourcepack.fields.some(([k])=>k==='written_date_end'))
+    KINDS.sourcepack.fields.splice(6,0,['written_date_end','成文区间止（公元）',false,['written_date_end','结束年份','公元止']]);
   function parseDelimited(text) {
     text = text.replace(/^﻿/, '');
     const first = text.split(/\r?\n/, 1)[0] || ''; const sep = (first.match(/\t/g) || []).length > (first.match(/,/g) || []).length ? '\t' : ',';
@@ -241,25 +286,46 @@
   }
   const truthy = (v) => /^(true|1|是|可|可送|yes|y)$/i.test(String(v).trim());
   function buildImported(kind, parsed, map, decl) {
-    const get = (r, f) => (map[f] ? String(r[map[f]] ?? '').trim() : '');
+    const scalar=v=>{
+      if(v!=null && !['string','number','boolean'].includes(typeof v))throw Error('请核对列中嵌套的字段。');
+      return String(v??'').trim();
+    };
+    const get = (r, f) => map[f]?scalar(r[map[f]]):'';
     const report = { read: parsed.rows.length, ok: 0, problems: [], noRef: 0, unconverted: 0 };
     for (const [f, , req] of KINDS[kind].fields) if (req && !map[f]) throw new Error(`必需字段"${f}"没有对应的列`);
     if (/apikey|authorization/i.test(parsed.head.join(','))) throw new Error('文件含 Key 一类的列，整份拒绝导入');
     if (kind === 'sourcepack') {
       const entries = parsed.rows.map((r, i) => {
-        const raw = get(r, 'written_date_raw'), iso = get(r, 'written_date') || (/^-?\d{1,4}(-\d{1,2}){0,2}$/.test(raw) ? raw : '');
+        // 标准包以 page.system 和 page.value 共同定位。表格仍可逐列声明。
+        const loc=map.page?r[map.page]:null;
+        const nested=loc!=null && typeof loc==='object';
+        if(nested && (Array.isArray(loc) || (!Object.hasOwn(loc,'value') && !Object.hasOwn(loc,'system'))))
+          throw Error('请核对页码体系和位置。');
+        const flat=get(r,'page_system'),system=nested?scalar(loc.system):'';
+        if(flat && system && flat!==system)throw Error('同一条目的页码体系不一致。');
+        const page={system:system||flat||(nested?'体系待核':decl.page_system||'原书页'),value:scalar(nested?loc.value:loc)};
+        const raw = get(r, 'written_date_raw'), iso = get(r, 'written_date') || ((!decl.calendar || decl.calendar==='公元') && /^-?\d{1,4}(-\d{1,2}){0,2}$/.test(raw) ? raw : '');
         if (!iso) report.unconverted++;
         const sendRaw = get(r, 'sendable'); if (sendRaw === '') report.problems.push([i + 2, '缺"可否送模型"，按不可送处理']);
         const e = { id: `imp-${Date.now().toString(36)}-${i}`, person: get(r, 'person'), title: get(r, 'title'), author: '', layer: Number(get(r, 'layer')) || null,
-          written_date_raw: raw, written_date: iso, date_precision: iso ? (iso.length > 7 ? 'day' : iso.length > 4 ? 'month' : 'year') : 'unknown', date_kind: get(r, 'date_kind') || '写作',
-          citation: get(r, 'citation'), page: { system: get(r, 'page_system') || decl.page_system || '原书页', value: get(r, 'page') }, text: get(r, 'text'), text_kind: get(r, 'text_kind') || (get(r, 'text') ? '录文' : '仅元数据'),
+          written_date_raw: raw, written_date: iso, written_date_end: get(r, 'written_date_end'), date_precision: iso ? (iso.length > 7 ? 'day' : iso.length > 4 ? 'month' : 'year') : 'unknown', date_kind: get(r, 'date_kind') || '写作',
+          citation: get(r, 'citation'), page, text: get(r, 'text'), text_kind: get(r, 'text_kind') || (get(r, 'text') ? '录文' : '仅元数据'),
           sendable: truthy(sendRaw), sendable_basis: get(r, 'sendable_basis') || '导入者声明', visibility: '本机材料包', note: `导入（${decl.calendar || '历法未声明'}）；第 ${i + 2} 行` };
         if (![1, 2, 3].includes(e.layer)) report.problems.push([i + 2, '层次不是 1、2、3']);
-        if (!e.citation || !e.page.value) report.noRef++;
-        if (!e.sendable) e.text = e.text; // 本机导入保留原文，只在本浏览器
+        if (!e.citation || !e.page.value || page.system==='体系待核' || page.system==='无') report.noRef++;
+        if (parsed.meta) {
+          // 导入后另编本机号，不把旧包的条目号当作本机引用。不得借列映射放开禁送。
+          if(e.sendable && r.sendable!==true)throw Error('史料包中缺少明确许可，不能改列放行。');
+          for(const key of ['prompt_title','prompt_date_raw','author','date_precision','transcriber','note','rights']){
+            if(r[key]!=null)e[key]=scalar(r[key]);
+          }
+          if(r.id!=null)e.original_id=scalar(r.id);
+          if(r.visibility!=null)e.original_visibility=scalar(r.visibility);
+          if(r.text!=null && map.text==='text')e.text=String(r.text);
+        }
         report.ok++; return e;
       });
-      return { pack: { format: 'w09-sourcepack/v1', id: 'pack-import-' + Date.now().toString(36), title: decl.title || '我的史料包', calendar_note: decl.calendar || '', entries }, report };
+      return { pack: { format: 'w09-sourcepack/v1', id: 'pack-import-' + Date.now().toString(36), title: decl.title || scalar(parsed.meta?.title) || '我的史料包', calendar_note: decl.calendar || scalar(parsed.meta?.calendar_note), entries }, report };
     }
     const rows = parsed.rows.map((r) => { const o = {}; for (const [f] of KINDS[kind].fields) if (map[f]) o[f] = get(r, f); report.ok++; return o; });
     return { rows, report };
@@ -476,5 +542,5 @@
   document.addEventListener('change', async (e) => { if (e.target.dataset?.local !== undefined && e.target.files?.[0]) { const err = await Mat.loadLocalFile(e.target.files[0]); e.target.value = ''; if (err) { M.localMsg = '本机材料包未载入：' + err; emit('w9-materials'); alert('未载入：' + err + '（原有材料未改动）'); } } });
   (function waitTop(n) { if (!topBar() && n > 0) setTimeout(() => waitTop(n - 1), 100); })(50);
 
-  window.W9 = { L, Mat, Through, Model, Confirm, Importer, badge, gateList, sourceBox, modelPanel, modelDialog, shell, render, openImporter, projectToEntries, MODE_LABEL, emit, parseAny };
+  window.W9 = { FIGCHECK, L, Mat, Through, Model, Confirm, Importer, badge, gateList, sourceBox, modelPanel, modelDialog, shell, render, openImporter, projectToEntries, MODE_LABEL, emit, parseAny, guessMap, buildImported };
 })();

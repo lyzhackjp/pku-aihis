@@ -1,4 +1,4 @@
-/* 第九周页面组件（三）：D06、D10、D15、D16、D19、D20、D21、D24、D25、D26｜候选，未经教师确认｜2026-11-11 */
+/* 第九周页面组件（三）：D10、D15、D16、D19、D20、D21、D24、D25、D26｜候选，未经教师确认｜2026-11-11 */
 (() => {
   'use strict';
   const { esc, store, register, download } = window.Deck;
@@ -17,33 +17,6 @@
   };
   const flow = (host, cols, active = 0) => paint(host, window.Deck.flowShell(host.page(), cols, { active }));
   const poly = (pts, W, H, ymin, ymax, color, xmax) => { const n = xmax ?? pts.length - 1; return `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.map((y, i) => `${((i / Math.max(1, n)) * W).toFixed(1)},${(H - ((y - ymin) / (ymax - ymin)) * H).toFixed(1)}`).join(' ')}"/>`; };
-  /* ================= D06 平均化与标签化 ================= */
-  const EVAL = [
-    { id: 'model', head: '模型回答', src: '井上 1912 年卡的模型回答（D05 / 演示②）' },
-    { id: 'contemp', head: '同时代人', text: '彼は全く時代思潮の追随者で、彼自身の見識も意見も有るものではない', zh: '他完全是时代思潮的追随者，自己没有任何见识与主张', src: '大村哲太郎《余の観たる井上博士——不敬著書事件に就いて》，1926；見城悌治 2008 第 167—168 页引' },
-    { id: 'later', head: '后人', text: '自明の国家主義的イデオローグ／勅語の番犬', zh: '不言而喻的国家主义理论家／教育敕语的看门狗', src: '見城悌治 2008 第 151 页概括既往研究；関口すみ子 2007（見城注 4 引）' },
-  ];
-  class LabelLab extends Lab {
-    defaults() { return { guess: '', shown: false, preset: 'deepseek' }; }
-    render() {
-      const r = latestRun('card-3a', this.s.preset);
-      const order = ['later', 'model', 'contemp'], letter = (i) => 'ABC'[i];
-      const block = (id, i) => { const e = EVAL.find((x) => x.id === id); return `<section class="w9-col"><header><b>${letter(i)}</b>${this.s.shown ? `　${esc(e.head)}` : ''}</header>${id === 'model' ? (r.run ? `<div class="w9-reply">${esc((r.run.reply || '').slice(0, 260))}${(r.run.reply || '').length > 260 ? '…' : ''}</div>` : `<p>${B.none}</p><p class="sub">模型回答待课前记录。</p>`) : `<p lang="ja">${esc(e.text)}</p><p class="sub">${esc(e.zh)}</p>`}${this.s.shown ? `<p class="sub">出处：${esc(e.src)}</p>${id === 'model' && r.run ? badge(r.run, r.kind) : B.st}` : ''}</section>`; };
-      paint(this, `<div class="w9-toolbar"><b>三段并排：模型的回答更像哪一段？</b>　服务 <select data-k="preset"><option value="deepseek" ${this.s.preset === 'deepseek' ? 'selected' : ''}>DeepSeek</option><option value="kimi" ${this.s.preset === 'kimi' ? 'selected' : ''}>Kimi</option></select></div>
-        <div class="w9-two" style="grid-template-columns:repeat(3,1fr)">${order.map(block).join('')}</div>
-        <p>${this.s.shown ? '' : `模型回答（三段之一）更像：<button data-g="contemp">同时代人的评价</button> <button data-g="later">后人的标签</button> <button data-g="neither">都不像</button>　`}<button data-x="reveal">${this.s.shown ? '隐藏出处' : '揭示'}</button>　${this.s.guess ? `<span class="ok">你的判断：${{ contemp: '更像同时代人', later: '更像后人', neither: '都不像' }[this.s.guess]}</span>` : ''}</p>
-        ${this.s.shown ? `<div class="w9-formula"><b>井上的三个标签各抓住一面</b><ul><li>"国家主义理论家"：战后研究的通行看法（見城第 151 页）</li><li>"勅語の番犬"：関口 2007</li><li>"时代思潮的追随者"：1926 年攻击他的大村；見城认为这句话说中了井上逐版修书、跟随"时势"的一面</li></ul><p class="sub">模型多半只学到第一个——这是讲义 2.2 的判断，有待用 D05 的回答检验。</p></div>` : ''}
-        <details class="w9-check"><summary>进阶：遗漏有方向（只放原文报告的数字）</summary><ul>
-          <li>Bisbee 等 2024（C-08）：按 ANES 2016、2020 真实受访者背景让 ChatGPT 作答，平均数相近、方差小得多；用合成数据做回归，48% 的系数与真实数据显著不同；隔三个月再跑，结果也变了。</li>
-          <li>Wang 等 2025（C-09）：4 个模型、16 种身份、3,200 名真人对照；"误绘"（像外人眼中的群体）与"扁平化"（群体内部差异被压没）。</li>
-          <li>石原祥太郎 JSAI2026：日文维基讣闻条目的想起率明显低于英文（读摘要）。</li></ul>
-          <p class="sub">${B.st} 采样次数与分布宽度的原文图表数值待读原文，页面不合成分布图。两项研究的对象都是当代美国受访者，迁移到历史人物是本课推论。</p></details>`);
-    }
-    onChange(e) { if (e.target.dataset.k === 'preset') this.set({ preset: e.target.value }); }
-    onClick(e) { const g = e.target.dataset.g; if (g) return this.set({ guess: g }); if (e.target.dataset.x === 'reveal') this.set({ shown: !this.s.shown }); }
-  }
-  register('label-lab', LabelLab);
-
   /* ================= D10 知识编辑的涟漪（教学构造） ================= */
   const NET = {
     nodes: [

@@ -89,6 +89,7 @@
     if (!validMessages(r.prompt?.messages)) return '提示待核';
     return L.samePrompt(build(c).messages,r.prompt.messages) ? '提示相同' : '与当前提示有别';
   }
+  window.W9.answerTools={revision,kind,chunks,promptNote,comparable,build,obstacle};
   const reference = [
     '傅正把梁启超主张先兴民权以促国权的阶段放在 1901—1902 年。1899 年他仍推崇福沢，1903 年北美之行后转向国权先于民权。\n\n傅正《梁启超早年国家主义思想之演变》，2023 年，刊页 49、57—59。',
     '“以今日之我难昔日之我”出自梁启超 1920 年的《清代学术概论》。模拟 1899 年时，有没有借用后来回顾早年的口吻？\n\n见讲义导入与 D09。',
