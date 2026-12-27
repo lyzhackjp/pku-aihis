@@ -1,4 +1,4 @@
-/* 第九周页面组件（三）：D15、D16、D19、D20、D21、D24、D25、D26｜候选，未经教师确认｜2026-11-11 */
+/* 第九周页面组件（三）：D20、D21、D24、D25、D26｜候选，未经教师确认｜2026-11-11 */
 (() => {
   'use strict';
   const { esc, store, register, download } = window.Deck;
@@ -62,78 +62,8 @@
     onChange(e) { if (e.target.dataset.k === 'seed') { this.s.seed = +e.target.value || 1; this.s.gen = 0; this.runGA(); this.set({}); } }
     onInput(e) { if (e.target.dataset.k === 'miss') this.set({ miss: +e.target.value }); }
   }
-  register('ga-lab', GaLab);
+  // 单谷页另在 mechanisms.js 登记。双谷页保留原类。
   register('equi-lab', class extends GaLab { get surface() { return 'double'; } connectedCallback() { return Lab.prototype.connectedCallback.call(this); } }); // 自己的 connectedCallback：避免继承 ga-lab 已包装过的版本而被重复包装
-
-  /* ================= D16 三种评价办法 ================= */
-  const METHODS = [['bel', '可信度', '人对"像不像人"的打分（TrueSkill）'], ['fid', '算法保真度', '与真实调查分布对照；四项检验，最要紧的是模式对应'], ['na', '归一化准确率', '以本人两周后的重答为分母'], ['other', '都不是', '另用别的参照，或没有参照']];
-  const STUDIES = [
-    ['park23', 'Park 等 2023 生成式智能体（C-30）', 'bel', '25 个角色的小镇；100 名受试者对五种条件的回答排序，换算 TrueSkill。可信不等于真实。'],
-    ['argyle', 'Argyle 等 2023 硅基样本（C-31）', 'fid', '社会科学图灵检验、向后连续性、向前连续性、模式对应。'],
-    ['park24', 'Park 等 2024 千人访谈智能体（C-32）', 'na', '1,052 人各两小时访谈；GSS 上达到本人两周后自我重复准确率的 85%。'],
-    ['war', 'WarAgent（C-35）', 'other', '与维基百科所记历史比对结盟与战争；国名匿名。'],
-    ['chen', 'Chen 等 DH2024 正史辩论（C-29）', 'other', '只报告"君父孰先"的时代倾向，没有与专家判断对照。'],
-  ];
-  const SURVEY0 = () => {
-    /* 五人十题，答案取 0／1；第一人：智能体与本人一致 7 题、本人两次一致 8 题（扩充部分甲七的小例子），其余四人为示例 */
-    const agreeN = [7, 6, 8, 5, 7], retestN = [8, 9, 9, 7, 8], rows = [];
-    for (let p = 0; p < 5; p++) for (let k = 0; k < 10; k++) { const self = (k + p) % 2; rows.push({ respondent: 'P' + (p + 1), item: k + 1, answer_self: self, answer_agent: k < agreeN[p] ? self : 1 - self, answer_retest: k >= 10 - retestN[p] ? self : 1 - self }); }
-    return rows;
-  };
-  class EvalLab extends Lab {
-    defaults() { return { place: {}, rows: SURVEY0(), noRetest: false }; }
-    render() {
-      const rows = this.s.rows.map((r) => (this.s.noRetest ? { ...r, answer_retest: null } : r)), res = L.normalizedAccuracy(rows);
-      const per = res.per || res, mean = res.mean;
-      const cell = (r, k) => `<td><button class="small" data-cell="${r.respondent}|${r.item}|${k}" ${k === 'answer_retest' && this.s.noRetest ? 'disabled' : ''}>${r[k] == null ? '—' : r[k] ? '是' : '否'}</button></td>`;
-      const cols = [
-        { title: '三种评价办法', why: '评价办法决定"成功"是什么意思。', body: `<ul>${METHODS.slice(0, 3).map(([, n, d]) => `<li><b>${n}</b>：${esc(d)}</li>`).join('')}</ul><p>${B.st}</p>` },
-        { title: '把研究放到办法下', why: '每项研究实际用了哪一种？', body: STUDIES.map(([id, t, ans, note]) => { const v = this.s.place[id]; return `<div class="w9-cell"><b>${esc(t)}</b><br><select data-k="place-${id}"><option value="">选办法</option>${METHODS.map(([m, n]) => `<option value="${m}" ${v === m ? 'selected' : ''}>${n}</option>`).join('')}</select> ${v ? (v === ans ? '<span class="ok">对</span>' : `<span class="nil">实际是"${METHODS.find((m) => m[0] === ans)[1]}"</span>`) : ''}${v ? `<p class="sub">${esc(note)}</p>` : ''}</div>`; }).join('') },
-        { title: '问卷计算', why: '归一化准确率 = 与本人一致的比例 ÷ 本人两次一致的比例。', body: `<div class="w9-formula mono">P1：${fmt(per[0].agree, 2)} ÷ ${fmt(per[0].self, 2)} = ${per[0].na == null ? '不可算' : fmt(per[0].na)}</div><table class="items"><tr><th></th>${per.map((p) => `<th>${p.respondent}</th>`).join('')}</tr><tr><td>一致</td>${per.map((p) => `<td class="mono">${fmt(p.agree, 2)}</td>`).join('')}</tr><tr><td>重答一致</td>${per.map((p) => `<td class="mono">${p.self == null ? '—' : fmt(p.self, 2)}</td>`).join('')}</tr><tr><td>归一化</td>${per.map((p) => `<td class="mono">${p.na == null ? '不可算' : fmt(p.na)}</td>`).join('')}</tr></table><p class="mono">五人平均：${mean == null ? '不可算' : fmt(mean)}</p><p>${B.tc} 页面内实际计算。</p>${SIMPLE}
-            <details><summary>改作答（P1 十题）</summary><table class="items"><tr><th>题</th><th>智能体</th><th>本人</th><th>重答</th></tr>${rows.filter((r) => r.respondent === 'P1').map((r) => `<tr><td>${r.item}</td>${cell(r, 'answer_agent')}${cell(r, 'answer_self')}${cell(r, 'answer_retest')}</tr>`).join('')}</table><button class="small" data-x="reset">恢复示例</button></details>` },
-        { title: '删去重答一栏', why: '历史人物不能重答。', body: `<label><input type="checkbox" data-k="noRetest" ${this.s.noRetest ? 'checked' : ''}> 删去"本人重答"一栏</label>${this.s.noRetest ? '<p class="nil"><b>指标不可算：历史人物没有这一栏。</b></p>' : ''}<p class="sub">三种办法各需一样参照：看得懂"可信"的观众、真实调查分布、能重答的本人。历史研究里后两样通常没有（扩充部分甲七，本课推论）。Larooij 与 Törnberg 2026：验证是核心难题。</p>` },
-      ];
-      flow(this, cols, this.s.noRetest ? 3 : Object.keys(this.s.place).length ? 1 : 0);
-    }
-    onChange(e) {
-      const k = e.target.dataset.k || '';
-      if (k.startsWith('place-')) this.set({ place: { ...this.s.place, [k.slice(6)]: e.target.value } });
-      if (k === 'noRetest') this.set({ noRetest: e.target.checked });
-    }
-    onClick(e) {
-      const c = e.target.dataset.cell;
-      if (c) { const [p, i, k] = c.split('|'); const rows = this.s.rows.map((r) => (r.respondent === p && r.item === +i ? { ...r, [k]: 1 - r[k] } : r)); return this.set({ rows }); }
-      if (e.target.dataset.x === 'reset') this.set({ rows: SURVEY0() });
-    }
-  }
-  register('eval-lab', EvalLab);
-
-  /* ================= D19 差分方程与存量—流量 ================= */
-  class DynLab extends Lab {
-    defaults() { return { c: 0.6, a: 0.5, step: 0, phase: false, logi: false, scan: false, t: 60 }; }
-    render() {
-      const p = { c: this.s.c, a: this.s.a }, r = L.diffEq(p), base = this.s.c === 0.6 && this.s.a === 0.5;
-      const rows = []; for (let t = 0; t < Math.min(3, this.s.step); t++) { const x = r.xs[t], y = r.ys[t]; rows.push(`<tr><td>t=${t + 1}</td><td class="mono">x = ${fmt(x)} + 0.10·${fmt(x)}·(1−${fmt(x)}) − ${this.s.c}·${fmt(x)}·${fmt(y)} = <b>${fmt(r.xs[t + 1])}</b></td><td class="mono">y = ${fmt(y)} + ${this.s.a}·${fmt(x)}·${fmt(y)} − 0.08·${fmt(y)} = <b>${fmt(r.ys[t + 1])}</b></td></tr>`); }
-      const W = 260, H = 130, ymax = Math.max(1, ...r.xs, ...r.ys) * 1.05;
-      const lg = this.s.logi ? L.logistic() : null;
-      const chart = this.s.phase
-        ? `<svg viewBox="0 0 ${W} ${W * 0.7}" class="w9-svg"><rect width="${W}" height="${W * 0.7}" fill="none" stroke="#ccc"/><polyline fill="none" stroke="#164ec7" stroke-width="1.6" points="${r.xs.map((x, i) => `${((x / ymax) * W).toFixed(1)},${(W * 0.7 - (r.ys[i] / ymax) * W * 0.7).toFixed(1)}`).join(' ')}"/><text x="4" y="12" font-size="10">y（纵）对 x（横）</text></svg>`
-        : `<svg viewBox="0 0 ${W} ${H}" class="w9-svg"><rect width="${W}" height="${H}" fill="none" stroke="#ccc"/>${poly(r.xs, W, H, 0, ymax, '#164ec7')}${poly(r.ys, W, H, 0, ymax, '#c0392b')}${lg ? poly(lg, W, H, 0, ymax, '#2c6a3a') : ''}<line x1="${(this.s.t / 60) * W}" x2="${(this.s.t / 60) * W}" y1="0" y2="${H}" stroke="#999" stroke-dasharray="3 3"/></svg><p class="sub"><span style="color:#164ec7">— x</span>　<span style="color:#c0392b">— y</span>${lg ? '　<span style="color:#2c6a3a">— 单变量逻辑斯蒂（对照）</span>' : ''}</p>`;
-      const tank = (v, lab, color) => `<g><rect x="0" y="0" width="60" height="100" fill="none" stroke="#333"/><rect x="1" y="${100 - Math.min(1, v / ymax) * 100}" width="58" height="${Math.min(1, v / ymax) * 100}" fill="${color}" opacity=".7"/><text x="30" y="115" font-size="11" text-anchor="middle">${lab} = ${fmt(v)}</text></g>`;
-      const scan = this.s.scan ? [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0].map((c) => { const q = L.diffEq({ c, a: this.s.a }); return `<tr><td>c = ${c}</td><td class="mono">x₆₀ = ${fmt(q.xs[60])}</td><td class="mono">y₆₀ = ${fmt(q.ys[60])}</td><td>${q.status}</td></tr>`; }).join('') : '';
-      const cols = [
-        { title: '状态与参数', why: '状态变量 x、y；变化规则两行；长期行为看 60 步。', body: `<div class="w9-formula mono"><p>x₍t+1₎ = x + r·x·(1 − x/K) − c·x·y</p><p>y₍t+1₎ = y + a·x·y − d·y</p><p>r = 0.10，K = 1，d = 0.08；x₀ = 0.5，y₀ = 0.1</p></div><label>c <input type="range" min="0.1" max="2" step="0.05" value="${this.s.c}" data-k="c"> ${this.s.c}</label><br><label>a <input type="range" min="0.1" max="1.5" step="0.05" value="${this.s.a}" data-k="a"> ${this.s.a}</label><p class="sub">这里没有史料，所有数字都是示例（扩充部分甲四）。${B.tc}</p>` },
-        { title: '第一步手算', why: '前三步逐项代入。', body: `<p><button data-x="next" ${this.s.step >= 3 ? 'disabled' : ''}>下一步</button> <button data-x="clear">重来</button></p><table class="items">${rows.join('')}</table>${base && this.s.step ? '<p class="sub">与扩充部分 @tab-a4 对照：t1 (0.495, 0.117)。</p>' : ''}` },
-        { title: '算 60 步', why: `结果：${r.status}。`, body: `${chart}<p><label><input type="checkbox" data-k="phase" ${this.s.phase ? 'checked' : ''}> 相平面图</label>　<label><input type="checkbox" data-k="logi" ${this.s.logi ? 'checked' : ''}> 单变量对照</label>　<label><input type="checkbox" data-k="scan" ${this.s.scan ? 'checked' : ''}> 扫描 c</label></p>${scan ? `<table class="items">${scan}</table>` : ''}<p class="mono">t10 (${fmt(r.xs[10])}, ${fmt(r.ys[10])})　t60 (${fmt(r.xs[60])}, ${fmt(r.ys[60])})</p><p>${B.calc}（浏览器实时）</p>` },
-        { title: '存量—流量图', why: '两个水箱：流入、流出由规则决定。', body: `<svg viewBox="-10 -5 190 130" class="w9-svg"><g transform="translate(0,0)">${tank(r.xs[this.s.t], 'x', '#164ec7')}</g><g transform="translate(110,0)">${tank(r.ys[this.s.t], 'y', '#c0392b')}</g><text x="85" y="45" font-size="10" text-anchor="middle">c·x·y →</text></svg><label>t <input type="range" min="0" max="60" step="1" value="${this.s.t}" data-k="t"> ${this.s.t}</label><p class="sub">吕鹏、李浩 2024 的四类主体结构见 D21。</p>` },
-      ];
-      flow(this, cols, this.s.step ? (this.s.step >= 3 ? 2 : 1) : 0);
-    }
-    onClick(e) { const x = e.target.dataset.x; if (x === 'next') this.set({ step: this.s.step + 1 }); if (x === 'clear') this.set({ step: 0 }); }
-    onInput(e) { const k = e.target.dataset.k; if (['c', 'a', 't'].includes(k)) this.set({ [k]: +e.target.value }); }
-    onChange(e) { const k = e.target.dataset.k; if (['phase', 'logi', 'scan'].includes(k)) this.set({ [k]: e.target.checked }); }
-  }
-  register('dyn-lab', DynLab);
 
   /* ================= D20 折叠曲面 ================= */
   class CuspLab extends Lab {

@@ -101,6 +101,55 @@
 
   /* ================= 贯穿记录 ================= */
   const FIGCHECK = { run_id: 'R-figcheck', mode: 'teaching-construct', model: '—', card_id: 'card-3a', reply: '俄国虽曾与我国体相似，然其帝室已为革命所覆。吾国之国体，乃万世一系，与他国截然不同。', date: '' };
+  // D18 的来源判断只对当前版 Q 国原句有效。先核完整批次，再一次写入。
+  const qin=(window.W9_PUBLIC?.resources?.qin||[]);
+  const classes=['史料','理论','已知结局'], setting='WarAgent-Warring-Qin';
+  function normalizeSetting(row,group){
+    const s=qin.find(x=>x.sentence===row?.sentence);
+    if(!s || !classes.includes(row.label) || !validId(group) ||
+       [['sentence_id',s.id],['field',s.field],['translation',s.translation],['setting',setting]]
+       .some(([k,v])=>row[k]!==undefined && row[k]!==v))
+      throw Error('Q 国标注的句子编号、原文、栏目、中译或类别不符。');
+    return {setting,field:s.field,sentence_id:s.id,sentence:s.sentence,translation:s.translation,label:row.label,annotator:group};
+  }
+  function validateSettings(rows,hands){
+    const keys=new Set();
+    for(const row of rows){
+      // 旧通用导入器不记组别、句号。核对后原样保留，不推定组数。
+      if(row?.sentence_id===undefined && row?.annotator===undefined && row?.sentence_index===0 && row.score===null){
+        normalizeSetting(row,'旧表');
+        continue;
+      }
+      const r=normalizeSetting(row,row.annotator),key=JSON.stringify([r.sentence_id,r.annotator]);
+      if(r.sentence_id!==row.sentence_id||keys.has(key))throw Error('标注缺少句子编号或同组重复标记。');
+      keys.add(key);
+    }
+    if(hands!==undefined && (!hands||typeof hands!=='object'||Array.isArray(hands)||
+       Object.entries(hands).some(([k,v])=>!qin.some(s=>classes.some(c=>s.id+'|'+c===k))||
+         !Number.isInteger(v)||v<0||v>9999)))throw Error('举手计数错误。');
+  }
+  const Setting={
+    classes, qin, normalize:normalizeSetting,
+    batch(rows,group='组-'+crypto.randomUUID()){
+      if(!Array.isArray(rows)||!rows.length||group==='本机')throw Error('请提供一组非空标注。');
+      const data=rows.map(row=>normalizeSetting(row,group));
+      validateSettings(data);
+      return data;
+    },
+    add(rows){
+      const next=T.setting_labels.concat(Setting.batch(rows));
+      validateSettings(next,T.setting_hands);
+      T.setting_labels=next;Through.save();
+    },
+    read(text,name){
+      const parsed=parseAny(text,name);
+      if(!parsed.rows||parsed.head.some(k=>/apikey|authorization/i.test(k)))throw Error('请选择本页导出的标注表。');
+      if(parsed.rows.some(row=>!validId(row?.sentence_id)))throw Error('请保留句子编号列 sentence_id。');
+      return Setting.batch(parsed.rows);
+    }
+  };
+  window.W9Setting=Setting;
+
   const TKEY = 'through';
   let T = Object.assign(L.emptyThrough(), store.get(TKEY, {}));
   // 贯穿恢复和逐句表格共用。允许仅有圈句、尚未归类或课前回放不在导出件中。
@@ -110,6 +159,7 @@
         rec[k].some(x=>!x || typeof x!=='object' || Array.isArray(x)))) throw Error('请检查贯穿记录的各表和史料。');
     if (rec.runs.some(r=>!validId(r.run_id) || r.run_id==='R-figcheck' || !validId(r.mode) ||
         (r.reply!=null && typeof r.reply!=='string') || invalidMessages(r))) throw Error('运行记录或提示无效。');
+    validateSettings(rec.setting_labels,rec.setting_hands);
     uniqueReplays(rec.runs,M.replays);
     window.W9.validateDialogue?.(rec.sims,[...rec.runs,...M.replays]);
     const replies=new Map(),versions=new Map();
@@ -242,6 +292,8 @@
   const KINDS = window.W9_KINDS || {};
   if (KINDS.sourcepack && !KINDS.sourcepack.fields.some(([k])=>k==='written_date_end'))
     KINDS.sourcepack.fields.splice(6,0,['written_date_end','成文区间止（公元）',false,['written_date_end','结束年份','公元止']]);
+  if(KINDS.settinglabels && !KINDS.settinglabels.fields.some(([k])=>k==='sentence_id'))
+    KINDS.settinglabels.fields.unshift(['sentence_id','Q 国句子编号',false,['sentence_id','句子编号']]);
   function parseDelimited(text) {
     text = text.replace(/^﻿/, '');
     const first = text.split(/\r?\n/, 1)[0] || ''; const sep = (first.match(/\t/g) || []).length > (first.match(/,/g) || []).length ? '\t' : ',';
@@ -256,7 +308,10 @@
     }
     row.push(cell); if (row.some((x) => x !== '')) rows.push(row);
     if (!rows.length) throw new Error('没有读到任何行');
-    return { head: rows.shift().map((h) => h.trim()), rows };
+    const head=rows.shift().map(h=>h.trim());
+    if(head.some(k=>['label','来源'].includes(k)) && (q||rows.some(r=>r.length!==head.length)||new Set(head).size!==head.length))
+      throw Error('标注表列数、引号或列名有误。');
+    return { head, rows };
   }
   function parseAny(text, name) {
     const t = text.trim();
@@ -332,6 +387,18 @@
       return { pack: { format: 'w09-sourcepack/v1', id: 'pack-import-' + Date.now().toString(36), title: decl.title || scalar(parsed.meta?.title) || '我的史料包', calendar_note: decl.calendar || scalar(parsed.meta?.calendar_note), entries }, report };
     }
     const rows = parsed.rows.map((r) => { const o = {}; for (const [f] of KINDS[kind].fields) if (map[f]) o[f] = get(r, f); report.ok++; return o; });
+    if(kind==='settinglabels'){
+      const canonical=['sentence_id','sentence','field','translation','setting','label'];
+      const data=rows.map((row,i)=>{
+        const original=parsed.rows[i],item={...row};
+        for(const k of canonical)if(Object.hasOwn(original,k)){
+          if(Object.hasOwn(item,k)&&item[k]!==original[k])throw Error('设定列有冲突。');
+          item[k]=original[k];
+        }
+        return item;
+      });
+      return {rows:Setting.batch(data),report};
+    }
     return { rows, report };
   }
   const Importer = {
@@ -395,7 +462,10 @@
                 T=next;Through.save();
               } catch (err) { st.msg='未加入记录，保留原件。'+err.message;draw();return; }
             }
-            else if (kk) for (const r of st.built.rows) Through.add(kk,{...r,sentence_index:Number(r.sentence_index)||0,score:r.score===''?null:Number(r.score)});
+            else if (kk==='setting_labels'){
+              try{Setting.add(st.built.rows);st.built=null;st.parsed=null;}
+              catch(err){st.msg='未加入。'+err.message;draw();return;}
+            }
             else { const imp = store.get('imports', {}); (imp[st.kind] = imp[st.kind] || []).push({ name: st.name, rows: st.built.rows }); store.set('imports', imp); emit('w9-materials'); } }
           st.msg = '已加入本机记录。'; if (onDone) onDone(st); draw();
         }

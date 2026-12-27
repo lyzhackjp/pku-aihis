@@ -13,7 +13,8 @@
     "opening-answers.js",
     "opening-conditions.js",
     "scrutiny.js",
-    "simulation.js"
+    "simulation.js",
+    "mechanisms.js"
   ],
   "deck": {
     "name": "第九周 · 历史人物模拟、历史共情与历史仿真",

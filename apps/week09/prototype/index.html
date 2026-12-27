@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="opening-conditions.css">
 <link rel="stylesheet" href="scrutiny.css">
 <link rel="stylesheet" href="simulation.css">
+<link rel="stylesheet" href="mechanisms.css">
 <script src="data/data.js"></script>
 <script src="data/w09-public.js"></script>
 <script src="data/w09-kinds.js"></script>
@@ -24,6 +25,7 @@
 <script src="opening-conditions.js"></script>
 <script src="scrutiny.js"></script>
 <script src="simulation.js"></script>
+<script src="mechanisms.js"></script>
 <!-- 模型接入（ES 模块；须经 HTTP 打开）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w9-live.js"></script>
 </head><body><div id="app"></div>
@@ -74,21 +76,21 @@
 <deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 4.2" header-title="长得出来才算解释：谢林模型" transition="仿真从机制出发，问它能不能长出与史料相符的格局。" theme="light" layout="flow4" mode="浏览器实时 · 规则仿真" notes="目的：说明&quot;生成式解释&quot;：能长出来，只说明这是一种可能的解释。
 范例引导：课上拖两三次 θ 即可；NetLogo Web 只作外链（丙二）。
 机制背景：模块 schelling（固定随机种子可复现）；转折点数值只由页面实际运行得出，不预先写死（讲义与扩充部分都没有写具体值）。"><schelling-lab></schelling-lab><div slot="footer">D14 · 能生成相似的格局，还须检验别的解释。</div></deck-slide>
-<deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.3" header-title="族谱里的仿真：逆向仿真" transition="反过来：已知格局，找能长出它的参数。" theme="light" layout="flow4" mode="教学构造（页面内浏览器实时计算）；研究设置与结果为静态内容" notes="目的：讲清正向与逆向仿真的区别，以及拟合对象是族谱记载而不是全部事实。
+<deck-slide slide-id="D15" data-status="implemented" kicker="D15 / 教案 4.3" header-title="族谱里的仿真：逆向仿真" transition="反过来：已知格局，找能长出它的参数。" theme="light" layout="flow4" mode="教学构造 · 实时计算" notes="目的：讲清正向与逆向仿真的区别，以及拟合对象是族谱记载而不是全部事实。
 范例引导：时间不足时只讲四步与&quot;女性记录不全&quot;一点。
-机制背景：模块 ga-fit（与 D21 共用）；页面标&quot;规则简化／数字为示例&quot;。"><ga-lab></ga-lab><div slot="footer">D15 · 教学构造；Yang 等 2009 读全文（JASSS 开放获取）。</div></deck-slide>
-<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 4.4" header-title="让大模型做行动者：三种评价办法" transition="把行动者换成大模型，结果拿什么去比？" theme="light" layout="flow4" mode="教学构造（页面内浏览器实时计算）；研究卡片为静态内容" notes="目的：让学生知道&quot;像人&quot;的评价各需要什么参照，以及历史研究通常缺哪一样。
+机制背景：D15 单谷与 D21 双谷共用遗传算法。三项算例、二维搜索、六百行缺失实验各用一组教学数字。"><ga-lab></ga-lab><div slot="footer">D15 · 讲义 4.3 · 甲六　搜索与缺失实验分别计算，论文数字另列。</div></deck-slide>
+<deck-slide slide-id="D16" data-status="implemented" kicker="D16 / 教案 4.4" header-title="怎样评价智能体的回答？" transition="把行动者换成大模型，结果拿什么去比？" theme="light" layout="flow4" mode="教学构造 · 研究转述" notes="目的：让学生知道&quot;像人&quot;的评价各需要什么参照，以及历史研究通常缺哪一样。
 范例引导：4 分钟；时间不足时只讲硅基样本与 Larooij 的结论。
-机制背景：模块 normalized-accuracy；retest 列可缺，缺时返回&quot;不可算&quot;而不是 0。"><eval-lab></eval-lab><div slot="footer">D16 · 教学构造＋静态内容；各研究读取深度见讲义 4.4 出处注。</div></deck-slide>
-<deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 4.4" header-title="《外交》：两代行动者" transition="规则写在研究者手里，与规则来自基座模型，结果怎样比？" theme="light" layout="flow4" mode="教学构造（页面内浏览器实时计算，规则简化／数字为示例）；大模型对局为静态内容" notes="目的：对照&quot;守信从制裁中长出来&quot;与&quot;规则来自模型训练&quot;两种行动者。
+机制背景：模块 normalized-accuracy；retest 列可缺，缺时返回&quot;不可算&quot;而不是 0。"><eval-lab></eval-lab><div slot="footer">D16 · 讲义 4.4 · 甲七　五人问卷为教学构造。</div></deck-slide>
+<deck-slide slide-id="D17" data-status="implemented" kicker="D17 / 教案 4.4" header-title="《外交》：两代行动者" transition="规则写在研究者手里，与规则来自基座模型，结果怎样比？" theme="light" layout="flow4" mode="教学构造 · 规则简化／数字为示例" notes="目的：对照&quot;守信从制裁中长出来&quot;与&quot;规则来自模型训练&quot;两种行动者。
 范例引导：4 分钟；&quot;接近三倍&quot;&quot;99.7%&quot;一类数字据原文，不由小游戏产生，页面写明。
-机制背景：模块 nash-sanction；种群对局用固定种子；AI_Diplomacy 为非商业许可，只引 README 数字与链接。"><diplomacy-lab></diplomacy-lab><div slot="footer">D17 · 教学构造（规则简化／数字为示例）＋静态内容；Kramár 等 2022 读 PMC 全文摘要与 DeepMind 介绍。</div></deck-slide>
-<deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 4.5" header-title="设定里写了结局吗：Q 国逐句标注" transition="有些仿真的&quot;结果&quot;，其实已经写进了输入。" theme="light" layout="workbench" mode="浏览器实时（标注汇总）；设定原文为静态内容" notes="目的：让学生自己发现结局写进输入的风险，为 D22 机制卡的&quot;来源&quot;一栏做准备。
-范例引导：3 分钟；全班分布需要各组先在本页导出，再由教师在讲台电脑导入（页面不连服务器）。
-机制背景：设定按五栏逐句切分（History Background 拆为三句）；标注写入&quot;设定标注&quot;结构，导入时按 sentence_id 合并计数。"><qin-lab></qin-lab><div slot="footer">D18 · 浏览器实时＋静态内容；设定原文据 WarAgent 仓库（Apache-2.0），中译为本课所作。</div></deck-slide>
-<deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 教案 5.1" header-title="动力系统：差分方程与存量—流量" transition="把机制写成方程，看它长期会走向哪里。" theme="light" layout="flow4" mode="浏览器实时（数字为教学构造）" notes="目的：讲清动力系统的三样东西：状态变量、变化规则、长期行为。
+机制背景：三回合逐对穷举，按对手份额加权，平局不算获胜。论文及公开项目数字为静态转述。"><diplomacy-lab></diplomacy-lab><div slot="footer">D17 · 讲义 4.4 · 甲八　简化对局不复现《外交》，论文结果另列。</div></deck-slide>
+<deck-slide slide-id="D18" data-status="implemented" kicker="D18 / 教案 4.5" header-title="Q 国设定里写了结局吗？" transition="有些仿真的&quot;结果&quot;，其实已经写进了输入。" theme="light" layout="workbench" mode="浏览器实时 · 公开设定" notes="目的：让学生自己发现结局写进输入的风险，为 D22 机制卡的&quot;来源&quot;一栏做准备。
+范例引导：保留原有七分钟，其中三分钟逐句标注。按组交表和举手分别计数，两种方式均保留。
+机制背景：按五栏七句核对句子编号、原句和标签，区分本人、各组与举手人数。"><qin-lab></qin-lab><div slot="footer">D18 · 讲义 4.5 · C-35　WarAgent 源码，教学中译，非已出版译文。</div></deck-slide>
+<deck-slide slide-id="D19" data-status="implemented" kicker="D19 / 教案 5.1" header-title="差分方程与存量、流量" transition="把机制写成方程，看它长期会走向哪里。" theme="light" layout="flow4" mode="教学构造 · 实时计算" notes="目的：讲清动力系统的三样东西：状态变量、变化规则、长期行为。
 范例引导：4 分钟，只做分步框与两个滑块。页面提示：这里没有史料，所有数字都是示例。
-机制背景：模块 difference-eq；规则以表达式输入，进阶可换成单变量逻辑斯蒂增长作对照。"><dyn-lab></dyn-lab><div slot="footer">D19 · 浏览器实时；数字为教学构造（扩充部分甲四由 Python 按文中公式算出）。</div></deck-slide>
+机制背景：甲四两条方程同步更新，区分两项流量，叠加单变量对照。连续时间、通用表达式输入留作扩展。"><dyn-lab></dyn-lab><div slot="footer">D19 · 讲义 5.1 · 甲四　参数均为示例，无史料依据。</div></deck-slide>
 <deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 教案 5.1" header-title="超稳定结构的折叠曲面" transition="金观涛 1984 年把王朝盛衰写成了一张折叠的曲面。" theme="light" layout="flow4" mode="浏览器实时（势函数与曲面）；朝代标签为静态内容（据原书）" notes="目的：看清哪些推论来自数学，哪些来自已知的朝代史。
 范例引导：4 分钟只做一维势函数；曲面与标签留课后。
 机制背景：模块 cusp；符号用原书的 ø 与 ψ；页面注明式（11.4）原书印作&quot;&gt;&quot;，与文字说明方向相反，按文字说明理解。"><cusp-lab></cusp-lab><div slot="footer">D20 · 浏览器实时＋静态内容；公式据原书第十一章（教师提供纸本扫描本与 epub，只放公式与短引）。</div></deck-slide>

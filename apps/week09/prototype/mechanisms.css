@@ -1,0 +1,48 @@
+/* 候选，未经教师确认。第九周 D15–D19 */
+.me .sm-pair {gap:5vw;padding-inline:1.8vw}
+.me .sm-pair section {gap:clamp(10px,1.7vh,20px)}
+.me .sm-view {gap:clamp(10px,1.8vh,22px)}
+.me .sm-view>.sm-row {padding-inline:1.8vw}
+.me :is(table,.me-equation,.me-legend) {width:100%;font-size:clamp(17px,1.45vw,23px);border-collapse:collapse}
+.me table :is(td,th) {text-align:right;padding:.35em .24em;border-bottom:1px solid var(--line);line-height:1.4}
+.me table th {color:var(--muted);font-size:.92em;font-weight:500}
+.me table :is(th,td):first-child {text-align:left}
+.me table b {color:var(--jade)}
+.me .me-equation {font-family:Georgia,serif;font-size:clamp(24px,2.15vw,36px);padding:.55em;background:#e5ede7}
+.me [data-dynamic] {display:grid;gap:8px}
+.me .me-mark {padding-left:1em;border-left:3px solid var(--jade)}
+.me h2[draggable] {cursor:grab;color:var(--jade)}
+.me p[lang] {font:clamp(24px,2.1vw,36px)/1.28 Georgia,serif}
+.o-active .me label.me-slide {display:grid;grid-template-columns:5em minmax(60px,1fr) 3em;gap:.6em;font-size:1em}
+.o-active .me label.me-slide input {grid-column:2;cursor:pointer;padding:0;margin:0;height:28px}
+.me .me-slide b {justify-self:end}
+.o-active .me input[type=number]{width:8em;grid-column:auto;font-variant-numeric:tabular-nums}
+.o-active .me table input[type=number]{width:5.1em;padding:5px 7px}
+.me-figure {width:100%;display:block;max-height:32vh;margin:auto;font:17px -apple-system,sans-serif;fill:currentColor}
+.me .me-valley {width:min(100%,43vh);max-height:43vh}
+.me [data-plane]{cursor:crosshair}
+.me .me-legend {display:flex;justify-content:space-evenly;gap:6px}
+.me-legend b:before {content:'';display:inline-block;border-top:3px solid;width:1.4em;margin-right:.35em;vertical-align:middle}
+.me-legend b:nth-child(2):before {border-top-style:dashed}
+.me-legend b:nth-child(3):before {border-top-style:dotted}
+.me .me-tank {display:flex;align-items:center;gap:1.5em}
+.me-tank>div:first-child {width:6em;height:clamp(100px,18vh,180px);border:2px solid var(--muted);border-top:0;display:flex;align-items:flex-end}
+.me-tank b {width:100%}
+.me-tank p {font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ .o-active [slide-id=D16] .o-terms button {padding-inline:3px;font-size:13px}
+ .o-active .me nav button {padding:6px 10px}
+ .me .sm-view>.sm-row {padding:0}
+ .me .sm-pair {gap:10px;padding:0}
+ .me .sm-pair section,.me .sm-view {gap:9px}
+ .me :is(table,.me-legend){font-size:15px}
+ .me table :is(td,th){padding:.26em .15em}
+ .me .me-valley {width:213px}
+ .me .me-equation {font-size:20px}
+ .me p[lang] {font-size:21px}
+ .me .me-tank>div:first-child {height:92px;width:4.4em}
+ .me .me-tank p {font-size:15px}
+ .me .sm-row button[data-k^=study] {font-size:14px;padding-inline:6px}
+ .me .me-figure {max-height:205px}
+ .me .sm-pair section+section {padding-top:10px}
+}

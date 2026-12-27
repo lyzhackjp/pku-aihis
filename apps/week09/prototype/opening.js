@@ -1,4 +1,4 @@
-// 候选，未经教师确认。第九讲 D00–D14 的顶栏和概念栏。
+// 候选，未经教师确认。第九讲 D00–D19 的顶栏和概念栏。
 (() => {
   'use strict';
   const {esc, register, DATA, pageById, rerender} = window.Deck;
@@ -50,6 +50,14 @@
   }
   register('hero-cover9',Opening);
   const hints = {
+    '逆向仿真':'从记录中的格局出发，反过来找能生成相近格局的参数。',
+    '等终性':'不同参数或规则也可能生成同一格局。',
+    '硅基样本':'以模型按特征生成的回答构成调查样本。',
+    '算法保真度':'对照真实调查，检验合成样本能否保留群体差异。',
+    '生成式多主体模型':'多个行动者用生成模型决定如何回应彼此。',
+    '动力系统':'按同一套规则更新状态，观察它随时间怎样变化。',
+    '系统动力学':'用流入、流出和反馈解释存量怎样变化。',
+    '机制卡':'分栏写清规则及依据，检查哪些条件已预设了结局。',
     '涌现性失调':'只练一类任务，其他场合也可能出现违背预期的回答。',
     '激活引导':'生成时给某层的激活加一个方向，观察回答倾向怎样改变。',
     '人格向量':'两组相反行为的平均激活之差，表示一种倾向。',
@@ -79,7 +87,9 @@
     ['时代错置','时点角色扮演'],['细节遗漏','平均化','标签化'],['诱导性提问','指定史料'],
     ['时代错置','历史共情','指定史料'],['指定史料','时代错置'],
     ['知识编辑','微调','涌现性失调'],['激活引导','人格向量','稀疏自编码器'],
-    ['模拟条件卡','指定史料'],['仿真框架','生成式智能体'],['多主体模型','涌现','生成式解释']];
+    ['模拟条件卡','指定史料'],['仿真框架','生成式智能体'],['多主体模型','涌现','生成式解释'],
+    ['逆向仿真','等终性'],['生成式智能体','硅基样本','算法保真度','生成式多主体模型'],
+    ['多主体模型','生成式解释'],['机制卡','指定史料'],['动力系统','系统动力学','仿真框架']];
   const gloss=DATA.glossary.categories.flatMap(c=>c.terms);
   const field=[['alias','原文与别称'],['problem','问题'],['classroom','课堂例子'],['confusion','易混处'],['history','史学意义']];
   function reader(shell, word, origin) {
@@ -161,7 +171,7 @@
         bar.dataset.chosen=w;
         for(const t of bar.querySelectorAll('[data-hint]'))t.setAttribute('aria-pressed',String(t.dataset.hint===w));
         const msg=bar.querySelector('output');
-        msg.innerHTML=w?`${esc(hints[w])} <button data-read>查词 ↗</button>`:esc(bar.dataset.default);
+        msg.innerHTML=w?`${esc(w==='仿真框架'&&shell.slides[shell.cur].getAttribute('slide-id')==='D19'?'安排初始条件、变化规则、推进次序和观测方式。':hints[w])} <button data-read>查词 ↗</button>`:esc(bar.dataset.default);
       }
     },true);
     document.addEventListener('keydown',e=>{
@@ -175,7 +185,7 @@
     });
   }
   window.W9Opening={show(shell,id) {
-    const active=/^D(?:0[0-9]|1[0-4])$/.test(id);
+    const active=/^D(?:0[0-9]|1[0-9])$/.test(id);
     shell.classList.toggle('o-active',active);
     shell.querySelector('.deck-top').classList.remove('o-expanded');
     if(!active)return;
