@@ -1,4 +1,4 @@
-/* 第八周沿用第七周 apps/week07/prototype/deck-core.js（2026-10-29 版），未改动。
+/* 候选，未经教师确认。第九周沿用前周外壳，附录可回到原来的操作位置。
  * 课程演示的通用外壳：无构建步骤的 Web Components。
  * 标签与属性沿用课程 Stencil 外壳（deck-container / deck-slide / deck-presenter）；
  * 每周的实验组件写在 weekXX-labs.js，通过 window.Deck 取用本文件的工具函数并登记组件。
@@ -136,15 +136,40 @@
       this.channel.onmessage = (e) => { if (e.data.type === 'REQUEST') this.sync(); if (e.data.type === 'NAV') this.go(e.data.id); };
       this.go(location.hash.slice(1) || this.ids[0], true);
     }
+    // 附录的就近返回不占用顶栏“返回原页”的来路。
+    visit(id,origin,prepare) {
+      if(!this.ids.includes(id)||id===this.ids[this.cur])return;
+      const here=this.ids[this.cur], key=origin.dataset.k;
+      this.go(id);
+      this.leaveVisit=prepare?.(this.slides[this.cur]);
+      const back=document.createElement('button');
+      back.className='ap-back';
+      back.textContent=(prepare?'临时核对 · ':'')+'↩ 回 '+here;
+      back.onclick=()=>{
+        this.go(here);
+        const el=origin.isConnected?origin:this.slides[this.cur].querySelector(`[data-k="${CSS.escape(key)}"]`);
+        el?.focus({preventScroll:true});
+      };
+      this.querySelector('.nav-pos .nav-hint').textContent='Esc 返回';
+      this.querySelector('.nav-pos').prepend(back);
+      back.focus({preventScroll:true});
+    }
     toggleEntry(kind, target) {
       const here = this.ids[this.cur];
-      if (here === target) { this.go(this.returnTo[kind] || this.ids[0]); return; }
+      if (here === target) {
+        this.go(this.returnTo[kind] || this.ids[0]);
+        if(kind==='concepts' && this.conceptOrigin?.isConnected)this.conceptOrigin.focus({preventScroll:true});
+        return;
+      }
       this.returnTo[kind] = here; this.go(target);
     }
     go(id, fromHash) {
       let i = typeof id === 'number' ? id : this.ids.indexOf(id);
       if (i < 0) i = 0;
       if (i >= this.slides.length) return;
+      const leave=this.leaveVisit;
+      this.leaveVisit=null;
+      leave?.();
       this.cur = i;
       this.slides.forEach((s, j) => s.classList.toggle('current', i === j));
       const sid = this.ids[i];
@@ -167,6 +192,9 @@
     key(e) {
       if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open], .model-shade')) return;
       if (e.composedPath().some((x) => x?.matches?.('input,textarea,select,[contenteditable=true]'))) return;
+      if(e.key==='Escape' && !this.querySelector('.overview') && this.querySelector('.ap-back')){
+        e.preventDefault();this.querySelector('.ap-back').click();return;
+      }
       const m = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
       if (m[e.key]) { e.preventDefault(); this.go(this.cur + m[e.key]); }
       if (e.key === 'Home') this.go(0);
@@ -239,7 +267,7 @@
     }
   }
 
-  /* ================= D25 概念表 ================= */
+  /* ================= D27 概念表 ================= */
   const FIELD_LABEL = { alias: '原文与别称', where: '出现位置', problem: '它解决什么问题', classroom: '课堂上你会看到', confusion: '容易混淆', history: '对历史研究意味着什么' };
   const LABEL_FIELD = Object.fromEntries(Object.entries(FIELD_LABEL).map(([k, v]) => [v, k]));
   function parseConceptMd(text) {
@@ -250,12 +278,12 @@
     for (const raw of text.replace(/\r\n/g, '\n').split('\n')) {
       const line = raw.trimEnd();
       if (line.startsWith('## ')) { finish(); const label = line.slice(3).trim(); inPrev = label === '前几周已讲'; if (!inPrev) { cat = { label, terms: [] }; doc.categories.push(cat); } continue; }
-      if (inPrev) { if (line.startsWith('- ')) doc.previous.push(line.slice(2)); continue; }
+      if (inPrev) { if (line.startsWith('- ')) doc.previous.push(line.slice(2)); else if(line.trim())throw Error('前周提示格式不符'); continue; }
       if (line.startsWith('### ')) { finish(); if (!cat) throw Error('词条前需要 ## 分组'); const [n, ...en] = line.slice(4).split('|'); const e = en.join('|').trim(); term = { term: n.trim(), en: e.replace(/\s*⚠$/, ''), formula: /⚠$/.test(e), fields: {}, paragraphs: [] }; continue; }
       if (!term) { if (line.startsWith('> ')) doc.intro = line.slice(2); continue; }
-      if (line.startsWith('页面：')) { const id = line.slice(3).trim(); if (id && !/^D\d{2}$/.test(id)) throw Error('页面格式应为 Dxx：' + term.term); term.first_slide = id || undefined; continue; }
+      if (line.startsWith('页面：')) { const id = line.slice(3).trim(); if (term.first_slide || !/^D\d{2}$/.test(id)) throw Error('页面格式应为 Dxx：' + term.term); term.first_slide = id || undefined; continue; }
       const fm = line.match(/^([^：]{2,12})：(.*)$/);
-      if (fm && LABEL_FIELD[fm[1]]) { flush(); term.fields[LABEL_FIELD[fm[1]]] = fm[2]; continue; }
+      if (fm && LABEL_FIELD[fm[1]]) { flush(); if(Object.hasOwn(term.fields,LABEL_FIELD[fm[1]]))throw Error('字段重复'); term.fields[LABEL_FIELD[fm[1]]] = fm[2]; continue; }
       if (!line.trim()) { flush(); continue; }
       para.push(line.trim());
     }
@@ -263,53 +291,9 @@
     if (!doc.categories.length) throw Error('没有读到任何分组');
     return doc;
   }
-  class ConceptTable extends HTMLElement {
-    connectedCallback() {
-      this.def = DATA.glossary; this.doc = store.get('concepts', null) || this.def; this.q = ''; this.sel = ''; this.msg = this.doc === this.def ? '' : '当前显示本机导入的概念原稿。';
-      this.addEventListener('input', (e) => { if (e.target.dataset.k === 'q') { this.q = e.target.value; this.render(); } });
-      this.addEventListener('change', async (e) => {
-        if (e.target.dataset.k !== 'file') return; const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
-        try { const doc = f.name.endsWith('.json') ? JSON.parse(await f.text()) : parseConceptMd(await f.text()); if(!doc||!Array.isArray(doc.categories)||!doc.categories.length)throw Error('缺少概念分组');for(const c of doc.categories){if(typeof c.label!=='string'||!Array.isArray(c.terms))throw Error('分组格式错误');for(const t of c.terms){if(typeof t.term!=='string'||typeof t.en!=='string'||!Array.isArray(t.paragraphs)||!t.fields||Object.values(t.fields).some(x=>typeof x!=='string')||t.paragraphs.some(x=>typeof x!=='string'))throw Error('词条格式错误');if(t.first_slide&&!pageById(t.first_slide))throw Error('词条回链不存在');}}this.doc = doc; store.set('concepts', doc); this.msg = `已导入 ${doc.categories.reduce((n, c) => n + c.terms.length, 0)} 条。`; } catch (err) { this.msg = '导入失败，保留原表：' + err.message; }
-        this.render();
-      });
-      this.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-term],[data-c]'); if (!b) return;
-        if (b.dataset.term) { this.sel = b.dataset.term; this.render(); this.querySelector(`[id="term-${CSS.escape(this.sel)}"]`)?.scrollIntoView({ block: 'start' }); }
-        if (b.dataset.c === 'reset') { store.del('concepts'); this.doc = this.def; this.msg = '已恢复课程原表。'; this.render(); }
-      });
-      this.render();
-    }
-    render() {
-      const q = this.q.trim().toLowerCase();
-      const hay = (t) => [t.term, t.en, ...Object.values(t.fields), ...t.paragraphs].join(' ').toLowerCase();
-      const match = (t) => !q || hay(t).includes(q);
-      const total = this.doc.categories.reduce((n, c) => n + c.terms.length, 0);
-      const card = (t) => `<article class="concept-card" id="term-${esc(t.term)}">
-          <h3>${esc(t.term)}<small>${esc(t.en)}</small></h3>
-          <p class="meta">${t.first_slide ? '首次出现：' + pageLink(t.first_slide, t.first_slide + ' ' + (pageById(t.first_slide)?.title || '')) : '首次出现页待定'}${t.fields.where ? '　·　' + esc(t.fields.where) : ''}${t.formula ? '　<span class="check">公式为纯文本近似，对照原表复核</span>' : ''}</p>
-          <dl>${['alias', 'problem'].filter((k) => t.fields[k]).map((k) => `<dt>${FIELD_LABEL[k]}</dt><dd>${esc(t.fields[k])}</dd>`).join('')}</dl>
-          <div class="body">${t.paragraphs.map((p) => p.startsWith('公式：') ? `<p><span class="formula-line">${esc(p.slice(3))}</span></p>` : `<p>${esc(p)}</p>`).join('')}</div>
-          <dl>${['classroom', 'confusion', 'history'].filter((k) => t.fields[k]).map((k) => `<dt>${FIELD_LABEL[k]}</dt><dd>${esc(t.fields[k])}</dd>`).join('')}</dl></article>`;
-      const html = `<div class="glossary">
-        <aside>
-          <input data-k="q" placeholder="搜索术语 / English / 释义" value="${esc(this.q)}" aria-label="搜索概念">
-          ${this.doc.categories.map((c) => { const ts = c.terms.filter(match); return ts.length ? `<p class="group">${esc(c.label)}</p>${ts.map((t) => `<button data-term="${esc(t.term)}" class="${t.term === this.sel ? 'on' : ''}">${esc(t.term)}</button>`).join('')}` : ''; }).join('')}
-          <p class="group">原稿</p>
-          <label class="caption" style="display:block;margin:4px 0">导入修改后的 .md／.json<input data-k="file" type="file" accept=".md,.txt,.json" style="width:100%;margin-top:4px"></label>
-          <button data-c="reset">恢复课程原表</button>
-          <p class="caption" role="status" style="margin-top:6px">${esc(this.msg || `共 ${total} 条；右上角“返回原页”。`)}</p>
-        </aside>
-        <div class="glossary-main">
-          ${this.doc.intro && !q ? `<p class="note-box">${esc(this.doc.intro)}</p>` : ''}
-          ${this.doc.categories.map((c) => { const ts = c.terms.filter(match); return ts.length ? `<h2 style="font-size:16px;color:#40506a;margin:12px 0 8px">${esc(c.label)}</h2>${ts.map(card).join('')}` : ''; }).join('') || '<p class="note-box">没有找到匹配的概念。</p>'}
-          ${this.doc.previous?.length && !q ? `<h2 style="font-size:16px;color:#40506a;margin:12px 0 8px">前几周已讲</h2><ul class="previous">${this.doc.previous.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-        </div></div>`;
-      rerender(this, html);
-    }
-  }
-
-  const registry = { 'deck-slide': DeckSlide, 'planned-page': PlannedPage, 'concept-table': ConceptTable };
-  window.Deck = { DATA, DECK, esc, store, pageById, pageLink, download, flowShell, rerender, parseConceptMd,
+  // D27 由本周附录组件注册。
+  const registry = { 'deck-slide': DeckSlide, 'planned-page': PlannedPage };
+  window.Deck = { DATA, DECK, esc, store, pageById, pageLink, download, flowShell, rerender, parseConceptMd, FIELD_LABEL,
     /* 组件在页面装配时会被移动一次，connectedCallback 因此可能执行两次；只初始化一次，否则事件监听重复（D05“新增一行”一次加两行）。 */
     register(tag, cls) {
       const cc = cls.prototype.connectedCallback;

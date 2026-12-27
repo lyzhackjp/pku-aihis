@@ -1,0 +1,112 @@
+/* 候选，未经教师确认。第九周课后查阅 D25–27 */
+.ap {
+  --blue:#234da1;--wash:#e1ebe4;
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(14px,2.5vh,32px);
+  height:100%;width:100%;color:var(--ink);font-size:clamp(17px,1.38vw,23px);line-height:1.5
+}
+.ap :where(div,p,h2,small,select,textarea,input) {margin:0;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ap :is(button,input,select,textarea),.o-active .ap-back {
+  font:inherit;line-height:1.3;padding:.42em .66em;border:1px solid #afc1c2;border-radius:5px;
+  background:#fdfdf8;color:var(--blue);min-width:0
+}
+.ap :is(input,textarea) {color:var(--ink);resize:none}
+.ap :is(select,button){cursor:pointer}
+.ap button:disabled {color:#687471;opacity:.65;cursor:default}
+.ap button:hover:not([disabled]):not([aria-pressed]) {border-color:var(--blue);background:#f1f5ff}
+.ap button[aria-pressed=true] {background:var(--jade);color:#fff;border-color:var(--jade)}
+.ap .ap-mark {color:var(--jade);font-weight:650}
+.ap .ap-stop {color:var(--rust)}
+.ap small {font-size:.9em;color:var(--muted);line-height:1.42}
+.ap h2 {font:700 clamp(26px,2.2vw,40px)/1.3 var(--song);letter-spacing:.01em}
+.ap :is(.ap-bar,.ap-tabs,.ap-line,.ap-turn,.ap-qr){display:flex;align-items:center;gap:10px}
+.ap .ap-bar,.ap .ap-turn,.ap .ap-qr {justify-content:space-between}
+.ap .ap-tabs button {border:1px solid transparent;background:transparent;color:var(--muted);font-weight:600}
+.ap .ap-tabs [aria-pressed] {background:var(--ink);color:#fff}
+.ap .ap-line :is(input,select){flex:1;width:0}
+.ap .ap-line button {flex:none}
+.ap .ap-pair {display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:4vw;align-items:center}
+.ap .ap-matrix {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:2.5vw}
+.ap :is(.ap-pair>div,.ap-focus){display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:clamp(13px,2vh,24px)}
+.ap .ap-focus {max-width:40em;justify-self:center;width:100%;gap:2.8vh;font-size:1.15em}
+.ap .ap-focus button,.ap .ap-list>button {justify-self:start}
+.ap .ap-detail {
+  position:relative;padding:clamp(18px,2.5vh,30px) 2.2vw;background:#fffef9;
+  border-top:3px solid var(--jade);box-shadow:0 7px 22px #25483a0a;min-height:34vh
+}
+.ap .ap-detail .ap-text {font:550 clamp(21px,1.64vw,28px)/1.55 var(--song);white-space:pre-wrap}
+.ap .ap-grid {display:grid;grid-template-columns:1.25fr repeat(5,minmax(0,1fr));align-items:center;gap:6px;text-align:center}
+.ap .ap-grid strong {font-size:.94em}
+.ap .ap-grid button {height:clamp(44px,6.2vh,66px);padding:0;font-size:.94em}
+.ap .ap-grid .ap-column:not([aria-pressed]) {background:var(--wash);border-color:#bad4cb}
+.ap .ap-grid .ap-empty {color:#6a7771}
+.ap .ap-grid .ap-empty[aria-pressed] {color:white}
+.ap .ap-flag {color:var(--jade);font-size:1.3em;border-block:1px solid var(--line);padding:.6em 0}
+.ap .ap-flag.ap-stop {color:var(--rust)}
+.ap .ap-qr {font-size:.92em;gap:1em}
+.ap .ap-qr a {display:inline-block;color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.ap .ap-qr img {height:clamp(96px,14vh,144px);width:auto;display:block}
+.ap .ap-res .ap-list button {font-size:.92em}
+.ap .ap-formula {display:block;color:var(--jade);font:italic 1.13em Georgia,serif;margin:.18em 0}
+.ap .ap-file input {display:block;margin-top:.5em;font-size:.88em}
+.o-active .ap-back {padding:3px 8px;margin-right:1em;font-weight:650}
+@media(max-width:1000px) {
+ .ap {font-size:16px}
+ .ap .ap-grid button {font-size:14px}
+ .ap .ap-pair {gap:1.8vw}
+ .ap .ap-res .ap-list .ap-line {gap:3px}
+ .ap .ap-res .ap-list .ap-line button {padding:6px 5px}
+}
+@media(max-width:760px) {
+ .ap {font-size:15px;gap:10px}
+ .ap h2 {font-size:22px;line-height:1.3}
+ .ap small {font-size:13px}
+ .ap :is(.ap-line,.ap-turn,.ap-tabs) {gap:6px}
+ .ap :is(button,input,select,textarea) {padding:6px 8px;min-height:34px}
+ .ap .ap-pair {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:13px}
+ .ap :is(.ap-pair>div) {gap:9px}
+ .ap .ap-detail {padding:13px 14px;min-height:0}
+ .ap .ap-detail .ap-text {font-size:17px;line-height:1.45}
+ .ap .ap-grid {gap:4px;grid-template-columns:80px repeat(5,minmax(0,1fr))}
+ .ap .ap-grid button {line-height:1.1;height:36px;padding:0 4px;font-size:14px}
+ .ap .ap-grid strong {font-size:14px}
+ .ap .ap-focus {gap:18px;font-size:16px}
+ .ap .ap-focus .ap-line button {padding-inline:7px}
+ .ap .ap-matrix .ap-detail {gap:7px;padding:10px 12px}
+ .ap .ap-matrix h2 {font-size:19px}
+ .ap .ap-matrix textarea {height:68px}
+ .ap .ap-flag {padding:.28em 0;font-size:17px}
+ .ap .ap-qr img {height:94px}
+ .ap .ap-qr {gap:6px}
+ .ap .ap-res .ap-list .ap-line {gap:6px}
+ .ap .ap-res .ap-list .ap-line button {font-size:15px;padding:6px 8px}
+ .ap .ap-res .ap-list>button {position:relative}
+ .ap .ap-words .ap-detail {gap:6px;padding:10px 12px}
+ .o-active .nav-pos:has(.ap-back) {font-size:0}
+ .o-active .nav-pos .ap-back {margin:0;font-size:14px}
+}
+
+.ap .ap-source .ap-text {tab-size:2}
+.ap .ap-grid button[data-cell] {letter-spacing:0;text-wrap:balance}
+@media(max-width:760px) {
+ .ap .ap-grid button[data-cell] {padding-inline:4px}
+}
+
+/* D26 临时查时点只读已有包。新增包仍从正课或顶栏进入。 */
+gate-lab.ap-lookup [data-k="import"] {display:none}
+
+.ap .ap-editions {display:grid;gap:4px}
+.ap .ap-editions button {
+  display:grid;grid-template-columns:1fr 1.05fr 1.3fr;gap:.3em;align-items:center;
+  padding:.5em .45em;text-align:left;line-height:1.35;color:var(--ink)
+}
+.ap .ap-editions button[aria-pressed=true] {
+  color:var(--ink);background:var(--wash);border-color:var(--jade);box-shadow:inset 4px 0 var(--jade)
+}
+.ap .ap-editions button[aria-pressed=false]:hover {border-color:var(--blue)}
+.ap .ap-editions button strong {text-align:right}
+@media(max-width:760px) {
+ .ap .ap-source:has(.ap-editions) {gap:9px}
+ .ap .ap-source:has(.ap-editions)>div {gap:6px}
+ .ap .ap-source:has(.ap-editions) .ap-detail {padding:10px 12px}
+ .ap .ap-editions button {padding:5px 9px}
+}

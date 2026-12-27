@@ -214,7 +214,7 @@ with sync_playwright() as p:
     check('D04 圈句归类后本机计数', '共 1 条已归类' in s.inner_text())
     s.locator('button[data-view=summary]').click()
     check('D04 归类汇总为 1 条', '共 1 条已归类' in s.inner_text())
-    s = go('D26'); s.locator('button[data-src="fukuzawa-zenshu-10-238"]').click(); page.wait_for_timeout(200); t = s.inner_text()
+    s = go('D26'); s.locator('[data-k=src]').select_option('fukuzawa-zenshu-10-238'); s.locator('[data-k=panel1]').click(); page.wait_for_timeout(200); t = s.inner_text()
     check('D26 不可送条目只显示页码、不显示原文', '不可送模型：只显示页码' in t)
     s = go('D24'); s.locator('[data-k=tab2]').click(); s.locator('[data-k=judge0]').click()
     check('D24 提示组比较', '与提示组接近' in s.inner_text())
@@ -243,7 +243,7 @@ with sync_playwright() as p:
         go(pid); r = page.evaluate(f"""(()=>{{const b=document.querySelector('deck-slide[slide-id="{pid}"] .slide-body');return b.scrollHeight-b.clientHeight}})()""")
         if r > 12: over2.append((pid, r))
     check('桌面 1440×900：各页正文不溢出到页脚之下（各栏自己滚动）', not over2, over2)
-    heads = page.evaluate("""[...document.querySelectorAll('deck-slide')].filter(s=>!['D00','D23','D27'].includes(s.getAttribute('slide-id'))&&!s.querySelector('.flow-question,.oa-page,.oc-row')).map(s=>s.getAttribute('slide-id'))""")
+    heads = page.evaluate("""[...document.querySelectorAll('deck-slide')].filter(s=>!['D00','D23','D27'].includes(s.getAttribute('slide-id'))&&!s.querySelector('.flow-question,.oa-page,.oc-row,.ap')).map(s=>s.getAttribute('slide-id'))""")
     check('除封面、贯穿记录、概念表外，各页都有对应操作区或问题步骤条', not heads, heads)
     s = go('D01'); run_cell(s, 'deepseek')
     picker = s.locator('[data-sample]').first

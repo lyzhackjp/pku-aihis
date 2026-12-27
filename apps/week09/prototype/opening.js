@@ -1,4 +1,4 @@
-// 候选，未经教师确认。第九讲 D00–D24 的顶栏和概念栏。
+// 候选，未经教师确认。第九讲 D00–D27 的顶栏和概念栏。
 (() => {
   'use strict';
   const {esc, register, DATA, pageById, rerender} = window.Deck;
@@ -91,7 +91,7 @@
     ['逆向仿真','等终性'],['生成式智能体','硅基样本','算法保真度','生成式多主体模型'],
     ['多主体模型','生成式解释'],['机制卡','指定史料'],['动力系统','系统动力学','仿真框架'],
     ['动力系统','仿真框架'],['等终性','逆向仿真'],['机制卡','多主体模型'],
-    ['模拟条件卡','机制卡'],['激活引导','人格向量']];
+    ['模拟条件卡','机制卡'],['激活引导','人格向量'],['时点角色扮演','平均化'],['指定史料','时代错置'],['角色扮演','动力系统']];
   const gloss=DATA.glossary.categories.flatMap(c=>c.terms);
   const field=[['alias','原文与别称'],['problem','问题'],['classroom','课堂例子'],['confusion','易混处'],['history','史学意义']];
   function reader(shell, word, origin) {
@@ -132,7 +132,12 @@
       if(b.hasAttribute('data-close'))return d.close();
       if(b.hasAttribute('data-first')||b.hasAttribute('data-all')){
         const id=b.hasAttribute('data-all')?'D27':gloss.find(t=>t.term===word).first_slide;
-        d.close(); if(id==='D27')shell.toggleEntry('concepts',id);else shell.go(id);
+        d.close();
+        if(id==='D27'){
+          if(shell.ids[shell.cur]!==id){shell.conceptOrigin=origin;shell.toggleEntry('concepts',id);}
+          shell.querySelector('concept-table').lookup(word);
+        }else if(shell.ids[shell.cur]==='D27')shell.visit(id,origin);
+        else shell.go(id);
         return;
       }
       if(b.hasAttribute('data-long')){
@@ -149,7 +154,7 @@
     };
     const resize=()=>render('[data-word]');
     narrow.addEventListener('change',resize);
-    d.onclose=()=>{narrow.removeEventListener('change',resize);d.remove();if(origin.isConnected)origin.focus({preventScroll:true});};
+    d.onclose=()=>{narrow.removeEventListener('change',resize);d.remove();if(origin.isConnected && origin.getClientRects().length)origin.focus({preventScroll:true});};
     document.body.append(d);d.showModal();render('[data-word]');
   }
   function install(shell) {
@@ -162,6 +167,7 @@
       if(b===tools){toggle(!top.classList.contains('o-expanded'));return;}
       if(!b.closest('.pack-bar')||b.hasAttribute('data-open-model')) toggle(false);
       if(b.matches('[data-entry="concepts"],[data-read]')){
+        if(b.dataset.entry==='concepts' && shell.ids[shell.cur]==='D27')return;
         e.stopPropagation();
         const bar=shell.querySelector('.current .o-terms');
         reader(shell,bar.dataset.chosen||bar.querySelector('button').dataset.hint,b);
@@ -187,7 +193,7 @@
     });
   }
   window.W9Opening={show(shell,id) {
-    const active=/^D(?:0[0-9]|1[0-9]|2[0-4])$/.test(id);
+    const active=/^D(?:0[0-9]|1[0-9]|2[0-7])$/.test(id);
     shell.classList.toggle('o-active',active);
     shell.querySelector('.deck-top').classList.remove('o-expanded');
     if(!active)return;
