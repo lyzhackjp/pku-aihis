@@ -208,6 +208,8 @@
   /* ---------------- 折叠曲面（甲五）：S^3 + u·S + w = 0 ---------------- */
   function cuspDiscriminant(u, w) { return 4 * u * u * u + 27 * w * w; }
   function cuspRoots(u, w) {
+    // w 为零时直接分解 S(S² + u)，避免把三角函数舍入误差写成非零实根。
+    if(w===0)return u<0?[-Math.sqrt(-u),0,Math.sqrt(-u)]:[0];
     // 实根：用三角法或卡尔达诺
     const D = cuspDiscriminant(u, w), eps = 1e-9;
     if (Math.abs(D) < eps) { if (Math.abs(u) < eps) return [0]; const r1 = 3 * w / u, r2 = -3 * w / (2 * u); return [r1, r2].sort((a, b) => a - b); }
@@ -316,13 +318,42 @@
     for (const k of secrets.filter((x) => x && x.length >= 4)) s = s.split(k).join('[REDACTED]');
     return s;
   }
+  // 两处恢复和另表追加采用相同的运行记录格式。旧记录可无型号。
+  const modes = new Set(['live','web-paste','replay','teaching-construct']);
+  // 旧记录可以不记实送清单。显式的空表表示没有送入史料，不得回退到条件卡。
+  const objectRecord=v=>v!==null && typeof v==='object' && !Array.isArray(v);
+  const identifiers=xs=>Array.isArray(xs) && xs.every(x=>typeof x==='string' && x.trim());
+  function validEvidence(prompt) {
+    if (prompt===undefined) return true;
+    if (!objectRecord(prompt) || (Object.hasOwn(prompt,'source_ids') && !identifiers(prompt.source_ids))) return false;
+    if (!Object.hasOwn(prompt,'gate')) return true;
+    const g=prompt.gate;
+    return objectRecord(g) && (g.ok===undefined || typeof g.ok==='boolean') &&
+      (g.timepoint==null || typeof g.timepoint==='string') &&
+      ['blocked','late','boundary','unknown','missing','prompt_sources','confirmed_late']
+        .every(k=>!Object.hasOwn(g,k) || identifiers(g[k]));
+  }
+  function validRun(r) {
+    if (!r || typeof r.run_id!=='string' || !r.run_id.trim() || !modes.has(r.mode) ||
+        (r.origin_mode!=null && !modes.has(r.origin_mode))) return false;
+    if (!validEvidence(r.prompt)) return false;
+    if (['temperature','ms','sample_index'].some(k=>r[k]!=null && typeof r[k]!=='string' && !Number.isFinite(r[k]))) return false;
+    const textFields = (obj,keys) => keys.every(k=>obj[k]==null || typeof obj[k]==='string');
+    if (!textFields(r,['model','model_returned','date','card_id','preset','reply','error','endpoint','finish_reason','reasoning_effort','sim_id'])) return false;
+    return r.web==null || (typeof r.web==='object' && !Array.isArray(r.web) &&
+      textFields(r.web,['platform','entry_type','memory','search','model_shown','screenshot']));
+  }
   function importThrough(text, current) {
     try {
       const j = JSON.parse(text);
       if (!j || j.format !== 'w09-through/v1') throw new Error('不是第九周贯穿记录（format 应为 w09-through/v1）');
-      for (const k of THROUGH_ARRAYS) if (j[k] != null && !Array.isArray(j[k])) throw new Error(`${k} 应为数组`);
-      if (!Array.isArray(j.runs) || !Array.isArray(j.labels) || !Array.isArray(j.cards)) throw new Error('缺少 runs、labels 或 cards');
-      for (const r of j.runs) { if (!r.run_id || !r.mode) throw new Error('运行记录缺少 run_id 或 mode'); }
+      if (typeof j.saved_at!=='string' || !j.saved_at.trim()) throw new Error('缺少有效的保存时间。');
+      // v1 允许没有 Q 国标注表的早期备份。明确写入的非数组仍须拒收。
+      if (!Object.hasOwn(j,'setting_labels')) j.setting_labels=[];
+      for (const k of THROUGH_ARRAYS) if (!Array.isArray(j[k])) throw new Error(`${k} 应为数组`);
+      if (!Object.hasOwn(j,'claim')) throw new Error('缺少有限论断栏。');
+      if (j.runs.some(r=>!validEvidence(r?.prompt))) throw new Error('请检查提示中的史料编号和时点核对记录。');
+      if (!j.runs.every(validRun)) throw new Error('请核对运行编号、模式、型号和来源。');
       const rec = { ...emptyThrough(), ...stripSecrets(j) };
       // 导入的现场记录一律改显为回放，原 mode 存入 origin_mode
       rec.runs = rec.runs.map((r) => (r.mode === 'live' || r.mode === 'web-paste') ? { ...r, origin_mode: r.mode, mode: 'replay' } : r);
@@ -333,7 +364,7 @@
   const api = { parseDate, cmpToTimepoint, sourceGate, splitSentences, timepointScore, lRange, checkCard, buildMessages, CARD_REQUIRED,
     rng, sameShare, schellingInit, schellingStep, schellingMetrics, schellingRun, schellingSweep, neighborsOf,
     nashBargain, playMatch, populationPayoffs, PAY, cuspDiscriminant, cuspRoots, cuspState, sqError, normalizedAccuracy, samePrompt, orderRuns, pickRun, simStepCard, simAccept, diffEq, logistic, cuspV, cuspSettle, SURFACES, gaRun, fitWeights,
-    stripSecrets, emptyThrough, exportThrough, importThrough };
+    stripSecrets, validRun, emptyThrough, exportThrough, importThrough };
   root.W9Lib = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

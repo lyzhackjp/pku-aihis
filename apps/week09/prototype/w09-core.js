@@ -157,8 +157,8 @@
     const fields=['cards','runs','labels','sims','setting_labels','mech_cards'];
     if (!validPacks(rec.packs) || fields.some(k=>!Array.isArray(rec[k]) ||
         rec[k].some(x=>!x || typeof x!=='object' || Array.isArray(x)))) throw Error('请检查贯穿记录的各表和史料。');
-    if (rec.runs.some(r=>!validId(r.run_id) || r.run_id==='R-figcheck' || !validId(r.mode) ||
-        (r.reply!=null && typeof r.reply!=='string') || invalidMessages(r))) throw Error('运行记录或提示无效。');
+    if (rec.runs.some(r=>!L.validRun(r) || r.run_id==='R-figcheck' || invalidMessages(r))) throw Error('运行记录或提示无效。');
+    window.W9.validateClosing?.(rec);
     validateSettings(rec.setting_labels,rec.setting_hands);
     uniqueReplays(rec.runs,M.replays);
     window.W9.validateDialogue?.(rec.sims,[...rec.runs,...M.replays]);
@@ -206,8 +206,12 @@
       if (!r.ok) return r;
       try {
         checkRecord(r.record);
+        // 先核对存储回读，空间不足时保留当前记录。
+        const encoded=JSON.stringify(r.record);
+        store.set(TKEY,r.record);
+        if(JSON.stringify(store.get(TKEY,null))!==encoded)throw Error('本机存储未能写入。');
       } catch (e) {return {ok:false,error:e.message,record:T};}
-      T=r.record;Through.save();return r;
+      T=r.record;emit('w9-through');return r;
     },
     clear() { T = L.emptyThrough(); Through.save(); },
   };
@@ -297,10 +301,14 @@
   function parseDelimited(text) {
     text = text.replace(/^﻿/, '');
     const first = text.split(/\r?\n/, 1)[0] || ''; const sep = (first.match(/\t/g) || []).length > (first.match(/,/g) || []).length ? '\t' : ',';
-    const rows = []; let row = [], cell = '', q = false;
+    const rows = []; let row = [], cell = '', q = false, closed = false, malformed = false;
     for (let i = 0; i < text.length; i++) {
       const c = text[i];
-      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else { q = false; closed = true; } } else cell += c; continue; }
+      // 引号只能包住整个字段。闭引号后须换列、换行或结束，不能拼入后面的数值。
+      if (closed && c !== sep && c !== '\n' && c !== '\r') malformed = true;
+      closed = false;
+      if (c === '"' && cell !== '') malformed = true;
       if (c === '"' && cell === '') { q = true; continue; }
       if (c === sep) { row.push(cell); cell = ''; continue; }
       if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some((x) => x !== '')) rows.push(row); row = []; continue; }
@@ -309,8 +317,8 @@
     row.push(cell); if (row.some((x) => x !== '')) rows.push(row);
     if (!rows.length) throw new Error('没有读到任何行');
     const head=rows.shift().map(h=>h.trim());
-    if(head.some(k=>['label','来源'].includes(k)) && (q||rows.some(r=>r.length!==head.length)||new Set(head).size!==head.length))
-      throw Error('标注表列数、引号或列名有误。');
+    if(head.some(k=>['label','来源','condition','strength','perplexity','accuracy'].includes(k)) && (malformed||q||head.some(k=>!k)||rows.some(r=>r.length!==head.length)||new Set(head).size!==head.length))
+      throw Error('表格列数、引号或列名有误。');
     return { head, rows };
   }
   function parseAny(text, name) {

@@ -1,4 +1,4 @@
-// 候选，未经教师确认。第九讲 D00–D19 的顶栏和概念栏。
+// 候选，未经教师确认。第九讲 D00–D24 的顶栏和概念栏。
 (() => {
   'use strict';
   const {esc, register, DATA, pageById, rerender} = window.Deck;
@@ -89,7 +89,9 @@
     ['知识编辑','微调','涌现性失调'],['激活引导','人格向量','稀疏自编码器'],
     ['模拟条件卡','指定史料'],['仿真框架','生成式智能体'],['多主体模型','涌现','生成式解释'],
     ['逆向仿真','等终性'],['生成式智能体','硅基样本','算法保真度','生成式多主体模型'],
-    ['多主体模型','生成式解释'],['机制卡','指定史料'],['动力系统','系统动力学','仿真框架']];
+    ['多主体模型','生成式解释'],['机制卡','指定史料'],['动力系统','系统动力学','仿真框架'],
+    ['动力系统','仿真框架'],['等终性','逆向仿真'],['机制卡','多主体模型'],
+    ['模拟条件卡','机制卡'],['激活引导','人格向量']];
   const gloss=DATA.glossary.categories.flatMap(c=>c.terms);
   const field=[['alias','原文与别称'],['problem','问题'],['classroom','课堂例子'],['confusion','易混处'],['history','史学意义']];
   function reader(shell, word, origin) {
@@ -185,7 +187,7 @@
     });
   }
   window.W9Opening={show(shell,id) {
-    const active=/^D(?:0[0-9]|1[0-9])$/.test(id);
+    const active=/^D(?:0[0-9]|1[0-9]|2[0-4])$/.test(id);
     shell.classList.toggle('o-active',active);
     shell.querySelector('.deck-top').classList.remove('o-expanded');
     if(!active)return;

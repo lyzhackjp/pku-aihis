@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="scrutiny.css">
 <link rel="stylesheet" href="simulation.css">
 <link rel="stylesheet" href="mechanisms.css">
+<link rel="stylesheet" href="closing.css">
 <script src="data/data.js"></script>
 <script src="data/w09-public.js"></script>
 <script src="data/w09-kinds.js"></script>
@@ -91,21 +92,21 @@
 <deck-slide slide-id="D19" data-status="implemented" kicker="D19 / 教案 5.1" header-title="差分方程与存量、流量" transition="把机制写成方程，看它长期会走向哪里。" theme="light" layout="flow4" mode="教学构造 · 实时计算" notes="目的：讲清动力系统的三样东西：状态变量、变化规则、长期行为。
 范例引导：4 分钟，只做分步框与两个滑块。页面提示：这里没有史料，所有数字都是示例。
 机制背景：甲四两条方程同步更新，区分两项流量，叠加单变量对照。连续时间、通用表达式输入留作扩展。"><dyn-lab></dyn-lab><div slot="footer">D19 · 讲义 5.1 · 甲四　参数均为示例，无史料依据。</div></deck-slide>
-<deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 教案 5.1" header-title="超稳定结构的折叠曲面" transition="金观涛 1984 年把王朝盛衰写成了一张折叠的曲面。" theme="light" layout="flow4" mode="浏览器实时（势函数与曲面）；朝代标签为静态内容（据原书）" notes="目的：看清哪些推论来自数学，哪些来自已知的朝代史。
+<deck-slide slide-id="D20" data-status="implemented" kicker="D20 / 教案 5.1" header-title="超稳定结构的折叠曲面" transition="金观涛 1984 年把王朝盛衰写成了一张折叠的曲面。" theme="light" layout="flow4" mode="浏览器实时 · 原书对照" notes="目的：看清哪些推论来自数学，哪些来自已知的朝代史。
 范例引导：4 分钟只做一维势函数；曲面与标签留课后。
-机制背景：模块 cusp；符号用原书的 ø 与 ψ；页面注明式（11.4）原书印作&quot;&gt;&quot;，与文字说明方向相反，按文字说明理解。"><cusp-lab></cusp-lab><div slot="footer">D20 · 浏览器实时＋静态内容；公式据原书第十一章（教师提供纸本扫描本与 epub，只放公式与短引）。</div></deck-slide>
-<deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 教案 5.2" header-title="等终性：吕鹏的三千组参数" transition="同一个格局，可以由不同的参数长出来。" theme="light" layout="flow4" mode="教学构造（页面内浏览器实时计算）；吕鹏模型为静态内容" notes="目的：说明&quot;长得出来&quot;只是一种可能的解释：等终性。
+机制背景：按标准式求实根，跟踪稳定分支。原书两控制量没有给出到 u、w 的换算。原书式（11.4）见纸本第 413 页，保留方向疑问。"><cusp-lab></cusp-lab><div slot="footer">D20 · 讲义 5.1 · 甲五　u、w 取自标准式，原书未给换算。</div></deck-slide>
+<deck-slide slide-id="D21" data-status="implemented" kicker="D21 / 教案 5.2" header-title="两组参数，同样接近的结果" transition="同一个格局，可以由不同的参数长出来。" theme="light" layout="flow4" mode="教学构造 · 实时计算" notes="目的：说明&quot;长得出来&quot;只是一种可能的解释：等终性。
 范例引导：5 分钟；点&quot;重复十次&quot;一次即可。
-机制背景：与 D15 共用 ga-fit；双谷曲面两谷同深，种子固定，十次运行可复现。"><equi-lab></equi-lab><div slot="footer">D21 · 教学构造＋静态内容；&quot;三千组参数&quot;据讲义 5.2 所引原文。</div></deck-slide>
-<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 教案 5.3" header-title="机制卡与 ODD" transition="最后动手：为自己研究中的一个动力机制写一张机制卡。" theme="light" layout="workbench" mode="浏览器实时（栏目映射与缺项检查）" notes="目的：把全讲落到学生自己的研究：机制可以写清，规则的来源必须标明。
+机制背景：与 D15 共用遗传算法。双谷等深，固定种子。对读吕鹏、李浩 2024。"><equi-lab></equi-lab><div slot="footer">D21 · 讲义 5.2 · 甲六　双谷为示例，论文数据另列。</div></deck-slide>
+<deck-slide slide-id="D22" data-status="implemented" kicker="D22 / 教案 5.3" header-title="机制卡与 ODD" transition="最后动手：为自己研究中的一个动力机制写一张机制卡。" theme="light" layout="workbench" mode="浏览器实时 · 本机填写" notes="目的：把全讲落到学生自己的研究：机制可以写清，规则的来源必须标明。
 范例引导：9 分钟两人一组；时间再不足只填&quot;要解释的格局&quot;与&quot;规则&quot;两栏。
-机制背景：机制卡写入贯穿页；演示④小框架的 ODD 表作为填好的示例。"><mech-lab></mech-lab><div slot="footer">D22 · 浏览器实时；栏目据讲义 @fig-mech，ODD 七项据 Grimm 等 2020。</div></deck-slide>
-<deck-slide slide-id="D23" data-status="prototype" kicker="D23 / 结语" header-title="结语与贯穿记录" transition="把这一讲的条件卡、运行记录、逐句标注与机制卡汇成一份记录。" theme="light" layout="through" mode="浏览器实时（汇总、导出与恢复）" notes="目的：让学生带走一份可复现、可复核的记录。
+机制背景：六栏及来源写入贯穿记录，可拖放或选栏对应七项。小框架依乙二。"><mech-lab></mech-lab><div slot="footer">D22 · 讲义 5.3 · 乙二　课上先填前四栏。</div></deck-slide>
+<deck-slide slide-id="D23" data-status="implemented" kicker="D23 / 结语" header-title="结语与贯穿记录" transition="把这一讲的条件卡、运行记录、逐句标注与机制卡汇成一份记录。" theme="light" layout="through" mode="浏览器实时 · 仅本机" notes="目的：让学生带走一份可复现、可复核的记录。
 范例引导：课上只演示导出与&quot;有限论断&quot;一栏；其余课后补。
-机制背景：记录格式 w09-through/v1（见 data-structures）；顶栏&quot;贯穿&quot;随时进出；记录存本浏览器，Key 不进任何存储。"><w9-through></w9-through><div slot="footer">D23 · 浏览器实时；记录只存本浏览器，导出由学生保存。</div></deck-slide>
-<deck-slide slide-id="D24" data-status="prototype" kicker="D24 / 附录" header-title="倾向作为条件：对照仿真设计（进阶）" transition="若要把&quot;倾向&quot;当作仿真的条件，必须同时测能力。" theme="light" layout="flow4" mode="教学构造（基础层）；导入结果后为浏览器实时" notes="目的：课后进阶：对照仿真设计的思路。
+机制背景：记录格式 w09-through/v1（见 data-structures）；顶栏&quot;贯穿&quot;随时进出；记录存本浏览器，Key 不进任何存储。"><w9-through></w9-through><div slot="footer">D23 · 讲义结语　记录可含原文，请在本机保管。</div></deck-slide>
+<deck-slide slide-id="D24" data-status="implemented" kicker="D24 / 附录" header-title="背约增加，能力变了吗？" transition="若要把&quot;倾向&quot;当作仿真的条件，必须同时测能力。" theme="light" layout="flow4" mode="教学构造 · 导入实算" notes="目的：课后进阶：对照仿真设计的思路。
 范例引导：课后自学页。
-机制背景：本轮只做设计页与导入页，不提供本机运行脚本（教师 2026-11-10 答第 5 项）。"><tend-lab></tend-lab><div slot="footer">D24 · 教学构造；设计据扩充部分乙三（本课设计，未运行）。</div></deck-slide>
+机制背景：本轮只做设计页与导入页，不提供本机运行脚本（教师 2026-11-10 答第 5 项）。"><tend-lab></tend-lab><div slot="footer">D24 · 扩充乙三　示例未运行模型，导入后按强度计算。</div></deck-slide>
 <deck-slide slide-id="D25" data-status="prototype" kicker="D25 / 附录" header-title="四位人物 × 五种做法" transition="同一种检验，换一位人物，难点就换了地方。" theme="light" layout="diagram" mode="静态内容；格内回答为保存结果回放" notes="目的：课后总纲。
 范例引导：课后自学页。
 机制背景：格子链接到各讲解页与讲义出处。"><matrix-lab></matrix-lab><div slot="footer">D25 · 静态内容；表据扩充部分乙〇。</div></deck-slide>

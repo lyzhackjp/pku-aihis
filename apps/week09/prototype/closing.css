@@ -1,0 +1,38 @@
+/* 第九周 D20–D24 · 候选，未经教师确认 */
+.closing .cl-mesh polyline {stroke-width:1.1;opacity:.77}
+.closing .cl-mesh text {font-weight:bold}
+.closing .me-slide span {white-space:nowrap}
+.closing [data-drop] {display:grid;gap:1em;padding:1em;background:#e7efe9;border-left:4px solid var(--jade)}
+.o-active .closing label.cl-check {display:flex;align-items:center;gap:.5em;color:var(--ink);cursor:pointer}
+.o-active .closing .cl-check input {width:1.06em;height:1.06em;margin:0}
+.closing .cl-stages {display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.o-active .closing .cl-stages button {text-align:left}
+.closing .me-legend b:first-child {color:var(--jade)}
+.closing .me-legend b:last-child {color:var(--rust)}
+.closing nav:after {content:'';height:1px;background:var(--line);flex:1}
+.closing textarea {resize:none}
+.closing .sm-view [data-slot] {cursor:grab}
+.closing .sm-row:has([data-k=item0]) button {flex:1}
+.closing .sm-row:has([data-k=track0]) button {flex:1}
+.o-active .closing .sm-view :is([data-k^=field],[data-slot]) {flex:1 0 40%}
+@media(max-width:760px) {
+ .o-active .closing nav {gap:5px}
+ .o-active .closing nav:after {display:none}
+ .o-active .closing nav button {padding:6px 3px}
+ .o-active .closing :is(nav,.sm-row,select,.sm-note,button){font-size:15px}
+ .o-active .closing .sm-view .sm-row {gap:7px}
+ .o-active .closing .sm-row button {padding:5px 7px}
+ .o-active .closing .sm-pair section {gap:7px}
+ .o-active .closing h2 {font-size:21px}
+ .o-active .closing .sm-pair {gap:7px}
+ .o-active .closing label:not(.me-slide) {font-size:16px}
+ .o-active .closing .cl-stages {gap:6px}
+ .o-active .closing :is(textarea,input,select) {padding:5px 7px}
+ .o-active .closing textarea[data-k=text] {height:4em}
+ .o-active .closing [data-drop] {padding:9px;gap:.5em}
+ .o-active .closing .me-figure {max-height:182px}
+ .o-active .closing .me-slide {grid-template-columns:4em 1fr 3.1em}
+ .o-active [slide-id=D20] .slide-header h1,.o-active [slide-id=D21] .slide-header h1,.o-active [slide-id=D24] .slide-header h1 {font-size:20px}
+}
+.o-active .closing label.cl-title {grid-template-columns:3em 1fr}
+.o-active .closing label.cl-title input {grid-column:2}
