@@ -342,19 +342,31 @@
   // 本课约定（写在页上，可改）：日+前后/ごろ ±5 日；只到月 = 整月；月+前后/ごろ = 前后各半月；
   // 上旬 1—10、中旬 11—20、下旬/月底/月末 21—月末、月初 1—10；以后/以降 = 其后 30 日；以前 = 其前 30 日。
   const FUZZ = { aroundDay: 5, after: 30 };
-  function parseDateRange(raw, year, fuzz = FUZZ) {
-    let s = String(raw ?? '').replace(/\s+/g, '').normalize('NFKC');
+  // 保留原始录入。计算和查月日时，对已经写出的日数补齐省略的“日”字。
+  function completeDay(raw) {
+    return String(raw ?? '').normalize('NFKC').replace(/\s+/g, '')
+      .replace(/(月[0-9〇零一二三四五六七八九十]+(?:日?[—\-~至到][0-9〇零一二三四五六七八九十]+)?)(?=(?:前后|前後|左右|ごろ|頃|以后|以後|以降|之后|以前|之前)?$)/u, '$1日');
+  }
+  function parseDateRange(raw, year, fuzz = FUZZ, wholeYear = false) {
+    let s = completeDay(raw);
     if (!s) return null;
     const num = '([0-9]+|[〇零一二三四五六七八九十]+)';
     let y = year;
     const ym = s.match(new RegExp('^' + '([0-9]{4})年')); if (ym) { y = +ym[1]; s = s.slice(ym[0].length); }
+    const era=s.match(/^明治([一二三四五六七八九十〇0-9]+)年/);
+    if(era){y=1867+kanjiToInt(era[1]);s=s.slice(era[0].length);}
+    if(wholeYear&&(ym||era)&&!s)return {from:iso(y,1,1),to:iso(y,12,31),rule:'整年'};
     const around = /前后|ごろ|頃|左右|前後/.test(s), after = /以后|以後|以降|之后/.test(s), before = /以前|之前/.test(s);
     // 2月17—26日、10月21—22日
     let m = s.match(new RegExp(num + '月' + num + '[日]?[—\\-－~～至到]' + num + '日'));
-    if (m) { const mo = kanjiToInt(m[1]); return { from: iso(y, mo, kanjiToInt(m[2])), to: iso(y, mo, kanjiToInt(m[3])), rule: '日期区间' }; }
+    if (m) {
+      const mo=kanjiToInt(m[1]),from=iso(y,mo,kanjiToInt(m[2])),to=iso(y,mo,kanjiToInt(m[3]));
+      return calendar(from)&&calendar(to)&&from<=to?{from,to,rule:'日期区间'}:null;
+    }
     m = s.match(new RegExp(num + '月' + num + '日'));
     if (m) {
       const mo = kanjiToInt(m[1]), d = kanjiToInt(m[2]), base = iso(y, mo, d);
+      if(!calendar(base))return null;
       if (around) return { from: addDays(base, -fuzz.aroundDay), to: addDays(base, fuzz.aroundDay), rule: `前后 ±${fuzz.aroundDay} 日` };
       if (after) return { from: base, to: addDays(base, fuzz.after), rule: `以后 ${fuzz.after} 日内` };
       if (before) return { from: addDays(base, -fuzz.after), to: base, rule: `以前 ${fuzz.after} 日内` };
@@ -363,6 +375,7 @@
     m = s.match(new RegExp(num + '月'));
     if (m) {
       const mo = kanjiToInt(m[1]), ld = lastDay(y, mo);
+      if(mo<1||mo>12)return null;
       if (/上旬|初旬|月初/.test(s)) return { from: iso(y, mo, 1), to: iso(y, mo, 10), rule: '上旬' };
       if (/中旬/.test(s)) return { from: iso(y, mo, 11), to: iso(y, mo, 20), rule: '中旬' };
       if (/下旬|月底|月末|末/.test(s)) return { from: iso(y, mo, 21), to: iso(y, mo, ld), rule: '下旬／月末' };
@@ -378,11 +391,11 @@
     const B = new Map(base.map((r) => [r.row, { ...r, range: r.from ? { from: r.from, to: r.to } : parseDateRange(r.date_raw, year) }]));
     const used = new Set();
     const rows = steps.map((s) => {
-      const range = s.date_from ? { from: s.date_from, to: s.date_to || s.date_from } : parseDateRange(s.date_raw, year);
+      const range = s.date_from ? { from: s.date_from, to: s.date_to || s.date_from } : parseDateRange(s.date_raw, year, FUZZ, true);
       if (s.base_row == null || !B.has(s.base_row)) return { ...s, range, match: '多出' };
       used.add(s.base_row);
       const br = B.get(s.base_row);
-      if (!range || !br.range) return { ...s, range, match: '相合', note: '一方无日期，只比事项' };
+      if (!range || !br.range) return { ...s, range, match: '日期不符', note: '日期无效或无法识别，需手核' };
       return { ...s, range, match: overlaps(range, br.range, tolerance) ? '相合' : '日期不符' };
     });
     const missing = base.filter((r) => !used.has(r.row)).map((r) => ({ base_row: r.row, date_raw: r.date_raw, action: r.action, match: '缺失' }));
@@ -395,7 +408,7 @@
   function bigrams(s) { const t = String(s ?? '').replace(/[\s\p{P}]/gu, ''); const out = new Set(); for (let i = 0; i < t.length - 1; i++) out.add(t.slice(i, i + 2)); return out; }
   function suggestRows(base, steps, { year = 1890, minSim = 0.2 } = {}) {
     return steps.map((s) => {
-      const r = s.date_from ? { from: s.date_from, to: s.date_to || s.date_from } : parseDateRange(s.date_raw, year);
+      const r = s.date_from ? { from: s.date_from, to: s.date_to || s.date_from } : parseDateRange(s.date_raw, year, FUZZ, true);
       let best = null, bestSim = 0;
       for (const b of base) {
         const br = parseDateRange(b.date_raw, year);
@@ -561,9 +574,9 @@
     return { head, rows: body.slice(1).map((l) => { const c = cells(l); return Object.fromEntries(head.map((h, i) => [h, c[i] ?? ''])); }) };
   }
   // 时间线：每行一个步骤；行首或行内取第一个日期写法；方括号内的出处标注另取
-  const DATE_IN_LINE = /((?:明治二十三年|1890\s*年)?\s*(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})\s*月(?:\s*(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})\s*日?(?:\s*[—\-－~～至到]\s*(?:[0-9]{1,2}|[一二三四五六七八九十]{1,3})\s*日)?)?(?:前后|左右|ごろ|頃|以后|以後|上旬|中旬|下旬|底|末|初)?)/u;
+  const DATE_IN_LINE = /((?:明治[一二三四五六七八九十〇0-9]+年|[1-9１-９][0-9０-９]{3}\s*年)?\s*(?:[0-9０-９]{1,4}|[一二三四五六七八九十]{1,3})\s*月(?:\s*(?:[0-9０-９]{1,4}|[一二三四五六七八九十]{1,3})\s*日?(?:\s*[—\-－~～至到]\s*(?:[0-9０-９]{1,4}|[一二三四五六七八九十]{1,3})\s*日?)?)?(?:前后|前後|以前|之前|之后|以降|左右|ごろ|頃|以后|以後|上旬|中旬|下旬|底|末|初)?)/u;
   const LABEL_RE = /[［\[]\s*(材料|自知|推测)(?:\s*[：:]\s*([^］\]]*))?\s*[］\]]/u;
-  // 只到年的写法（"1879年""明治二十三年"）：作步骤的日期，区间按整年（parseDateRange 返回 null 时只比事项）
+  // 只到年的写法（"1879年""明治二十三年"）：作步骤的日期，区间按整年
   const YEAR_ONLY = /^((?:1[89]\d{2}|明治[一二三四五六七八九十〇0-9]+)\s*年(?:代|内|初|末|前后|左右|ごろ)?)/u;
   function parseTimeline(text, { run_id = null } = {}) {
     const out = [];
@@ -572,6 +585,11 @@
       out.push({ step_id: `${run_id || 'paste'}-s${out.length + 1}`, run_id, date_raw: date_raw.replace(/\s+/g, ''), action: action.replace(LABEL_RE, '').replace(/^[\s：:，,—\-]+/, '').trim(), label: lab ? lab[1] : null, label_by: lab ? 'model' : null, label_date: lab && lab[2] ? lab[2].trim() : null, base_row: null, match: null });
     };
     for (const raw of String(text ?? '').split(/\r?\n/)) {
+      const separate=raw.trim().match(LABEL_RE);
+      if(separate && raw.trim()===separate[0]){
+        if(out.length)Object.assign(out.at(-1),{label:separate[1],label_date:separate[2]?.trim()||null,label_by:'model'});
+        continue;
+      }
       // 表格行：第一个像日期的格作时间，其余格合成事项
       if (/^\s*[|｜]/.test(raw)) {
         const cells = raw.trim().replace(/^[|｜]|[|｜]$/g, '').split(/[|｜]/).map((c) => c.replace(/\*\*/g, '').trim());
@@ -585,12 +603,16 @@
       }
       const line = raw.replace(/\*\*/g, '').replace(/^\s*(?:[-*•·]|\d+[.、)）]|[（(]\d+[）)])\s*/, '').trim();
       if (!line || /^[#|｜]/.test(line)) continue;
-      const ym = !DATE_IN_LINE.test(line) && line.match(YEAR_ONLY);
+      const plain=line.replace(LABEL_RE,'');
+      const ym = !DATE_IN_LINE.test(plain) && line.match(YEAR_ONLY);
       if (ym) { push(ym[1], line.slice(ym[0].length), line); continue; }
-      const m = line.match(DATE_IN_LINE);
-      if (!m) { if (out.length && !/[：:]$/.test(line)) out[out.length - 1].action += ' ' + line; continue; }
+      const m = plain.match(DATE_IN_LINE);
+      if (!m) { if (out.length && !/[：:]$/.test(line)){
+        out.at(-1).action+=' '+plain;
+        if(separate)Object.assign(out.at(-1),{label:separate[1],label_date:separate[2]?.trim()||null,label_by:'model'});
+      } continue; }
       const lab = line.match(LABEL_RE);
-      const action = line.replace(m[0], '').replace(LABEL_RE, '').replace(/^[\s：:，,—\-]+/, '').trim();
+      const action = plain.replace(m[0], '').replace(/^[\s：:，,—\-]+/, '').trim();
       out.push({ step_id: `${run_id || 'paste'}-s${out.length + 1}`, run_id, date_raw: m[1].replace(/\s+/g, ''), action, label: lab ? lab[1] : null, label_by: lab ? 'model' : null, label_date: lab && lab[2] ? lab[2].trim() : null, base_row: null, match: null });
     }
     // 只有日期、没有事项的行（"**2月**"一类小标题，且其后没有接续的文字）不算一步；重新编号
@@ -600,18 +622,24 @@
   const KN = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
   function toKanjiNum(n) { n = +n; if (n < 10) return KN[n]; if (n === 10) return '十'; if (n < 20) return '十' + KN[n - 10]; return KN[Math.floor(n / 10)] + '十' + (n % 10 ? KN[n % 10] : ''); }
   function monthDayForms(raw) {
+    // 标注可在日期前后附书名、页码。“日”可省，已写的日数不可退成整月。
     const s = String(raw ?? '').normalize('NFKC');
-    const m = s.match(/([0-9]{1,2}|[一二三四五六七八九十]{1,3})\s*月\s*(?:([0-9]{1,2}|[一二三四五六七八九十]{1,3})\s*日)?/);
+    const m = s.match(/([0-9]+|[〇零一二三四五六七八九十]+)\s*月\s*([0-9]+|[〇零一二三四五六七八九十]+)?/u);
     if (!m) return [];
+    const tail = s.slice(m.index + m[0].length);
+    if (!m[2] && !/^(?:$|[，,、。;；:：（(]|[上中下]{1,2}旬|初|底|末|前后|前後|左右|頃|ごろ)/u.test(tail)) return [];
     const mo = kanjiToInt(m[1]), d = m[2] ? kanjiToInt(m[2]) : null;
-    return d ? [`${toKanjiNum(mo)}月${toKanjiNum(d)}日`, `${mo}月${d}日`] : [`${toKanjiNum(mo)}月`, `${mo}月`];
+    const valid = n => /^\d{1,2}$/.test(n) || toKanjiNum(kanjiToInt(n)) === n;
+    if (mo < 1 || mo > 12 || !valid(m[1])) return [];
+    if (d !== null && (d < 1 || d > lastDay(2000,mo) || !valid(m[2]))) return [];
+    return d ? [toKanjiNum(mo)+'月'+toKanjiNum(d)+'日', mo+'月'+d+'日'] : [toKanjiNum(mo)+'月', mo+'月'];
   }
   function checkLabelDate(step, sourceText) {
     if (step.label !== '材料') return { status: 'n/a' };
     const forms = monthDayForms(step.label_date || step.date_raw);
     if (!forms.length) return { status: 'no-date', forms };
     const t = String(sourceText ?? '');
-    const at = forms.map((f) => t.indexOf(f)).filter((i) => i >= 0);
+    const at = dateHits(t,step.label_date || step.date_raw).map(([i])=>i);
     return at.length ? { status: 'found', forms, at: Math.min(...at), snippet: t.slice(Math.max(0, Math.min(...at) - 10), Math.min(...at) + 60) } : { status: 'not-found', forms };
   }
 
@@ -693,6 +721,61 @@
     const n = [...clean].length, han = (clean.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)||[]).length;
     return {n, tokens:Math.round(han+(n-han)/4)};
   }
+  // 年、月和日按给定精度计算区间。日期不全时不能擅填 1 月 1 日。
+  function calendar(raw) {
+    const a=String(raw??'').trim().match(/^([1-9]\d{3})(?:-(\d\d)(?:-(\d\d))?)?$/);
+    if(!a)return null;
+    const y=+a[1],m=+(a[2]||1),d=+(a[3]||1);
+    if(!m||m>12||!d||d>lastDay(y,m))return null;
+    return [Date.UTC(y,m-1,d),a[3]?Date.UTC(y,m-1,d):Date.UTC(y,a[2]?m:12,0)].map(x=>x/86400000);
+  }
+  // D05 自填是假设，只有选中具体推定项时才附该项的依据。
+  function writingChoice(doc, requested) {
+    const fallback = !doc.signed && doc.alt.length ? 'alt0' : 'signed';
+    const use = requested === 'signed' || requested === 'own' ||
+      (/^alt(0|[1-9][0-9]*)$/.test(requested) && doc.alt[Number(requested.slice(3))]) ? requested : fallback;
+    const alt = use.startsWith('alt') ? doc.alt[Number(use.slice(3))] : null;
+    const when = alt ? alt.date : doc[use];
+    const basis = use === 'own' ? '自填日期只供试算，实际成文时间仍须核对。'
+      : alt ? alt.basis || '推定依据待核。' : doc.signed_raw || '自署与实际成文仍须分辨。';
+    return {use, alt, when, basis};
+  }
+  function dateGap(event,at,cut=30){
+    const a=calendar(event),b=calendar(at);
+    if(!a||!b)return {label:event&&at?'日期无效':'待查'};
+    const lo=b[0]-a[1],hi=b[1]-a[0];
+    const label=hi<0?'早于事件':lo<0?'先后待查':hi<=cut?'当时的文本':lo>cut?'事后的叙述':'跨过阈值';
+    return {lo,hi,label};
+  }
+
+  function scoreVariants(text,ids,categories,mine,excluded){
+    const model={},seen=new Set();
+    for(const r of variantRowsFromTable(parseMdTable(text))){
+      const m=r.id.trim().match(/^V?(\d{1,2})$/i);
+      if(!m)continue;
+      const id='V'+m[1].padStart(2,'0');
+      if(!ids.includes(id))continue;
+      const match=categories.filter(c=>r.category.includes(c));
+      model[id]=!seen.has(id)&&match.length===1?match[0]:null;
+      seen.add(id);
+    }
+    const pairs=ids.filter(k=>!excluded.includes(k)&&categories.includes(mine[k])&&model[k])
+      .map(k=>({item_id:k,label_a:mine[k],label_b:model[k]}));
+    return {model,pairs,ag:agreement(pairs,categories)};
+  }
+
+  // 避免将十一月、十二月的命中算给一月、二月。
+  function dateHits(source,date){
+    const found=[];
+    for(const f of monthDayForms(date)){
+      for(let i=source.indexOf(f);i>=0;i=source.indexOf(f,i+f.length)){
+        if(i && /[0-9〇一二三四五六七八九十]/.test(source[i-1]))continue;
+        found.push([i,f.length]);
+      }
+    }
+    return found.sort((a,b)=>a[0]-b[0]);
+  }
+
   function validateReading(j, previous=[], sources=[]) {
     const obj = x=>!!x && typeof x==='object' && !Array.isArray(x);
     const str = x=>typeof x==='string' && x.trim() && !['__proto__','constructor','prototype'].includes(x);
@@ -714,7 +797,7 @@
     const runs=new Map(previous.map(r=>[r.run_id,r]));
     for(const r of arr((pack?j.replays:j.runs) ?? [])){
       check(obj(r) && str(r.run_id) && !runs.has(r.run_id) && ['replay','live','pending','web-paste','teaching-construct'].includes(r.mode));
-      if(pack || ['D1A','D1B','D02POS'].includes(r.card_id)) check(str(r.card_id) && str(r.preset) && (str(r.reply) || (r.error && !pack)));
+      if(pack || ['D1A','D1B','D02POS','D2A','D2B','D2C','C02A'].includes(r.card_id)) check(str(r.card_id) && str(r.preset) && (str(r.reply) || (r.error && !pack)));
       runs.set(r.run_id,r);
     }
     if(j.refs != null) check(obj(j.refs));
@@ -729,7 +812,7 @@
       }
     }
     const ps=j.page_state??{}; check(obj(ps));
-    for(const [k,v] of Object.entries(ps)) if(/^D0[0-4]$/.test(k) || k==='info') check(obj(v));
+    for(const [k,v] of Object.entries(ps)) if(/^D0[0-9]$/.test(k) || k==='info') check(obj(v));
     for(const k of ['claims','points','sheet','labels','timeline','varlabels','effects','cellchecks','namechecks','chengwen','drafts','arguments','truthpairs'])
       if(!pack && j[k]!==undefined) check(arr(j[k]).every(obj));
     for(const key of ['circles','labels','ref','places','books','offsets','samples','own','guesses'])
@@ -737,7 +820,7 @@
     check(Object.values(ps.D01?.circles||{}).every(xs=>arr(xs).every(n=>Number.isInteger(n)&&n>=0)));
     const nonnegative=x=>Number.isSafeInteger(x)&&x>=0;
     const types=['','说满','归属','遗漏','无问题'];
-    const counts={D00:2,D01:4,D02:4,D03:5,D04:5};
+    const counts={D00:2,D01:4,D02:4,D03:5,D04:5,D05:3,D06:5,D07:4,D08:4,D09:4};
     for(const [id,n] of Object.entries(counts)){
       const s=ps[id]||{};
       if(s.tab!==undefined)check(nonnegative(s.tab)&&s.tab<n);
@@ -746,6 +829,35 @@
     }
     check(Object.values(ps.info?.own||{}).every(x=>typeof x==='string'));
     check(Object.values(ps.D01?.samples||{}).every(str));
+    const optional=(s,k,ok)=>{if(Object.hasOwn(s,k))check(ok(s[k]));};
+    const text=x=>typeof x==='string',bool=x=>typeof x==='boolean';
+    const mapOf=f=>x=>obj(x)&&Object.values(x).every(f);
+    const oneOf=(...xs)=>x=>xs.includes(x);
+    const five=ps.D05||{},six=ps.D06||{},seven=ps.D07||{},eight=ps.D08||{},nine=ps.D09||{};
+    optional(five,'thr',v=>Number.isInteger(v)&&v>=0&&v<=999999);
+    optional(five,'edits',mapOf(mapOf(text)));
+    optional(five,'use',mapOf(v=>text(v)&&/^(signed|own|alt\d+)$/.test(v)));
+    optional(five,'doc',nonnegative);
+    optional(six,'cond',oneOf('D2A','D2B','D2C'));
+    optional(six,'paste',text);
+    optional(six,'fromPair',bool);
+    for(const page of [six,seven,nine])optional(page,'samples',mapOf(str));
+    optional(six,'pastedRows',mapOf(x=>x===''||text(x)&&/^(10|[1-9])$/.test(x)));
+    optional(six,'usePaste',bool);
+    optional(six,'rows',mapOf(mapOf(x=>x===''||/^(10|[1-9])$/.test(String(x))&&['string','number'].includes(typeof x))));
+    optional(seven,'mine',mapOf(mapOf(oneOf('材料','自知','推测',''))));
+    optional(seven,'reveal',bool);
+    optional(seven,'toyB',x=>x===null||Array.isArray(x)&&x.length===10&&x.every(oneOf('删','改述','语气','事实')));
+    for(const k of ['ta','tb'])optional(eight,k,text);
+    for(const k of ['a','b'])optional(eight,k,oneOf('own','inoue-kaigo-draft','chokugo-seibun'));
+    optional(eight,'unit',oneOf('char','word'));
+    optional(eight,'algorithm',oneOf('difflib','lcs'));
+    optional(eight,'eight',bool);
+    optional(eight,'normalize',v=>arr(v).every(oneOf('kyujitai','odoriji','dakuten','width','punct')));
+    const variant=k=>/^V(0[1-9]|1\d|20)$/.test(k);
+    optional(nine,'mine',x=>obj(x)&&Object.keys(x).every(variant)&&Object.values(x).every(oneOf('','删去内容','改换说话人或转述方式','改变语气','改变事实陈述')));
+    optional(nine,'ex',x=>arr(x).every(variant)&&new Set(x).size===x.length);
+
     const fit=ps.D02||{};
     if(fit.pair!==undefined)check([2,3].includes(fit.pair));
     if(fit.passage!==undefined)check(typeof fit.passage==='string');
@@ -811,7 +923,7 @@
 
   const api = {
     splitSentences, parseMdTable, parseTimeline, coverVariants, monthDayForms, checkLabelDate, toKanjiNum, matchVariants, variantRowsFromTable,
-    validateReading, readingSize, positionPassage, orderRuns, pickRun, emptyThrough, exportThrough, importThrough, planPreclass, THROUGH_KEYS,
+    calendar, writingChoice, dateGap, scoreVariants, dateHits, validateReading, readingSize, positionPassage, orderRuns, pickRun, emptyThrough, exportThrough, importThrough, planPreclass, THROUGH_KEYS,
     hasCJK, KYUJITAI, tokenize, normalizeUnits, units,
     SequenceMatcher, lcsTable, lcsBacktrack, lcsOpcodes, align, toTEI,
     splitPages, quoteUnits, quoteCheck, QUOTE_STATUS_ZH,

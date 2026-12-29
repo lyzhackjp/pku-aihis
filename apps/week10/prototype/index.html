@@ -20,6 +20,7 @@
 <script src="w10-labs4.js"></script>
 <script src="w10-labs5.js"></script>
 <script src="reading.js"></script>
+<script src="examine.js"></script>
 <!-- 模型接入（ES 模块；须经 HTTP 打开）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w10-live.js"></script>
 </head><body><div id="app"></div>
@@ -40,20 +41,20 @@
 <deck-slide slide-id="D04" data-status="implemented" kicker="D04 / 一 读法 1.3" header-title="拆成可核的话：原子主张与引文核对" transition="把一段回答拆成可以逐条核对的话。" theme="light" layout="workbench" mode="实际计算（FActScore、要点召回、覆盖率）；模型回答为预存回放或&quot;待课前运行&quot;｜浏览器实时（quote-check、FActScore）／保存结果回放（回答）" notes="目的：让学生分清&quot;引文在不在&quot;（程序可做）、&quot;概括对不对&quot;（人判断）、&quot;漏了什么&quot;（只有读过原文的人能查）。
 范例引导：学生拆五条、贴原文；演示&quot;加剧&quot;改&quot;导致&quot;仍过门槛，看标红的字。
 机制背景：程序核引文。覆盖全部时区分连续和拼接，覆盖不足时按当前门槛区分近似和未核实。学生另判概括与要点。"><claims-lab></claims-lab><div slot="footer">D04 · 浏览器实时（quote-check、FActScore）／保存结果回放（回答）；讲义 1.3（含 llm-for-zotero 注）</div></deck-slide>
-<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 二 成文 2.1" header-title="当时的文本与事后的叙述" transition="回答里的&quot;背景&quot;，先要问每份材料是什么时候写的。" theme="light" layout="flow4" mode="实际计算；材料为静态｜浏览器实时（距离与标签）／静态内容（材料）" notes="目的：让学生把事件、自署、实际成文、首次公开四种时间分开记。
-范例引导：先填埃姆斯三行，再改袁世凯自述的成文时间，看标签变化。
+<deck-slide slide-id="D05" data-status="implemented" kicker="D05 / 二 成文 2.1" header-title="当时的文本与事后的叙述" transition="回答里的&quot;背景&quot;，先要问每份材料是什么时候写的。" theme="light" layout="flow4" mode="实际计算；材料为静态｜浏览器实时（距离与标签）／静态内容（材料）" notes="目的：让学生把事件、自署、实际成文、首次公开四种时间分开记。
+范例引导：切换袁世凯自述的成文假设，按事件与首次公开的距离对照。可改四种时间和阈值，另读原纪年与依据。
 机制背景：成文距离按公历计算；原文纪年并列，不自动换算；阈值为本课约定，可调。"><chengwen-lab></chengwen-lab><div slot="footer">D05 · 浏览器实时（距离与标签）／静态内容（材料）；讲义 2.1</div></deck-slide>
-<deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 二 成文 2.2" header-title="起草链：让模型写起草经过" transition="请模型写一份起草经过，再一步一步对照年表。" theme="light" layout="workbench" mode="实际调用／预存回放／网页版粘贴；对照为实际计算（timeline-match、set-overlap）｜保存结果回放／浏览器实时（timeline-match）" notes="目的：让学生看到不给材料、给材料、要求标注三种条件下时间线的差别。
-范例引导：约 3 分钟放三条件；对照简表 2 分钟；四项计数读给全班。
+<deck-slide slide-id="D06" data-status="implemented" kicker="D06 / 二 成文 2.2" header-title="起草链：让模型写起草经过" transition="请模型写一份起草经过，再一步一步对照年表。" theme="light" layout="workbench" mode="实际调用／预存回放／网页版粘贴；对照为实际计算（timeline-match、set-overlap）｜保存结果回放／浏览器实时（timeline-match）" notes="目的：让学生看到不给材料、给材料、要求标注三种条件下时间线的差别。
+范例引导：先按十行简表核对。展开读受命和换手，选择三种条件或粘贴，逐步选择对应行或多出。回查录文，比较采样。
 机制背景：模糊日期按本课约定化区间；预填对应行按日期相交与文字二字组 Jaccard；学生可改。"><chain-lab></chain-lab><div slot="footer">D06 · 保存结果回放／浏览器实时（timeline-match）；讲义 2.2 @fig-chain、演示②</div></deck-slide>
-<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 二 成文 2.3" header-title="背景知识从哪里来：出处层级" transition="时间线的每一步来自哪里？请模型自己标，再由我们抽查。" theme="light" layout="flow4" mode="实际计算（label-agree、日期抽查）；时间线为预存回放；κ 小例子为教学构造｜浏览器实时（label-agree）／保存结果回放（D2B、D2C）／教学构造（κ 小例子）" notes="目的：让学生把［自知］［推测］当作待查线索，并知道［材料］也要抽查。
-范例引导：学生给 D2B 标三种记号 3 分钟；展示 D2C 与一致率；点开不一致的格。
+<deck-slide slide-id="D07" data-status="implemented" kicker="D07 / 二 成文 2.3" header-title="背景知识从哪里来：出处层级" transition="时间线的每一步来自哪里？请模型自己标，再由我们抽查。" theme="light" layout="flow4" mode="实际计算（label-agree、日期抽查）；时间线为预存回放；κ 小例子为教学构造｜浏览器实时（label-agree）／保存结果回放（D2B、D2C）／教学构造（κ 小例子）" notes="目的：让学生把［自知］［推测］当作待查线索，并知道［材料］也要抽查。
+范例引导：先标同一份 D2C，再揭开自标，点矩阵回查。月日命中后还要核对人和事。改十例之一看一致率与 κ。
 机制背景：一致率、κ、混淆矩阵；［材料：月日］到年表录文中查月日与关键词。"><layers-lab></layers-lab><div slot="footer">D07 · 浏览器实时（label-agree）／保存结果回放（D2B、D2C）／教学构造（κ 小例子）；讲义 2.3</div></deck-slide>
-<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 三 对校 3.1" header-title="机器怎样对校：井上草案与成文" transition="对齐交给程序：先看井上草案与成文。" theme="light" layout="flow4" mode="实际计算（seq-align）｜浏览器实时（seq-align）" notes="目的：让学生看到比对单位与归一一改，异文数就变；程序比不出先后。
-范例引导：默认八处视图；切字／词、开关踊字，各一次；最后切换初稿之争两说。
+<deck-slide slide-id="D08" data-status="implemented" kicker="D08 / 三 对校 3.1" header-title="机器怎样对校：井上草案与成文" transition="对齐交给程序：先看井上草案与成文。" theme="light" layout="flow4" mode="实际计算（seq-align）｜浏览器实时（seq-align）" notes="目的：让学生看到比对单位与归一一改，异文数就变；程序比不出先后。
+范例引导：选本后到对齐页切换单位和踊字。异文页对读八处附近或全部异文，回看初稿之争。
 机制背景：seq-align：difflib 兼容（Python SequenceMatcher 移植，autojunk 关）与 LCS 两种；每处异文带原文下标。"><align8-lab></align8-lab><div slot="footer">D08 · 浏览器实时（seq-align）；讲义 3.1 @fig-align、附录井上草案与成文</div></deck-slide>
-<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 三 对校 3.2" header-title="让模型对校会怎样：分工" transition="分类可以交给模型，但准确率要拿自己的标注来量。" theme="light" layout="flow4" mode="静态（两项研究）；小练习为实际计算；练习的规则与数字标&quot;教学构造&quot;｜静态内容（两项研究）／浏览器实时（一致率、κ）／教学构造（练习规则）" notes="目的：让学生知道对齐、分类、判断三步的分工，以及&quot;准确率&quot;相对于谁。
-范例引导：分工表讲一遍；小练习留作课后。
+<deck-slide slide-id="D09" data-status="implemented" kicker="D09 / 三 对校 3.2" header-title="让模型对校会怎样：分工" transition="分类可以交给模型，但准确率要拿自己的标注来量。" theme="light" layout="flow4" mode="静态（两项研究）；小练习为实际计算；练习的规则与数字标&quot;教学构造&quot;｜静态内容（两项研究）／浏览器实时（一致率、κ）／教学构造（练习规则）" notes="目的：让学生知道对齐、分类、判断三步的分工，以及&quot;准确率&quot;相对于谁。
+范例引导：用预设四类标注埃姆斯两本的 20 处异文。选 4 处示例排除后，与 C02A 对照，检查分歧和分母。
 机制背景：以学生标注为答案，计算 C02A 模型分类的一致率与 κ。"><division-lab></division-lab><div slot="footer">D09 · 静态内容（两项研究）／浏览器实时（一致率、κ）／教学构造（练习规则）；讲义 3.2 @fig-division</div></deck-slide>
 <deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 三 对校 3.3" header-title="埃姆斯电报两本" transition="现在看埃姆斯电报：程序比出二十处，哪几处要紧由我们判断。" theme="light" layout="workbench" mode="实际计算（seq-align 复现对齐表、召回与多报）；模型分类与直接对校为预存回放｜浏览器实时（seq-align 复现）／保存结果回放（C02A、C02B）" notes="目的：让学生亲眼看到对齐表在页面上算出来，并与课前脚本一致；体会&quot;生成不是比对&quot;。
 范例引导：读中译 2 分钟；两人一组写三处效果 6 分钟；看模型分类 3 分钟。

@@ -1,10 +1,10 @@
-/* 第十周 D00–D04｜候选，未经教师确认。共用原周页号、贯穿记录和模型门禁。 */
+/* 第十周 D00–D09｜候选，未经教师确认。共用原周页号、贯穿记录和模型门禁。 */
 (() => {
   'use strict';
   const {esc:h,register,rerender,store,download}=window.Deck;
   const W=window.W10,{Through:T,Mat:M,L,Model}=W,S=window.W10_STATIC;
   const terms=window.DECK_DATA.glossary.categories.flatMap(c=>c.terms);
-  const glossary=terms.slice(0,8);
+  const glossary=terms.slice(0,18);
   const brief=['单次可容纳的词元总量有上限。','同一段放到中间，模型可能用得较差。','输入变长，模型利用信息的表现可能下降。','从原文出发，看摘要少了哪一点。','删去限定后，结论的范围或语气变了。','分清谁提出、谁转述、谁赞成。','拆到可以单独核对的一项判断。','回原文查这项判断有没有依据。'];
   const models={deepseek:'DeepSeek',kimi:'Kimi',gemini:'Gemini 网页',chatgpt:'ChatGPT 网页'};
   const fmt=n=>n==null?'—':String(Math.round(n*1000)/1000);
@@ -36,6 +36,16 @@
   const table={D00:['导读','运行性质'],D01:['回答对读','核第 175 页','圈句汇总','条件与记录'],D02:['选段','研究对照','按组计分','移动原段'],D03:['三种问题','逐句判读','按页汇总','整篇遗漏','研究'],D04:['拆主张','核引文','查遗漏','示范','进阶']};
   const heads={D00:'人工智能辅助文献阅读',D01:'告密导致了政变，还是加剧了政变？',D02:'交给模型读哪几节？',D03:'摘要在哪一步走样？',D04:'一句话能拆出几条主张？'};
   const termIds={D02:[0,1,2],D03:[3,4,5],D04:[6,7]};
+  Object.assign(table,{
+    D05:['成文距离','填四时','材料依据'],D06:['简表','分步对读','时间线','配行','采样'],
+    D07:['先标后看','分歧','十例算 κ','提示与研究'],D08:['两本','对齐','异文','初稿之争'],D09:['四步','研究','定类','计分']
+  });
+  Object.assign(heads,{
+    D05:'落款那天就写成了吗？',D06:'谁接手了《教育勅語》的起草？',
+    D07:'这一步的依据在哪里？',D08:'两份文字从哪里开始不同？',D09:'异文由谁来判？'
+  });
+  Object.assign(termIds,{D05:[8],D07:[9,10,11],D08:[12,13,14,15,16],D09:[17]});
+  brief.push('谁在何时、为何写下这段话。','训练中学到的知识，出处常难追查。','这一次对话提供的材料。','两条信息无法同时成立。','用来对校的一份文本。','两本在同一位置的不同读法。','按所选单位排出两本的对应关系。','比较时把什么算作一项。','逐处记录读法和所属版本。','按约定的类别解释每处差异。');
   class Reading extends HTMLElement {
     connectedCallback(){
       this.pid=this.closest('deck-slide').getAttribute('slide-id');
@@ -97,8 +107,8 @@
     render(){
       const id=this.pid,ids=termIds[id]||[],j=this.s.word,has=ids.includes(j);
       const body=this[id]();
-      const tally=['D01','D03','D04'].includes(id)?`<span role="status" class="rd-tally">对照单 ${T.get().sheet.length} 条</span>`:'';
-      const foot=ids.length?`<div class="rd-terms">${line(ids.map(i=>btn('term:'+i,glossary[i].term,i===j)).join(''))}${line(has?h(brief[j])+btn('read','详读'):note('点词查看简释'))}</div>`:note(id==='D00'?'北京大学历史学系　·　2026 秋　　候选，未经教师确认':'胡适致罗尔纲，1936 年　“有几分证据，说几分话。”　《师门五年记·胡适琐记》增补本，第 43 页');
+      const tally=['D01','D03','D04','D06','D07'].includes(id)?`<span role="status" class="rd-tally">对照单 ${T.get().sheet.length} 条</span>`:'';
+      const foot=ids.length?`<div class="rd-terms">${line(ids.map(i=>btn('term:'+i,glossary[i].term,i===j)).join(''))}${line(has?h(brief[j])+btn('read','详读'):note('点词查看简释'))}</div>`:note(id==='D06'?'稲田正次《教育勅語成立過程の研究》（1971），原书第 396–398 页。简表为本课摘编。':id==='D00'?'北京大学历史学系　·　2026 秋　　候选，未经教师确认':'胡适致罗尔纲，1936 年　“有几分证据，说几分话。”　《师门五年记·胡适琐记》增补本，第 43 页');
       rerender(this,`<div class="rd-head"><div><small>第十周　／　${id}　 ${h(Deck.pageById(id).section)}${tally}</small><h2>${heads[id]}</h2></div>${line(choice('tab',table[id],this.tab))}</div><div class="rd-stage">${body}</div><div class="rd-foot">${foot}</div>`);
     }
     change(k,v){
@@ -563,5 +573,6 @@
     if(e.target.closest('[data-open-info]')){e.stopPropagation();info();}
     if(e.target.closest('[data-act=entry][data-entry=concepts]')){e.stopPropagation();lookup(host,termIds[host.pid]?.[0]??0);}
   },true);
+  W.reading={Reading,models,fmt,num,btn,sel,choice,edit,bar,pair,line,note,title,steps,mode,parts,panel};
   for(const name of ['hero-cover10','demo1-lab','fit-lab','three-lab','claims-lab'])register(name,class extends Reading{});
 })();

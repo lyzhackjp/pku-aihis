@@ -1,4 +1,4 @@
-/* 第十周页面组件（四）：第二批 D05、D09、D13、D21｜候选，未经教师确认｜2026-11-17 */
+/* 第十周页面组件（四）：第二批 D13、D21｜候选，未经教师确认｜2026-11-17 */
 (() => {
   'use strict';
   const { esc, register } = window.Deck;
@@ -7,56 +7,6 @@
   const fmt = (x, d = 3) => (x == null || Number.isNaN(x) ? '—' : String(Math.round(x * 10 ** d) / 10 ** d));
 
 
-
-  /* ================= D05 当时的文本与事后的叙述 ================= */
-  const CW = [
-    { doc_id: 'ems-a', title: '阿贝肯原电', event: '1870-07-13', signed: '1870-07-13', alt: [], printed: '', note: '内部报告，后收入俾斯麦全集', basis: 'GHDI 德文页' },
-    { doc_id: 'ems-b', title: '俾斯麦新闻稿', event: '1870-07-13', signed: '1870-07-13', alt: [], printed: '1870-07-13', note: '同日发布', basis: 'GHDI' },
-    { doc_id: 'ems-memoir', title: '俾斯麦回忆录相关一段', event: '1870-07-13', signed: '', alt: [{ date: '1890', certainty: '约数', basis: '事后约二十年（约数，待核 A-04）' }], printed: '', note: 'GHDI 编者提醒须审慎使用', basis: 'GHDI 编者按' },
-    { doc_id: 'yuan', title: '袁世凯《戊戌日记》', event_raw: '光绪二十四年八月初三至初五日前后', event: '1898-09-20', signed_raw: '八月十四日记于天津督署', signed: '1898-09-29', alt: [{ date: '1904', certainty: '推测', basis: '刘凤翰 1969 推测为光绪三十年以后补作（第 141、148 页）' }], printed_raw: '宣统元年（南通本）', printed: '1909', note: '另有 1926 年《申报》本、北京历史博物馆藏钞本', basis: '刘凤翰 1969；成文时间有争议' },
-    { doc_id: 'inoue-t', title: '井上哲次郎的回忆（『釈明教育勅語衍義』）', event_raw: '明治二十四年', event: '1891', signed_raw: '昭和十七年十月', signed: '1942-10', alt: [], printed: '1942-10', note: '作者自承"もう五十二年も前のことで正確なことは云へない"', basis: '稲田第 338 页引；原书页码待核（B-04）' },
-  ];
-  const yrs = (a, b) => { const p = (s) => { const m = String(s || '').match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/); return m ? Date.UTC(+m[1], (+m[2] || 1) - 1, +m[3] || 1) : null; }; const x = p(a), y = p(b); return x == null || y == null ? null : (y - x) / 86400000; };
-  class Chengwen extends Lab {
-    defaults() { return { thr: 30, edits: {}, use: {} }; }
-    render() {
-      const s = this.s, rows = CW.map((r) => ({ ...r, ...(s.edits[r.doc_id] || {}) }));
-      const lab = (d) => (d == null ? '—' : d <= s.thr ? '当时的文本' : '事后的叙述');
-      const span = (d) => (d == null ? '—' : d < 60 ? `${Math.round(d)} 日` : `${(d / 365.25).toFixed(1)} 年`);
-      this.out(`<p class="sub">阈值（本课约定，可调）：成文距离不超过 <input data-o="thr" size="4" value="${s.thr}"> 日为"当时的文本"。原文纪年照录在旁，公历另列，不自动换算。</p>
-        <table class="items"><tr><th>文本</th><th>所记事件</th><th>自署时间</th><th>采信的成文时间</th><th>首次公开</th><th>成文距离</th><th>标签</th><th>依据与问题</th></tr>
-        ${rows.map((r) => { const opts = [['signed', `自署 ${r.signed || '（无）'}`], ...r.alt.map((a, i) => [`alt${i}`, `${a.certainty} ${a.date}`])]; const u = s.use[r.doc_id] || (r.signed ? 'signed' : 'alt0'); const w = u === 'signed' ? r.signed : r.alt[+u.slice(3)]?.date; const d = yrs(r.event, w), dp = yrs(r.event, r.printed);
-          const fuzzy = u !== 'signed' && r.alt[+u.slice(3)]?.certainty !== '确定';
-          return `<tr><td><b>${esc(r.title)}</b></td><td>${r.event_raw ? esc(r.event_raw) + '<br>' : ''}<input data-ed="${r.doc_id}|event" value="${esc(r.event)}" size="10"></td><td>${r.signed_raw ? esc(r.signed_raw) + '<br>' : ''}<input data-ed="${r.doc_id}|signed" value="${esc(r.signed)}" size="10"></td><td><select data-use="${r.doc_id}">${opts.map(([v, l]) => `<option value="${v}" ${v === u ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${fuzzy ? '<br><span class="w10-fuzzy">推测或约数</span>' : ''}</td><td>${r.printed_raw ? esc(r.printed_raw) + '<br>' : ''}${esc(r.printed || '—')}</td><td>${span(d)}<br><span class="sub">刊行距离 ${span(dp)}</span></td><td><b>${lab(d)}</b></td><td class="sub">${esc(r.note)}；${esc(r.basis)}</td></tr>`; }).join('')}</table>
-        <p class="w10-sum">把袁世凯自述的"采信的成文时间"从自署（政变后九天）改成刘凤翰的补作推测，标签就从"当时的文本"变成"事后的叙述"：标签取决于你采信哪一种成文时间。<span class="sub">（扩充部分乙二 @fig-chengwen；距离为实际计算，阈值是本课约定）</span></p>
-        <details><summary>进阶：为自己的一份回忆录或日记填表</summary><p class="sub">用顶栏"导入表格"导入成文表（类型"成文表"），每份材料分开记事件、自署、实际成文、首次公开四种时间；页面对自署与推定两种成文时间各算一次。本批先做三组预置材料，导入的成文表存在贯穿记录里（${Through.get().chengwen.length} 行）。</p></details>`);
-    }
-    onChange(e) { const t = e.target; if (t.dataset.o) return this.set({ [t.dataset.o]: +t.value || 30 }); if (t.dataset.use) return this.set({ use: { ...this.s.use, [t.dataset.use]: t.value } }); if (t.dataset.ed) { const [id, f] = t.dataset.ed.split('|'); this.set({ edits: { ...this.s.edits, [id]: { ...(this.s.edits[id] || {}), [f]: t.value.trim() } } }); } }
-  }
-  register('chengwen-lab', Chengwen);
-
-  /* ================= D09 让模型对校会怎样 ================= */
-  const CAT = S.emsCategories.map(([, l]) => l);
-  class Division extends Lab {
-    defaults() { return { preset: 'deepseek', mine: {}, ex: [] }; }
-    render() {
-      const s = this.s, A = Mat.text('ems-a'), B = Mat.text('ems-b'), res = L.align(A, B, { unit: 'word' });
-      const { run } = W.pickedRun('C02A', s.preset);
-      const t = run ? L.parseMdTable(run.reply) : null, mrows = L.variantRowsFromTable(t);
-      const model = {}; for (const r of mrows) { const n = String(r.id).match(/\d+/)?.[0]; if (n) model['V' + n.padStart(2, '0')] = CAT.find((c) => r.category.includes(c)) || r.category || null; }
-      const items = res.variants.filter((v) => !s.ex.includes(v.variant_id)).map((v) => ({ item_id: v.variant_id, label_a: s.mine[v.variant_id] || null, label_b: model[v.variant_id] || null }));
-      const ag = L.agreement(items, CAT);
-      this.out(`<div class="w9-two"><section class="w9-col"><header><b>版本比对的分工（讲义 @fig-division）</b></header><table class="items"><tr><th>步骤</th><th>交给谁</th><th>理由与要留的记录</th><th>页</th></tr>${S.division.map(([a, b, c, p]) => `<tr><td>${esc(a)}</td><td><b>${esc(b)}</b></td><td>${esc(c)}</td><td>${p.split('、').map((x) => `<a href="#${x}">${x}</a>`).join('、')}</td></tr>`).join('')}</table>
-          <p class="sub">陈垣评理校："最高妙者此法，最危险者亦此法。"模型不拿两个本子逐字相比，只凭文理说"此处当作某字"，做的就是不出校记的理校（第六周）。</p></section>
-        <section class="w9-col"><header><b>两项研究</b></header><div class="w10-tcard"><b>Beshero-Bondar 2023</b><p>2023 年上半年的 ChatGPT 与 7 月的 Claude 直接列《弗兰肯斯坦》几个本子的异文：漏标点差别、把相同处报成异文、没发现词序颠倒、报告并未省略的"省略"；重做仍不稳定。项目最终由编者用标记规定比对单位，交 CollateX 对齐。</p></div><div class="w10-tcard"><b>Turnbull 2025（Rdgai）</b><p>对齐与校勘记由人或程序完成，人定类别、给示例，模型给其余异文分类并写理由。阿拉伯语《约翰福音》第 8 章 800 多处；当时最好的 Claude 3.5 Sonnet 每类 10 个示例，准确率 91.4%；作者强调每份文献都要单独验证。</p></div></section></div>
-        <div class="w9-toolbar"><b>Rdgai 式小练习（埃姆斯 20 处）</b>　模型 <select data-o="preset">${['deepseek', 'kimi'].map((p) => `<option value="${p}" ${p === s.preset ? 'selected' : ''}>${esc(W.PRESET_LABEL[p])}</option>`).join('')}</select> ${W.badge(run)}　<span class="sub">先给每处定类；勾 4 处作"示例"（示例不计分），其余以你的标注为答案，量 C02A 模型分类的一致率与 κ。</span></div>
-        ${run ? '' : '<p class="w10-pending">C02A 待课前运行。</p>'}
-        <table class="items w10-vtab"><tr><th>示例</th><th>#</th><th>甲</th><th>乙</th><th>我的类别</th><th>模型的类别</th></tr>${res.variants.map((v) => `<tr class="${s.ex.includes(v.variant_id) ? 'w10-mine' : ''}"><td><input type="checkbox" data-ex="${v.variant_id}" ${s.ex.includes(v.variant_id) ? 'checked' : ''}></td><td>${v.variant_id}</td><td>${esc(v.a_text) || '—'}</td><td>${esc(v.b_text) || '—'}</td><td><select data-mine="${v.variant_id}"><option value=""></option>${CAT.map((c) => `<option ${s.mine[v.variant_id] === c ? 'selected' : ''}>${c}</option>`).join('')}</select></td><td class="${model[v.variant_id] && s.mine[v.variant_id] && model[v.variant_id] !== s.mine[v.variant_id] ? 'nil' : ''}">${esc(model[v.variant_id] || '—')}</td></tr>`).join('')}</table>
-        <p class="w10-sum"><b>一致率与 κ（实际计算）</b>：示例 ${s.ex.length} 处不计；可比 ${ag.N} 处；p<sub>o</sub> ＝ ${fmt(ag.po)}；κ ＝ <b>${fmt(ag.kappa)}</b>${ag.disagreements.length ? `；不一致：${ag.disagreements.join('、')}` : ''}。<span class="sub">练习规则是本课的简化（教学构造）：真正的 Rdgai 把示例写进提示再请模型分类；这里的模型分类来自 C02A（提示里没有你的示例），所以换示例只改变"哪几处不计分"。准确率是相对于你自己的标注，换一个人、一套类别就要重算。</span></p>`);
-    }
-    onChange(e) { const t = e.target; if (t.dataset.o) return this.set({ [t.dataset.o]: t.value }); if (t.dataset.mine) return this.set({ mine: { ...this.s.mine, [t.dataset.mine]: t.value } }); if (t.dataset.ex) { const ex = new Set(this.s.ex); t.checked ? ex.add(t.dataset.ex) : ex.delete(t.dataset.ex); this.set({ ex: [...ex] }); Through.get().varlabels = Object.entries(this.s.mine).map(([v, c]) => ({ variant_id: v, category: c, labeler: 'student', is_example: this.s.ex.includes(v) })); Through.save(); } }
-  }
-  register('division-lab', Division);
 
   /* ================= D13 论证缺口 ================= */
   const DEBATE = [

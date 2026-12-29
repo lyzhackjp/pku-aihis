@@ -111,3 +111,38 @@
  .rd-stage{gap:10px}
  .rd button,.rd select{padding:6px 10px}
 }
+
+/* 成文与对校。正文可逐段翻阅，查词与当前算例始终同屏。 */
+.rd-ex input{font:inherit;border:1px solid #91aaa5;background:white;color:var(--ink);padding:5px;border-radius:4px}
+.rd-ex .rd-step{font:600 1.27em/1.5 "Songti SC",serif;color:var(--jade);padding-left:1em;border-left:4px solid #be633d}
+.rd-ex .rd-scores strong{font-size:clamp(23px,2.1vw,36px)}
+.rd-ex .rd-scores{gap:9px}
+.rd-ex .rd-track{display:grid;border-left:2px solid var(--jade);margin-left:8px;gap:.9em;padding:.4em 0}
+.rd-track div{padding-left:1.25em;position:relative;font-variant-numeric:tabular-nums}
+.rd-track div:before{content:"";position:absolute;left:-7px;top:.45em;width:12px;height:12px;background:var(--jade);border-radius:50%}
+.rd-track div:nth-child(2){color:var(--brick);font-weight:600}
+.rd-track div:nth-child(2):before{background:var(--brick)}
+.rd-track.uncertain div:nth-child(2){outline:1px dashed var(--brick);outline-offset:3px}
+.rd-route{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:.6em 0}
+.rd-ex .rd-route button{font:600 1.25em Georgia,serif;padding:.55em}
+.rd-ex a{color:var(--jade);text-decoration:underline;text-underline-offset:.18em}
+.rd-ex table.rd-matrix{table-layout:fixed;border-collapse:collapse;width:100%;text-align:center}
+.rd-matrix td,.rd-matrix th{padding:4px;border-bottom:1px solid var(--line);font-weight:500}
+.rd-matrix td.same{background:#d3e9de}
+.rd-matrix button{width:100%;font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ .rd-ex .rd-stage,.rd-ex .rd-pair,.rd-ex .rd-pair section{gap:6px}
+ .rd-ex .rd-pair section{padding-top:6px}
+ .rd-ex .rd-terms .rd-line{justify-content:flex-start}
+ .rd-ex .rd-terms button{padding:5px}
+ .rd-ex .rd-scores strong{font-size:21px}
+ .rd-ex .rd-step{font-size:19px;line-height:1.42}
+ .rd-ex .rd-track{gap:10px}
+ .rd-ex .rd-matrix td,.rd-ex .rd-matrix th{padding:2px;font-size:14px}
+ .rd-ex .rd-matrix button{padding:4px}
+ .rd-ex select[data-k="doc"],.rd-ex select[data-k="category"]{max-width:240px}
+ .rd-ex .rd-route button{padding:7px}
+ .rd-ex .rd-head>.rd-line{gap:4px}
+ .rd-ex .rd-head button{padding:6px}
+ .rd-ex .rd-stage>section{min-height:0}
+}
