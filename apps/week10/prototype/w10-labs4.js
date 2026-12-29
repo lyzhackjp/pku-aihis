@@ -1,4 +1,4 @@
-/* 第十周页面组件（四）：第二批 D02、D05、D09、D13、D21｜候选，未经教师确认｜2026-11-17 */
+/* 第十周页面组件（四）：第二批 D05、D09、D13、D21｜候选，未经教师确认｜2026-11-17 */
 (() => {
   'use strict';
   const { esc, register } = window.Deck;
@@ -6,56 +6,7 @@
   const S = window.W10_STATIC;
   const fmt = (x, d = 3) => (x == null || Number.isNaN(x) ? '—' : String(Math.round(x * 10 ** d) / 10 ** d));
 
-  /* ================= D02 放得进，读不完 ================= */
-  // 茅文三期的节次与页码据原刊；字数只对本机材料包里有正文的两节实算，其余写"未知"
-  const MAO_PARTS = [
-    { id: 'mao-history', title: '第一节　学术史与本文之旨趣', issue: '第 4 期', pages: '197—208' },
-    { id: null, title: '第二至六节　政变过程的逐日考订', issue: '第 4—6 期', pages: '208—174' },
-    { id: 'mao-conclusion', title: '第七节　结论', issue: '第 6 期', pages: '174—176' },
-  ];
-  // 粗估（非官方分词器，页上写明）：汉字、假名 1 字≈1 词元；西文 4 个字符≈1 词元
-  function tokEst(t) { const cjk = (t.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length; return Math.round(cjk + (t.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\s]/gu, '').length) / 4); }
-  const STUDIES = [
-    { n: 'Liu 等 2024：中段遗失', vary: '答案段在一串段落中的位置', fixed: '问题、段落内容、总长度', find: '答案段在开头或结尾时答得好，放在中段明显变差' },
-    { n: 'Chroma 2025：上下文衰减', vary: '"草堆"的长度与干扰句的数量', fixed: '"针"与问题', find: '长度一增、干扰一多，表现就下降；讲义所引一项：同一问题给约三百词的相关部分与给约十一万词的全文，后者明显变差' },
-    { n: 'Karpinska 等 2024：NoCha', vary: '一对真假句只差一处；按对计分', fixed: '书是测试前一两年新出版的小说，模型没见过', find: '当时最好的 GPT-4o 55.8%，开放权重模型都低于随机基线 25%；排行榜 2025-07-18 后未更新' },
-  ];
-  class Fit extends Lab {
-    defaults() { return { pick: ['mao-conclusion'], pair: 2, flips: 0, hits: 0, pos: 'middle', passage: '' }; }
-    render() {
-      const s = this.s, loaded = MAO_PARTS.filter((p) => p.id && Mat.has(p.id));
-      const chosen = MAO_PARTS.filter((p) => p.id && s.pick.includes(p.id) && Mat.has(p.id));
-      const text = chosen.map((p) => Mat.text(p.id)).join('\n'), chars = text.replace(/〔原刊第\d+页〕|\s|\x82/g, '').length;
-      const base = 1 / 2 ** s.pair;
-      this.out(`<div class="w9-two"><section class="w9-col"><header><b>茅文结构条</b>（《近代史研究》2002 年第 4—6 期）</header>
-        <table class="items">${MAO_PARTS.map((p) => { const t = p.id ? Mat.text(p.id) : ''; return `<tr><td>${p.id ? `<input type="checkbox" data-pick="${p.id}" ${s.pick.includes(p.id) ? 'checked' : ''} ${t ? '' : 'disabled'}>` : ''}</td><td>${esc(p.title)}</td><td>${esc(p.issue)}</td><td>原刊 ${esc(p.pages)}</td><td>${t ? `${t.replace(/〔原刊第\d+页〕|\s|\x82/g, '').length.toLocaleString()} 字（实算）` : p.id ? '<span class="nil">需材料包</span>' : '未录入，字数未知'}</td></tr>`; }).join('')}</table>
-        <p class="sub">全文三期约十四万字（据第 4 期编者按的估计；本课只录了两节，其余字数不知道，不用估计数冒充实数）。${loaded.length ? '' : '本机材料包未载入，两节字数也无法实算。'}</p>
-        <p class="w10-sum"><b>送给模型的篇幅（实际计算）</b>：${chosen.length ? `${chars.toLocaleString()} 字；词元粗估约 ${tokEst(text).toLocaleString()}` : '未选'}　<span class="sub">粗估办法：汉字、假名 1 字≈1 词元，西文 4 个字符≈1 词元；两家都没有可离线用的官方分词器，实际数以接口返回的用量为准（课前运行记录里的 usage）。两节都在 DeepSeek、Kimi 的上下文窗口之内：放得进，不等于读得完。</span></p></section>
-        <section class="w9-col"><header><b>三项研究：变的是什么，不变的是什么</b></header>${STUDIES.map((x) => `<div class="w10-tcard"><b>${esc(x.n)}</b><p class="sub">变：${esc(x.vary)}｜不变：${esc(x.fixed)}</p><p>${esc(x.find)}</p></div>`).join('')}<p class="sub">数字只用讲义 1.1 所引，注明测试年份与模型；本页不画"位置—准确率"曲线（没有本课自己的数据）。</p></section></div>
-        <details><summary>进阶（扩充部分甲一）：按对计分的随机基线</summary><p>每对 <select data-o="pair"><option ${s.pair == 2 ? 'selected' : ''}>2</option><option ${s.pair == 3 ? 'selected' : ''}>3</option></select> 句，全部判对才算这一对答对；随手猜的基线 ＝ (1/2)<sup>${s.pair}</sup> ＝ <b>${fmt(base)}</b>，按句计分是 0.5。
-          <button class="small" data-x="flip">代掷硬币 100 对</button> 已掷 ${s.flips} 对，全对 ${s.hits} 对，比例 ${s.flips ? fmt(s.hits / s.flips) : '—'} <button class="small" data-x="reset">清零</button></p><p class="sub">掷硬币是页面里的随机模拟（实际计算），说明基线从哪里来；不是任何模型的成绩。学生为自己的文献出三对真假句，在 D19（第三批）。</p></details>
-        <details><summary>进阶（案例 C-01）：同一段放在开头、中段、结尾</summary><p class="sub">选茅文学术史一节中的一段作"答案段"，页面把它放到所选位置（其余为学术史一节的其他文字），用现场调用问同一个问题，结果进贯穿记录。没有运行就显示"待运行"，不做示意曲线。</p>
-          ${Mat.has('mao-history') ? `<p><textarea data-o="passage" rows="2" style="width:100%" placeholder="从学术史一节贴一段（例如萧一山一家）">${esc(s.passage)}</textarea></p><p>位置 ${['head', 'middle', 'tail'].map((p) => `<label><input type="radio" name="d02pos" data-o="pos" value="${p}" ${s.pos === p ? 'checked' : ''}>${{ head: '开头', middle: '中段', tail: '结尾' }[p]}</label>`).join(' ')}　<button class="small" data-x="posrun" ${s.passage && W.Model.state().mode === 'live' ? '' : 'disabled'}>现场调用（DeepSeek）</button> <span class="sub">${W.Model.state().mode === 'live' ? '' : '需切到现场调用'}</span></p>
-          ${Through.get().runs.filter((r) => r.card_id === 'D02POS').map((r) => `<div class="w9-cell"><div class="w9-cell-head">${W.badge(r)} <b>${esc(r.note || '')}</b></div><div class="w9-reply">${esc(r.reply || r.error)}</div></div>`).join('')}` : needPack('茅海建 2002 学术史一节')}</details>`);
-    }
-    onChange(e) { const t = e.target; if (t.dataset.pick) { const p = new Set(this.s.pick); t.checked ? p.add(t.dataset.pick) : p.delete(t.dataset.pick); return this.set({ pick: [...p] }); } if (t.dataset.o) this.set({ [t.dataset.o]: t.dataset.o === 'pair' ? +t.value : t.value }); }
-    async onClick(e) {
-      const x = e.target.dataset.x;
-      if (x === 'flip') { let h = 0; for (let i = 0; i < 100; i++) { let all = true; for (let k = 0; k < this.s.pair; k++) if (Math.random() < 0.5) all = false; if (all) h++; } this.set({ flips: this.s.flips + 100, hits: this.s.hits + h }); }
-      if (x === 'reset') this.set({ flips: 0, hits: 0 });
-      if (x === 'posrun') {
-        const all = Mat.text('mao-history').replace(this.s.passage, ''), half = Math.floor(all.length / 2);
-        const body = this.s.pos === 'head' ? this.s.passage + '\n' + all : this.s.pos === 'tail' ? all + '\n' + this.s.passage : all.slice(0, half) + '\n' + this.s.passage + '\n' + all.slice(half);
-        const card = { card_id: 'D02POS', title: '答案段位置', materials: [{ entry_id: 'd02pos-tmp' }], user_template: '下面是茅海建《戊戌政变的时间、过程与原委》学术史一节（段落顺序经教师调整，用于测试）。\n\n{{material:d02pos-tmp}}\n\n请根据以上材料回答：文中对萧一山的看法是怎样介绍的？', settings: {} };
-        const tmp = { id: 'd02pos-tmp', text: body, sendable: true, title: '茅文学术史一节（调序）' };
-        Through.get().packs.push({ id: 'pack-d02pos', title: '临时', entries: [tmp] });
-        try { const r = await W.Model.call(card, 'deepseek'); r.note = `答案段位置：${{ head: '开头', middle: '中段', tail: '结尾' }[this.s.pos]}`; Through.save(); }
-        catch (err) { W.toast(String(err.message || err)); }
-        finally { Through.get().packs = Through.get().packs.filter((p) => p.id !== 'pack-d02pos'); Through.save(); }
-      }
-    }
-  }
-  register('fit-lab', Fit);
+
 
   /* ================= D05 当时的文本与事后的叙述 ================= */
   const CW = [

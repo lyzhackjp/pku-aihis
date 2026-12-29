@@ -11,7 +11,7 @@ const f = path.join(proto, 'index.html');
 let html = await fs.readFile(f, 'utf8');
 html = html
   .replace('<script src="data/data.js"></script>', '<script src="data/data.js"></script>\n<script src="data/w10-public.js"></script>\n<script src="data/w10-static.js"></script>\n<script src="data/w10-kinds.js"></script>\n<script src="data/w10-cards.js"></script>')
-  .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w10.css">')
+  .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w10.css">\n<link rel="stylesheet" href="reading.css">')
   .replace('</head>', '<!-- 模型接入（ES 模块；须经 HTTP 打开）。由 scripts/assemble-prototype.mjs 补入。 -->\n<script type="module" src="live/w10-live.js"></script>\n</head>');
 await fs.writeFile(f, html);
 console.log('已补入第十周样式、材料与 live/w10-live.js');

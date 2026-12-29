@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="week09-base.css">
 <link rel="stylesheet" href="w09.css">
 <link rel="stylesheet" href="w10.css">
+<link rel="stylesheet" href="reading.css">
 <script src="data/data.js"></script>
 <script src="data/w10-public.js"></script>
 <script src="data/w10-static.js"></script>
@@ -18,26 +19,27 @@
 <script src="w10-labs3.js"></script>
 <script src="w10-labs4.js"></script>
 <script src="w10-labs5.js"></script>
+<script src="reading.js"></script>
 <!-- 模型接入（ES 模块；须经 HTTP 打开）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w10-live.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
-<deck-slide slide-id="D00" data-status="prototype" kicker="D00 / 全讲" header-title="模型替我们读过的东西" transition="这一讲问一个问题：模型替我们读过的东西，哪些可以直接用，哪些必须回到原文。" theme="dark" layout="hero" mode="静态；学生自填部分为页面内记录｜静态内容" notes="目的：让学生一眼看到全讲的四个动作与三个案例，并知道每一格在哪一页做。
+<deck-slide slide-id="D00" data-status="implemented" kicker="D00 / 全讲" header-title="模型替我们读过的东西" transition="这一讲问一个问题：模型替我们读过的东西，哪些可以直接用，哪些必须回到原文。" theme="dark" layout="hero" mode="静态；学生自填部分为页面内记录｜静态内容" notes="目的：让学生一眼看到全讲的四个动作与三个案例，并知道每一格在哪一页做。
 范例引导：开课时停留一分钟：念中心问题，点四个动作；说明页右上角的运行性质标签。
 机制背景：矩阵每格是一个页面链接；状态条读本机材料包、模型接入与课前记录三处状态。"><hero-cover10></hero-cover10><div slot="footer">D00 · 静态内容；讲义导入&quot;中心问题&quot;与四个动作</div></deck-slide>
-<deck-slide slide-id="D01" data-status="prototype" kicker="D01 / 导入" header-title="几分证据：茅海建怎样看袁世凯告密" transition="先看一次运行：同一个问题，不给材料与给材料，各问两个模型。" theme="light" layout="workbench" mode="实际调用／预存回放／网页版粘贴分格标注；圈词汇总与关键词高亮为实际计算｜保存结果回放／浏览器实时（圈词汇总）" notes="目的：让学生亲手找出&quot;说满了&quot;的词，为第一节的三种毛病埋下问题。
-范例引导：约 4 分钟。先放 D1A，再放 D1B；每段请学生点一个词；看完打开核对要点，对第 175 页原话。
+<deck-slide slide-id="D01" data-status="implemented" kicker="D01 / 导入" header-title="几分证据：茅海建怎样看袁世凯告密" transition="先看一次运行：同一个问题，不给材料与给材料，各问两个模型。" theme="light" layout="workbench" mode="实际调用／预存回放／网页版粘贴分格标注；圈词汇总与关键词高亮为实际计算｜保存结果回放／浏览器实时（圈词汇总）" notes="目的：让学生亲手找出&quot;说满了&quot;的词，为第一节的三种毛病埋下问题。
+范例引导：先比两种条件，再把给材料的回答和第 175 页并读。圈句后看关键词，查自我限定和归功。
 机制背景：回答格读运行记录（现场／回放／网页版）；圈词写入句子标注 type＝说满；关键词高亮与&quot;黄彰健&quot;检查是页内规则，规则文字写在页上。"><demo1-lab></demo1-lab><div slot="footer">D01 · 保存结果回放／浏览器实时（圈词汇总）；讲义导入演示①与其后的核对段</div></deck-slide>
-<deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 一 读法 1.1" header-title="放得进，读不完：先定读什么" transition="材料放得进模型，接下来要问：它读了哪一部分。" theme="light" layout="flow4" mode="实际计算（篇幅与词元估算、选段）；研究数字为静态；位置三档为学生现场调用（课后）｜浏览器实时（篇幅估算）／静态内容（研究数字）" notes="目的：让学生把&quot;给模型读什么&quot;当作一项要记录的研究条件。
+<deck-slide slide-id="D02" data-status="implemented" kicker="D02 / 一 读法 1.1" header-title="放得进，读不完：先定读什么" transition="材料放得进模型，接下来要问：它读了哪一部分。" theme="light" layout="flow4" mode="实际计算（篇幅与词元估算、选段）；研究数字为静态；位置三档为学生现场调用（课后）｜浏览器实时（篇幅估算）／静态内容（研究数字）" notes="目的：让学生把&quot;给模型读什么&quot;当作一项要记录的研究条件。
 范例引导：选两节与全文各一次，看字数与词元估算；三张研究卡各讲一句&quot;变的是什么&quot;。
 机制背景：字数据材料包实算；词元估算办法写在页上；不画位置曲线。"><fit-lab></fit-lab><div slot="footer">D02 · 浏览器实时（篇幅估算）／静态内容（研究数字）；讲义 1.1</div></deck-slide>
-<deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 一 读法 1.2" header-title="摘要会丢什么：三种毛病" transition="把演示①的回答拆开来看：毛病出在哪几句。" theme="light" layout="flow4" mode="实际计算（定类汇总、按页汇总）；示例句为演示①的预存回放｜浏览器实时（定类汇总）／保存结果回放（示例句）" notes="目的：让学生能把一句话归入遗漏、说满、归属三类之一。
+<deck-slide slide-id="D03" data-status="implemented" kicker="D03 / 一 读法 1.2" header-title="摘要会丢什么：三种毛病" transition="把演示①的回答拆开来看：毛病出在哪几句。" theme="light" layout="flow4" mode="实际计算（定类汇总、按页汇总）；示例句为演示①的预存回放｜浏览器实时（定类汇总）／保存结果回放（示例句）" notes="目的：让学生能把一句话归入遗漏、说满、归属三类之一。
 范例引导：抽 6—8 句，全班选类，看分布；本课判定由教师课上给出。
 机制背景：句子来自 D1B 运行记录；定类写入句子标注；进阶按页位置汇总。"><three-lab></three-lab><div slot="footer">D03 · 浏览器实时（定类汇总）／保存结果回放（示例句）；讲义 1.2 @fig-three</div></deck-slide>
-<deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 一 读法 1.3" header-title="拆成可核的话：原子主张与引文核对" transition="把一段回答拆成可以逐条核对的话。" theme="light" layout="workbench" mode="实际计算（FActScore、要点召回、覆盖率）；模型回答为预存回放或&quot;待课前运行&quot;｜浏览器实时（quote-check、FActScore）／保存结果回放（回答）" notes="目的：让学生分清&quot;引文在不在&quot;（程序可做）、&quot;概括对不对&quot;（人判断）、&quot;漏了什么&quot;（只有读过原文的人能查）。
+<deck-slide slide-id="D04" data-status="implemented" kicker="D04 / 一 读法 1.3" header-title="拆成可核的话：原子主张与引文核对" transition="把一段回答拆成可以逐条核对的话。" theme="light" layout="workbench" mode="实际计算（FActScore、要点召回、覆盖率）；模型回答为预存回放或&quot;待课前运行&quot;｜浏览器实时（quote-check、FActScore）／保存结果回放（回答）" notes="目的：让学生分清&quot;引文在不在&quot;（程序可做）、&quot;概括对不对&quot;（人判断）、&quot;漏了什么&quot;（只有读过原文的人能查）。
 范例引导：学生拆五条、贴原文；演示&quot;加剧&quot;改&quot;导致&quot;仍过门槛，看标红的字。
-机制背景：quote-check：归一（NFKC、去控制字符与空白、去标点），中日文按字、西文按词，最长公共片段递归，片段至少 3 字（西文 2 词）；状态四档。"><claims-lab></claims-lab><div slot="footer">D04 · 浏览器实时（quote-check、FActScore）／保存结果回放（回答）；讲义 1.3（含 llm-for-zotero 注）</div></deck-slide>
+机制背景：程序核引文。覆盖全部时区分连续和拼接，覆盖不足时按当前门槛区分近似和未核实。学生另判概括与要点。"><claims-lab></claims-lab><div slot="footer">D04 · 浏览器实时（quote-check、FActScore）／保存结果回放（回答）；讲义 1.3（含 llm-for-zotero 注）</div></deck-slide>
 <deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 二 成文 2.1" header-title="当时的文本与事后的叙述" transition="回答里的&quot;背景&quot;，先要问每份材料是什么时候写的。" theme="light" layout="flow4" mode="实际计算；材料为静态｜浏览器实时（距离与标签）／静态内容（材料）" notes="目的：让学生把事件、自署、实际成文、首次公开四种时间分开记。
 范例引导：先填埃姆斯三行，再改袁世凯自述的成文时间，看标签变化。
 机制背景：成文距离按公历计算；原文纪年并列，不自动换算；阈值为本课约定，可调。"><chengwen-lab></chengwen-lab><div slot="footer">D05 · 浏览器实时（距离与标签）／静态内容（材料）；讲义 2.1</div></deck-slide>

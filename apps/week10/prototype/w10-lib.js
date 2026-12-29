@@ -676,12 +676,120 @@
     return s;
   }
   // 导入先验证；失败时返回 {ok:false}，调用者保留旧记录
-  function importThrough(text) {
+  // 第十周导入部分。只挪动唯一出现的片段，保留其余文字与原许可。
+  function positionPassage(text, passage, pos) {
+    const part = passage.trim(), at = text.indexOf(part);
+    if (!part || at < 0 || text.lastIndexOf(part) !== at) throw Error('请贴入可在第一节唯一定位的原段。');
+    const rest = text.slice(0,at) + text.slice(at + part.length);
+    const cuts = [...rest.matchAll(/\n/g)].map(m=>m.index+1).filter(i=>rest.slice(0,i).trim() && rest.slice(i).trim());
+    const mid = cuts.sort((a,b)=>Math.abs(2*a-rest.length)-Math.abs(2*b-rest.length))[0];
+    if (!mid) throw Error('须留下至少两段才能比较三个位置。');
+    const i = {head:0,middle:mid,tail:rest.length}[pos];
+    if (!Number.isInteger(i)) throw Error('位置无效');
+    return [rest.slice(0,i),part,rest.slice(i)].join('\n');
+  }
+  function readingSize(text) {
+    const clean = text.replace(/〔原刊第\d+页〕|[\s\x82]/gu,'');
+    const n = [...clean].length, han = (clean.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)||[]).length;
+    return {n, tokens:Math.round(han+(n-han)/4)};
+  }
+  function validateReading(j, previous=[], sources=[]) {
+    const obj = x=>!!x && typeof x==='object' && !Array.isArray(x);
+    const str = x=>typeof x==='string' && x.trim() && !['__proto__','constructor','prototype'].includes(x);
+    function check(test){ if(!test) throw Error('材料、回答编号或阅读记录不完整，请检查原文件。'); }
+    const arr = x=>{ check(Array.isArray(x)); return x; };
+    const pack = j.format==='w10-pack/v1';
+    if(pack) check(j.packs?.length || j.replays?.length || j.refs || j.drafts);
+    if(!pack) check(Object.hasOwn(j,'page_state')?obj(j.page_state):true);
+    if(!pack && previous.length) check(!(j.runs||[]).some(r=>previous.some(x=>x.run_id===r.run_id)));
+    const ids=new Set(), books=new Set();
+    for(const p of arr(j.packs ?? [])){
+      check(obj(p) && str(p.id) && !books.has(p.id)); books.add(p.id);
+      for(const e of arr(p.entries)){
+        check(obj(e) && str(e.id) && !ids.has(e.id) && typeof e.text==='string' && typeof e.sendable==='boolean');
+        check(!sources.some(q=>q.id!==p.id && q.entries.some(z=>z.id===e.id)));
+        ids.add(e.id);
+      }
+    }
+    const runs=new Map(previous.map(r=>[r.run_id,r]));
+    for(const r of arr((pack?j.replays:j.runs) ?? [])){
+      check(obj(r) && str(r.run_id) && !runs.has(r.run_id) && ['replay','live','pending','web-paste','teaching-construct'].includes(r.mode));
+      if(pack || ['D1A','D1B','D02POS'].includes(r.card_id)) check(str(r.card_id) && str(r.preset) && (str(r.reply) || (r.error && !pack)));
+      runs.set(r.run_id,r);
+    }
+    if(j.refs != null) check(obj(j.refs));
+    for(const id of ['D03','D04']){
+      const r=j.refs?.[id]; if(r===undefined) continue;
+      check(obj(r) && obj(r.runs) && arr(id==='D03'?r.whole:r.points).every(x=>typeof x==='string'));
+      for(const [key,row] of Object.entries(r.runs)){
+        check(runs.get(key)?.card_id==='D1B' && obj(row));
+        if(id==='D03') check(Object.values(row).every(x=>obj(x) && str(x.head) && ['遗漏','说满','归属','无问题'].includes(x.type)));
+        else check(arr(row.claims).length && row.claims.every(c=>obj(c) && str(c.text) && ['有据','说宽','无据'].includes(c.verdict) && typeof c.quote==='string') &&
+          arr(row.points).length===r.points.length && row.points.every(p=>obj(p) && ['yes','no','partial'].includes(p.in)));
+      }
+    }
+    const ps=j.page_state??{}; check(obj(ps));
+    for(const [k,v] of Object.entries(ps)) if(/^D0[0-4]$/.test(k) || k==='info') check(obj(v));
+    for(const k of ['claims','points','sheet','labels','timeline','varlabels','effects','cellchecks','namechecks','chengwen','drafts','arguments','truthpairs'])
+      if(!pack && j[k]!==undefined) check(arr(j[k]).every(obj));
+    for(const key of ['circles','labels','ref','places','books','offsets','samples','own','guesses'])
+      for(const s of [ps.D01,ps.D02,ps.D03,ps.D04,ps.info]) if(s?.[key]!==undefined) check(obj(s[key]));
+    check(Object.values(ps.D01?.circles||{}).every(xs=>arr(xs).every(n=>Number.isInteger(n)&&n>=0)));
+    const nonnegative=x=>Number.isSafeInteger(x)&&x>=0;
+    const types=['','说满','归属','遗漏','无问题'];
+    const counts={D00:2,D01:4,D02:4,D03:5,D04:5};
+    for(const [id,n] of Object.entries(counts)){
+      const s=ps[id]||{};
+      if(s.tab!==undefined)check(nonnegative(s.tab)&&s.tab<n);
+      if(s.offsets!==undefined)check(obj(s.offsets)&&Object.values(s.offsets).every(nonnegative));
+      if(s.preset!==undefined)check(['deepseek','kimi','chatgpt','gemini'].includes(s.preset));
+    }
+    check(Object.values(ps.info?.own||{}).every(x=>typeof x==='string'));
+    check(Object.values(ps.D01?.samples||{}).every(str));
+    const fit=ps.D02||{};
+    if(fit.pair!==undefined)check([2,3].includes(fit.pair));
+    if(fit.passage!==undefined)check(typeof fit.passage==='string');
+    if(fit.pos!==undefined)check(['head','middle','tail'].includes(fit.pos));
+    if(fit.pick!==undefined)check(arr(fit.pick).every(v=>['mao-history','mao-conclusion'].includes(v)));
+    const total=fit.flips??0,hits=fit.hits??0;
+    check(nonnegative(total)&&nonnegative(hits)&&hits<=total);
+    for(const field of ['labels','ref','places']){
+      for(const row of Object.values(ps.D03?.[field]||{})){
+        check(obj(row));
+        for(const [i,x] of Object.entries(row)){
+          check(/^(?:[0-9]|1[01])$/.test(i));
+          if(field==='places')check(obj(x) && (!x.page || /^(?:4 期 (?:19[7-9]|20[0-8])|6 期 17[4-6]) 页$/.test(x.page)) && ['','忠实','不忠实',undefined].includes(x.faith));
+          else check(types.includes(x));
+        }
+      }
+    }
+    for(const [key,book] of Object.entries(ps.D04?.books||{})){
+      check(key.startsWith('book:') && obj(book) && str(book.src) && arr(book.claims).length && arr(book.points).length);
+      if(book.row!==undefined)check(nonnegative(book.row)&&book.row<book.claims.length);
+      if(book.point!==undefined)check(nonnegative(book.point)&&book.point<book.points.length);
+    }
+    if(!pack)for(const row of j.sheet||[]){
+      if(row.from_page!=='D04'||!row.source_ref)continue;
+      const f=row.source_ref;
+      if(f.entry_ids!==undefined)check(arr(f.entry_ids).length && f.entry_ids.every(str));
+      const t=f.quote_check?.threshold;
+      if(t!=null)check(Number.isFinite(t)&&t>0&&t<=1);
+    }
+    for(const s of [ps.D04||{},...Object.values(ps.D04?.books||{})]){
+      check(obj(s));
+      if(s.claims!==undefined) check(arr(s.claims).length && s.claims.every(c=>obj(c) && typeof c.text==='string' && typeof c.quote==='string' && [null,'','有据','无据','说宽'].includes(c.verdict)));
+      if(s.points!==undefined) check(arr(s.points).length && s.points.every(p=>obj(p) && typeof p.text==='string' && [null,'','yes','partial','no'].includes(p.in)));
+      if(s.threshold!=null) check(Number.isFinite(s.threshold)&&s.threshold>=0&&s.threshold<=1);
+    }
+  }
+
+  function importThrough(text, loaded=[]) {
     let j;
     try { j = JSON.parse(text); } catch (e) { return { ok: false, error: '不是 JSON：' + e.message }; }
     if (!j || j.format !== 'w10-through/v1') return { ok: false, error: '不是第十周贯穿记录（format 应为 w10-through/v1）' };
     if (/"(apiKey|api_key|authorization)"\s*:/i.test(text)) return { ok: false, error: '文件含 Key 一类的字段，整份拒绝' };
     for (const k of THROUGH_KEYS) if (j[k] != null && !Array.isArray(j[k])) return { ok: false, error: `字段 ${k} 应为数组` };
+    try { validateReading(j,loaded); } catch(e) { return {ok:false,error:e.message}; }
     const rec = emptyThrough();
     for (const k of THROUGH_KEYS) rec[k] = j[k] || [];
     rec.page_state = j.page_state || {};
@@ -703,7 +811,7 @@
 
   const api = {
     splitSentences, parseMdTable, parseTimeline, coverVariants, monthDayForms, checkLabelDate, toKanjiNum, matchVariants, variantRowsFromTable,
-    orderRuns, pickRun, emptyThrough, exportThrough, importThrough, planPreclass, THROUGH_KEYS,
+    validateReading, readingSize, positionPassage, orderRuns, pickRun, emptyThrough, exportThrough, importThrough, planPreclass, THROUGH_KEYS,
     hasCJK, KYUJITAI, tokenize, normalizeUnits, units,
     SequenceMatcher, lcsTable, lcsBacktrack, lcsOpcodes, align, toTEI,
     splitPages, quoteUnits, quoteCheck, QUOTE_STATUS_ZH,

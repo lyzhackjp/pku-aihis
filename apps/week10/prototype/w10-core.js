@@ -14,6 +14,7 @@
   function mergeLocal(j, from) {
     if (!j || j.format !== 'w10-pack/v1') throw new Error('不是第十周本机材料包（format 应为 w10-pack/v1）');
     if (/"(apiKey|api_key|authorization)"\s*:/i.test(JSON.stringify(j))) throw new Error('材料包含 Key 一类的字段，整份拒绝');
+    L.validateReading(j, [...M.replays,...T.runs], [...M.packs,...T.packs]);
     for (const p of j.packs || []) {
       const cur = M.packs.find((x) => x.id === p.id);
       if (!cur) M.packs.push(p); else for (const e of p.entries) { const i = cur.entries.findIndex((x) => x.id === e.id); if (i >= 0) cur.entries[i] = e; else cur.entries.push(e); }
@@ -65,14 +66,14 @@
     patch(kind, key, id, patch) { const x = T[kind].find((r) => r[key] === id); if (x) { Object.assign(x, patch); Through.save(); } return x; },
     pageState: (pid) => (T.page_state[pid] = T.page_state[pid] || {}),
     export() { return L.exportThrough(T, Model.secrets(), { restricted: Mat.restrictedLoaded() }); },
-    import(text) { const r = L.importThrough(text); if (r.ok) { T = r.record; Through.save(); } return r; },
+    import(text) { const r = L.importThrough(text,M.replays); if (r.ok) { T = r.record; Through.save(); } return r; },
     clear() { T = L.emptyThrough(); Through.save(); },
   };
   /* 送入阅读对照单（D15）。各页调用；判定为预填，学生可改 */
   let rowSeq = 0;
-  function toSheet(row) {
+  function toSheet(row, {notify=true}={}) {
     const r = { row_id: `r-${Date.now().toString(36)}-${rowSeq++}`, from_page: null, run_id: null, point: null, source_ref: null, my_reading: null, model_says: null, verdict: null, verdict_prefilled: !!row.verdict, confirmed: false, action: null, reason: null, ...row };
-    Through.add('sheet', r, 'row_id'); toast(`已送入阅读对照单（D15）：${(r.model_says || r.point || '').slice(0, 30)}`); return r;
+    Through.add('sheet', r, 'row_id'); if(notify)toast(`已送入阅读对照单（D15）：${(r.model_says || r.point || '').slice(0, 30)}`); return r;
   }
 
   /* ================= 模型接入：Key 只在内存 ================= */
@@ -100,10 +101,12 @@
     setBase(p, u) { MS.base[p] = u; store.set('model-base', MS.base); emit('w10-model'); },
     liveAvailable: () => !!window.W10Live,
     /* 真正发出一次请求；先过发出前校验（sendable、正文是否载入）；不通过就抛错，不发半份提示 */
-    async call(c, preset, { runId, sample, env } = {}) {
+    async call(c, preset, { runId, sample, env, positionText } = {}) {
       if (!window.W10Live) throw new Error('现场调用不可用：页面不是经本机服务打开（file://），模型接入模块未载入');
       if (!MS.keys[preset] && preset !== 'local') throw new Error(`没有填 ${PRESET_LABEL[preset] || preset} 的 Key（顶栏"模型接入"）`);
-      const built = L.fillTemplate(c, Mat.entries());
+      const inputs = Mat.entries().map(e => c.card_id === 'D02POS' && e.id === 'mao-history' && positionText
+        ? { ...e, text: positionText } : e);
+      const built = L.fillTemplate(c, inputs);
       const out = await window.W10Live.call({ presetId: preset, model: MS.models[preset], baseUrl: MS.base[preset], apiKey: MS.keys[preset], messages: built.messages, temperature: c.settings?.deepseek?.temperature });
       const run = L.stripSecrets({ run_id: runId || `${c.card_id}_${preset}_L${Date.now().toString(36)}`, card_id: c.card_id, sample_index: sample || null, mode: 'live', origin_mode: null, preset,
         model: out.model, model_returned: out.model_returned, endpoint: out.endpoint, temperature: out.temperature, reasoning_effort: out.reasoning_effort, thinking: out.thinking,

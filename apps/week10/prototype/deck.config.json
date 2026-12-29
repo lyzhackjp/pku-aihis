@@ -10,7 +10,8 @@
     "w10-labs2.js",
     "w10-labs3.js",
     "w10-labs4.js",
-    "w10-labs5.js"
+    "w10-labs5.js",
+    "reading.js"
   ],
   "deck": {
     "name": "第十周 · 人工智能辅助文献阅读",
