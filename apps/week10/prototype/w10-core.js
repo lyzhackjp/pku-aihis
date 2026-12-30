@@ -245,6 +245,7 @@
       timeline: (o, i) => ({ step_id: `imp-${stamp}-${i}`, run_id: o.run_id || 'import-' + stamp, date_raw: o.date_raw || null, date_from: ISO.test(o.date_from || '') ? o.date_from : null, date_to: ISO.test(o.date_to || '') ? o.date_to : null, actor: o.actor || null, action: o.action, label: o.label || null, label_by: o.label ? 'student' : null, base_row: o.base_row ? +o.base_row : null }),
     };
     const out = rows.map((o, i) => (conv[kind] ? conv[kind](o, i) : o));
+    if (kind === 'drafts' && (!out.length || !L.validDrafts(out))) throw Error('请核草案编号、系统、日期依据和位次。');
     if (kind === 'sheet') out.forEach((r, i) => { if (r.verdict === '模型新见' && !r.confirmed) report.problems.push([rows[i]._line, '"模型新见"未标"已回原文确认"，汇总时不计入']); });
     return { rows: out, report };
   }

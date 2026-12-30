@@ -1,4 +1,4 @@
-/* 第十周 D00–D19｜候选，未经教师确认。共用原周页号、贯穿记录和模型门禁。 */
+/* 第十周 D00–D22｜候选，未经教师确认。共用原周页号、贯穿记录和模型门禁。 */
 (() => {
   'use strict';
   const {esc:h,register,rerender,store,download}=window.Deck;
@@ -65,6 +65,8 @@
     D17:'按原顺序能留下哪些字？',D18:'一处异文怎样写进校勘记？',D19:'猜对一句，能得几分？'});
   Object.assign(termIds,{D15:[20,5],D17:[14,15],D18:[12,13,16],D19:[0,1]});
   brief.push('一行记一条要点，分别写明依据和处理理由。');
+  Object.assign(table,{D20:['两说','依据','排序','对齐'],D21:['材料','对齐','分类','记录','数据'],D22:['查词','前几周','原表']});
+  Object.assign(heads,{D20:'哪一稿在先？',D21:'材料经过了哪一步？',D22:'概念表'});
   class Reading extends HTMLElement {
     connectedCallback(){
       this.pid=this.closest('deck-slide').getAttribute('slide-id');
@@ -590,7 +592,7 @@
     const host=current();
     if(!host)return;
     if(e.target.closest('[data-open-info]')){e.stopPropagation();info();}
-    if(e.target.closest('[data-act=entry][data-entry=concepts]')){e.stopPropagation();lookup(host,termIds[host.pid]?.[0]??0);}
+    if(!['D20','D21','D22'].includes(host.pid) && e.target.closest('[data-act=entry][data-entry=concepts]')){e.stopPropagation();lookup(host,termIds[host.pid]?.[0]??0);}
   },true);
   W.reading={Reading,models,fmt,num,btn,sel,choice,edit,bar,pair,line,note,title,steps,mode,parts,panel,sourceReader};
   for(const name of ['hero-cover10','demo1-lab','fit-lab','three-lab','claims-lab'])register(name,class extends Reading{});

@@ -205,3 +205,29 @@
  deck-slide[slide-id=D17] .rd-pair section{gap:5px;padding-top:5px}
  deck-slide[slide-id=D17] .rd-line strong{font-size:25px}
 }
+
+/* 第十周末三页 · 稿件位次、对齐计数与查阅 */
+.rd .ref-grid{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}
+.rd .ref-grid.four{grid-template-columns:repeat(4,1fr)}
+.rd .ref-grid div{padding:1.3vh 4px;text-align:center;font-size:.9em}
+.rd .ref-grid b{display:block;font-size:1.6em;font-variant-numeric:tabular-nums}
+.rd .ref-grid .chosen{color:#fff;background:var(--jade)}
+.rd .date-kind{padding:3px 12px;background:#e9e5da}
+.rd [data-basis="推定"]{color:#8a3c14;background:#fbe5c7}
+.rd [data-basis="有日期"]{color:#075e54;background:#d9ede5}
+.rd input[type=search]{font:inherit;color:inherit;background:white;border:1px solid #819894;border-radius:4px;padding:.35em;width:14em}
+.rd input[type=file]{display:block;font-size:15px;padding:.3em 0;width:225px}
+@media(max-width:700px){
+ .rd input[type=search]{width:100%}
+ .rd :is([data-k=group],[data-k=field],[data-k=previous],[data-k=source],[data-k=term],[data-k=column]){max-width:100%}
+ :is(drafts-lab,tools-lab,concept-table).rd .rd-pair{gap:10px}
+ :is(drafts-lab,tools-lab,concept-table).rd .rd-pair section{gap:6px;padding-top:6px}
+}
+
+.deck-shell:has(.current :is(drafts-lab,tools-lab,concept-table)) .deck-top button.active{color:white;background:#00655c}
+:is(drafts-lab,tools-lab,concept-table).rd a{color:#00655c;text-underline-offset:.18em}
+:is(drafts-lab,tools-lab,concept-table).rd .rd-pair{flex:0 1 auto}
+:is(drafts-lab,tools-lab,concept-table).rd .rd-stage{gap:3.5vh}
+@media(max-width:700px){
+ :is(drafts-lab,tools-lab,concept-table).rd .rd-stage{gap:12px}
+}

@@ -883,6 +883,27 @@
     const rows=Array.from({length:n},()=>Array.from({length:k},(_,i)=>allTrue?i===0:random()<0.5));
     return {rows,hits:rows.flat().filter(Boolean).length,full:rows.filter(r=>r.every(Boolean)).length};
   }
+  function validDrafts(rows){
+    const validRank=x=>x==null||x===''||(['number','string'].includes(typeof x)&&/^[1-9]\d*$/.test(String(x))&&Number.isSafeInteger(+x));
+    return Array.isArray(rows)&&rows.every(r=>r&&typeof r.draft_id==='string'&&r.draft_id.trim()&&
+      /^(中村|元田|井上)(系|系统)?$/.test(r.system)&&typeof r.system==='string'&&
+      ['order_asao','order_inada','order_kaigo'].every(k=>validRank(r[k]))&&
+      [undefined,null,'','dated','inferred','none','有','有日期','推定','无','無'].includes(r.date_basis)&&
+      ['date_raw','paper','holder','author','name_kaigo','name_inada','name_umetani','asao_label'].every(k=>r[k]==null||typeof r[k]==='string')&&
+      (r.source_ref==null||typeof r.source_ref==='string'||(typeof r.source_ref==='object'&&!Array.isArray(r.source_ref)&&
+        typeof r.source_ref.citation==='string'&&(r.source_ref.page==null||['string','number'].includes(typeof r.source_ref.page)))));
+  }
+  function validGlossary(d){
+    const text=v=>typeof v==='string',list=x=>Array.isArray(x)&&x.every(text);
+    return !!(d&&Array.isArray(d.categories)&&d.categories.some(c=>c?.terms?.length)&&
+      (d.previous===undefined||list(d.previous))&&(d.intro===undefined||text(d.intro))&&
+      d.categories.every(c=>c&&text(c.label)&&c.label.trim()&&Array.isArray(c.terms)&&c.terms.every(t=>
+        t&&text(t.term)&&t.term.trim()&&text(t.en)&&list(t.paragraphs)&&t.fields&&
+        typeof t.fields==='object'&&!Array.isArray(t.fields)&&Object.values(t.fields).every(text)&&
+        (t.paragraphs.some(p=>p.trim())||Object.values(t.fields).some(p=>p.trim()))&&
+        (!t.first_slide||text(t.first_slide)&&/^D(?:[01]\d|2[01])$/.test(t.first_slide))))&&
+      !/"(?:api_?key|authorization|key)"\s*:/i.test(JSON.stringify(d)));
+  }
   function validateReading(j, previous=[], sources=[]) {
     const obj = x=>!!x && typeof x==='object' && !Array.isArray(x);
     const str = x=>typeof x==='string' && x.trim() && !['__proto__','constructor','prototype'].includes(x);
@@ -919,7 +940,7 @@
       }
     }
     const ps=j.page_state??{}; check(obj(ps));
-    for(const [k,v] of Object.entries(ps)) if(/^D(?:0[0-9]|1[0-9])$/.test(k) || k==='info') check(obj(v));
+    for(const [k,v] of Object.entries(ps)) if(/^D(?:0[0-9]|1[0-9]|2[0-2])$/.test(k) || k==='info') check(obj(v));
     for(const k of ['claims','points','sheet','labels','timeline','varlabels','effects','cellchecks','namechecks','chengwen','drafts','arguments','truthpairs'])
       if(!pack && j[k]!==undefined) check(arr(j[k]).every(obj));
     for(const key of ['circles','labels','ref','places','books','offsets','samples','own','guesses'])
@@ -927,7 +948,7 @@
     check(Object.values(ps.D01?.circles||{}).every(xs=>arr(xs).every(n=>Number.isInteger(n)&&n>=0)));
     const nonnegative=x=>Number.isSafeInteger(x)&&x>=0;
     const types=['','说满','归属','遗漏','无问题'];
-    const counts={D00:2,D01:4,D02:4,D03:5,D04:5,D05:3,D06:5,D07:4,D08:4,D09:4,D10:4,D11:4,D12:4,D13:4,D14:5,D15:5,D16:3,D17:4,D18:4,D19:5};
+    const counts={D00:2,D01:4,D02:4,D03:5,D04:5,D05:3,D06:5,D07:4,D08:4,D09:4,D10:4,D11:4,D12:4,D13:4,D14:5,D15:5,D16:3,D17:4,D18:4,D19:5,D20:4,D21:5,D22:3};
     for(const [id,n] of Object.entries(counts)){
       const s=ps[id]||{};
       if(s.tab!==undefined)check(nonnegative(s.tab)&&s.tab<n);
@@ -940,6 +961,22 @@
     const text=x=>typeof x==='string',bool=x=>typeof x==='boolean';
     const mapOf=f=>x=>obj(x)&&Object.values(x).every(f);
     const oneOf=(...xs)=>x=>xs.includes(x);
+    const a20=ps.D20||{},a21=ps.D21||{},a22=ps.D22||{};
+    if(pack&&j.drafts!=null)check(validDrafts(j.drafts.rows));
+    if(!pack&&j.drafts!==undefined)check(validDrafts(j.drafts));
+    if(ps.imports!==undefined)check(arr(ps.imports).every(x=>obj(x)&&(x.kind!=='drafts'||validDrafts(x.rows))));
+    optional(a20,'claim',oneOf('kaigo','inada','asao'));
+    optional(a20,'order',oneOf('order_kaigo','order_inada','order_asao'));
+    optional(a20,'system',oneOf('中村','元田','井上'));
+    optional(a20,'selected',text);
+    for(const k of ['hideUnranked','dedupe'])optional(a20,k,bool);
+    optional(a21,'layer',oneOf('待查','有','无','有错'));
+    for(const k of ['web','knowledge','verified'])optional(a21,k,oneOf('待查','是','否'));
+    optional(a21,'phase',v=>nonnegative(v)&&v<4);
+    optional(a21,'field',oneOf('tool','date','model','book','edition','layer','web','knowledge','question','reply','verified'));
+    for(const k of ['tool','date','model','book','edition','layer','web','knowledge','question','reply','verified','source','datasetId'])optional(a21,k,text);
+    for(const k of ['query','term','group','previous'])optional(a22,k,text);
+    optional(a22,'column',oneOf('text','alias','where','problem','classroom','confusion','history'));
     const five=ps.D05||{},six=ps.D06||{},seven=ps.D07||{},eight=ps.D08||{},nine=ps.D09||{};
     optional(five,'thr',v=>Number.isInteger(v)&&v>=0&&v<=999999);
     optional(five,'edits',mapOf(mapOf(text)));
@@ -1078,7 +1115,7 @@
     kanjiToInt, parseDateRange, matchTimeline, suggestRows, FUZZ,
     jaccard, pairwiseJaccard, findNames, findHedges, HEDGES,
     agreement,
-    validSheet, sheetFile, sheetEvidence, alignmentTrial, validCat, trialScore, guessTrial,
+    validDrafts, validGlossary, validSheet, sheetFile, sheetEvidence, alignmentTrial, validCat, trialScore, guessTrial,
     factScore, pointRecall, verdictToSheet, sheetSummary, SHEET_VERDICTS,
     gate, fillTemplate, stripSecrets,
   };
