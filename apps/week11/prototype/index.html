@@ -18,6 +18,8 @@
 <script src="writing-tools.js"></script>
 <script src="w11-labs1.js"></script>
 <script src="writing.js"></script>
+<script src="structure-tools.js"></script>
+<script src="structure.js"></script>
 <script src="w11-labs2.js"></script>
 <script src="w11-labs3.js"></script>
 <script src="w11-labs4.js"></script>
@@ -42,21 +44,21 @@
 <deck-slide slide-id="D04" data-status="implemented" kicker="D04 / 一 立场 1.3" header-title="从列到段（演示①）" transition="矩阵做好了，先看模型会怎样写成段落。" theme="light" layout="workbench" mode="实际调用或预存回放（回答）；规则高亮与比例为实际计算；示范段为教学构造｜浏览器实时（高亮与比例）／保存结果回放（D1A、D1B）／教学构造（示范段）" notes="目的：让学生在模型的段落里亲手找&quot;我&quot;，找不到时明白缺的是最后一列。
 范例引导：先放 D1A 一份，请学生找三样东西；再放 D1B；最后放示范段，指最后一句。
 机制背景：按句提示列举、调和和共识说法，材料和课前提示见条件页。组内相似度按字符二元组计算。"><isay-lab></isay-lab><div slot="footer">D04 · 浏览器实时（高亮与比例）／保存结果回放（D1A、D1B）／教学构造（示范段）；讲义 1.3 演示①与示范段（教学构造</div></deck-slide>
-<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 二 结构 2.1" header-title="逆向大纲（演示②）" transition="一张矩阵和一句 I say 之后，拿一份已经写出来的草稿看它的结构。" theme="light" layout="workbench" mode="功能序列与提示为实际计算；模型主旨为预存回放；练习材料甲为教学构造｜浏览器实时（outline-rules）／保存结果回放（D2A、D2B）／教学构造（练习材料甲）" notes="目的：让学生先写自己的一份，再看模型的一份，找出模型&quot;说得比自己顺&quot;的地方。
-范例引导：三分钟读草稿；学生先填左列；再点开右列；演示移动第 7 段问题句。
+<deck-slide slide-id="D05" data-status="implemented" kicker="D05 / 二 结构 2.1" header-title="逆向大纲（演示②）" transition="一张矩阵和一句 I say 之后，拿一份已经写出来的草稿看它的结构。" theme="light" layout="workbench" mode="功能序列与提示为实际计算；模型主旨为预存回放；练习材料甲为教学构造｜浏览器实时（outline-rules）／保存结果回放（D2A、D2B）／教学构造（练习材料甲）" notes="目的：让学生先写自己的一份，再看模型的一份，找出模型&quot;说得比自己顺&quot;的地方。
+范例引导：先写主旨，再看图 3 右列或模型。填图 4 标注，将 P7 整段提至第二位，观察问题晚出提示。
 机制背景：outline-rules 由段落表的 function、answers、text 计算六类提示，规则写在页上，可开关（见 algorithms.md）；Word 分页把第 4 段断成两个 Word 段落，导入时按&quot;续段&quot;合并。"><outline-lab></outline-lab><div slot="footer">D05 · 浏览器实时（outline-rules）／保存结果回放（D2A、D2B）／教学构造（练习材料甲）；讲义 2.1 @fig-outline</div></deck-slide>
-<deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 二 结构 2.2" header-title="结构诊断与登记" transition="逆向大纲摆出了结构，诊断判断哪里有问题。" theme="light" layout="workbench" mode="诊断表与登记为实际计算；模型意见为预存回放，预期意见标为教学构造｜浏览器实时（register）／保存结果回放（D2A 结构意见）／教学构造（预期典型意见）" notes="目的：让学生把对模型意见的处理写成可以出示的记录。
+<deck-slide slide-id="D06" data-status="implemented" kicker="D06 / 二 结构 2.2" header-title="结构诊断与登记" transition="逆向大纲摆出了结构，诊断判断哪里有问题。" theme="light" layout="workbench" mode="诊断表与登记为实际计算；模型意见为预存回放，预期意见标为教学构造｜浏览器实时（register）／保存结果回放（D2A 结构意见）／教学构造（预期典型意见）" notes="目的：让学生把对模型意见的处理写成可以出示的记录。
 范例引导：讲第 3 条（删去刘路生一段）为什么舍弃；请学生填一行。
 机制背景：register 组件四种视图共用一张表（kind=diagnosis）；处理取值采纳／修正／舍弃。第四行按运行编号找回原回答。"><diag-lab></diag-lab><div slot="footer">D06 · 浏览器实时（register）／保存结果回放（D2A 结构意见）／教学构造（预期典型意见）；讲义 2.2 @fig-diag、@fig-reg</div></deck-slide>
-<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 二 结构 2.3" header-title="深度审读（演示②′）" transition="同样的思路推到一篇已刊论文上。" theme="light" layout="workbench" mode="发现为预存回放；裁决与召回率为实际计算｜保存结果回放（D2P）／浏览器实时（召回率）" notes="目的：让学生看到裁决标准是原文，&quot;几家都这么说&quot;不算。
+<deck-slide slide-id="D07" data-status="implemented" kicker="D07 / 二 结构 2.3" header-title="深度审读（演示②′）" transition="同样的思路推到一篇已刊论文上。" theme="light" layout="workbench" mode="发现为预存回放；裁决与召回率为实际计算｜保存结果回放（D2P）／浏览器实时（召回率）" notes="目的：让学生看到裁决标准是原文，&quot;几家都这么说&quot;不算。
 范例引导：先讲三处植入；放六次发现；请学生为两条写裁决；对读 DeepSeek 第一次和 Kimi 第三次对“少数”的处理。
-机制背景：发现与植入的对应由学生勾选（经裁决才计入）；召回率用 recall-pool；第十周 D15 三处归属问题只作&quot;发现&quot;，不写结论（待核实事项 C-02）。"><review-lab></review-lab><div slot="footer">D07 · 保存结果回放（D2P）／浏览器实时（召回率）；讲义 2.3 @fig-review 与演示②′（教师 2023 年论文第 156—159 页</div></deck-slide>
-<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 二 结构 2.3（进阶）" header-title="查出率、精确率与合并（进阶）" transition="深度审读的发现，要数清查出了几成。" theme="light" layout="flow4" mode="实际计算｜浏览器实时（recall-pool）／D2P 回放的备课判读／教学构造（试算小例）" notes="目的：讲清召回率与合并召回率，以及&quot;不重合才有收益&quot;。
+机制背景：同一运行查到同一植入只算一次。另列三处归属问题，按课堂记录对读。"><review-lab></review-lab><div slot="footer">D07 · 保存结果回放（D2P）／浏览器实时（召回率）；讲义 2.3 @fig-review 与演示②′（教师 2023 年论文第 156—159 页</div></deck-slide>
+<deck-slide slide-id="D08" data-status="implemented" kicker="D08 / 二 结构 2.3（进阶）" header-title="查出率、精确率与合并（进阶）" transition="深度审读的发现，要数清查出了几成。" theme="light" layout="flow4" mode="实际计算｜浏览器实时（recall-pool）／D2P 回放的备课判读／教学构造（试算小例）" notes="目的：讲清召回率与合并召回率，以及&quot;不重合才有收益&quot;。
 范例引导：先看 Kimi 第三次为何使六份回放的并集达到 3/3，再切到教学小例改一格试算。
 机制背景：recall-pool：查出须经裁决（matched=1）才计入；贪心顺序每步加入新增最多的系统。"><pool-lab></pool-lab><div slot="footer">D08 · 浏览器实时（recall-pool）／D2P 回放的备课判读／教学构造（试算小例）；扩充部分甲二（Litvak 2026 表 1 与第 3 节</div></deck-slide>
-<deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 二 结构 2.3；4.3 讲评" header-title="史学深度审读流水线：确定性检查与植入错误自测" transition="能写成规则的检查，先用规则做。" theme="light" layout="workbench" mode="规则检查为实际计算；模型对照为预存回放；植入为学生实时操作｜浏览器实时（quote-check、borrow-scan、note-rules）／保存结果回放（模型对照）" notes="目的：让学生分清规则查得了的（相同与不同）与查不了的（转述是否被原页支持）。
+<deck-slide slide-id="D09" data-status="implemented" kicker="D09 / 二 结构 2.3；4.3 讲评" header-title="史学深度审读流水线：确定性检查与植入错误自测" transition="能写成规则的检查，先用规则做。" theme="light" layout="workbench" mode="规则检查为实际计算；模型对照为预存回放；植入为学生实时操作｜浏览器实时（quote-check、borrow-scan、note-rules）／保存结果回放（模型对照）" notes="目的：让学生分清规则查得了的（相同与不同）与查不了的（转述是否被原页支持）。
 范例引导：点运行；指出萧一山一句&quot;相同&quot;但未注转引要人判断；第 5 段说反了刘路生，规则查不出。
-机制背景：quote-check（第十周移入）＋borrow-scan＋note-rules；页码按片段首个非标点字（原脚本报第 197 页，见 algorithms.md）；跨页引文只报起始页。"><pipeline-lab></pipeline-lab><div slot="footer">D09 · 浏览器实时（quote-check、borrow-scan、note-rules）／保存结果回放（模型对照）；扩充部分乙一（流水线六步与练习材料甲的实际运行）</div></deck-slide>
+机制背景：引号内逐字核，外查连续十二字及以上，另核脚注。日文会议录只核人名与院别。原文不足不报完整召回率。"><pipeline-lab></pipeline-lab><div slot="footer">D09 · 浏览器实时（quote-check、borrow-scan、note-rules）／保存结果回放（模型对照）；扩充部分乙一（流水线六步与练习材料甲的实际运行）</div></deck-slide>
 <deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 三 修改 3.1" header-title="修改的几种意图" transition="第二节诊断出了问题，这一节动手改。先看修改有哪几种。" theme="light" layout="flow4" mode="实际计算；示范数据为教学构造｜浏览器实时（edit-stats）／教学构造（讲义图 10 四条）" notes="目的：让学生对每处修改只问一个问题：是否改变了判断或限定。
 范例引导：先读 ITERATER 定义；再改第 2 条处理，看采纳率变化。
 机制背景：edit-stats：采纳率 a_m/n_m，意思改变占比 n_mc/n；n_mc 按作者最终的意图判断计（讲义图 10 第 2、3 行&quot;意图&quot;列写&quot;清晰&quot;&quot;文体&quot;，理由写&quot;意思改变&quot;；甲三按意思改变计，见出入表）。"><intent-lab></intent-lab><div slot="footer">D10 · 浏览器实时（edit-stats）／教学构造（讲义图 10 四条）；讲义 3.1 @fig-intent、3.3 @fig-revtable</div></deck-slide>

@@ -261,10 +261,14 @@
   }
 
   // 引文核对用的单位：先 NFKC、去控制字符与空白、（默认）去标点；中日文一字一单位，西文一词一单位，西文小写
-  function quoteUnits(text, { punct = true } = {}) {
-    let s = String(text ?? '').normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu, '');
+  // D09 的逐字核引。词内也检查中日文字边界，避免把“1898年京师”读成一个词。
+  const mixedQuotePattern = new RegExp(CJK_RE.source + '|(?:(?!' + CJK_RE.source +
+    ')[\\p{L}\\p{N}\\p{M}])+|[^\\s]', 'gu');
+  function quoteUnits(text, { punct = true, splitCJK = false } = {}) {
+    const s = String(text ?? '').normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu, '');
+    const pattern = splitCJK ? mixedQuotePattern : /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆ー]|[\p{L}\p{N}\p{M}]+|[^\s]/gu;
     const out = [];
-    for (const m of s.matchAll(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆ー]|[\p{L}\p{N}\p{M}]+|[^\s]/gu)) {
+    for (const m of s.matchAll(pattern)) {
       if (punct && isPunct(m[0])) continue;
       out.push({ raw: m[0], norm: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length });
     }
@@ -1005,7 +1009,7 @@
     const fail = error => ({ok:false,error});
     if (j.page_state !== undefined && !obj(j.page_state)) return fail('页内记录格式不符');
     const state = j.page_state || {};
-    for (const id of ['D00','D01','D02','D03','D04']) {
+    for (const id of ['D00','D01','D02','D03','D04','D05','D06','D07','D08','D09']) {
       const p = state[id];
       if (p === undefined) continue;
       if (!obj(p)) return fail(id+' 页内记录格式不符');
@@ -1024,6 +1028,27 @@
     if ((j.matrix||[]).some(r=>typeof r.scholar!=='string')) return fail('矩阵学者缺失');
     if ((j.packs||[]).some(r=>!Array.isArray(r.entries)||r.entries.some(x=>!obj(x)))) return fail('材料条目不完整');
     if ((j.runs||[]).some(r=>typeof r.run_id!=='string'||(r.reply!=null&&typeof r.reply!=='string'))) return fail('运行记录格式不符');
+    // 先核本批的嵌套行，再替换本机记录。兼容旧版的空表和未填项。
+    const rows=(v,valid)=>Array.isArray(v)&&v.every(r=>obj(r)&&valid(r));
+    const hasText=(r,...keys)=>keys.every(k=>typeof r[k]==='string');
+    const para=r=>hasText(r,'para_id','text')&&['function','function2','answers','author_summary'].every(k=>r[k]==null||typeof r[k]==='string');
+    const err=r=>hasText(r,'before','after','error_id');
+    const form=v=>obj(v)&&Object.values(v).every(x=>typeof x==='string');
+    const a=state.D05||{},b=state.D06||{},c=state.D07||{},d=state.D08||{},e=state.D09||{};
+    if(!rows(j.paragraphs||[],para)||(a.paras!=null&&!rows(a.paras,para))||
+      ('drafts' in a&&!rows(a.drafts,r=>hasText(r,'id')&&rows(r.rows,para)))||
+      ('rules' in a&&!obj(a.rules))||('cid' in a&&!['D2A','D2B'].includes(a.cid))||
+      ('overlap' in a&&(!Number.isFinite(a.overlap)||a.overlap<=0||a.overlap>1)))return fail('段落或规则格式不符');
+    if((b.rows!=null&&(!rows(b.rows,r=>hasText(r,'reg_id','content')&&(!r.decision||['采纳','修正','舍弃'].includes(r.decision)))||!b.rows.length))||
+      ('score' in b&&!obj(b.score))||('draft' in b&&typeof b.draft!=='string')||('target' in b&&typeof b.target!=='string'))return fail('诊断记录格式不符');
+    if(('form' in c&&!form(c.form))||('findings' in c&&!rows(c.findings,r=>hasText(r,'run_id','finding_text')&&(!r.decision||['成立','不成立','存疑'].includes(r.decision)))))return fail('发现记录格式不符');
+    if(c.trace!=null&&(!obj(c.trace)||!hasText(c.trace,'id')||!['real','reviewed','practice'].includes(c.trace.src)||
+       !Number.isSafeInteger(c.trace.index)||c.trace.index<0))return fail('回查对象格式不符');
+    const ids=['A-1','A-2','A-3','B-1','B-2','B-3'];
+    if((d.grid!=null&&(!obj(d.grid)||Object.keys(d.grid).length!==6||!ids.every(k=>Array.isArray(d.grid[k])&&d.grid[k].every(x=>['E1','E2','E3'].includes(x)))))||
+      ('src' in d&&!['real','reviewed','toy','practice'].includes(d.src))||('truth' in d&&!['real','implant'].includes(d.truth)))return fail('试算表格式不符');
+    const material=r=>(!('form' in r)||form(r.form))&&(!('implants' in r)||rows(r.implants,err))&&(!('src' in r)||['jia','li','own'].includes(r.src));
+    if(!material(e)||('saved' in e&&!rows(e.saved,r=>material(r)&&hasText(r,'src')&&form(r.form)&&rows(r.implants,err))))return fail('植入副本格式不符');
     const rec = emptyThrough();
     for (const k of THROUGH_KEYS) rec[k] = j[k] || [];
     rec.declaration = j.declaration || null; rec.page_state = j.page_state || {};

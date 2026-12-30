@@ -485,4 +485,5 @@
     }
   }
   register('isay-lab',Demo);
+  W.writing = {RunLab,button,select,row,note,pair,title,num,pages,paper,textBox,model,info,labels,short};
 })();

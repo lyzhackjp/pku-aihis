@@ -286,3 +286,43 @@ deck-slide:has(.wr),.slide-page:has(.wr),.slide-page:has(.wr) .slide-body {heigh
   .wr .wr-body:has([data-k="right"]) {gap:7px}
   .wr .wr-body:has([data-k="right"]) select {min-height:33px;padding:4px}
 }
+
+/* 第十一周 D05–D09 · 候选，未经教师确认 */
+.st .wr-body input {display:block;width:100%;margin-top:5px}
+.st .wr-body select {min-width:0;max-width:min(100%,32em)}
+.st .wr-body textarea {width:100%}
+.st .wr-body label {display:block}
+.st .wr-body .wr-note {overflow-wrap:anywhere}
+.st-rail,.st-rules,.st-grid {display:grid;gap:7px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.st-rail button {display:grid;gap:4px;text-align:center;padding:.3em;overflow-wrap:anywhere}
+.st-rail i {height:9px;display:block}
+.st-rules {grid-template-columns:repeat(3,minmax(0,1fr))}
+.st-grid {grid-template-columns:minmax(6em,2fr) repeat(3,1fr) 1.5fr;align-items:center;text-align:center}
+.st-grid>span {padding:.27em .15em}
+.st-grid .yes {background:#d3e5de;color:var(--deep)}
+.st-grid>:nth-child(5n+1) {text-align:left}
+.st-grid>b {color:var(--rust)}
+.st-curve {font-size:10px;color:var(--deep);fill:var(--ink);height:min(32vh,302px);max-width:100%}
+.st-bars {display:grid;gap:1em}
+.st-bars div {display:grid;align-items:center;grid-template-columns:6em 1fr 5em;gap:1em}
+.st-bars span {height:1.55em;display:block;background:#e5e1d7}
+.st-bars i {display:block;height:100%;background:var(--deep)}
+.st-bars div:last-child i {background:var(--rust)}
+.st-bars strong {text-align:right;font-size:1.3em;font-variant-numeric:tabular-nums}
+.st .wr-body [role=status]:empty {display:none}
+.st .wr-body [data-k=send],.st .wr-body [data-k=check],.st .wr-body [data-k=append] {background:var(--deep);color:white}
+@media(max-width:760px){
+  .st .wr-body {gap:9px}
+  .st .st-rail,.st .st-grid,.st .st-rules {gap:4px}
+  .st .st-rail button,.st .st-rules button {font-size:14px;padding:5px 1px}
+  .st .wr-body .wr-row>* {min-width:0}
+  .st .wr-body .wr-note,.st .wr-body small {font-size:14px}
+  .st .wr-body .wr-copy {line-height:1.43}
+  .st .st-bars div {grid-template-columns:5.7em 1fr 4em;gap:.5em}
+  .st .st-grid {font-size:15px}
+  .st .st-curve {height:170px}
+  .st .wr-head .wr-tabs button {padding:6px 3px}
+  .st .wr-body button,.st .wr-body select {padding:6px}
+  .st .wr-body [data-k=entry],.st .wr-body [data-k=src] {max-width:46vw}
+  .st .wr-body [data-k=metric] {max-width:90vw}
+}
