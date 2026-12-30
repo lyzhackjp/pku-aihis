@@ -812,6 +812,77 @@
     return [unit||'word',...[...new Set(norms||[])].sort()].join('+');
   }
 
+  // 每行及其出处一起恢复。保留未判行，拒绝含糊的标识或确认值。
+  function validSheet(rows){
+    const ids=new Set(),text=v=>v==null||typeof v==='string';
+    return Array.isArray(rows) && rows.every(r=>{
+      if(!r || typeof r.row_id!=='string' || !r.row_id.trim() || ids.has(r.row_id))return false;
+      ids.add(r.row_id);
+      const f=r.source_ref;
+      return ['point','from_page','run_id','reason','model_says','my_reading'].every(k=>text(r[k])) &&
+        [undefined,null,'',...SHEET_VERDICTS].includes(r.verdict) &&
+        [undefined,null,'','采纳','修正','舍弃'].includes(r.action) &&
+        [undefined,true,false].includes(r.confirmed) &&
+        (!f && f==null || typeof f==='object' && !Array.isArray(f) && ['quote','entry_id','citation'].every(k=>text(f[k])) &&
+          (f.entry_ids===undefined || Array.isArray(f.entry_ids)&&f.entry_ids.length>0&&f.entry_ids.every(v=>typeof v==='string'&&v.trim())) &&
+          (f.quote_check?.threshold==null || Number.isFinite(f.quote_check.threshold)&&f.quote_check.threshold>0&&f.quote_check.threshold<=1));
+    });
+  }
+  function sheetFile(text){
+    const j=JSON.parse(text);
+    // 早期手填稿没有行号，仅在整表都未编号时按原次序补号。
+    if(Array.isArray(j?.rows)&&j.rows.every(r=>r&&typeof r.point==='string'&&!Object.hasOwn(r,'row_id')))
+      j.rows.forEach((r,i)=>r.row_id='note-'+(i+1));
+    if(j?.format!=='w10-sheet/v1'||!validSheet(j.rows)||/"(?:apiKey|api_key|authorization)"\s*:/i.test(JSON.stringify(j)))throw Error('对照单格式或行内容有误');
+    return j.rows;
+  }
+  function sheetEvidence(ref,entries){
+    const f=ref||{},ids=f.entry_ids||(f.entry_id?[f.entry_id]:[]);
+    const sources=ids.map(id=>entries.find(e=>e.id===id)?.text);
+    if(!ids.length||sources.some(t=>!t?.trim()))return {ids,missing:true};
+    const text=sources.join('\n');
+    const q=f.quote?.trim()?quoteCheck(f.quote,text,{threshold:f.quote_check?.threshold}):null;
+    return {ids,text,q,citation:f.citation||''};
+  }
+  function alignmentTrial(a,b,word=false){
+    const split=v=>word?v.trim().split(/\s+/).filter(Boolean):[...v.replace(/\s+/g,'')];
+    const x=split(a),y=split(b);
+    if(Math.max(x.length,y.length)>256)return null;
+    const grid=lcsTable(x,y),bt=lcsBacktrack(x,y,grid),sep=word?' ':'';
+    const compare=ops=>{
+      let equal=0;const changes=[];
+      for(const [op,i,j,k,l] of ops){
+        if(op==='equal')equal+=j-i;
+        else changes.push([{replace:'改',delete:'删',insert:'增'}[op],x.slice(i,j).join(sep),y.slice(k,l).join(sep)]);
+      }
+      return {equal,changes};
+    };
+    return {x,y,grid,bt,common:bt.pairs.map(([i])=>x[i]).join(sep),results:[compare(lcsOpcodes(x,y)),compare(new SequenceMatcher(x,y).getOpcodes())]};
+  }
+  function validCat(id){return typeof id==='string' && /^[a-zA-Z_][\w.-]*$/.test(id)&&!['A','B','K','S','__proto__','constructor','prototype'].includes(id);}
+  function trialScore(pairs,seed,answers){
+    const list=pairs.flatMap((p,i)=>[true,false].map(truth=>({i,truth,text:p[truth?'claim_true':'claim_false'].trim()})));
+    const ready=list.every(v=>v.text)&&new Set(list.map(v=>v.text)).size===6;
+    let x=seed||1;
+    // 沿用原页的顺序，旧记录的编号与判断须仍然配对。
+    for(let i=list.length-1;i>0;i--){
+      x=(x*1103515245+12345)%2147483648;
+      const j=x%(i+1);[list[i],list[j]]=[list[j],list[i]];
+    }
+    const full=pairs.map(p=>({id:p.pair_id,n:0,need:2,all:true}));
+    let hits=0,total=0;
+    list.forEach(({i,truth},j)=>{
+      const ans=answers[j+1];if(!ready||!['真','假'].includes(ans))return;
+      const ok=(ans==='真')===truth;
+      total++;hits+=+ok;full[i].n++;full[i].all&&=ok;
+    });
+    const done=full.filter(p=>p.n===2);
+    return {list,ready,hits,total,full,groups:done.length,correct:done.filter(p=>p.all).length};
+  }
+  function guessTrial(k,allTrue,n,random=Math.random){
+    const rows=Array.from({length:n},()=>Array.from({length:k},(_,i)=>allTrue?i===0:random()<0.5));
+    return {rows,hits:rows.flat().filter(Boolean).length,full:rows.filter(r=>r.every(Boolean)).length};
+  }
   function validateReading(j, previous=[], sources=[]) {
     const obj = x=>!!x && typeof x==='object' && !Array.isArray(x);
     const str = x=>typeof x==='string' && x.trim() && !['__proto__','constructor','prototype'].includes(x);
@@ -848,7 +919,7 @@
       }
     }
     const ps=j.page_state??{}; check(obj(ps));
-    for(const [k,v] of Object.entries(ps)) if(/^D(?:0[0-9]|1[0-4])$/.test(k) || k==='info') check(obj(v));
+    for(const [k,v] of Object.entries(ps)) if(/^D(?:0[0-9]|1[0-9])$/.test(k) || k==='info') check(obj(v));
     for(const k of ['claims','points','sheet','labels','timeline','varlabels','effects','cellchecks','namechecks','chengwen','drafts','arguments','truthpairs'])
       if(!pack && j[k]!==undefined) check(arr(j[k]).every(obj));
     for(const key of ['circles','labels','ref','places','books','offsets','samples','own','guesses'])
@@ -856,12 +927,12 @@
     check(Object.values(ps.D01?.circles||{}).every(xs=>arr(xs).every(n=>Number.isInteger(n)&&n>=0)));
     const nonnegative=x=>Number.isSafeInteger(x)&&x>=0;
     const types=['','说满','归属','遗漏','无问题'];
-    const counts={D00:2,D01:4,D02:4,D03:5,D04:5,D05:3,D06:5,D07:4,D08:4,D09:4,D10:4,D11:4,D12:4,D13:4,D14:5};
+    const counts={D00:2,D01:4,D02:4,D03:5,D04:5,D05:3,D06:5,D07:4,D08:4,D09:4,D10:4,D11:4,D12:4,D13:4,D14:5,D15:5,D16:3,D17:4,D18:4,D19:5};
     for(const [id,n] of Object.entries(counts)){
       const s=ps[id]||{};
       if(s.tab!==undefined)check(nonnegative(s.tab)&&s.tab<n);
       if(s.offsets!==undefined)check(obj(s.offsets)&&Object.values(s.offsets).every(nonnegative));
-      if(s.preset!==undefined)check(['deepseek','kimi','chatgpt','gemini'].includes(s.preset));
+      if(id!=="D18" && s.preset!==undefined)check(['deepseek','kimi','chatgpt','gemini'].includes(s.preset));
     }
     check(Object.values(ps.info?.own||{}).every(x=>typeof x==='string'));
     check(Object.values(ps.D01?.samples||{}).every(str));
@@ -939,6 +1010,21 @@
       if(book.row!==undefined)check(nonnegative(book.row)&&book.row<book.claims.length);
       if(book.point!==undefined)check(nonnegative(book.point)&&book.point<book.points.length);
     }
+    if(!pack){
+      check(j.sheet===undefined||validSheet(j.sheet));
+      const u=ps.D17||{},v=ps.D18||{},z=ps.D19||{};
+      const strings=(o,keys)=>keys.every(k=>o[k]===undefined||typeof o[k]==='string');
+      check(strings(ps.D15||{},['fPage','fVerdict','rid']) && strings(u,['a','b']) && [undefined,'word','char'].includes(u.unit));
+      check(strings(v,['newId','newLabel']) && [undefined,'ems','inoue'].includes(v.preset) &&
+        [undefined,'',...(v.preset==='inoue'?['S']:['A','B'])].includes(v.lemma));
+      if(v.cats!==undefined)check(arr(v.cats).every(c=>obj(c)&&validCat(c.id)&&typeof c.label==='string'&&strings(c,['definition']))&&new Set(v.cats.map(c=>c.id)).size===v.cats.length);
+      if(v.labels!==undefined)check(obj(v.labels)&&Object.entries(v.labels).every(([key,m])=>['ems','inoue'].includes(key)&&obj(m)&&Object.entries(m).every(([i,c])=>/^V\d+$/.test(i)&&validCat(c))));
+      check(strings(z,['doc','vsrc']) && [undefined,2,3].includes(z.k) && [undefined,'random','allTrue'].includes(z.strat));
+      if(z.pairs!==undefined)check(arr(z.pairs).length===3&&z.pairs.every((p,i)=>obj(p)&&p.pair_id==='P'+(i+1)&&p.scope===['sentence','passage','global'][i]&&['claim_true','claim_false','evidence_ref'].every(k=>typeof p[k]==='string')));
+      if(z.verdicts!==undefined)check(obj(z.verdicts)&&Object.entries(z.verdicts).every(([k,a])=>/^[1-6]$/.test(k)&&['真','假'].includes(a)));
+      if(z.demo!=null)check(arr(z.demo).length===4&&z.demo.every(row=>arr(row).length===(z.k||2)&&row.every(v=>typeof v==='boolean')));
+      for(const k of ['seed','flips','pairHits','sentHits','sents'])if(z[k]!==undefined)check(nonnegative(z[k]));
+    }
     if(!pack)for(const row of j.sheet||[]){
       if(row.from_page!=='D04'||!row.source_ref)continue;
       const f=row.source_ref;
@@ -954,12 +1040,14 @@
     }
   }
 
-  function importThrough(text, loaded=[]) {
+  function importThrough(text, loaded=[], restoring=false) {
     let j;
     try { j = JSON.parse(text); } catch (e) { return { ok: false, error: '不是 JSON：' + e.message }; }
     if (!j || j.format !== 'w10-through/v1') return { ok: false, error: '不是第十周贯穿记录（format 应为 w10-through/v1）' };
     if (/"(apiKey|api_key|authorization)"\s*:/i.test(text)) return { ok: false, error: '文件含 Key 一类的字段，整份拒绝' };
     for (const k of THROUGH_KEYS) if (j[k] != null && !Array.isArray(j[k])) return { ok: false, error: `字段 ${k} 应为数组` };
+    // 兼容读取旧格式。实际替换浏览器存档前，要求可辨认的完整备份。
+    if(restoring && (!j.page_state || !Array.isArray(j.sheet) || !Array.isArray(j.runs) || !Array.isArray(j.packs)))return {ok:false,error:'备份缺少必要字段。'};
     try { validateReading(j,loaded); } catch(e) { return {ok:false,error:e.message}; }
     const rec = emptyThrough();
     for (const k of THROUGH_KEYS) rec[k] = j[k] || [];
@@ -990,6 +1078,7 @@
     kanjiToInt, parseDateRange, matchTimeline, suggestRows, FUZZ,
     jaccard, pairwiseJaccard, findNames, findHedges, HEDGES,
     agreement,
+    validSheet, sheetFile, sheetEvidence, alignmentTrial, validCat, trialScore, guessTrial,
     factScore, pointRecall, verdictToSheet, sheetSummary, SHEET_VERDICTS,
     gate, fillTemplate, stripSecrets,
   };

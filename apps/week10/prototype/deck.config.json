@@ -13,7 +13,8 @@
     "w10-labs5.js",
     "reading.js",
     "examine.js",
-    "compare.js"
+    "compare.js",
+    "practice.js"
   ],
   "deck": {
     "name": "第十周 · 人工智能辅助文献阅读",

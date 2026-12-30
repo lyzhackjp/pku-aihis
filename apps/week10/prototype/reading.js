@@ -1,10 +1,10 @@
-/* 第十周 D00–D14｜候选，未经教师确认。共用原周页号、贯穿记录和模型门禁。 */
+/* 第十周 D00–D19｜候选，未经教师确认。共用原周页号、贯穿记录和模型门禁。 */
 (() => {
   'use strict';
   const {esc:h,register,rerender,store,download}=window.Deck;
   const W=window.W10,{Through:T,Mat:M,L,Model}=W,S=window.W10_STATIC;
   const terms=window.DECK_DATA.glossary.categories.flatMap(c=>c.terms);
-  const glossary=terms.slice(0,20);
+  const glossary=terms.slice(0,21);
   const brief=['单次可容纳的词元总量有上限。','同一段放到中间，模型可能用得较差。','输入变长，模型利用信息的表现可能下降。','从原文出发，看摘要少了哪一点。','删去限定后，结论的范围或语气变了。','分清谁提出、谁转述、谁赞成。','拆到可以单独核对的一项判断。','回原文查这项判断有没有依据。'];
   const models={deepseek:'DeepSeek',kimi:'Kimi',gemini:'Gemini 网页',chatgpt:'ChatGPT 网页'};
   const fmt=n=>n==null?'—':String(Math.round(n*1000)/1000);
@@ -56,6 +56,15 @@
   });
   termIds.D13=[18,19];
   brief.push('找出主张、前提和连接两者的推理。','即使前提可靠，这一步也未必推得出结论。');
+  Object.assign(table,{
+    D15:['细读','原文','判定','汇总','存取'],D16:['四个动作','记录','存取'],
+    D17:['算表','回溯','比算法','移位'],D18:['异文','校勘记','类别','导出'],
+    D19:['模拟','研究','出题','文献','计分']
+  });
+  Object.assign(heads,{D15:'这一条，该修正谁的说法？',D16:'哪些判断由我负责？',
+    D17:'按原顺序能留下哪些字？',D18:'一处异文怎样写进校勘记？',D19:'猜对一句，能得几分？'});
+  Object.assign(termIds,{D15:[20,5],D17:[14,15],D18:[12,13,16],D19:[0,1]});
+  brief.push('一行记一条要点，分别写明依据和处理理由。');
   class Reading extends HTMLElement {
     connectedCallback(){
       this.pid=this.closest('deck-slide').getAttribute('slide-id');
@@ -583,6 +592,6 @@
     if(e.target.closest('[data-open-info]')){e.stopPropagation();info();}
     if(e.target.closest('[data-act=entry][data-entry=concepts]')){e.stopPropagation();lookup(host,termIds[host.pid]?.[0]??0);}
   },true);
-  W.reading={Reading,models,fmt,num,btn,sel,choice,edit,bar,pair,line,note,title,steps,mode,parts,panel};
+  W.reading={Reading,models,fmt,num,btn,sel,choice,edit,bar,pair,line,note,title,steps,mode,parts,panel,sourceReader};
   for(const name of ['hero-cover10','demo1-lab','fit-lab','three-lab','claims-lab'])register(name,class extends Reading{});
 })();

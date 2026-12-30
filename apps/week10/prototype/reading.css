@@ -168,3 +168,40 @@
  .cx .rd-head h2{font-size:23px}
  .cx .cx-set b{font-size:1em}
 }
+
+/* 阅读记录与课后练习 */
+.pr-totals,.pr-flips,.pr-count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5vh 5vw}
+.pr-totals>div,.pr-count>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+.pr-totals .rd-bar{width:100%}
+.pr-count{grid-template-columns:repeat(4,1fr)}
+.pr-count>div,.pr-actions a{border-bottom:1px solid var(--line);padding:1.5vh 0}
+.pr-actions a{display:grid;align-items:center;grid-template-columns:4em 1fr 2fr 5em;color:inherit;gap:1vw;text-decoration:none}
+.pr-actions a:hover,.pr-actions a:focus-visible{color:var(--jade);background:#8abfb02b}
+.pr-actions b{font-size:1.25em}
+.pr-grid{border-collapse:collapse;table-layout:fixed;width:100%;text-align:center;line-height:1.2;font-variant-numeric:tabular-nums}
+.pr-grid :is(td,th){border:1px solid var(--line);padding:.7vh 0}
+.pr-grid th{font-size:.8em}
+.pr-grid td.path{background:#d2e4db}
+.pr-grid td.same.path{background:var(--jade);color:white;font-weight:700}
+.pr-grid td.now{box-shadow:inset 0 0 0 3px #e1892b}
+.pr-code{font:.92em/1.4 Menlo,monospace;color:var(--jade)}
+@media(max-width:740px){
+ .pr-actions a{grid-template-columns:2em 1fr 4em;gap:4px}
+ .pr-actions span{grid-column:2/4;grid-row:2}
+ .pr-actions b{font-size:1.05em}
+ .pr-count{grid-template-columns:repeat(2,1fr);gap:6px 18px}
+ .pr-count>div{padding:4px 0}
+ .pr-grid :is(th,td){padding:4px 0}
+ .pr-grid th{font-size:12px}
+ .pr-totals{gap:20px 15px}
+ .pr-flips{gap:8px}
+ .rd-stage .pr-flips{font-size:14px}
+ deck-slide[slide-id=D15] .rd-pair section{gap:5px;padding-top:4px}
+}
+.pr-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pr-inputs textarea{display:block;padding:5px 7px}
+@media(max-width:740px){
+ .pr-grid :is(th,td){padding:3px 0}
+ deck-slide[slide-id=D17] .rd-pair section{gap:5px;padding-top:5px}
+ deck-slide[slide-id=D17] .rd-line strong{font-size:25px}
+}

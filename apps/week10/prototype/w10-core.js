@@ -66,7 +66,7 @@
     patch(kind, key, id, patch) { const x = T[kind].find((r) => r[key] === id); if (x) { Object.assign(x, patch); Through.save(); } return x; },
     pageState: (pid) => (T.page_state[pid] = T.page_state[pid] || {}),
     export() { return L.exportThrough(T, Model.secrets(), { restricted: Mat.restrictedLoaded() }); },
-    import(text) { const r = L.importThrough(text,M.replays); if (r.ok) { T = r.record; Through.save(); } return r; },
+    import(text) { const r = L.importThrough(text,M.replays,true); if (r.ok) { T = r.record; Through.save(); } return r; },
     clear() { T = L.emptyThrough(); Through.save(); },
   };
   /* 送入阅读对照单（D15）。各页调用；判定为预填，学生可改 */
@@ -101,10 +101,10 @@
     setBase(p, u) { MS.base[p] = u; store.set('model-base', MS.base); emit('w10-model'); },
     liveAvailable: () => !!window.W10Live,
     /* 真正发出一次请求；先过发出前校验（sendable、正文是否载入）；不通过就抛错，不发半份提示 */
-    async call(c, preset, { runId, sample, env, positionText } = {}) {
+    async call(c, preset, { runId, sample, env, positionText, exerciseText } = {}) {
       if (!window.W10Live) throw new Error('现场调用不可用：页面不是经本机服务打开（file://），模型接入模块未载入');
       if (!MS.keys[preset] && preset !== 'local') throw new Error(`没有填 ${PRESET_LABEL[preset] || preset} 的 Key（顶栏"模型接入"）`);
-      const inputs = Mat.entries().map(e => c.card_id === 'D02POS' && e.id === 'mao-history' && positionText
+      const inputs = c.card_id === "D19PAIRS" ? [{id:"d19-doc",text:exerciseText,sendable:true,title:"本次获准的自贴文献"}] : Mat.entries().map(e => c.card_id === 'D02POS' && e.id === 'mao-history' && positionText
         ? { ...e, text: positionText } : e);
       const built = L.fillTemplate(c, inputs);
       const out = await window.W10Live.call({ presetId: preset, model: MS.models[preset], baseUrl: MS.base[preset], apiKey: MS.keys[preset], messages: built.messages, temperature: c.settings?.deepseek?.temperature });
@@ -190,6 +190,7 @@
     const t = text.trim();
     if (/\.json$/i.test(name) || t.startsWith('[') || t.startsWith('{')) {
       const j = JSON.parse(t);
+      if (j.format === 'w10-sheet/v1') return { sheetRows: L.sheetFile(t) };
       if (j.format === 'w10-through/v1') return { through: true };
       if (j.format === 'w10-pack/v1') return { pack: true };
       if (j.format === 'w10-runs/v1') return { runs: j.runs || [] };
@@ -271,6 +272,12 @@
           const f = t.files[0], text = await f.text(); st.name = f.name; st.built = null;
           try {
             const p = parseAny(text, f.name);
+            if (p.sheetRows) {
+              const ids=new Set(T.sheet.map(r=>r.row_id));
+              if(p.sheetRows.some(r=>ids.has(r.row_id)))throw Error('笔记行号重复。整表恢复请用 D15 存取。');
+              T.sheet.push(...p.sheetRows);Through.save();
+              st.msg='已加入 '+p.sheetRows.length+' 行，保留出处和判定。';st.parsed=null;st.built=null;draw();return;
+            }
             if (p.through) { const r = Through.import(text); st.msg = r.ok ? '已恢复贯穿记录。' : '贯穿记录未恢复，原记录保留：' + r.error; st.parsed = null; draw(); return; }
             if (p.pack) { const err = await Mat.loadLocalFile(f); st.msg = err ? '本机材料包未载入，原有材料保留：' + err : M.localMsg; st.parsed = null; draw(); return; }
             if (p.runs) { if (/"(apiKey|api_key|authorization)"\s*:/i.test(text)) throw new Error('文件含 Key 一类的字段，整份拒绝'); let n = 0; for (const r of p.runs) if (r.run_id && r.reply) { Through.add('runs', { ...r, origin_mode: r.origin_mode || r.mode, mode: 'replay' }, 'run_id'); n++; } st.msg = `已作为预存回放载入 ${n} 条运行记录。`; st.parsed = null; draw(); return; }
