@@ -776,6 +776,42 @@
     return found.sort((a,b)=>a[0]-b[0]);
   }
 
+  // 第十周，按所查的格子找页。姓名只作查找线索，不替人判归属。
+  function citedPages(cell,scholar,source){
+    const pages=splitPages(source||'');
+    const who=String(scholar).replace(/原刊第.*$/,'').replace(/^[\s（(【\d.、]+/,'').split(/[、，,（(\s【［\[]/)[0].trim();
+    const found=new Map();
+    for(const m of String(cell).matchAll(/原刊第\s*(\d{3})(?:\s*[—–\-－~～至]\s*(\d{3}))?\s*页/g)){
+      const a=+m[1],b=+(m[2]||m[1]);
+      if(b<a||b-a>30){found.set(m[0],{page:m[0],state:'区间需人工核对'});continue;}
+      for(let i=a;i<=b;i++){
+        const text=pages.filter(p=>p.page===String(i)).map(p=>p.text).join('\n');
+        const flat=text.replace(/\s/g,'');
+        const state=!source?'未载入节录':!flat?'不在节录':!who?'姓名待核':flat.includes(who)?'姓名串命中':
+          who.length>2&&flat.includes(who.slice(0,2))?'仅前两字':'未见姓名串';
+        found.set(i,{page:String(i),state,text,who});
+      }
+    }
+    return [...found.values()];
+  }
+  function checkGrid(reply){
+    const t=parseMdTable(reply);
+    if(!t||t.head.some(x=>!x)||new Set(t.head).size!==t.head.length)return null;
+    const lines=String(reply).split(/\r?\n/).map(x=>x.trim()).filter(x=>(x.match(/[|｜]/g)||[]).length>=2);
+    if(lines.some(x=>x.replace(/^[|｜]|[|｜]$/g,'').split(/[|｜]/).length!==t.head.length))return null;
+    return t;
+  }
+  function namedViews(text,views){
+    return views.filter(v=>[v.scholar,...v.aliases,...v.scholar.split('、')].some(x=>text.includes(x)));
+  }
+  function rosterNames(text,roster,edit={}){
+    const auto=findNames(text,roster);
+    return roster.map(r=>r.name).filter(n=>Object.hasOwn(edit,n)?edit[n]:auto.includes(n));
+  }
+  function effectKey(unit,norms){
+    return [unit||'word',...[...new Set(norms||[])].sort()].join('+');
+  }
+
   function validateReading(j, previous=[], sources=[]) {
     const obj = x=>!!x && typeof x==='object' && !Array.isArray(x);
     const str = x=>typeof x==='string' && x.trim() && !['__proto__','constructor','prototype'].includes(x);
@@ -797,7 +833,7 @@
     const runs=new Map(previous.map(r=>[r.run_id,r]));
     for(const r of arr((pack?j.replays:j.runs) ?? [])){
       check(obj(r) && str(r.run_id) && !runs.has(r.run_id) && ['replay','live','pending','web-paste','teaching-construct'].includes(r.mode));
-      if(pack || ['D1A','D1B','D02POS','D2A','D2B','D2C','C02A'].includes(r.card_id)) check(str(r.card_id) && str(r.preset) && (str(r.reply) || (r.error && !pack)));
+      if(pack || ['D1A','D1B','D02POS','D2A','D2B','D2C','C02A','C02B','D3','D4A','D4B'].includes(r.card_id)) check(str(r.card_id) && str(r.preset) && (str(r.reply) || (r.error && !pack)));
       runs.set(r.run_id,r);
     }
     if(j.refs != null) check(obj(j.refs));
@@ -812,7 +848,7 @@
       }
     }
     const ps=j.page_state??{}; check(obj(ps));
-    for(const [k,v] of Object.entries(ps)) if(/^D0[0-9]$/.test(k) || k==='info') check(obj(v));
+    for(const [k,v] of Object.entries(ps)) if(/^D(?:0[0-9]|1[0-4])$/.test(k) || k==='info') check(obj(v));
     for(const k of ['claims','points','sheet','labels','timeline','varlabels','effects','cellchecks','namechecks','chengwen','drafts','arguments','truthpairs'])
       if(!pack && j[k]!==undefined) check(arr(j[k]).every(obj));
     for(const key of ['circles','labels','ref','places','books','offsets','samples','own','guesses'])
@@ -820,7 +856,7 @@
     check(Object.values(ps.D01?.circles||{}).every(xs=>arr(xs).every(n=>Number.isInteger(n)&&n>=0)));
     const nonnegative=x=>Number.isSafeInteger(x)&&x>=0;
     const types=['','说满','归属','遗漏','无问题'];
-    const counts={D00:2,D01:4,D02:4,D03:5,D04:5,D05:3,D06:5,D07:4,D08:4,D09:4};
+    const counts={D00:2,D01:4,D02:4,D03:5,D04:5,D05:3,D06:5,D07:4,D08:4,D09:4,D10:4,D11:4,D12:4,D13:4,D14:5};
     for(const [id,n] of Object.entries(counts)){
       const s=ps[id]||{};
       if(s.tab!==undefined)check(nonnegative(s.tab)&&s.tab<n);
@@ -857,6 +893,29 @@
     const variant=k=>/^V(0[1-9]|1\d|20)$/.test(k);
     optional(nine,'mine',x=>obj(x)&&Object.keys(x).every(variant)&&Object.values(x).every(oneOf('','删去内容','改换说话人或转述方式','改变语气','改变事实陈述')));
     optional(nine,'ex',x=>arr(x).every(variant)&&new Set(x).size===x.length);
+
+    const ten=ps.D10||{},eleven=ps.D11||{},twelve=ps.D12||{},thirteen=ps.D13||{},fourteen=ps.D14||{};
+    for(const s of [ten,twelve,fourteen])optional(s,'samples',mapOf(str));
+    for(const s of [eleven,thirteen])optional(s,'reveal',bool);
+    optional(ten,'cond',oneOf('C02A','C02B'));
+    optional(ten,'unit',oneOf('word','char'));
+    optional(ten,'normalize',x=>arr(x).every(oneOf('case','de_orth','punct'))&&new Set(x).size===x.length);
+    optional(ten,'lang',oneOf('de','zh'));
+    optional(ten,'effects',v=>arr(v).every(e=>obj(e)&&str(e.variant_id)&&text(e.text)&&(!Object.hasOwn(e,'setting')||str(e.setting))));
+    optional(eleven,'mine',mapOf(oneOf('引发','加剧','无关','未定','')));
+    optional(twelve,'mine',text);
+    optional(twelve,'counts',mapOf(text));
+    optional(twelve,'extra',text);
+    optional(twelve,'omissions',mapOf(text));
+    optional(twelve,'votes',mapOf(mapOf(text)));
+    optional(twelve,'checks',mapOf(mapOf(oneOf('','一致','归属错误','说满','自填','页码不符'))));
+    optional(thirteen,'mine',mapOf(oneOf('前提','推理','')));
+    optional(thirteen,'struck',x=>arr(x).every(oneOf(0,1,2,3))&&new Set(x).size===x.length);
+    optional(fourteen,'cond',oneOf('D4A','D4B'));
+    optional(fourteen,'edit',mapOf(mapOf(bool)));
+    optional(fourteen,'judge',mapOf(mapOf(oneOf('对得上','对不上','说不清',''))));
+    optional(fourteen,'toy',mapOf(bool));
+    optional(fourteen,'example',bool);
 
     const fit=ps.D02||{};
     if(fit.pair!==undefined)check([2,3].includes(fit.pair));
@@ -923,6 +982,7 @@
 
   const api = {
     splitSentences, parseMdTable, parseTimeline, coverVariants, monthDayForms, checkLabelDate, toKanjiNum, matchVariants, variantRowsFromTable,
+    citedPages, checkGrid, namedViews, rosterNames, effectKey,
     calendar, writingChoice, dateGap, scoreVariants, dateHits, validateReading, readingSize, positionPassage, orderRuns, pickRun, emptyThrough, exportThrough, importThrough, planPreclass, THROUGH_KEYS,
     hasCJK, KYUJITAI, tokenize, normalizeUnits, units,
     SequenceMatcher, lcsTable, lcsBacktrack, lcsOpcodes, align, toTEI,

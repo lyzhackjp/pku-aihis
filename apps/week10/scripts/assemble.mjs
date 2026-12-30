@@ -11,7 +11,7 @@ import {pageIds, scriptIds, slideIds, PRIVATE_MARKERS} from './lib.mjs';
 
 const app = path.resolve(import.meta.dirname, '..'), root = path.resolve(app, '../..');
 const proto = path.join(app, 'prototype'), out = path.join(app, 'www/pku-aihis/week10');
-const classic = ['deck-core.js', 'w10-lib.js', 'w10-core.js', 'w10-labs1.js', 'w10-labs2.js', 'w10-labs3.js', 'w10-labs4.js', 'w10-labs5.js', 'reading.js', 'examine.js',
+const classic = ['deck-core.js', 'w10-lib.js', 'w10-core.js', 'w10-labs1.js', 'w10-labs2.js', 'w10-labs3.js', 'w10-labs4.js', 'w10-labs5.js', 'reading.js', 'examine.js', 'compare.js',
   'data/data.js', 'data/w10-public.js', 'data/w10-cards.js', 'data/w10-kinds.js', 'data/w10-static.js'];
 const modules = ['live/w10-live.js', 'live/vendor/api.mjs'];
 const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'w10-check-'));

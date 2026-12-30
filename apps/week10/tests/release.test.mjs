@@ -21,13 +21,13 @@ test('公开材料包不含本机材料（教师材料录文、运行记录、�
   for (const e of pub.packs.flatMap(p => p.entries)) if (e.sendable === false || e.visibility === '本机材料包') assert.ok(!e.text, e.id);
 });
 test('页面源码不带本机材料标记', async () => {
-  for (const f of ['w10-core.js', 'w10-labs1.js', 'w10-labs2.js', 'w10-labs3.js', 'w10-labs4.js', 'w10-labs5.js', 'reading.js', 'examine.js', 'data/w10-static.js', 'data/w10-cards.js', 'index.html']) {
+  for (const f of ['w10-core.js', 'w10-labs1.js', 'w10-labs2.js', 'w10-labs3.js', 'w10-labs4.js', 'w10-labs5.js', 'reading.js', 'examine.js', 'compare.js', 'data/w10-static.js', 'data/w10-cards.js', 'index.html']) {
     const t = await fs.readFile(path.join(proto, f), 'utf8');
     for (const m of PRIVATE_MARKERS) assert.ok(!t.includes(m), `${m} 在 ${f}`);
   }
 });
 test('密钥不落盘：源码不把 Key 写入存储，仓库内无疑似密钥', async () => {
-  for (const f of ['w10-core.js', 'w10-labs1.js', 'w10-labs2.js', 'w10-labs3.js', 'w10-labs4.js', 'w10-labs5.js', 'reading.js', 'examine.js', 'live/w10-live.js']) {
+  for (const f of ['w10-core.js', 'w10-labs1.js', 'w10-labs2.js', 'w10-labs3.js', 'w10-labs4.js', 'w10-labs5.js', 'reading.js', 'examine.js', 'compare.js', 'live/w10-live.js']) {
     const t = await fs.readFile(path.join(proto, f), 'utf8');
     assert.ok(!/sk-[A-Za-z0-9]{24,}/.test(t), f);
     assert.ok(!/store\.set\(\s*['"][^'"]*key/i.test(t), f + ' 把 Key 写入存储');

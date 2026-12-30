@@ -21,6 +21,7 @@
 <script src="w10-labs5.js"></script>
 <script src="reading.js"></script>
 <script src="examine.js"></script>
+<script src="compare.js"></script>
 <!-- 模型接入（ES 模块；须经 HTTP 打开）。由 scripts/assemble-prototype.mjs 补入。 -->
 <script type="module" src="live/w10-live.js"></script>
 </head><body><div id="app"></div>
@@ -56,21 +57,21 @@
 <deck-slide slide-id="D09" data-status="implemented" kicker="D09 / 三 对校 3.2" header-title="让模型对校会怎样：分工" transition="分类可以交给模型，但准确率要拿自己的标注来量。" theme="light" layout="flow4" mode="静态（两项研究）；小练习为实际计算；练习的规则与数字标&quot;教学构造&quot;｜静态内容（两项研究）／浏览器实时（一致率、κ）／教学构造（练习规则）" notes="目的：让学生知道对齐、分类、判断三步的分工，以及&quot;准确率&quot;相对于谁。
 范例引导：用预设四类标注埃姆斯两本的 20 处异文。选 4 处示例排除后，与 C02A 对照，检查分歧和分母。
 机制背景：以学生标注为答案，计算 C02A 模型分类的一致率与 κ。"><division-lab></division-lab><div slot="footer">D09 · 静态内容（两项研究）／浏览器实时（一致率、κ）／教学构造（练习规则）；讲义 3.2 @fig-division</div></deck-slide>
-<deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 三 对校 3.3" header-title="埃姆斯电报两本" transition="现在看埃姆斯电报：程序比出二十处，哪几处要紧由我们判断。" theme="light" layout="workbench" mode="实际计算（seq-align 复现对齐表、召回与多报）；模型分类与直接对校为预存回放｜浏览器实时（seq-align 复现）／保存结果回放（C02A、C02B）" notes="目的：让学生亲眼看到对齐表在页面上算出来，并与课前脚本一致；体会&quot;生成不是比对&quot;。
+<deck-slide slide-id="D10" data-status="implemented" kicker="D10 / 三 对校 3.3" header-title="埃姆斯电报两本" transition="现在看埃姆斯电报：程序比出二十处，哪几处要紧由我们判断。" theme="light" layout="workbench" mode="实际计算（seq-align 复现对齐表、召回与多报）；模型分类与直接对校为预存回放｜浏览器实时（seq-align 复现）／保存结果回放（C02A、C02B）" notes="目的：让学生亲眼看到对齐表在页面上算出来，并与课前脚本一致；体会&quot;生成不是比对&quot;。
 范例引导：读中译 2 分钟；两人一组写三处效果 6 分钟；看模型分类 3 分钟。
-机制背景：difflib 兼容模式复现 ems_align.py；C02B 的异文与程序 20 处逐一匹配，算召回与多报。"><ems-lab></ems-lab><div slot="footer">D10 · 浏览器实时（seq-align 复现）／保存结果回放（C02A、C02B）；讲义 3.3 与附录&quot;埃姆斯电报两本&quot;</div></deck-slide>
-<deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 四 互证与分歧 4.1" header-title="一事几说：九家对照" transition="转到研究文献：同一件事，九家怎么说。" theme="light" layout="flow4" mode="静态（@fig-views）；归栏对照为实际计算｜静态内容（九家表）／浏览器实时（归栏对照）" notes="目的：让学生看清各家用的动词与所据史料。
+机制背景：程序按词与标点对齐。回答中连续两个以上单位的片段可用于定位，碰到异文只计范围覆盖。"><ems-lab></ems-lab><div slot="footer">D10 · 浏览器实时（seq-align 复现）／保存结果回放（C02A、C02B）；讲义 3.3 与附录&quot;埃姆斯电报两本&quot;</div></deck-slide>
+<deck-slide slide-id="D11" data-status="implemented" kicker="D11 / 四 互证与分歧 4.1" header-title="一事几说：九家对照" transition="转到研究文献：同一件事，九家怎么说。" theme="light" layout="flow4" mode="静态（@fig-views）；归栏对照为实际计算｜静态内容（九家表）／浏览器实时（归栏对照）" notes="目的：让学生看清各家用的动词与所据史料。
 范例引导：动词高亮讲一遍；归栏 2 分钟。
-机制背景：每格链茅文节录（本机材料包）；线上版显示页码与短引。"><views-lab></views-lab><div slot="footer">D11 · 静态内容（九家表）／浏览器实时（归栏对照）；讲义 4.1 @fig-views</div></deck-slide>
-<deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 四 互证与分歧 4.2" header-title="让模型做各说对照表" transition="请模型做一张对照表，再逐格核对。" theme="light" layout="workbench" mode="实际调用／预存回放；逐格核对汇总与页码核对为实际计算｜保存结果回放／浏览器实时（逐格汇总、页码核对）" notes="目的：让学生在表格里找到说满、归属错误、自填与漏列。
+机制背景：按本课四栏计数。姓名首见供定位，转述、原书和所据史料须分查。"><views-lab></views-lab><div slot="footer">D11 · 静态内容（九家表）／浏览器实时（归栏对照）；讲义 4.1 @fig-views</div></deck-slide>
+<deck-slide slide-id="D12" data-status="implemented" kicker="D12 / 四 互证与分歧 4.2" header-title="让模型做各说对照表" transition="请模型做一张对照表，再逐格核对。" theme="light" layout="workbench" mode="实际调用／预存回放；逐格核对汇总与页码核对为实际计算｜保存结果回放／浏览器实时（逐格汇总、页码核对）" notes="目的：让学生在表格里找到说满、归属错误、自填与漏列。
 范例引导：演示③约 4 分钟；每人两行核对 5 分钟；请两三位说说。
-机制背景：页码一栏由 quote-check 在该页节录中找学者名与关键词。"><table3-lab></table3-lab><div slot="footer">D12 · 保存结果回放／浏览器实时（逐格汇总、页码核对）；讲义 4.2 演示③</div></deck-slide>
-<deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 四 互证与分歧 4.3" header-title="论证缺口：郭卫东与刘路生" transition="看论证本身：郭卫东与刘路生。" theme="light" layout="flow4" mode="实际计算（拆分与归类汇总）；四行对照静态；&quot;删去自我限定之后&quot;一句为教学构造｜静态内容（四行对照）／浏览器实时（归类汇总）／教学构造（删去自我限定一句）" notes="目的：让学生分清反驳前提与反驳推理，并留意作者的自我限定。
+机制背景：只查所选格的原刊页，姓名线索不能判定归属。九家只覆盖部分研究。"><table3-lab></table3-lab><div slot="footer">D12 · 保存结果回放／浏览器实时（逐格汇总、页码核对）；讲义 4.2 演示③</div></deck-slide>
+<deck-slide slide-id="D13" data-status="implemented" kicker="D13 / 四 互证与分歧 4.3" header-title="论证缺口：郭卫东与刘路生" transition="看论证本身：郭卫东与刘路生。" theme="light" layout="flow4" mode="实际计算（拆分与归类汇总）；四行对照静态；&quot;删去自我限定之后&quot;一句为教学构造｜静态内容（四行对照）／浏览器实时（归类汇总）／教学构造（删去自我限定一句）" notes="目的：让学生分清反驳前提与反驳推理，并留意作者的自我限定。
 范例引导：四行各选一次；第三行单独讲。
-机制背景：论证卡；进阶拖放后计算剩余支撑。"><debate-lab></debate-lab><div slot="footer">D13 · 静态内容（四行对照）／浏览器实时（归类汇总）／教学构造（删去自我限定一句）；讲义 4.3 @fig-debate</div></deck-slide>
-<deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 四 互证与分歧 4.4" header-title="分歧不能核对掉" transition="有一种差别核对不掉：解释上的分歧。" theme="light" layout="workbench" mode="实际调用／预存回放；点名与一致性为实际计算（set-overlap）｜保存结果回放／浏览器实时（set-overlap）" notes="目的：让学生看到模型默认给出比实际更一致的学界图景。
+机制背景：按学生勾选计数，反驳推理与否定前提分开看。"><debate-lab></debate-lab><div slot="footer">D13 · 静态内容（四行对照）／浏览器实时（归类汇总）／教学构造（删去自我限定一句）；讲义 4.3 @fig-debate</div></deck-slide>
+<deck-slide slide-id="D14" data-status="implemented" kicker="D14 / 四 互证与分歧 4.4" header-title="分歧不能核对掉" transition="有一种差别核对不掉：解释上的分歧。" theme="light" layout="workbench" mode="实际调用／预存回放；点名与一致性为实际计算（set-overlap）｜保存结果回放／浏览器实时（set-overlap）" notes="目的：让学生看到模型默认给出比实际更一致的学界图景。
 范例引导：演示④约 4 分钟；指出一处被调和的分歧 2 分钟。
-机制背景：findNames 按名单与简称抽点名；两两 Jaccard；调和语列表写在页上。"><split4-lab></split4-lab><div slot="footer">D14 · 保存结果回放／浏览器实时（set-overlap）；讲义 4.4 演示④</div></deck-slide>
+机制背景：按姓名和别称初筛，人工可修订。取前三份名单两两 Jaccard 的有效值平均。"><split4-lab></split4-lab><div slot="footer">D14 · 保存结果回放／浏览器实时（set-overlap）；讲义 4.4 演示④</div></deck-slide>
 <deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 五 对照（全讲）" header-title="阅读对照单（贯穿页）" transition="把前面各页的核对收到一张表里：模型的整理对本人的细读。" theme="light" layout="through" mode="实际计算（汇总、原文核对）；内容由使用者导入或填写｜浏览器实时（汇总、quote-check）" notes="目的：让学生用一张表完成对照，并带走&quot;人工智能使用情况说明&quot;附表。
 范例引导：教师导入自己的例子演示；学生各填至少五行。
 机制背景：各页&quot;送入对照单&quot;按钮写入同一份记录；模型新见须勾选确认才计入；导入先验证。"><sheet-lab></sheet-lab><div slot="footer">D15 · 浏览器实时（汇总、quote-check）；讲义第五节 @fig-sheet（示例行待教师例子）</div></deck-slide>

@@ -146,3 +146,25 @@
  .rd-ex .rd-head button{padding:6px}
  .rd-ex .rd-stage>section{min-height:0}
 }
+
+/* D10–14 · 本课摘编与待查原文分栏。 */
+.cx .cx-strip,.cx .cx-set{display:grid;gap:6px;grid-template-columns:repeat(9,minmax(0,1fr))}
+.cx .cx-set{grid-template-columns:repeat(3,1fr);text-align:center;gap:0}
+.cx-set>div{background:#ede8d8;padding:1.3em .45em;border-block:1px solid #d5ceb7}
+.cx-set>div:nth-child(2){background:#cce6dd;border-color:#79b4a3}
+.cx-set b{display:block;margin-top:.4em;color:var(--jade);font-size:1.24em}
+.cx .rd-stage>h3{font-size:1.24em}
+.cx button[data-k^="strike:"].active{text-decoration:line-through;background:#625c56}
+.cx input[data-k=mine]{width:7em}
+.cx-text{white-space:pre-line}
+@media(max-width:900px){
+ .cx .cx-strip{gap:3px}
+ .cx .cx-strip button{padding:7px 0}
+ .cx .rd-stage button,.cx .rd-stage select{padding:6px}
+ .cx .rd-stage .rd-line{gap:5px}
+ .cx .rd-stage .rd-piece{line-height:1.45;font-size:16px}
+ .cx .rd-pair section p{margin:0}
+ .cx .rd-stage select{max-width:172px}
+ .cx .rd-head h2{font-size:23px}
+ .cx .cx-set b{font-size:1em}
+}
