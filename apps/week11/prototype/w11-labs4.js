@@ -17,43 +17,6 @@
     return W.spanMark(text, spans.sort((a, b) => a[0] - b[0]));
   }
 
-  /* ================= D03 哪些格子能交给模型 ================= */
-  class Cells extends Lab {
-    defaults() { return { bins: {}, q: '', qsrc: 'mao-conclusion', same: {} }; }
-    get activeStep() { const n = Object.keys(this.s.bins).length; return n < S2.cols.length ? 0 : 1; }
-    render() {
-      const s = this.s, placed = S2.cols.filter((c) => s.bins[c.col]).length, right = S2.cols.filter((c) => s.bins[c.col] === c.bin).length;
-      const binName = Object.fromEntries(S2.bins);
-      const src = Mat.text(s.qsrc), qc = s.q && src ? L.quoteCheck(s.q, src, { marker: /〔原刊第(\d+)页〕/g }) : null;
-      const pairs = ['deepseek', 'kimi'].map((p) => { const rs = runsFor('R1', p); return { p, rs, q1: rs[0] ? firstQuote(rs[0].reply) : null, q2: rs[1] ? firstQuote(rs[1].reply) : null }; });
-      const cells = pairs.filter((x) => x.rs.length >= 2).map((x) => ({ value_same: s.same[x.p] == null ? null : s.same[x.p] === 'y', q1: x.q1, q2: x.q2 }));
-      const cs = L.consistency(cells);
-      this.out(`<h4>一　把八列放进四栏 ${W.nat.calc}</h4>
-        <table class="items w11-bins"><tr><th>列</th><th>放进哪一栏</th><th>对照讲义图 2</th></tr>
-        ${S2.cols.map((c) => { const v = s.bins[c.col]; return `<tr><td><b>${esc(c.col)}</b></td><td>${sel(`data-bin="${esc(c.col)}"`, v, S2.bins)}</td><td>${v ? (v === c.bin ? `<span class="ok">✓</span> ${esc(c.nature)}；怎样核：${esc(c.check)}` : `<span class="nil">✗ 讲义放在"${esc(binName[c.bin])}"</span>：${esc(c.nature)}`) : '<span class="sub">—</span>'}</td></tr>`; }).join('')}</table>
-        <p class="sub">已放 ${placed}/${S2.cols.length}，与讲义图 2 相同 ${right} 列。讲义的分法据两项研究归纳；"回应对象"一行另据上一讲演示③的课前记录。</p>
-        <h4>二　两项研究 ${W.nat.stat}</h4>
-        ${placed < S2.cols.length ? '<p class="sub">八列都放好后显示两项研究的数字。</p>' : `<div class="w9-cols">${S2.studies13.map((st) => `<section class="w9-col"><b>${esc(st.id)}</b><p class="sub">${esc(st.what)}；${esc(st.cite)}</p><table class="items">${st.nums.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table></section>`).join('')}</div>
-          <p class="sub">两项都不是以史学论著为对象；本课未找到评测模型为史学文献填综述矩阵的研究（讲义 1.2）。官方测"值对不对"，独立研究还测"凭什么"能不能重现。</p>`}
-        <h4>三　每格附原文短引：机械比对 ${W.nat.calc}</h4>
-        <p>把模型给"主张"一格附的短引贴进来，页面拿回原文逐字比对，并报出所在原刊页。<label>原文 ${sel('data-qsrc', s.qsrc, [['mao-conclusion', '茅海建（三）结论一节'], ['mao-history', '茅海建（一）学术史一节']], '（选原文）')}</label></p>
-        <p><input data-q value="${esc(s.q)}" size="48" placeholder="例：大大加剧了政变的激烈程度"> </p>
-        ${!src ? needPack('茅海建文两节节录') : qc ? `<p>${W.nat.calc} ${esc(L.QUOTE_STATUS_ZH[qc.status])}${qc.pages.length ? `；在原刊第 ${qc.pages.map(esc).join('、')} 页` : ''}${qc.missed.length ? `；未核上：${qc.missed.map((m) => esc(m.text)).join('、')}` : ''}。核得上，只说明"这句话在原文里"；概括是否说满，要人读。</p>` : '<p class="sub">输入短引后自动比对。</p>'}
-        <details><summary>四　进阶：同一格问两次（重现性，案例 C-02）</summary>${cardBox('R1')}
-          <div class="w9-cols">${pairs.map((x) => `<section class="w9-col">${answerCell('R1', x.p).html}
-            ${x.rs.length >= 2 ? `<p class="sub">第 1 次短引：${esc(x.q1 || '（无引号）')}<br>第 2 次短引：${esc(x.q2 || '（无引号）')}</p><label>两次的"值"（主张）相同吗？${sel(`data-same="${x.p}"`, s.same[x.p], [['y', '相同'], ['n', '不同']], '（判断）')}</label>` : '<p class="sub">同一服务有两次运行后，在这里并排比较。</p>'}</section>`).join('')}</div>
-          <p>${W.nat.calc} ${cells.length ? `值一致 ${cs.n_value ? W.pct(cs.value) : '—'}（${cs.n_value} 格，人判）；引文一致 ${cs.n_quote ? W.pct(cs.quote) : '—'}（${cs.n_quote} 格，去空白与引号后逐字比）。` : '载入本机材料包可对照 R1 每家两次的运行。'} 一致率＝两次相同的格数／格数，值与引文分开算。Lagisz 等：值约九成一致，引文 46%。</p></details>`);
-    }
-    onChange(e) {
-      const t = e.target;
-      if (t.dataset.bin) { this.s.bins[t.dataset.bin] = t.value || undefined; if (!t.value) delete this.s.bins[t.dataset.bin]; this.set({}); }
-      if (t.dataset.qsrc !== undefined) this.set({ qsrc: t.value || 'mao-conclusion' });
-      if (t.dataset.same) { this.s.same[t.dataset.same] = t.value || null; this.set({}); }
-    }
-    onInput(e) { if (e.target.dataset.q !== undefined) { this.s.q = e.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.set({}), 400); } }
-  }
-  register('cells-lab', Cells);
-
   /* ================= D07 深度审读（演示②′） ================= */
   const IMP = () => EX['implants-findings.toy'].implants;
   const MATCH = () => [...IMP().map((i) => [i.error_id, `${i.error_id} ${i.category}：${i.after}`]), ...S2.d15Issues.map((q) => [q.id, `${q.id} 第十周 D15 的归属疑问（第 ${q.page} 页）`]), ['other', '其他问题'], ['interp', '解释分歧（不是错误）']];

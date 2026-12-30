@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import fs from 'node:fs';
+import vm from 'node:vm'; import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
@@ -51,4 +51,15 @@ test('文字归一：茅文节录中的控制字符（U+0080—U+009F 一类）�
   const a = L.borrowScan(await draftText(), raw, { k: 12 }), b = L.borrowScan(await draftText(), clean, { k: 12 });
   assert.deepEqual(a.fragments.map((f) => [f.text, f.page]), b.fragments.map((f) => [f.text, f.page]));
   console.log(`  [记录] 节录中控制字符 ${raw.length - clean.length} 个`);
+});
+
+test('D01 练习甲第二段，核三个长度下的命中数与十二字的原刊页', { skip }, () => {
+  const U = require('../prototype/writing-tools.js');
+  const ctx = { window: {} };
+  const fixture = fs.readFileSync(path.join(here, '../prototype/data/w11-examples.js'), 'utf8');
+  vm.runInNewContext(fixture,ctx);
+  const draft = ctx.window.W11_EXAMPLES['paragraphs.jia'].paragraphs.find(p=>p.para_id==='P2').text;
+  const checks = [12,8,6].map(k=>U.scan(draft,MAO(),k));
+  assert.deepEqual(checks.map(x=>x.length),[3,4,9]);
+  assert.deepEqual(checks[0].map(x=>x.page),['199','199','199']);
 });

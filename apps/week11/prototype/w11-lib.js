@@ -1001,6 +1001,29 @@
     if (!j || j.format !== 'w11-through/v1') return { ok: false, error: '不是第十一周贯穿记录（format 应为 w11-through/v1）' };
     if (/"(apiKey|api_key|authorization)"\s*:/i.test(text)) return { ok: false, error: '文件含 Key 一类的字段，整份拒绝' };
     for (const k of THROUGH_KEYS) if (j[k] != null && !Array.isArray(j[k])) return { ok: false, error: `字段 ${k} 应为数组` };
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+    const fail = error => ({ok:false,error});
+    if (j.page_state !== undefined && !obj(j.page_state)) return fail('页内记录格式不符');
+    const state = j.page_state || {};
+    for (const id of ['D00','D01','D02','D03','D04']) {
+      const p = state[id];
+      if (p === undefined) continue;
+      if (!obj(p)) return fail(id+' 页内记录格式不符');
+      for (const key of ['bins','rel','draftRel','same','sample','isay']) {
+        if (key in p && !obj(p[key])) return fail(id+' 选项格式不符');
+      }
+      for (const key of ['own','ownSrc','q','conv','provider','cid','src','qsrc']) {
+        if (key in p && typeof p[key] !== 'string') return fail(id+' 文字格式不符');
+      }
+      if ('picked' in p && (!Array.isArray(p.picked) || !p.picked.every(i=>Number.isInteger(i)&&i>=0))) return fail('选区格式不符');
+      if (id==='D01' && 'k' in p && (!Number.isInteger(p.k)||p.k<4||p.k>20)) return fail('连续字数超出范围');
+      if (id==='D04' && 'cid' in p && !['D1A','D1B'].includes(p.cid)) return fail('未知条件');
+      if ('provider' in p && !['deepseek','kimi'].includes(p.provider)) return fail('未知服务');
+    }
+    if (THROUGH_KEYS.some(k=>(j[k]||[]).some(x=>!obj(x)))) return fail('记录行格式不符');
+    if ((j.matrix||[]).some(r=>typeof r.scholar!=='string')) return fail('矩阵学者缺失');
+    if ((j.packs||[]).some(r=>!Array.isArray(r.entries)||r.entries.some(x=>!obj(x)))) return fail('材料条目不完整');
+    if ((j.runs||[]).some(r=>typeof r.run_id!=='string'||(r.reply!=null&&typeof r.reply!=='string'))) return fail('运行记录格式不符');
     const rec = emptyThrough();
     for (const k of THROUGH_KEYS) rec[k] = j[k] || [];
     rec.declaration = j.declaration || null; rec.page_state = j.page_state || {};
