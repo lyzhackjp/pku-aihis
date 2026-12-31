@@ -5,6 +5,7 @@
   "scripts": [
     "deck-core.js",
     "w12-core.js",
+    "w12-first.js",
     "w12-labs1.js",
     "w12-labs2.js",
     "w12-labs3.js",

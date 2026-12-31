@@ -16,12 +16,13 @@ cfg.bodies = Object.fromEntries(pages.map((p) => [p.id, p.component]));
 fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n');
 execFileSync(process.execPath, [path.join(app, 'scripts/check-first-seen.mjs')], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(app, 'scripts/bundle-lib.mjs')], { stdio: 'inherit' });
-execFileSync(process.execPath, [path.join(app, 'scripts/build-data.mjs')], { stdio: 'inherit' });
+if (!process.argv.includes('--pages-only')) execFileSync(process.execPath, [path.join(app, 'scripts/build-data.mjs')], { stdio: 'inherit' });
 execFileSync(process.execPath, [skill, proto], { stdio: 'inherit' });
 const f = path.join(proto, 'index.html');
 let html = fs.readFileSync(f, 'utf8');
 html = html
-  .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w12.css">')
+  .replace('<meta charset="utf-8">', '<script>window.w12Incident=location.hash==="#D23"</script><meta charset="utf-8">')
+  .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w12.css">\n<link rel="stylesheet" href="w12-first.css">')
   .replace('<script src="data/data.js"></script>', '<script src="data/data.js"></script>\n<script src="data/w12-data.js"></script>\n<script src="w12-lib.js"></script>');
 fs.writeFileSync(f, html);
 console.log('已补入第十二周样式、数据与 lib。打开 apps/week12/prototype/index.html 即可（file:// 可用）。');

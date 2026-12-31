@@ -1,51 +1,10 @@
-/* 第十二周页面组件（三）：第二、三批页 D02、D04、D06、D15、D16、D18、D19、D24、D27、D28｜候选，未经教师确认｜2026-12-02 */
+/* 第十二周页面组件（三）：第二、三批页 D06、D15、D16、D18、D19、D24、D27、D28｜候选，未经教师确认｜2026-12-02 */
 (() => {
   'use strict';
   const { register } = window.Deck;
   const { L, D, esc, tier, Lab, term, pending, srcBox, recMeta, download, cpCast, recShot, castTabs } = window.W12;
   const imgs = (id) => (recMeta(id).images || []);
   const shot = (src, cap) => `<figure class="w12-shot"><img src="${esc(src)}" alt="${esc(cap)}" loading="lazy"><figcaption class="sub">${esc(cap)}</figcaption></figure>`;
-
-  /* ================= D02 先搜索，再试跑 ================= */
-  class Try extends Lab {
-    render() {
-      const m = recMeta('R-01');
-      this.out(`<div class="w12-two"><section><h4>两次试跑 ${tier('预存回放')}</h4>${castTabs([
-        { label: '① 第一次运行：京都的图', html: `<w12-cast rec="R-01" file="R-01.cast" track='[{"line_match":"dezoomify-rs 2\\\\.20","kind":"term","atom":"可执行文件"},{"line_match":"a value is required","kind":"term","atom":"命令行"}]'></w12-cast>${m.status !== 'pending' ? `<p class="sub">${esc(m.observed || '')}</p>` : ''}` },
-        { label: '② 换一张图再试', html: `<w12-cast rec="R-01" file="R-01_si.cast"></w12-cast><p class="sub">${esc(m.observed_si || '')} 这就是"先试跑"的意思：说明写着支持 IIIF，换到另一家服务器上，可能一块也下不下来。两次的日志对照见 D15。</p>` }])}</section>
-        <section><h4>搜索与仓库首页 ${tier('静态', '2026-12-03 截图，未登录')}</h4>${castTabs([
-        { label: '搜索', html: recShot('R-01', 'R-01_search.png', 'GitHub 站内搜索 IIIF downloader，按星标排序') },
-        { label: '仓库首页', html: recShot('R-01', 'R-01_github-home.png', '仓库首页：顶部写着 2026-11-02 起已归档、只读') + '<p class="sub">首页顶部的黄条说明这个仓库已经归档：作者不再维护，也不再接受问题报告。原地址 lovasoa/dezoomify-rs 已转到 dezoomify 组织名下。</p>' },
-        { label: '发布页', html: recShot('R-01', 'R-01_releases.png', 'v2.20.0 发布页：三个平台的文件') }])}${pending('R-01 附', 'macOS 首次运行被系统拦下')}
-        <p class="sub">GitHub 首页上看四样东西：${term('仓库', 'README', 'git')}写了什么、最近一次${term('提交')}是哪天（是否还在维护）、问题报告多不多、${term('许可证')}是什么。然后到 ${term('发布')}页下载对应系统的${term('可执行文件')}。</p>
-        <p class="sub">${term('终端')}里输入${term('命令行', '命令')}：程序名后面跟参数；少写一个参数，程序会报错并给出用法提示。</p></section></div>`);
-    }
-  }
-  register('w12-try', Try);
-
-  /* ================= D04 受众与技术栈 ================= */
-  const AUD = [['C 端（个人消费者）', '双击就能装的安装包；图形界面与使用引导', '新版 dezoomify 的网页与桌面应用'], ['D 端（开发者与专业人员）', '源码、发布到软件包仓库的库；他们自己配环境', 'dezoomify-rs：命令行，从发布页或 Homebrew 安装'], ['B 端（企业与组织）', '采购、合规、安全等产品以外的因素影响很大（本讲不展开）', 'eScriptorium：机构部署的平台']];
-  const STACK = [['数据分析、机器学习', 'Python 生态几乎足以胜任', ['data']], ['服务器端', '高并发、轻量服务多用 Go；大型企业系统多用 Java；想前后端统一，可选 TypeScript（Node.js）', ['server']], ['游戏与工业软件', '多用 .NET 平台（以 C# 为主）；大型游戏与重度引擎依赖 C++', []], ['高性能模块、库、嵌入式', 'C、C++ 或 Rust，以便精确控制内存与硬件', ['cli', 'cross']], ['图形界面（桌面）', 'TypeScript＋HTML／CSS 的 Electron（成熟）或 Tauri（轻量）；兼顾美观与性能可考虑 Qt＋QML、Avalonia、Flutter', ['gui', 'cross']], ['移动端', '跨平台首选 Flutter 或 React Native；深度依赖系统特性时用原生', ['cross']], ['极致轻量', '不讲究美观时，直接调用系统原生接口（例如 Windows API 加 GDI 自绘界面），或做成命令行、终端界面', ['cli']]];
-  const NEEDS = [['cli', '命令行工具'], ['gui', '要有图形界面'], ['cross', '要跨平台分发'], ['data', '要处理数据'], ['server', '要放在服务器上给多人用']];
-  class Stack extends Lab {
-    defaults() { return { aud: 1, need: ['cli', 'cross'] }; }
-    render() {
-      const s = this.s; const R3 = imgs('R-03');
-      this.out(`<div class="w12-two"><section><h4>受众 ${tier('静态', '据讲义 2.1')}</h4>
-        <div class="w12-tabs">${AUD.map((a, i) => `<button class="${i === s.aud ? 'on' : ''}" data-aud="${i}">${esc(a[0])}</button>`).join('')}</div>
-        <p><b>交付什么</b>：${esc(AUD[s.aud][1])}<br><b>例子</b>：${esc(AUD[s.aud][2])}</p>
-        ${s.aud === 0 && R3[0] ? shot(R3[0], '新版 dezoomify 首页（https://dezoomify.ophir.dev，2026-12-02 截图，未登录的浏览器）') : ''}
-        ${s.aud === 2 && R3[1] ? shot(R3[1], 'eScriptorium 的 GitLab 首页（提交 04e77e5，2026-12-02 截图）；平台界面需登录实例，未截') : ''}
-        ${s.aud === 1 ? '<p class="sub">dezoomify-rs 的运行见 D02（R-01）。</p>' : ''}</section>
-        <section><h4>${term('技术栈')}筛选 ${tier('实际计算', '按勾选高亮；表格照讲义图 3')}</h4>
-        <p>${NEEDS.map(([k, l]) => `<label><input type="checkbox" data-need="${k}" ${s.need.includes(k) ? 'checked' : ''}> ${l}</label>`).join('　')}</p>
-        <table class="items">${STACK.map(([u, c, tags]) => { const hit = s.need.length && s.need.some((n) => tags.includes(n)); return `<tr class="${hit ? 'okrow' : ''}"><td>${esc(u)}</td><td>${esc(c)}</td></tr>`; }).join('')}</table>
-        <p class="sub">讲义图 3（常见用途与技术栈）。勾选与各行的对应是本页的教学概括。产品名（Electron、Flutter……）悬停只显示类别；${term('框架')}、${term('生态')}的意思见词语层。</p></section></div>`);
-    }
-    onClick(e) { const b = e.target.closest('[data-aud]'); if (b) this.set({ aud: +b.dataset.aud }); }
-    onChange(e) { const k = e.target.dataset.need; if (k) { const n = new Set(this.s.need); e.target.checked ? n.add(k) : n.delete(k); this.set({ need: [...n] }); } }
-  }
-  register('w12-stack', Stack);
 
   /* ================= D06 环境 ================= */
   class Env extends Lab {
