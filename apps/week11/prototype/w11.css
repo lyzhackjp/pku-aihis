@@ -326,3 +326,38 @@ deck-slide:has(.wr),.slide-page:has(.wr),.slide-page:has(.wr) .slide-body {heigh
   .st .wr-body [data-k=entry],.st .wr-body [data-k=src] {max-width:46vw}
   .st .wr-body [data-k=metric] {max-width:90vw}
 }
+
+/* 第十一周 D10–D14。候选，未经教师确认 */
+.rev .wr-body {gap:clamp(10px,1.65vh,20px)}
+.rev .wr-body :is(input,textarea) {display:block;width:100%;margin-top:4px}
+.rev .wr-body .wr-row input[type=number] {width:8em}
+.rev .wr-body select {min-width:0;max-width:min(100%,34em)}
+.rev .wr-body .wr-row>* {min-width:0}
+.rev .wr-body .wr-row label {flex:1}
+.rev .wr-body :is(small,.wr-note,label) {overflow-wrap:anywhere}
+.rev .wr-body .wr-copy {white-space:pre-wrap;overflow-wrap:anywhere}
+.rev .wr-body ins {color:var(--deep);background:#dbebdf}
+.rev .wr-body del {color:var(--rust);background:#f8e6db}
+.rev .wr-body .rv-result {display:grid;gap:.65em}
+.rev .wr-body [data-k=send],.rev .wr-body [data-k=store],.rev .wr-body [data-k=read] {background:var(--deep);color:white}
+.rev .rv-meter {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3vw}
+.rev .rv-meter>div {display:grid;gap:1vh}
+.rev .rv-meter strong {font-size:clamp(26px,3vw,56px);font-variant-numeric:tabular-nums}
+.rev .rv-meter span {background:#e4ded0}
+.rev .rv-meter i {display:block;height:1em;background:var(--deep)}
+.rev .rv-meter div+div i {background:var(--rust)}
+.rev .rv-meter div+div strong {color:var(--rust)}
+@media(max-width:760px){
+ .rev .wr-head .wr-tabs button {padding:6px 1px}
+ .rev .wr-body {gap:8px}
+ .rev .wr-body .wr-copy {line-height:1.45}
+ .rev .wr-body :is(button,select) {padding:5px 6px}
+ .rev .wr-body small {font-size:14px}
+ .rev .wr-body .wr-row input[type=number] {width:6em}
+ .rev .wr-body .wr-row label {display:block}
+ .rev .rv-meter {grid-template-columns:1fr}
+ .rev .wr-body select {max-width:100%}
+ .rev .wr-body [data-k=rule] {max-width:48vw}
+}
+.rev .rv-alert,.rev .wr-copy mark {background:#f6d89b;color:#382812}
+.rev .wr-copy mark :is(del,ins){background:transparent}

@@ -20,6 +20,7 @@
 <script src="writing.js"></script>
 <script src="structure-tools.js"></script>
 <script src="structure.js"></script>
+<script src="revision-tools.js"></script>
 <script src="w11-labs2.js"></script>
 <script src="w11-labs3.js"></script>
 <script src="w11-labs4.js"></script>
@@ -60,7 +61,7 @@
 范例引导：点运行；指出萧一山一句&quot;相同&quot;但未注转引要人判断；第 5 段说反了刘路生，规则查不出。
 机制背景：引号内逐字核，外查连续十二字及以上，另核脚注。日文会议录只核人名与院别。原文不足不报完整召回率。"><pipeline-lab></pipeline-lab><div slot="footer">D09 · 浏览器实时（quote-check、borrow-scan、note-rules）／保存结果回放（模型对照）；扩充部分乙一（流水线六步与练习材料甲的实际运行）</div></deck-slide>
 <deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 三 修改 3.1" header-title="修改的几种意图" transition="第二节诊断出了问题，这一节动手改。先看修改有哪几种。" theme="light" layout="flow4" mode="实际计算；示范数据为教学构造｜浏览器实时（edit-stats）／教学构造（讲义图 10 四条）" notes="目的：让学生对每处修改只问一个问题：是否改变了判断或限定。
-范例引导：先读 ITERATER 定义；再改第 2 条处理，看采纳率变化。
+范例引导：改第 2 条的处理，核对采纳率。再按字数算，对照分子与分母。回查 ITERATER 表 4。
 机制背景：edit-stats：采纳率 a_m/n_m，意思改变占比 n_mc/n；n_mc 按作者最终的意图判断计（讲义图 10 第 2、3 行&quot;意图&quot;列写&quot;清晰&quot;&quot;文体&quot;，理由写&quot;意思改变&quot;；甲三按意思改变计，见出入表）。"><intent-lab></intent-lab><div slot="footer">D10 · 浏览器实时（edit-stats）／教学构造（讲义图 10 四条）；讲义 3.1 @fig-intent、3.3 @fig-revtable</div></deck-slide>
 <deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 三 修改 3.2" header-title="文风：润色到哪里为止（文风演示）" transition="请模型&quot;润色一下&quot;，改的是文风。" theme="light" layout="workbench" mode="规则统计为实际计算；润色稿为预存回放；超额词示例数字为示意｜浏览器实时（style-count）／保存结果回放（S1、S2）／教学构造（超额词示例数字）" notes="目的：让学生逐处判断润色稿有没有越过四条界线。
 范例引导：先看&quot;有……之虞&quot;&quot;试图&quot;是否被改强；再看&quot;国体&quot;与引号；再看归属是否泛化。
@@ -72,7 +73,7 @@
 范例引导：导入夹具稿；指出修订者名；补一行理由；导出。
 机制背景：docx-revisions：DecompressionStream 解 zip，读 document.xml 的 w:ins／w:del／w:delText、comments.xml、footnotes.xml；只读。"><revisions-lab></revisions-lab><div slot="footer">D13 · 浏览器实时（docx-revisions、edit-stats）／静态内容（丙一操作记录）；讲义 3.3 @fig-revtable</div></deck-slide>
 <deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 三 修改 3.4" header-title="改三段（演示③）" transition="全班一起改练习材料甲的第 2、4、6 段。" theme="light" layout="workbench" mode="修订稿为预存回放；接受与拒绝为学生实时操作｜保存结果回放（(a)(b) 修订稿）／浏览器实时（接受拒绝与比例）" notes="目的：分清网页版建议、修订计划、写入工具和课堂作者的判断。
-范例引导：展开 W3a_chatgpt_1 第 14 条，与茅文第 175 页原话对读。在 Word 副本手改一处并批注理由。
+范例引导：读第 14 条和茅文原刊第 175 页。课堂示范修改后采纳，保留“大大”，区分政变起因和激烈程度。在自己的 Word 副本上修订并批注理由。
 机制背景：两份修订稿按 .docx 导入（docx-revisions）；接受／拒绝只改页面内的预览，不写回文件。"><three-lab></three-lab><div slot="footer">D14 · 保存结果回放（(a)(b) 修订稿）／浏览器实时（接受拒绝与比例）；讲义 3.4 演示③</div></deck-slide>
 <deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 四 注释 4.1" header-title="脚注在 Word 里是什么" transition="最后一道关口是注释。" theme="light" layout="flow4" mode="模拟为实际计算；规范对照与域代码示例为静态｜浏览器实时（note-rules、分页模拟）／静态内容（规范短引、域代码示例）" notes="目的：让学生亲手造出跨页&quot;同上&quot;，看到它的来历。
 范例引导：先看 Word 操作副本同一条注如何从⑥变为①；再用六条注的网页示例拖分页线、换样式。

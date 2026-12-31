@@ -1049,6 +1049,41 @@
       ('src' in d&&!['real','reviewed','toy','practice'].includes(d.src))||('truth' in d&&!['real','implant'].includes(d.truth)))return fail('试算表格式不符');
     const material=r=>(!('form' in r)||form(r.form))&&(!('implants' in r)||rows(r.implants,err))&&(!('src' in r)||['jia','li','own'].includes(r.src));
     if(!material(e)||('saved' in e&&!rows(e.saved,r=>material(r)&&hasText(r,'src')&&form(r.form)&&rows(r.implants,err))))return fail('植入副本格式不符');
+    // 第三节先核嵌套行和预览段，整包通过才允许替换。
+    for(const id of ['D10','D11','D12','D13','D14']){
+      if(id in state&&!obj(state[id]))return fail(id+' 页内记录格式不符');
+      const page=state[id]||{};
+      if(('sample' in page&&!obj(page.sample))||('provider' in page&&!['deepseek','kimi'].includes(page.provider)))return fail('回答选项不符');
+    }
+    const intent=state.D10||{},style=state.D11||{},ledger=state.D12||{},word=state.D13||{},three=state.D14||{};
+    const edit=r=>hasText(r,'before','after')&&['string','number'].includes(typeof r.edit_id)&&
+      ['removed','added','reason'].every(k=>r[k]==null||typeof r[k]==='string')&&
+      (r.decision==null||['accept','reject','modify',''].includes(r.decision));
+    const required=r=>edit(r)&&obj(r.proposer)&&typeof r.proposer.kind==='string';
+    if(!rows(j.edits||[],edit)||(intent.example!=null&&(!rows(intent.example,required)||!intent.example.length))||
+      (intent.edits!=null&&!rows(intent.edits,edit))||('trial' in intent&&(!obj(intent.trial)||Object.values(intent.trial).some(x=>!obj(x)||!obj(x.row)||!edit(x.row)))))return fail('修改记录格式不符');
+    const statuses=['候选','归纳认可','直接要求','原段认可'];
+    if(!rows(j.ledger||[],r=>hasText(r,'entry_id','preference')&&statuses.includes(r.status))||
+      ('pick' in ledger&&!obj(ledger.pick))||(ledger.form!=null&&(!form(ledger.form)||!hasText(ledger.form,'preference')||!statuses.includes(ledger.form.status)))||
+      ('cid' in ledger&&!['S1','S3'].includes(ledger.cid)))return fail('账本格式不符');
+    if(['own','ownRev','paste','run'].some(k=>k in style&&typeof style[k]!=='string')||
+      ['marks','nr','off'].some(k=>k in style&&!obj(style[k]))||
+      ('cid' in style&&!['S1','S2','S1J'].includes(style.cid))||
+      ('rules' in style&&(!rows(style.rules,r=>hasText(r,'name','rule_id','pattern')&&
+        (r.kind==='wordlist'||r.kind==='regex'&&r.rule_id==='R3'&&r.pattern==='[^。！？；]*的[^。！？；]*的[^。！？；]*的[^。！？；]*'))||!style.rules.length))||
+      ('ex' in style&&(!obj(style.ex)||!['y3','y2','y'].every(k=>obj(style.ex[k])&&['a','b'].every(f=>['number','string'].includes(typeof style.ex[k][f]))))))return fail('文风计数格式不符');
+    if((word.rows!=null&&!rows(word.rows,required))||('side' in three&&!['a','b'].includes(three.side))||
+      (three.rows!=null&&(!obj(three.rows)||['a','b'].some(k=>three.rows[k]!=null&&!rows(three.rows[k],edit)))))return fail('旧修订格式不符');
+    for(const page of [word,three]){
+      if(('positions' in page&&!obj(page.positions))||('docs' in page&&!obj(page.docs)))return fail('修订索引格式不符');
+      for(const [key,doc] of Object.entries(page.docs||{})){
+        const dual=page===three;
+        if(!(dual?['a','b']:['word']).includes(key)||!obj(doc)||typeof doc.name!=='string'||
+           !rows(doc.rows,r=>required(r)&&(!dual||hasText(r,'local','reason')&&
+           !(r.intention==='meaning-changed'&&['accept','modify'].includes(r.decision)&&!r.reason.trim())))||!doc.rows.length||
+           !rows(doc.view,p=>Number.isInteger(p.index)&&rows(p.segs,x=>hasText(x,'text')&&[null,'ins','del'].includes(x.type))))return fail('修订、预览或理由不完整');
+      }
+    }
     const rec = emptyThrough();
     for (const k of THROUGH_KEYS) rec[k] = j[k] || [];
     rec.declaration = j.declaration || null; rec.page_state = j.page_state || {};
