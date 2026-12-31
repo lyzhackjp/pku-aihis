@@ -21,8 +21,8 @@ execFileSync(process.execPath, [skill, proto], { stdio: 'inherit' });
 const f = path.join(proto, 'index.html');
 let html = fs.readFileSync(f, 'utf8');
 html = html
-  .replace('<meta charset="utf-8">', '<script>window.w12Incident=location.hash==="#D23"</script><meta charset="utf-8">')
-  .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w12.css">\n<link rel="stylesheet" href="w12-first.css">')
+  .replace('<meta charset="utf-8">', '<script>window.w12Incident=location.hash==="#D23";window.w12Loop=location.hash==="#D26"</script><meta charset="utf-8">')
+  .replace('<link rel="stylesheet" href="deck.css">', '<link rel="stylesheet" href="deck.css">\n<link rel="stylesheet" href="week09-base.css">\n<link rel="stylesheet" href="w09.css">\n<link rel="stylesheet" href="w12.css">\n<link rel="stylesheet" href="w12-first.css">\n<link rel="stylesheet" href="w12-dev.css">')
   .replace('<script src="data/data.js"></script>', '<script src="data/data.js"></script>\n<script src="data/w12-data.js"></script>\n<script src="w12-lib.js"></script>');
 fs.writeFileSync(f, html);
 console.log('已补入第十二周样式、数据与 lib。打开 apps/week12/prototype/index.html 即可（file:// 可用）。');

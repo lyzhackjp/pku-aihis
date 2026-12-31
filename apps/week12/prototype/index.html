@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="zh-CN"><head><script>window.w12Incident=location.hash==="#D23"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN"><head><script>window.w12Incident=location.hash==="#D23";window.w12Loop=location.hash==="#D26"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第十二周 · 从研究痛点到工具</title>
 <link rel="stylesheet" href="deck.css">
 <link rel="stylesheet" href="week09-base.css">
 <link rel="stylesheet" href="w09.css">
 <link rel="stylesheet" href="w12.css">
 <link rel="stylesheet" href="w12-first.css">
+<link rel="stylesheet" href="w12-dev.css">
 <script src="data/data.js"></script>
 <script src="data/w12-data.js"></script>
 <script src="w12-lib.js"></script>
 <script src="deck-core.js"></script>
 <script src="w12-core.js"></script>
 <script src="w12-first.js"></script>
+<script src="w12-dev.js"></script>
 <script src="w12-labs1.js"></script>
 <script src="w12-labs2.js"></script>
 <script src="w12-labs3.js"></script>
@@ -35,20 +37,20 @@
 范例引导：筛选只示范一组勾选。
 机制背景：表格照讲义图 3 录入。"><w12-stack></w12-stack><div slot="footer">D04 · 静态／实际计算；讲义 2.1、2.2 @fig-stack</div></deck-slide>
 <deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.3" header-title="一两句提示与 AGENTS.md（B 线检查点①）" transition="需求想清楚以后，才轮到把它写下来交给模型。" theme="light" layout="flow4" mode="静态（两句需求与 AGENTS.md）｜预存回放（R-10 检查点①）　〔课程旧档：静态内容／保存结果回放〕" notes="目的：简单工具一两句即可。
-范例引导：两句需求的原文待教师确认（见 docs/week12/b-line/需求两句.md）。
-机制背景：AGENTS.md 照 562e87e 原文显示（英文），旁注中文。"><w12-page></w12-page><div slot="footer">D05 · 静态／预存回放；讲义 2.3</div></deck-slide>
+范例引导：两句需求用甲稿。先读检查点①的八个问题，再请学生在纸上写一句。
+机制背景：AGENTS.md 照 562e87e 原文显示（英文），旁注中文。"><w12-brief></w12-brief><div slot="footer">D05 · 静态／预存回放；讲义 2.3</div></deck-slide>
 <deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 3.1" header-title="环境：一个项目自己的那套东西（B 线检查点②）" transition="动手写之前，先给项目配一个自己的环境。" theme="light" layout="flow4" mode="预存回放（R-10 ②、R-04）｜实际计算（包名核验（预存数据））｜教学构造（两个编造的包名）　〔课程旧档：保存结果回放／浏览器实时／教学构造〕" notes="目的：让“环境”“锁文件”在屏幕上出现一次。
 范例引导：回放到 .venv 出现时暂停。
-机制背景：.env 内容在录制时就不写真值；回放里只出现文件名。"><w12-env></w12-env><div slot="footer">D06 · 预存回放／实际计算／教学构造；讲义 3.1</div></deck-slide>
+机制背景：.env 内容在录制时就不写真值；回放里只出现文件名。"><w12-setup></w12-setup><div slot="footer">D06 · 预存回放／实际计算／教学构造；讲义 3.1</div></deck-slide>
 <deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 3.2" header-title="git：提交、差异、分支、PR、持续集成" transition="环境配好，接下来让每一步改动都留下记录。" theme="light" layout="workbench" mode="实际运行（现场 git 命令）｜预存回放（R-11 兜底、R-10 截图）｜实际计算（diff-view 渲染）｜静态（dezoomify-rs CI.yml）　〔课程旧档：本地方案／保存结果回放／浏览器实时／静态内容〕" notes="目的：现场比回放更有说服力的几步就现场做。
 范例引导：空文件夹在教师机器上提前建好，路径不含用户名。
-机制背景：现场失败一键切 R-11。"><w12-git></w12-git><div slot="footer">D07 · 实际运行／预存回放／实际计算／静态；讲义 3.2</div></deck-slide>
-<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 3.3" header-title="编程智能体：循环、权限、钩子（B 线检查点③）" transition="写代码的活，现在可以交给编程智能体。" theme="light" layout="workbench" mode="静态（源码与示意图）｜实际计算（hook-sim 规则匹配）｜预存回放（R-06、R-07、R-08、R-10 ③）｜教学构造（各工具的执行结果（hook-sim 内））｜实际运行（现场智能体，默认关闭）　〔课程旧档：静态内容／浏览器实时／保存结果回放／教学构造／本地方案〕" notes="目的：说清钩子在循环的哪一步起作用、局限在哪里。
+机制背景：现场失败一键切 R-11。"><w12-history></w12-history><div slot="footer">D07 · 实际运行／预存回放／实际计算／静态；讲义 3.2</div></deck-slide>
+<deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 3.3" header-title="编程智能体：循环、权限、钩子（B 线检查点③）" transition="写代码的活，现在可以交给编程智能体。" theme="light" layout="workbench" mode="静态（源码与示意图）｜实际计算（hook-sim 规则匹配）｜预存回放（R-07、R-10 ③）｜教学构造（各工具的执行结果（hook-sim 内））｜实际运行（教师另机演示，默认关闭）　〔课程旧档：静态内容／浏览器实时／保存结果回放／教学构造／本地方案〕" notes="目的：说清钩子在循环的哪一步起作用、局限在哪里。
 范例引导：现场智能体默认关闭。
-机制背景：hook-sim 只做规则匹配；各工具的真实拦截看 R-07。"><w12-agent></w12-agent><div slot="footer">D08 · 静态／实际计算／预存回放／教学构造／实际运行；讲义 3.3</div></deck-slide>
+机制背景：hook-sim 只做规则匹配；各工具的真实拦截看 R-07。"><w12-loop></w12-loop><div slot="footer">D08 · 静态／实际计算／预存回放／教学构造／实际运行；讲义 3.3</div></deck-slide>
 <deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 3.4" header-title="静态检查与类型" transition="代码写出来，先不运行，看看能查出什么。" theme="light" layout="flow4" mode="预存回放（R-09、R-10 ③ 中的 ruff 段）　〔课程旧档：保存结果回放〕" notes="目的：静态检查是第一道防线。
 范例引导：只放两段，不展开。
-机制背景：R-09 在 dezoomify-rs 副本上只做 cargo check，不编译全部。"><w12-page></w12-page><div slot="footer">D09 · 预存回放；讲义 3.4</div></deck-slide>
+机制背景：R-09 在 dezoomify-rs 副本上只做 cargo check，不编译全部。"><w12-checks></w12-checks><div slot="footer">D09 · 预存回放；讲义 3.4</div></deck-slide>
 <deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 4.1" header-title="自觉快不等于实际快" transition="测试为什么要放在中心？先看三项研究。" theme="light" layout="diagram" mode="静态（论文所报数字，不复算）　〔课程旧档：静态内容〕" notes="目的：说明“作者的信心”不能代替测试。
 范例引导：先让学生猜。
 机制背景：数字照论文所报；实验条件用完整陈述句写（L-018）。"><w12-studies></w12-studies><div slot="footer">D10 · 静态；讲义 4.1</div></deck-slide>

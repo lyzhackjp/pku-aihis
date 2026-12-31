@@ -510,7 +510,7 @@
    "写一句自己的话"
   ],
   "student_operation": "读左边的两句需求与右边的 AGENTS.md；看检查点①回放里智能体先问了什么；在纸上为自己的事写一句话。",
-  "observable_output": "AGENTS.md 每条要求逐条标出；plan 模式下会话头部显示只读，智能体只列计划、不改文件。",
+  "observable_output": "逐条核对项目约定。检查点①显示 plan，先看七步计划与八个问题，再看答复后的五步计划。",
   "lesson_evidence": "讲义 2.3；dezoomify-rs AGENTS.md（562e87e）；R-10 检查点①",
   "layers": {
    "basic": "两句需求、AGENTS.md、检查点①。",
@@ -521,9 +521,7 @@
   "recordings": [
    "R-10 ①"
   ],
-  "missing": [
-   "R-10 ①"
-  ],
+  "missing": [],
   "changes": [
    "方案在本页引扩充部分乙五；乙五讲第九周机制卡到程序，与 2.3 无关，归 D25。"
   ],
@@ -540,7 +538,7 @@
   ],
   "notes": {
    "purpose": "简单工具一两句即可。",
-   "guide": "两句需求的原文待教师确认（见 docs/week12/b-line/需求两句.md）。",
+   "guide": "两句需求用甲稿。先读检查点①的八个问题，再请学生在纸上写一句。",
    "mechanism": "AGENTS.md 照 562e87e 原文显示（英文），旁注中文。"
   },
   "nature": [
@@ -560,8 +558,8 @@
   "extension": [],
   "cases": [],
   "footer": "D05 · 静态／预存回放；讲义 2.3",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整（课件与公开留件）",
+  "component": "w12-brief",
   "through": "① 需求"
  },
  {
@@ -580,7 +578,7 @@
    "包名核验"
   ],
   "student_operation": "看 B 线检查点②回放里 uv 建项目；看锁文件怎样挡住“偷偷换版本”；包名核验：五个包名先猜哪两个是编造的，全部选完后看查询结果。",
-  "observable_output": "pyproject.toml、uv.lock、.venv 依次出现；锁文件里精确的版本号；.env 只显示文件名并打码，.gitignore 里写着它。",
+  "observable_output": "uv add 输出 .venv。核对项目文件、锁定版本和 .gitignore 中的 .env，五题答齐再核预存结果。",
   "lesson_evidence": "讲义 3.1；案例 C-12；R-10 检查点②、R-04",
   "layers": {
    "basic": "检查点②回放；A 线 Cargo.lock 开头几行对照。",
@@ -595,20 +593,17 @@
    "R-10 ②",
    "R-04"
   ],
-  "missing": [
-   "R-10 ②",
-   "R-04"
-  ],
+  "missing": [],
   "term_anchors": [
    {
     "atom": "环境",
-    "where": "uv sync 后 ls -a 列出 .venv 的那一行",
+    "where": "uv add 后创建 .venv，ls -la 列出该目录",
     "source": "R-10 ②",
     "status": "ready"
    },
    {
     "atom": "隐藏文件",
-    "where": "ls 与 ls -a 前后对照",
+    "where": "ls -la 列出隐藏文件与普通文件",
     "source": "R-10 ②",
     "status": "ready"
    },
@@ -645,7 +640,7 @@
    },
    {
     "atom": "仓库",
-    "where": "PyPI 查询页截图",
+    "where": "PyPI 接口预存表",
     "source": "包名核验预存数据",
     "status": "ready",
     "sense": "软件包仓库"
@@ -680,8 +675,8 @@
   "extension": [],
   "changes": [],
   "footer": "D06 · 预存回放／实际计算／教学构造；讲义 3.1",
-  "build": "完整（页内仍有待课前录制的部分）",
-  "component": "w12-env",
+  "build": "完整（课件与公开留件）",
+  "component": "w12-setup",
   "through": "② 环境"
  },
  {
@@ -695,7 +690,7 @@
   "question": "代码怎样留下每一步的记录，又怎样交给别人检查？",
   "transition": "环境配好，接下来让每一步改动都留下记录。",
   "student_operation": "点上方步骤切换：看现场演示的步骤；读一段 diff；看 B 线检查点⑥里推分支、开拉取请求、三平台检查与合并。",
-  "observable_output": "现场：.git 出现、提交号出现在 git log 第一列；diff-view 显示 B 线第一版代码的提交；CI 页面三台虚拟机、一个红灯、修好后的绿灯。",
+  "observable_output": "现场在空目录操作或看 R-11。R-05 区分联网修复与参数测试。检查点④有本地失败，⑥三个系统均通过，合并后补录评审。",
   "lesson_evidence": "讲义 3.2；扩充部分丙一；dezoomify-rs CI.yml（562e87e）；R-10 ③④⑥、R-05、R-11",
   "layers": {
    "basic": "现场 git、diff-view、PR 与 CI 截图。",
@@ -715,11 +710,7 @@
    "R-10 ③④⑥",
    "R-11"
   ],
-  "missing": [
-   "R-05",
-   "R-10 ③④⑥",
-   "R-11"
-  ],
+  "missing": [],
   "changes": [
    "扩充部分丙一的基础层是“嵌入 Learn Git Branching 中文关卡”；它是外部网站，断网不可用，讲义 3.2 的课堂操作是“读一段 diff”。本页按讲义把 diff 放基础层，Learn Git Branching 以链接与二维码放进阶层。教师 12-02 定：不嵌入，教师上课时在线演示该网站。"
   ],
@@ -848,8 +839,8 @@
   "aliases": [],
   "cases": [],
   "footer": "D07 · 实际运行／预存回放／实际计算／静态；讲义 3.2",
-  "build": "完整",
-  "component": "w12-git",
+  "build": "完整（课件与公开留件）",
+  "component": "w12-history",
   "through": "②③④⑥ git 与持续集成",
   "steps": [
    "现场：空文件夹到第一次提交",
@@ -867,8 +858,8 @@
   "title": "编程智能体：循环、权限、钩子（B 线检查点③）",
   "question": "编程智能体每一步在做什么？危险命令在哪一步、靠什么拦下？",
   "transition": "写代码的活，现在可以交给编程智能体。",
-  "student_operation": "在钩子规则里先用子串匹配、再改成正则，看右边哪些命令被拦、哪些漏过；往下看插件真实拦下 rm -rf 的回放，以及 B 线检查点③。",
-  "observable_output": "源码与示意图联动；子串规则拦下 rm -rf output/、放过 rm -r -f output/ 并提示“绕过”；正则两条都拦；ls、git status 始终放行。",
+  "student_operation": "先试子串与正则，比较两种写法的命中结果。查 R-07 的插件记录与检查点③的第一版。",
+  "observable_output": "循环对照源码位置。子串只认连续写法，预置正则命中两种删除写法。R-07 分开插件拦截与模型拒绝。",
   "lesson_evidence": "讲义 3.3；扩充部分乙一、丙四；案例 C-08、C-14、C-15；mini-swe-agent 04d809c 源码；R-06、R-07、R-08、R-10 ③",
   "layers": {
    "basic": "循环示意图与源码联动（丙四基础层）；hook-sim（乙一）；检查点③回放。",
@@ -900,9 +891,7 @@
   ],
   "missing": [
    "R-06",
-   "R-07",
-   "R-08",
-   "R-10 ③"
+   "R-08"
   ],
   "changes": [
    "方案把 R-06 回放列为基础层一；扩充部分丙四的基础层是“循环示意图与源码联动”，回放在进阶层。按扩充部分改：源码联动（静态，不依赖录制）为基础层，R-06 移入进阶层。",
@@ -969,7 +958,7 @@
    },
    {
     "tier": "预存回放",
-    "what": "R-06、R-07、R-08、R-10 ③"
+    "what": "R-07、R-10 ③。R-06、R-08 未录"
    },
    {
     "tier": "教学构造",
@@ -977,15 +966,15 @@
    },
    {
     "tier": "实际运行",
-    "what": "现场智能体，默认关闭"
+    "what": "教师另机演示选项，默认关闭"
    }
   ],
-  "mode": "静态（源码与示意图）｜实际计算（hook-sim 规则匹配）｜预存回放（R-06、R-07、R-08、R-10 ③）｜教学构造（各工具的执行结果（hook-sim 内））｜实际运行（现场智能体，默认关闭）　〔课程旧档：静态内容／浏览器实时／保存结果回放／教学构造／本地方案〕",
+  "mode": "静态（源码与示意图）｜实际计算（hook-sim 规则匹配）｜预存回放（R-07、R-10 ③）｜教学构造（各工具的执行结果（hook-sim 内））｜实际运行（教师另机演示，默认关闭）　〔课程旧档：静态内容／浏览器实时／保存结果回放／教学构造／本地方案〕",
   "status": "prototype",
   "theme": "light",
   "footer": "D08 · 静态／实际计算／预存回放／教学构造／实际运行；讲义 3.3",
-  "build": "完整",
-  "component": "w12-agent",
+  "build": "公开回放及规则模拟。R-06、R-08 未录",
+  "component": "w12-loop",
   "through": "③ 第一版",
   "steps": [
    "循环与沙箱",
@@ -1006,12 +995,12 @@
   "transition": "代码写出来，先不运行，看看能查出什么。",
   "steps": [
    "ruff check",
-   "按提示修改",
+   "核对行内豁免",
    "cargo check",
    "没有处理的新情况"
   ],
   "student_operation": "看两段回放；对照 C-13 的数字说明静态分析挡得住、挡不住哪一类问题。",
-  "observable_output": "ruff 的几条警告与修改后的干净输出；cargo check 报“这里没有处理新情况”。",
+  "observable_output": "Ruff 报一处 BLE001，加行内豁免后通过。cargo check 报两处未处理 Timeout。",
   "lesson_evidence": "讲义 3.4；案例 C-13；R-09、R-10 ③",
   "layers": {
    "basic": "两段回放。",
@@ -1026,10 +1015,7 @@
    "R-09",
    "R-10 ③"
   ],
-  "missing": [
-   "R-09",
-   "R-10 ③"
-  ],
+  "missing": [],
   "term_anchors": [
    {
     "atom": "类型",
@@ -1067,8 +1053,8 @@
   "extension": [],
   "changes": [],
   "footer": "D09 · 预存回放；讲义 3.4",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整（课件与公开留件）",
+  "component": "w12-checks",
   "through": "③ 第一版"
  },
  {

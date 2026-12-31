@@ -114,6 +114,7 @@
     start(){ return {tab:0}; }
     nav(){return tabs('tab',this.labels,this.s.tab);}
   }
+  window.W12.frame={First,button,tabs,pick,link,line,sheet,zoom,readLines,small,words};
   class MapPage extends First {
     start(){return {tab:store.get('page:D00',{}).stage||0,extra:false};}
     heading(){return '从研究痛点到工具';}

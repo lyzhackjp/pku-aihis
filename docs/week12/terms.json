@@ -152,7 +152,7 @@
     {
      "page": "D06",
      "atom": "隐藏文件",
-     "where": "ls 与 ls -a 前后对照",
+     "where": "ls -la 列出隐藏文件与普通文件",
      "source": "R-10 ②",
      "status": "ready"
     },
@@ -826,7 +826,7 @@
     {
      "page": "D06",
      "atom": "环境",
-     "where": "uv sync 后 ls -a 列出 .venv 的那一行",
+     "where": "uv add 后创建 .venv，ls -la 列出该目录",
      "source": "R-10 ②",
      "status": "ready"
     },
@@ -1107,7 +1107,7 @@
     {
      "page": "D06",
      "atom": "仓库",
-     "where": "PyPI 查询页截图",
+     "where": "PyPI 接口预存表",
      "source": "包名核验预存数据",
      "status": "ready",
      "sense": "软件包仓库"
