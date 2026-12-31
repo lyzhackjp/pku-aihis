@@ -89,7 +89,7 @@
       else if (action==='brief') this.set({brief:this.s.brief===terms[index][0]?'':terms[index][0]});
       else if (action==='words'||action==='records') this.open(action==='words'?'word':'files',k);
       else if (action==='back') this.close();
-      else if (action==='original') this.jump('D21',k);
+      else if (action==='original') document.querySelector('concept-table').lookup(this,k,glossary[this.word].term);
       else if (action==='first') {
         const page=glossary[this.word].first_slide;
         if (page===this.pid) this.close();
@@ -136,7 +136,8 @@
     if (e.target.closest('[data-entry=concepts]') && cur()) {
       e.stopPropagation();
       const a=cur();
-      if (a.overlay==='word') a.close(); else a.open('word','top');
+      if (a.pid==='D21') a.leave();
+      else if (a.overlay==='word') a.close(); else a.open('word','top');
     }
   },true);
   window.addEventListener('DOMContentLoaded',()=>{

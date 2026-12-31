@@ -408,3 +408,47 @@ deck-slide:has(.wr),.slide-page:has(.wr),.slide-page:has(.wr) .slide-body {heigh
   .refs .ref-page {height:235px}
   .refs .wr-body label input[type=file] {width:215px}
 }
+
+/* D20–D22　附录的索引、对读与查阅 */
+.slide-page:has(.wr) .wr.appendix {grid-template-columns:minmax(0,1fr)}
+.appendix .wr-body,.appendix .wr-head,.appendix .wr-foot {min-width:0}
+.appendix .wr-row>* {min-width:0;max-width:100%}
+.appendix .wr-body select {max-width:min(100%,34em)}
+.appendix .wr-body input[type=file] {width:min(15em,60vw)}
+.appendix .ap-strip {display:flex;gap:8px}
+.appendix .ap-strip button {flex:1;min-width:0;font-weight:650;border-radius:0;padding:.45em .1em;border-width:0 0 3px}
+.appendix .ap-samples button {font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:.6em}
+.appendix .ap-samples small {color:inherit}
+.appendix [data-result="异"] {background:#fae0c6;color:#923518;border-color:#b45427}
+.appendix button.lit[data-result="异"] {background:#943a15;color:white}
+.appendix .ap-entry,.appendix .ap-word {display:grid;gap:8px;border-inline-start:4px solid var(--deep);padding:.4em 1.2em}
+.appendix .ap-entry strong,.appendix .ap-word small {font-size:.92em;letter-spacing:.05em}
+.appendix .ap-entry h3,.appendix .ap-word h3 {font-size:1.72em}
+.appendix .ap-rule {padding:.65em 1em;background:#f4ebdc;color:#8b3618;font-weight:bold}
+.appendix .ap-tool {display:flex;gap:4vw;align-items:center}
+.appendix .ap-tool img {width:min(23vh,196px);height:auto;padding:6px;background:white}
+.appendix .ap-tool article {display:grid;gap:1vh}
+.appendix .ap-compare p {white-space:pre-wrap;line-height:1.48;font-size:1.05em}
+.appendix .ap-compare section {justify-content:flex-start}
+.appendix .wr-copy {max-width:49em;line-height:1.75}
+.appendix [data-k=return] {position:static}
+@media (max-width:760px){
+  .appendix .wr-tabs button {padding-inline:3px}
+  .appendix .wr-body {gap:10px}
+  .appendix .ap-entry,.appendix .ap-word {padding:.25em .65em}
+  .appendix .ap-entry h3,.appendix .ap-word h3 {font-size:21px}
+  .appendix .ap-strip {gap:3px}
+  .appendix .ap-strip button {font-size:14px;padding:6px 0}
+  .appendix .ap-samples button {display:grid;line-height:1.1;gap:2px}
+  .appendix .ap-samples small {font-size:13px;line-height:1.2}
+  .appendix .ap-tool {flex-direction:column;gap:14px}
+  .appendix .ap-tool img {width:158px}
+  .appendix .ap-compare .wr-pair section {padding:6px 10px;gap:1px}
+  .appendix .ap-compare p {font-size:16px;line-height:1.35}
+  .appendix .ap-compare .wr-pair {gap:5px}
+  .appendix .wr-body:has(.ap-compare) {gap:7px}
+  .appendix .wr-body select[data-k=which] {width:100%;max-width:100%;order:1;flex:0 0 100%}
+  .appendix .wr-body [data-k=query] {width:10em}
+  .appendix .wr-copy {line-height:1.5}
+  .appendix .wr-body .wr-note {font-size:14px}
+}

@@ -1018,6 +1018,14 @@
     const A = [...String(a ?? '')], B = [...String(b ?? '')];
     return lcsOpcodes(A, B).map(([tag, i1, i2, j1, j2]) => ({ tag, a: A.slice(i1, i2).join(''), b: B.slice(j1, j2).join('') }));
   }
+  // D20 逐词对齐英文，连同原空白保留。中文仍用逐字对读。
+  function sampleDiff(a,b) {
+    const split=s=>s.match(/\S+\s*|\s+/gu)||[];
+    const left=split(a),right=split(b);
+    return lcsOpcodes(left,right).map(([tag,i,j,k,l])=>({
+      tag,a:left.slice(i,j).join(''),b:right.slice(k,l).join('')
+    }));
+  }
   // 两人（或人与原标注）标签一致率，不做 κ 校正
   function labelAgreement(items) {
     const done = items.filter((x) => x.mine);
@@ -1071,6 +1079,22 @@
     const fail = error => ({ok:false,error});
     if (j.page_state !== undefined && !obj(j.page_state)) return fail('页内记录格式不符');
     const state = j.page_state || {};
+    // 附录作答与案例筛选随贯穿记录恢复，独立概念表另存。
+    for(const id of ['D20','D22']){
+      if(!(id in state))continue;
+      const p=state[id];
+      if(!obj(p))return fail(id+' 页内记录格式不符');
+      const bounds=id==='D20'?{tab:5,mat:8,dataset:7,tool:11,it:10,fig:4}:{tab:4,which:23,field:3,passage:4};
+      if(Object.entries(bounds).some(([k,n])=>k in p&&(!Number.isInteger(p[k])||p[k]<0||p[k]>=n)))return fail(id+' 位置无效');
+      if(p.brief!=null&&!(id==='D20'?[0,1,2]:[3,1,4]).includes(p.brief))return fail(id+' 简释无效');
+      if(id==='D20'){
+        if(('set' in p&&!['iterater','fig10'].includes(p.set))||('filter' in p&&!['all','pub','class'].includes(p.filter)))return fail('材料选择无效');
+        if('mine' in p&&(!obj(p.mine)||Object.entries(p.mine).some(([k,v])=>
+          !/^(?:IT-(?:200|054|093|123|105|362|191|306|297|346)|[1-4])$/.test(k)||
+          (v!==null&&!['fluency','coherence','clarity','style','meaning-changed','other'].includes(v)))))return fail('样本标注无效');
+      }else if(('group' in p&&!['','综述与结构','深度审读','修改与文风','引文与规范'].includes(p.group))||
+        ('open' in p&&(!obj(p.open)||Object.values(p.open).some(v=>typeof v!=='boolean'))))return fail('案例分组或展开状态无效');
+    }
     for (const id of ['D00','D01','D02','D03','D04','D05','D06','D07','D08','D09']) {
       const p = state[id];
       if (p === undefined) continue;
@@ -1220,7 +1244,7 @@
     normalizeDecision, registerSummary, DECISIONS, ledgerSelectable, ledgerSnippet, checkedNotes, registerDecision, tableCSV, buildDeclaration, copyText, bibCrossCheck,
     emptyThrough, exportThrough, importThrough, THROUGH_KEYS, checkKeys, runQueue,
     // 第十一周第二批
-    applyImplants, pagedSentences, speakerRules, consistency, revisionView, previewSegs, boundsCheck, BOUND_HEDGES, charDiff, labelAgreement,
+    applyImplants, pagedSentences, speakerRules, consistency, revisionView, previewSegs, boundsCheck, BOUND_HEDGES, charDiff, sampleDiff, labelAgreement,
     STEPS, PROBLEM_STEP, recommendSteps, gridToFindings,
     IMPLEMENTED: true,
   };
