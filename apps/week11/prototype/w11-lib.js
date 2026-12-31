@@ -800,51 +800,110 @@
     }).filter(Boolean).join('\n\n');
   }
   const v = (x, d = '（未填）') => (x == null || x === '' ? d : x);
-  function buildDeclaration(d) {
-    const att = (d.attachments || []).map((a) => a.label);
-    const mode = [v(d.mode), d.web_search == null ? '是否联网未填' : d.web_search ? '联网' : '未联网', `推理强度 ${v(d.reasoning)}`, `温度 ${v(d.temperature, '默认')}`].join('，');
-    const text = [
-      '声明：',
-      `（1）工具信息：${v(d.tool)}（开发者：${v(d.developer)}；版本：${v(d.version)}）；使用日期：${v(d.dates)}。使用方式与参数：${mode}。`,
-      `（2）使用环节：在${v(d.stage)}中，用于${v(d.purpose)}。`,
-      `（3）输入与输出记录：关键提示为${v(d.prompts_summary)}；产出${v(d.products)}。附件：${att.length ? att.join('；') : '无'}。`,
-      `（4）责任归属：作者已逐项核验（${(d.checks || []).length ? d.checks.join('、') : '核验方式未填'}），并对本文内容承担全部责任。`,
-    ].join('\n');
-    return { text, attachments: att };
+  // 核注的通用判断针对“发现问题”是否成立。缺项或全不适用不作二值判断。
+  const noteDecision=raw=>raw==='有误'?'成立':raw==='未见错误'?'不成立':raw==='存疑'?'存疑':null;
+  function registerDecision(r){
+    return r.kind==='note_check'?(r.decision_raw||r.decision):r.decision;
+  }
+  function checkedNotes(notes,rows){
+    const cols=[['page_ok','页码'],['quote_ok','原话'],['para_ok','转述'],['transfer','转引与体例']];
+    return notes.flatMap(n=>{
+      const r=rows[n.note_id]||{},values=cols.map(([k])=>r[k]||'');
+      if(!values.some(Boolean)&&!r.reason?.trim())return [];
+      const raw=values.includes('有误')?'有误':values.includes('存疑')?'存疑':values.includes('')?'未填全':values.every(v=>v==='—')?'不适用':'未见错误';
+      return [{reg_id:'D17-'+n.note_id,kind:'note_check',from_page:'D17',
+        target:'第 '+n.doc_page+' 页 '+noteLabel(n.number_on_page,'decimalEnclosedCircleChinese')+' · 总第 '+n.note_id+' 注',
+        content:cols.map(([,l],i)=>l+' '+(values[i]||'未填')).join('，'),
+        decision:noteDecision(raw),decision_raw:raw,
+        proposer:{kind:'author'},reason:r.reason||null}];
+    });
   }
   const COPY = {
-    D18: '要交的是"人工智能使用情况说明"本身。附件按个人情况提交：模型对某一部分贡献较大，就附上那一部分的关键提示与原始输出；只用模型检索、润色的，在声明里写明即可；不要求交齐五张表，评分也不看附件多少。本页汇总的五张表，是写作时自用的记录，被问到时出示。',
+    D18:'使用说明随课程论文提交。使用 AI 生成内容，须附关键提示词、问题序列、原始生成内容和本人后续修改的过程记录。涉及代码生成，另附相关代码片段。正文可省附件名或编号。课堂五表供写作时自用、被问到时出示，按需选用，附件数量不计分。'
   };
-  const copyText = (id) => COPY[id] ?? '';
+  const copyText = id => COPY[id]??'';
+  function buildDeclaration(d) {
+    if(d.unused)return {text:'本人在本论文的研究与写作过程中未使用人工智能工具，并对论文全部内容负责。',attachments:[]};
+    const attachments=(d.attachments||[]).map(a=>a.label);
+    const mode=[v(d.mode),d.web_search==null?'联网情况待填':d.web_search?'联网':'未联网','推理模式 '+v(d.reasoning),'温度 '+v(d.temperature)].join('，');
+    const lines=[
+      '（1）工具信息　'+v(d.tool)+'，开发者 '+v(d.developer)+'，版本 '+v(d.version)+'。使用日期 '+v(d.dates)+'。使用方式与参数　'+mode+'。',
+      '（2）使用环节　在'+v(d.stage)+'中，用于'+v(d.purpose)+'。产出为'+v(d.products)+'。本人处理与理由　'+v(d.handling)+'。',
+      '（3）输入与输出记录　关键提示与问题摘要　'+v(d.prompts_summary)+'。使用 AI 生成内容须附关键提示词、问题序列、原始生成内容及本人后续修改的过程记录。涉及代码生成，另附相关代码片段。',
+      d.attachmentName?'附件信息　'+d.attachmentName:'',
+      attachments.length?'另列课堂表格　'+attachments.join('、'):'',
+      '核验项目　'+((d.checks||[]).join('、')||'（待填）')+'。原页、核验结果及目录整理方式　'+v(d.verification)+'。',
+      '（4）责任归属　'+(d.confirmed?'':'〔核实后由本人确认〕')+'本文的核心论点和结论由本人提出。本人已对 AI 生成的全部内容（包括数据、逻辑、代码、表述等）进行了逐项逐行的严格审查与验证，确认其准确性与合理性，并承诺对论文最终版本的全部内容（包括 AI 辅助部分）承担完全的法律与学术责任。'
+    ];
+    return {text:lines.filter(Boolean).join('\n'),attachments};
+  }
+  function tableCSV(t){
+    const clean=value=>{
+      let text=String(value??'');
+      if(/^\s*[=+\-@]/.test(text))text="'"+text;
+      return '"'+text.replace(/"/g,'""')+'"';
+    };
+    const rows=[['表','对象','内容','处理','理由'],
+      ...t.register.map(r=>[r.kind,r.target,r.content,registerDecision(r),r.reason]),
+      ...t.edits.map(r=>['edit',r.location||r.para,(r.removed??r.before)+' → '+(r.added??r.after),r.decision,r.reason]),
+      ...t.matrix.map(r=>['matrix',r.scholar,r.claim,r.relation_to_my_question,''])];
+    return '\ufeff'+rows.map(row=>row.map(clean).join(',')).join('\r\n');
+  }
 
   /* =====================================================================
    * 十七、D16 两头对：脚注集合 × 参考文献目录
    * ===================================================================== */
   const stripPart = (t) => String(t || '').replace(/[（(][一二三四五六七八九十]+[）)]$/, '').replace(/[“”"‘’'「」『』\s]/g, ''); // 去分期标记；引号写法不同不算改动
-  function bibCrossCheck(footnotes, bib) {
-    const cites = [];
-    let prev = null;
+  // 以注内文献为单位。年份只取各自书名号之后的著录，简式缺年不反推。
+  function bibCrossCheck(footnotes, bib, overrides={}) {
+    function read(text) {
+      const c=parseCitations(text)[0];
+      const after=c.title?text.slice(text.indexOf('》')+1):'';
+      return {...c,text,year:after.match(/(\d{4})\s*年/)?.[1]||null};
+    }
+    const cites=[],refs=bib.map(r=>({...read(r.text),ref_id:r.ref_id}));
+    let previous=null;
     for (const f of footnotes) {
-      if (/^同上/.test(f.text.trim())) { if (prev) cites.push({ ...prev, note_id: f.note_id }); continue; }
-      const cs = parseCitations(f.text).filter((c) => c.title).map((c) => ({ ...c, note_id: f.note_id, year: (f.text.match(/(\d{4})\s*年/) || [])[1] || null }));
-      cites.push(...cs); prev = cs[0] || prev;
+      const pieces=f.text.trim().split(/(?:[；;]\s*(?:转引自)?|转引自)/).map(x=>x.trim()).filter(Boolean);
+      const group=pieces.map((text,i)=>{
+        const again=/^同上/.test(text);
+        const source=again&&previous?{...previous,text,prior:previous.prior||previous.text}:read(text);
+        return {...source,note_id:f.note_id,key:f.note_id+'-'+(i+1),part:i+1};
+      });
+      cites.push(...group);
+      previous=group.length===1&&group[0].title?group[0]:null;
     }
-    const refs = bib.map((b) => { const c = parseCitations(b.text)[0] || {}; return { ref_id: b.ref_id, text: b.text, author: c.author, title: c.title, year: (b.text.match(/(\d{4})\s*年/) || [])[1] || null }; });
-    const sim = (a, b) => { const A = bigramSet(a), B = bigramSet(b); let i = 0; for (const x of A) if (B.has(x)) i++; return Math.min(A.size, B.size) ? i / Math.min(A.size, B.size) : 0; };
-    const matched = {}, changed = [];
-    for (const r of refs) {
-      const hits = cites.filter((c) => c.author && r.author && c.author.replace(/[编著]$/, '') === r.author.replace(/[编著]$/, '') && sim(stripPart(c.title), stripPart(r.title)) >= 0.6);
-      matched[r.ref_id] = [...new Set(hits.map((h) => h.note_id))];
-      if (hits.length) {
-        const f = [];
-        if (!hits.some((h) => stripPart(h.title) === stripPart(r.title))) f.push('title');
-        if (r.year && !hits.some((h) => h.year === r.year)) f.push('year');
-        if (f.length) changed.push({ ref_id: r.ref_id, fields: f });
-      }
+    const similarity=(x,y)=>{
+      if(!x||!y)return 0;
+      if(x===y)return 1;
+      const a=bigramSet(x),b=bigramSet(y);
+      return [...a].filter(p=>b.has(p)).length/(Math.min(a.size,b.size)||Infinity);
+    };
+    const matched=Object.fromEntries(refs.map(r=>[r.ref_id,[]])),changes=new Map();
+    const author=c=>(c.author||'').replace(/[编著]$/,'').replace(/\s/g,'');
+    for(const c of cites){
+      const best=refs.map(r=>{
+        const same=author(c)&&author(c)===author(r);
+        const score=similarity(stripPart(c.title),stripPart(r.title));
+        return {r,rank:same&&score>=.6?score+1:0};
+      }).filter(x=>x.rank).sort((a,b)=>b.rank-a.rank);
+      c.ambiguous=best.length>1&&best[0].rank===best[1].rank;
+      c.auto=c.ambiguous?'':best[0]?.r.ref_id||'';
+      const id=Object.hasOwn(overrides,c.key)?overrides[c.key]:c.auto;
+      const r=refs.find(x=>x.ref_id===id);
+      c.link=r?.ref_id||'';
+      c.fields=[];
+      if(!r)continue;
+      if(!matched[id].includes(c.note_id))matched[id].push(c.note_id);
+      if(author(c)!==author(r))c.fields.push('author');
+      if(stripPart(c.title)!==stripPart(r.title))c.fields.push('title');
+      if(c.year&&c.year!==r.year)c.fields.push('year');
+      if(c.fields.length)changes.set(id,new Set([...(changes.get(id)||[]),...c.fields]));
     }
-    const used = new Set(Object.values(matched).flat());
-    return { matched, orphans_in_bib: refs.filter((r) => !matched[r.ref_id].length).map((r) => r.ref_id),
-      missing_in_bib: [...new Set(cites.filter((c) => !used.has(c.note_id) && !refs.some((r) => matched[r.ref_id].includes(c.note_id))).map((c) => c.note_id))], changed };
+    const missing=cites.filter(c=>!c.link);
+    return {cites,refs,matched,missing,missing_in_bib:[...new Set(missing.map(c=>c.note_id))],
+      orphans_in_bib:refs.filter(r=>!matched[r.ref_id].length).map(r=>r.ref_id),
+      changed:refs.filter(r=>changes.has(r.ref_id)).map(r=>({ref_id:r.ref_id,fields:[...changes.get(r.ref_id)]}))};
   }
 
   /* =====================================================================
@@ -968,7 +1027,7 @@
   // D19 推荐先做哪两步（扩充部分乙〇的两条规则＋本课约定的"主要毛病"对应）
   const STEPS = ['综述矩阵', '逆向大纲', '深度审读', '文风与修改', '注释核验'];
   const PROBLEM_STEP = { 学术史罗列: '综述矩阵', 结构不清: '逆向大纲', 引文与转述可疑: '深度审读', 文字毛病: '文风与修改', 注释体例乱: '注释核验' };
-  function recommendSteps({ sources_in_hand = 'yes', note_count = 0, problem = null } = {}) {
+  function recommendSteps({ sources_in_hand = 'yes', note_count = 0, problem = null, page_systems = '' } = {}) {
     const why = [], order = [];
     const push = (st, r) => { if (!order.includes(st) && !(st === '深度审读' && sources_in_hand === 'no')) { order.push(st); why.push(`${st}：${r}`); } };
     if (+note_count > 30) push('注释核验', `脚注 ${note_count} 条，多于 30 条，先逐条核`);
@@ -981,7 +1040,8 @@
     if (sources_in_hand !== 'no') push('深度审读', sources_in_hand === 'partial' ? '原文部分在手，只审在手的单元' : '原文在手，可以逐条对照');
     push('注释核验', '逐条回原页');
     const excluded = sources_in_hand === 'no' ? ['深度审读：原文不在手，不推荐（扩充部分乙〇）'] : [];
-    return { first: order.slice(0, 2), why: why.slice(0, 2), excluded };
+    const locator=page_systems.trim()?'核对定位 · '+page_systems.trim()+'。分别注明单位，逐项确认对应关系。':'页码体系未填。先区分原书原刊页与 PDF 页序。';
+    return { first: order.slice(0, 2), why: why.slice(0, 2), excluded, locator };
   }
   // D08 合并召回率：把勾选表（run → 查出的错误）变成 recallPool 的输入
   function gridToFindings(grid) {
@@ -1004,7 +1064,9 @@
     try { j = JSON.parse(text); } catch (e) { return { ok: false, error: '不是 JSON：' + e.message }; }
     if (!j || j.format !== 'w11-through/v1') return { ok: false, error: '不是第十一周贯穿记录（format 应为 w11-through/v1）' };
     if (/"(apiKey|api_key|authorization)"\s*:/i.test(text)) return { ok: false, error: '文件含 Key 一类的字段，整份拒绝' };
-    for (const k of THROUGH_KEYS) if (j[k] != null && !Array.isArray(j[k])) return { ok: false, error: `字段 ${k} 应为数组` };
+    if (!('page_state' in j) && !THROUGH_KEYS.some(k=>k in j) && !j.declaration) return {ok:false,error:'文件只有格式标记，缺少记录'};
+    if ('exported_at' in j && (!('page_state' in j)||THROUGH_KEYS.some(k=>!(k in j)))) return {ok:false,error:'导出的记录缺表或页内数据'};
+    for (const k of THROUGH_KEYS) if (k in j && !Array.isArray(j[k])) return { ok: false, error: `字段 ${k} 应为数组` };
     const obj = v => v && typeof v === 'object' && !Array.isArray(v);
     const fail = error => ({ok:false,error});
     if (j.page_state !== undefined && !obj(j.page_state)) return fail('页内记录格式不符');
@@ -1031,6 +1093,34 @@
     // 先核本批的嵌套行，再替换本机记录。兼容旧版的空表和未填项。
     const rows=(v,valid)=>Array.isArray(v)&&v.every(r=>obj(r)&&valid(r));
     const hasText=(r,...keys)=>keys.every(k=>typeof r[k]==='string');
+    // 先整包验证再替换。核对 registerRow 和 proposer，旧核注保留原判断。
+    const optionalText=(o,...keys)=>keys.every(k=>o[k]==null||typeof o[k]==='string');
+    if(!rows(j.register||[],r=>hasText(r,'reg_id','target','content')&&r.reg_id.trim()&&
+      ['diagnosis','finding','edit','note_check'].includes(r.kind)&&obj(r.proposer)&&
+      ['model','author','other'].includes(r.proposer.kind)&&optionalText(r.proposer,'name','run_id')&&
+      optionalText(r,'decision','decision_raw','reason','source_needed','from_page','date')))
+      return fail('登记行不完整或类型错误');
+    if(new Set((j.register||[]).map(r=>r.reg_id)).size!==(j.register||[]).length)return fail('登记行编号重复');
+    for(const r of j.register||[]){
+      if(r.kind==='note_check'&&['有误','未见错误','不适用','未填全'].includes(r.decision)){
+        r.decision_raw=r.decision;
+        r.decision=noteDecision(r.decision_raw);
+      }
+      if(r.decision!=null&&!DECISIONS[r.kind].includes(r.decision)){
+        // 仅接受旧登记表约定的异名，未知判断不得替换原记录。
+        try{
+          const canonical=normalizeDecision(r.decision,r.kind);
+          r.decision_raw??=canonical.decision_raw;
+          r.decision=canonical.decision;
+        }catch{return fail('登记判断不在允许范围内');}
+      }
+      if(r.kind==='note_check'&&r.from_page==='D17'&&r.decision_raw){
+        const raw=r.decision_raw;
+        const valid=['有误','未见错误','不适用','未填全','存疑','成立','不成立'];
+        if(!valid.includes(raw)||(DECISIONS.note_check.includes(raw)?raw:noteDecision(raw))!==(r.decision??null))
+          return fail('核注原判断与通用判断不符');
+      }
+    }
     const para=r=>hasText(r,'para_id','text')&&['function','function2','answers','author_summary'].every(k=>r[k]==null||typeof r[k]==='string');
     const err=r=>hasText(r,'before','after','error_id');
     const form=v=>obj(v)&&Object.values(v).every(x=>typeof x==='string');
@@ -1084,6 +1174,34 @@
            !rows(doc.view,p=>Number.isInteger(p.index)&&rows(p.segs,x=>hasText(x,'text')&&[null,'ins','del'].includes(x.type))))return fail('修订、预览或理由不完整');
       }
     }
+    // D15–D19 旧记录容许未填字段。恢复前检查每个会参与读表、计算或显示的嵌套对象。
+    for(const id of ['D15','D16','D17','D18','D19']){
+      if(id in state&&!obj(state[id]))return fail(id+' 页内记录格式不符');
+      if(state[id]&&'tab' in state[id]&&(!Number.isInteger(state[id].tab)||state[id].tab<0))return fail('页签序号无效');
+    }
+    const ft=state.D15||{},cit=state.D16||{},check=state.D17||{},end=state.D18||{},methods=state.D19||{};
+    const bool=(o,...ks)=>ks.every(k=>!(k in o)||typeof o[k]==='boolean');
+    if(('breakAfter' in ft&&(!Number.isInteger(ft.breakAfter)||ft.breakAfter<1||ft.breakAfter>7))||
+       ('style' in ft&&!['ibid','short'].includes(ft.style))||!bool(ft,'restart','inspect'))return fail('分页设置错误');
+    if(('marks' in cit&&(!obj(cit.marks)||Object.values(cit.marks).some(x=>x!=null&&!['','存在','不存在','著录有误'].includes(x))))||
+      !bool(cit,'own')||['ownBib','ownNotes'].some(k=>k in cit&&typeof cit[k]!=='string')||
+      ('links' in cit&&!form(cit.links))||(cit.bib!=null&&(!rows(cit.bib,r=>hasText(r,'ref_id','text')&&/^[BN]\d+′?$/.test(r.ref_id))||
+       new Set(cit.bib.map(r=>r.ref_id)).size!==cit.bib.length)))return fail('目录行或对应关系不符');
+    if(('rows' in check&&(!obj(check.rows)||Object.entries(check.rows).some(([id,r])=>
+      !/^[1-8]$/.test(id)||!form(r)||Object.entries(r).some(([k,v])=>k!=='reason'&&
+      (!['page_ok','quote_ok','para_ok','transfer'].includes(k)||!['','对','有误','存疑','—'].includes(v))))))||
+      ('positions' in check&&!form(check.positions))||('src' in check&&!['mao-history','mao-conclusion','guo-2002','liu-2005','huang'].includes(check.src))||
+      ('page' in check&&!/^\d*$/.test(String(check.page)))||(check.t0!=null&&!Number.isSafeInteger(check.t0)))return fail('核注行或原页不符');
+    const declaration=x=>obj(x)&&bool(x,'unused','confirmed')&&(x.web_search==null||typeof x.web_search==='boolean')&&
+      (!('attachments' in x)||rows(x.attachments,r=>hasText(r,'label')))&&
+      (!('checks' in x)||Array.isArray(x.checks)&&x.checks.every(s=>typeof s==='string'))&&
+      ['tool','developer','version','mode','reasoning','dates','stage','purpose','prompts_summary','products','handling','verification','attachmentName'].every(k=>x[k]==null||typeof x[k]==='string')&&
+      (x.temperature==null||['string','number'].includes(typeof x.temperature));
+    if(('decl' in end&&!declaration(end.decl))||(j.declaration!=null&&!declaration(j.declaration)))return fail('声明记录不符');
+    if((methods.open!=null&&(typeof methods.open!=='string'||!/^[0-4]\|[0-3]$/.test(methods.open)))||
+      ('mine' in methods&&(!form(methods.mine)||!hasText(methods.mine,'sources_in_hand','note_count','page_systems','problem')||
+      !['','yes','no','partial'].includes(methods.mine.sources_in_hand)||
+      (methods.mine.problem&&!Object.hasOwn(PROBLEM_STEP,methods.mine.problem)))))return fail('材料条件错误');
     const rec = emptyThrough();
     for (const k of THROUGH_KEYS) rec[k] = j[k] || [];
     rec.declaration = j.declaration || null; rec.page_state = j.page_state || {};
@@ -1099,7 +1217,7 @@
     // 第十一周
     extractQuotes, borrowScan, quoteCheckAll, unzip, parseDocx, docxRevisions, noteRules, noteLabel, parseCitations,
     splitSentences, outlineRules, OVERCLAIM, recallPool, editStats, styleCount, styleDiff, excessWord,
-    normalizeDecision, registerSummary, DECISIONS, ledgerSelectable, ledgerSnippet, buildDeclaration, copyText, bibCrossCheck,
+    normalizeDecision, registerSummary, DECISIONS, ledgerSelectable, ledgerSnippet, checkedNotes, registerDecision, tableCSV, buildDeclaration, copyText, bibCrossCheck,
     emptyThrough, exportThrough, importThrough, THROUGH_KEYS, checkKeys, runQueue,
     // 第十一周第二批
     applyImplants, pagedSentences, speakerRules, consistency, revisionView, previewSegs, boundsCheck, BOUND_HEDGES, charDiff, labelAgreement,

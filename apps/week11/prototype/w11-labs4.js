@@ -8,52 +8,6 @@
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const sel = (attr, val, opts, blank = '（未选）') => `<select ${attr}><option value="">${blank}</option>${opts.map(([k, z]) => `<option value="${esc(k)}" ${val === k ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select>`;
   const firstQuote = (t) => (L.extractQuotes(t)[0] || {}).text || '';
-  /* ================= D16 模型与引文 ================= */
-  class Cite extends Lab {
-    defaults() { return { marks: {}, bib: null, own: false, ownNotes: '', ownBib: '' }; }
-    render() {
-      const s = this.s, FN = EX['footnotes.jia'], key = S2.bibKey;
-      if (!s.bib) s.bib = EX['bib.jia'].bib.map((b) => ({ ref_id: b.ref_id, text: b.text }));
-      const notes = s.own ? s.ownNotes.split('\n').map((t, i) => ({ note_id: String(i + 1), text: t.trim() })).filter((n) => n.text) : FN.footnotes.map((n) => ({ note_id: n.note_id, text: n.text }));
-      const bib = s.own ? s.ownBib.split('\n').map((t, i) => ({ ref_id: 'R' + (i + 1), text: t.trim() })).filter((b) => b.text) : s.bib;
-      const r = L.bibCrossCheck(notes, bib);
-      const done = Object.keys(s.marks).filter((k) => s.marks[k]), right = done.filter((k) => s.marks[k] === key[k]).length;
-      const cnt = (v) => done.filter((k) => s.marks[k] === v).length;
-      const lab = (f) => ({ title: '题名', year: '年份', author: '作者' }[f] || f);
-      this.out(`<div class="w11-two"><section><h4>三种错误 ${W.nat.stat}</h4><ol>${S2.citeErrors.map(([a, b]) => `<li><b>${esc(a)}</b>：${esc(b)}</li>`).join('')}</ol>
-          <table class="items"><tr><th>研究</th><th>结果</th><th>测的是</th></tr>${S2.citeStudies.map(([a, b, c]) => `<tr><td>${esc(a)}</td><td class="sub">${esc(b)}</td><td>${esc(c)}</td></tr>`).join('')}</table>
-          <p class="sub">这几项研究以理工科与英文文献为主。第三种错没有现成的统计，却是史学论文里最常见的。</p>
-          <h4>三条分工</h4><ol>${S2.citeRules.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section>
-        <section><h4>小练习一：逐条标"存在／不存在／著录有误" ${W.nat.tc}</h4>
-          <p class="sub">下面是预置的"模型草拟目录"（教学构造：一处年份被"顺手改正"、一处删了副题、一条虚构的多出条目）。</p>
-          <table class="items">${s.bib.map((b) => `<tr><td>${esc(b.ref_id)}</td><td>${esc(b.text)}</td><td>${sel(`data-mk="${esc(b.ref_id)}"`, s.marks[b.ref_id], [['存在', '存在'], ['不存在', '不存在'], ['著录有误', '著录有误']])}${s.marks[b.ref_id] ? (s.marks[b.ref_id] === key[b.ref_id] ? ' <span class="ok">✓</span>' : ` <span class="nil">✗ ${esc(key[b.ref_id])}</span>`) : ''}</td></tr>`).join('')}</table>
-          <p>${W.nat.calc} 已标 ${done.length} 条：存在 ${cnt('存在')}、不存在 ${cnt('不存在')}、著录有误 ${cnt('著录有误')}；与预置答案相同 ${right}/${done.length || 0}。核"存在"要回 Zotero 或馆藏目录，不能问模型。</p></section></div>
-        <h4>小练习二：两头对 ${W.nat.calc}</h4>
-        <p><label><input type="checkbox" data-own ${s.own ? 'checked' : ''}> 用自己的脚注与目录（各一行一条；只存本浏览器）</label></p>
-        <div class="w11-two"><section><b>脚注集合</b>${s.own ? `<textarea data-ownnotes rows="8">${esc(s.ownNotes)}</textarea>` : `<ol class="sub">${notes.map((n) => `<li value="${esc(n.note_id)}">${esc(n.text)}</li>`).join('')}</ol>`}</section>
-          <section><b>模型草拟的参考文献目录</b>${s.own ? `<textarea data-ownbib rows="8">${esc(s.ownBib)}</textarea>` : s.bib.map((b, i) => `<p><span class="mono">${esc(b.ref_id)}</span> <input data-bib="${i}" value="${esc(b.text)}" size="56"> <button class="small" data-delb="${i}">删</button></p>`).join('') + '<p><button class="small" data-x="addb">加一条</button> <button class="small" data-x="resetb">恢复预置</button></p>'}</section></div>
-        <div class="w11-report"><p><b>目录中找不到出处的条目</b>：${r.orphans_in_bib.map(esc).join('、') || '无'}</p>
-          <p><b>脚注引过而目录缺的文献</b>：${r.missing_in_bib.map((id) => `注 ${esc(id)}${(notes.find((n) => n.note_id === id) || {}).text ? `（${esc(notes.find((n) => n.note_id === id).text.slice(0, 24))}…）` : ''}`).join('、') || '无'}</p>
-          <p><b>作者、题名、年份被改动的条目</b>：${r.changed.map((c) => `${esc(c.ref_id)}（${c.fields.map(lab).join('、')}）`).join('、') || '无'}</p>
-          <p class="sub">规则：作者相同、题名字符二元组重合 ≥0.6 算同一种文献；题名比较去掉分期标记与引号写法，繁简照原样比。页码与转述不在这里核（4.3）。</p></div>`);
-    }
-    onChange(e) {
-      const t = e.target, s = this.s;
-      if (t.dataset.mk) { s.marks[t.dataset.mk] = t.value || null; this.set({}); }
-      if (t.dataset.bib) { s.bib[+t.dataset.bib].text = t.value; this.set({}); }
-      if (t.dataset.own !== undefined) this.set({ own: t.checked });
-      if (t.dataset.ownnotes !== undefined) this.set({ ownNotes: t.value });
-      if (t.dataset.ownbib !== undefined) this.set({ ownBib: t.value });
-    }
-    onClick(e) {
-      const t = e.target, s = this.s;
-      if (t.dataset.delb) { s.bib.splice(+t.dataset.delb, 1); this.set({}); }
-      if (t.dataset.x === 'addb') { s.bib.push({ ref_id: 'B' + (s.bib.length + 1) + '′', text: '' }); this.set({}); }
-      if (t.dataset.x === 'resetb') this.set({ bib: null });
-    }
-  }
-  register('cite-lab', Cite);
-
   /* ================= D20 材料包、数据与工具 ================= */
   class Materials extends Lab {
     defaults() { return { filter: 'all', mine: {}, set: 'iterater' }; }

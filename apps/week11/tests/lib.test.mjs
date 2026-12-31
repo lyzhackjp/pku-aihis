@@ -192,18 +192,19 @@ test('ledger："候选"不能勾入改稿提示；"原段认可"只附例句', (
   assert.ok(s.includes('判断词的强度照原样')); assert.ok(!s.includes('少用"值得注意的是"'));
 });
 
-/* ---------------- declaration 与 D18 文案（助教 2026-11-25 意见） ---------------- */
+/* ---------------- declaration 与 D18 文案（2026-11-26 独立说明） ---------------- */
 const DECL = EX('declaration.example.json').declarations;
 test('declaration：附件默认为空；生成文字含四项与两点补充', () => {
   assert.deepEqual(DECL[0].attachments, []);
   const t = L.buildDeclaration(DECL[1]).text;
   for (const k of ['工具信息', '使用环节', '输入与输出记录', '责任归属', '使用方式与参数', '引文逐字回原页']) assert.ok(t.includes(k), `含"${k}"`);
   assert.ok(t.includes('附件一：综述矩阵') && t.includes('附件二：诊断意见登记表'));
-  assert.ok(L.buildDeclaration(DECL[0]).text.includes('附件：无'), '未勾选时写"附件：无"');
+  assert.ok(!L.buildDeclaration(DECL[0]).text.includes('附件：无'));
+  assert.ok(L.buildDeclaration(DECL[0]).text.includes('须附关键提示词'));
 });
-test('D18 文案：写明"附件按个人情况提交"，不写成作业提交', () => {
+test('D18 文案：生成记录随附，五表按需', () => {
   const c = L.copyText('D18');
-  assert.ok(c.includes('附件按个人情况提交'));
+  assert.ok(c.includes('须附关键提示词') && c.includes('按需选用'));
   assert.ok(c.includes('写作时自用') && c.includes('被问到时出示'));
   assert.ok(!/作业|上交|提交表格/.test(c));
 });

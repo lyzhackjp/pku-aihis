@@ -361,3 +361,50 @@ deck-slide:has(.wr),.slide-page:has(.wr),.slide-page:has(.wr) .slide-body {heigh
 }
 .rev .rv-alert,.rev .wr-copy mark {background:#f6d89b;color:#382812}
 .rev .wr-copy mark :is(del,ins){background:transparent}
+
+/* 第十一周 D15–D19 · 候选，未经教师确认 */
+.refs .wr-body {gap:clamp(9px,1.6vh,18px)}
+.refs .wr-body>label {display:grid;gap:.25em}
+.refs textarea {width:100%;margin:0}
+.refs code {display:block;font-size:1em;line-height:1.5;color:var(--rust);white-space:pre-wrap}
+.refs .wr-row>*,.refs label,.refs input,.refs select {min-width:0;max-width:100%}
+.refs .wr-row label {flex-wrap:wrap}
+.refs .wr-body>label input,.refs .ref-form :is(select,input) {width:100%;display:block}
+.refs .ref-strip {display:grid;grid-template-columns:repeat(8,1fr);gap:.45em}
+.refs .ref-strip button {font-size:1.55em;line-height:1.2;padding:.55em 0;border-width:1px 0;background:#e4ece5;color:var(--deep)}
+.refs .ref-strip [data-break],.refs .ref-strip [data-break]~button {background:#f3e7d6;color:var(--rust)}
+.refs .ref-strip [data-break] {border-left:4px solid var(--rust)}
+.refs .ref-strip [data-warn] {background:#9c3d20;color:white}
+.refs .ref-strip .lit {box-shadow:inset 0 0 0 2px currentColor}
+.refs .ref-shot,.refs .ref-page {display:block;width:100%;height:clamp(180px,33vh,350px);object-fit:contain}
+.refs .ref-page {height:35vh}
+.refs .ref-ratios,.refs .ref-form,.refs .ref-grid {display:grid;gap:.6em}
+.refs .ref-ratios {grid-template-columns:repeat(3,1fr)}
+.refs .ref-ratios>div {background:var(--wash);border-top:2px solid var(--deep);padding:.65em 1em}
+.refs .ref-ratios strong {display:block;font-size:1.6em;line-height:1.4}
+.refs .ref-form {grid-template-columns:repeat(4,minmax(0,1fr))}
+.refs .ref-form label {display:grid;gap:4px}
+.refs .ref-grid {grid-template-columns:1.3fr repeat(4,minmax(0,1fr));gap:5px;text-align:center;align-items:center}
+.refs .ref-grid button {border:0;border-radius:0;background:var(--wash);padding:.2em}
+.refs .ref-grid button.lit {background:var(--deep);color:white}
+.refs .ref-grid b {font-weight:600}
+.refs .ref-grid b:nth-child(5n+1) {text-align:left}
+.refs .ref-grid:has(button.lit) button.lit {box-shadow:inset 0 -4px #c4773c}
+.refs time {font-variant-numeric:tabular-nums;color:var(--rust);font-weight:bold}
+.refs [role=status]:empty {display:none}
+@media(max-width:760px){
+  .refs .wr-body {gap:8px}
+  .refs .wr-tabs button,.refs .wr-row button,.refs .wr-foot button {padding-inline:6px;white-space:nowrap}
+  .refs .wr-tabs button {padding-inline:2px}
+  .refs .ref-strip {gap:3px}
+  .refs .ref-strip button {font-size:20px}
+  .refs .ref-ratios>div {padding:.45em}
+  .refs .ref-ratios strong {font-size:1.3em}
+  .refs .ref-form {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .refs .ref-grid {font-size:15px;grid-template-columns:5.3em repeat(4,minmax(0,1fr));gap:3px}
+  .refs .wr-body .wr-copy {line-height:1.43}
+  .refs .wr-body .wr-pair section {padding:8px 10px;gap:4px}
+  .refs .wr-row input[type=range] {width:104px}
+  .refs .ref-page {height:235px}
+  .refs .wr-body label input[type=file] {width:215px}
+}
