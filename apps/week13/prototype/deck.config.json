@@ -15,7 +15,8 @@
     "w13-labs8.js",
     "w13-d23.js",
     "w13-first.js",
-    "w13-labs2.js"
+    "w13-labs2.js",
+    "w13-tuning.js"
   ],
   "deck": {
     "name": "第十三周 · 定制属于你自己的机器学习模型",
