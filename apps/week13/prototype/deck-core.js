@@ -140,7 +140,17 @@
     }
     toggleEntry(kind, target) {
       const here = this.ids[this.cur];
-      if (here === target) { this.go(this.returnTo[kind] || this.ids[0]); return; }
+      // 概念表与贯穿记录刷新后也可返回本标签页的上次入口。
+      const scoped = target === 'D19' || target === 'D20';
+      const key = STORE + 'return:' + target;
+      if (here === target) {
+        let back = this.returnTo[kind];
+        try { if (scoped && !back) back = sessionStorage.getItem(key); } catch {}
+        this.go(this.ids.includes(back) && back !== here ? back : this.ids[0]);
+        if (target === 'D19') this.querySelector('.deck-top [data-entry="concepts"]')?.focus({preventScroll:true});
+        return;
+      }
+      try { if (scoped) sessionStorage.setItem(key, here); } catch {}
       this.returnTo[kind] = here; this.go(target);
     }
     go(id, fromHash) {
@@ -151,7 +161,7 @@
       this.slides.forEach((s, j) => s.classList.toggle('current', i === j));
       const sid = this.ids[i];
       if (!fromHash || location.hash.slice(1) !== sid) history.replaceState(null, '', '#' + sid);
-      this.querySelector('.nav-pos').innerHTML = `<b>${esc(sid)}</b>　${i + 1} / ${this.slides.length}　<span class="nav-hint">方向键翻页 · Esc 地图 · P 备注 · B 静态</span>`;
+      this.querySelector('.nav-pos').innerHTML = `<b>${esc(sid)}</b>　${i + 1} / ${this.slides.length}　<span class="nav-hint">方向键翻页 · Esc ${sid === 'D19' ? '返回原页' : '地图'} · P 备注 · B 静态</span>`;
       this.querySelectorAll('[data-entry]').forEach((b) => { const e = DECK.entries[b.dataset.entry]; const on = sid === e.page; b.classList.toggle('active', on); b.textContent = on ? '返回原页' : e.label; });
       this.slides[i].querySelectorAll('[data-onshow]').forEach((n) => n.onShow?.());
       this.sync();
@@ -166,7 +176,14 @@
       this.append(div);
     }
     key(e) {
-      if (e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open], .model-shade')) return;
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open], .model-shade')) return;
+      // 概念表的返回键也覆盖顶栏和检索框。弹层优先响应。
+      if (e.key === 'Escape' && this.ids[this.cur] === 'D19') {
+        e.preventDefault();
+        if (this.querySelector('.overview')) this.toggleMap(false);
+        else this.toggleEntry('concepts', 'D19');
+        return;
+      }
       if (e.composedPath().some((x) => x?.matches?.('input,textarea,select,[contenteditable=true]'))) return;
       const m = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
       if (m[e.key]) { e.preventDefault(); this.go(this.cur + m[e.key]); }

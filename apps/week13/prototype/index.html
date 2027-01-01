@@ -11,16 +11,15 @@
 <link rel="stylesheet" href="w13-first.css">
 <link rel="stylesheet" href="w13-study.css">
 <link rel="stylesheet" href="w13-tuning.css">
+<link rel="stylesheet" href="w13-records.css">
 <script src="data/data.js"></script>
 <script src="data/w13-data.js"></script>
 <script src="data/w13-ndl.js"></script>
 <script src="data/w13-aug.js"></script>
 <script src="deck-core.js"></script>
 <script src="w13-core.js"></script>
-<script src="w13-labs1.js"></script>
 <script src="w13-labs3.js"></script>
 <script src="w13-d12.js"></script>
-<script src="w13-labs4.js"></script>
 <script src="w13-labs5.js"></script>
 <script src="w13-labs6.js"></script>
 <script src="w13-labs7.js"></script>
@@ -29,6 +28,9 @@
 <script src="w13-first.js"></script>
 <script src="w13-labs2.js"></script>
 <script src="w13-tuning.js"></script>
+<script src="w13-labs4.js"></script>
+<script src="w13-labs1.js"></script>
+<script src="w13-records.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
@@ -80,12 +82,12 @@
 <deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.4" header-title="放大到云端：框架、工具与算力" transition="放大的六步，也可以交给编程智能体去做。" theme="light" layout="diagram" mode="静态（四个问题与工具据讲义 4.4）＋实际计算（进阶层费用）" notes="目的：工具决定硬件，硬件限定工具。
 范例引导：切换条件并记训练地点与未刊标记，试算两种币种的历史费用。
 机制背景：费用按历史单价估算，不租用算力。"><w13-cloud></w13-cloud><div slot="footer">D15 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
-<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 4.5" header-title="让 Codex 代劳一次完整微调" transition="智能体守了规矩，但把关的也是模型；接着看训练出来的文件本身。" theme="light" layout="workbench" mode="预存回放（教师 Mac 上录制 C-06，2026-12-07；事件表去除个人信息，&quot;做了什么&quot;为人工标注）" notes="目的：把六个检查点落到一次真实的智能体训练上，并看到&quot;谁在把关&quot;本身也要检查。
+<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 4.5" header-title="让 Codex 代劳一次完整微调" transition="看过训练记录，再查转换权重后还能否得到同样的分数。" theme="light" layout="workbench" mode="预存回放（教师 Mac 上录制 C-06，2026-12-07；事件表去除个人信息，&quot;做了什么&quot;为人工标注）" notes="目的：把六个检查点落到一次真实的智能体训练上，并看到&quot;谁在把关&quot;本身也要检查。
 范例引导：先让学生猜，再看时间线；第 4 步停下来讨论：自动审查替人批准，算不算把关。
-机制背景：沙箱只限写和联网，不限读；沙箱外运行时限制失效，靠的是智能体自己加的约束。云端模型每一步都收到整段对话。"><w13-codex></w13-codex><div slot="footer">D16 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑥</div></deck-slide>
+机制背景：本次可读测试首行看格式，另读组号核重叠。沙箱外训练时另有程序约束。未运行联网命令，云端模型仍收到上下文。"><w13-codex></w13-codex><div slot="footer">D16 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑥</div></deck-slide>
 <deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 5.1—5.3" header-title="从适配器到 Ollama：每一步之后再考一次" transition="部署完了，最后写一份模型卡。" theme="light" layout="flow4" mode="预存回放（教师 Mac 实跑 B8）＋实际计算（参数数）" notes="目的：让学生看到格式转换与量化都要复测。
 范例引导：先猜量化后分数掉多少，再看实际。
-机制背景：量化改的是数字精度；这次出错的方式是系统性地多写一个空字符串。"><w13-deploy></w13-deploy><div slot="footer">D17 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑦</div></deck-slide>
+机制背景：逐段看格式，逐字段看严格命中。删掉多出的空串只用于诊断。"><w13-deploy></w13-deploy><div slot="footer">D17 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑦</div></deck-slide>
 <deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 5.4、结语" header-title="模型卡与使用说明" transition="把这一讲做过的判断，收进贯穿记录。" theme="light" layout="workbench" mode="预存回放（示例卡数字取自 C-04）＋教学构造（检查规则）" notes="目的：写模型卡就是把这一讲的判断记下来。
 范例引导：请同学只看卡，说说能不能用在自己的材料上。
 机制背景：七项与第二节一一对应：规范 2.1、划分 2.3、分类别成绩 2.1 长尾。"><w13-card></w13-card><div slot="footer">D18 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
@@ -94,7 +96,7 @@
 机制背景：由 typ-concepts-to-md.mjs 从概念讲解表转换。"><concept-table></concept-table><div slot="footer">D19 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
 <deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 贯穿" header-title="贯穿：我的模型使用说明" transition="带着这份记录去下一讲的工作坊。" theme="light" layout="through" mode="静态（学生自己的记录，存本浏览器，可导出导入；不调用模型）" notes="目的：把开头的问题收成一份可带走的模型说明。
 范例引导：待检查的回答就是导入那个 92 分；第三步回到 D01。
-机制背景：与 D02、D04、D05、D09、D11、D15、D18 共用同一份记录。"><w13-through></w13-through><div slot="footer">D20 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+机制背景：与前页共用二十个字段。填过不等于已经核实。备份含可恢复的 JSON，重载前先核对。"><w13-through></w13-through><div slot="footer">D20 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
 <deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 课前" header-title="课前准备：在这台电脑上准备演示⑧" transition="准备好了，回到封面或直接去演示⑧。" theme="light" layout="workbench" mode="实际计算（检查、载入、预热、测速；不联网、不下载）" notes="目的：把演示⑧要用的东西在课前备好，课上不必等。
 范例引导：课前请学生打开本页点一次；慢的电脑把轮数减半。
 机制背景：WebGL 第一次计算要准备 GPU 程序，第一轮特别慢；预热只在网页打开期间有效。"><w13-prep></w13-prep><div slot="footer">D21 · 第十三讲 定制属于你自己的机器学习模型 · 课前准备</div></deck-slide>

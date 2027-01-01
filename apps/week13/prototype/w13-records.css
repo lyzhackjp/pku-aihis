@@ -1,0 +1,38 @@
+/* 第十三周 D16–20　候选，未经教师确认 */
+:is(w13-codex,w13-deploy,w13-card,w13-through,concept-table).f-lab .f-stage {min-height:0}
+:is(w13-codex,w13-deploy,w13-card,w13-through,concept-table).f-lab .f-pair strong{font-size:clamp(32px,4.4vw,72px)}
+.ev-track,.ticks,.checks,.netron{display:grid;gap:6px}
+.ev-track{grid-template-columns:repeat(24,1fr);align-items:end;height:38px}
+.ev-track i{height:45%;background:#548b82}
+.ev-track .audit{height:68%;background:#a13e1e}
+.ev-track .off{background:#d0d9d5}
+.ev-track .now{height:100%;background:#123848;border-bottom:5px solid #db7b37}
+.loss-line{width:100%;height:clamp(105px,18vh,215px);background:linear-gradient(#bcd0cd 1px,transparent 1px) 0 0/100% 25%}
+.netron{grid-template-columns:1.15fr 1fr;align-items:center;gap:2vw}
+.netron svg{width:100%;height:34vh;background:white}
+.snippet{padding:1em;background:#fffef9;font:1em/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.snippet :is(mark,del){background:#f9d1ac;color:#6e250d;font-weight:bold}
+.ticks{grid-template-columns:repeat(7,1fr);text-align:center}
+.ticks div{background:#e0eae5;padding:10px 0}
+.ticks b{display:block;color:var(--sea)}
+.checks{grid-template-columns:1fr 1fr}
+.checks button[aria-pressed=true]::before{content:"✓ "}
+w13-through.f-lab textarea{padding:.25em .6em}
+w13-through .f-stage label{font-size:.93em}
+@media(max-height:810px) and (min-width:761px){
+  w13-through.f-lab .f-stage{gap:7px}
+  w13-through.f-lab textarea{margin-top:2px}
+}
+@media(max-width:760px){
+  :is(w13-codex,w13-deploy,w13-card,w13-through,concept-table).f-lab .f-row{gap:5px}
+  :is(w13-codex,w13-deploy,w13-card,w13-through,concept-table).f-lab header .f-row button{padding:5px 4px}
+  :is(w13-codex,w13-deploy,w13-card,w13-through,concept-table).f-lab .f-stage{overflow-wrap:anywhere;gap:8px}
+  .netron,.checks{grid-template-columns:1fr;gap:6px}
+  .netron svg{height:190px}
+  .snippet{font-size:15px;padding:8px}
+  .ticks{gap:3px;font-size:14px}
+  .ev-track{height:26px;gap:3px}
+  .loss-line{height:90px}
+  :is(w13-codex,w13-deploy,w13-card,w13-through,concept-table).f-lab label select{max-width:65vw}
+  w13-codex.f-lab .f-stage select{max-width:33vw}
+}

@@ -1,6 +1,6 @@
-/* 第十三周 动态演示：D16 会话回放、D22 "一步怎么算"自动播放｜候选，未经教师确认｜2026-12-09
+/* 第十三周 动态演示：D22 "一步怎么算"自动播放｜候选，未经教师确认｜2026-12-09
    设计借鉴第二周助教样例（slides-src：real-agent-harness 的流光连线、text2vec-pipeline 的分阶段揭示），代码为本周重写。
-   两个动画都开在一层覆盖在本页上的面板里，不随页面重画；关闭或翻页即停。 */
+   动画开在一层覆盖在本页上的面板里，不随页面重画；关闭或翻页即停。 */
 (() => {
   'use strict';
   const { esc } = window.W13;
@@ -21,60 +21,6 @@
     return { ov, body: ov.querySelector('.w13-ov-body'), ctl: ov.querySelector('.w13-ov-ctl'), st, close };
   }
   const speedSel = () => `速度 <select data-ov="speed"><option value="0.5">慢</option><option value="1" selected>中</option><option value="2">快</option></select>`;
-
-  /* ---------- D16：会话回放 ---------- */
-  const NODES = [
-    ['human', '教师', '只说了一句话，之后不插手'],
-    ['codex', 'Codex 运行程序', 'CLI：组装请求、执行命令、记日志'],
-    ['model', '模型', '提出下一步做什么（命令、写文件）'],
-    ['review', '自动审查', '另一个模型：判断要不要放行'],
-    ['sandbox', '沙箱（工作文件夹）', '可读写本文件夹；不联网'],
-    ['files', '文件', '任务书、数据、程序、日志、产物'],
-    ['outside', '沙箱外：本机 GPU', 'MLX-LM 训练与生成'],
-  ];
-  const ROUTE = { 人: ['human', 'codex', 'model'], 读: ['model', 'codex', 'sandbox', 'files'], 写: ['model', 'codex', 'sandbox', 'files'], 运行: ['model', 'codex', 'sandbox', 'files'], 等待: ['codex', 'sandbox', 'files'], 审批: ['model', 'codex', 'review', 'outside'], 报告: ['model', 'codex', 'human'] };
-  const CPN = ['', '测试集', '评测程序', '划分', '时间与费用', '上传', '复算'];
-
-  function replay(X) {
-    const ev = X.events; const P = overlay('回放：Codex 用十分钟做完一次微调（C-06，2026-12-07 录制）');
-    const { body, ctl, st } = P; let i = 0, playing = false;
-    ctl.innerHTML = `<span class="rp-clock">--:--:--</span><span class="rp-n">0 / ${ev.length}</span><button data-rp="play">▶ 播放</button><button data-rp="step">单步</button><button data-rp="restart">重来</button>${speedSel()}`;
-    body.innerHTML = `<div class="rp-board"><svg class="rp-svg"><defs><marker id="rp-arr" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L0,8 L9,4 z" fill="#2f6fdb"/></marker></defs></svg>${NODES.map(([id, n, s]) => `<article class="rp-node" data-n="${id}" style="grid-area:${id}"><header><b>${n}</b><i class="rp-cnt">0</i></header><span class="sub">${s}</span><div class="rp-log"></div></article>`).join('')}
-      <article class="rp-now" style="grid-area:now"><div class="rp-now-body"><p>点"播放"或"单步"。每一步：模型提出动作 → Codex 执行 → 结果回到对话里。要出沙箱时，先过自动审查。</p></div></article></div>
-      <div class="rp-cps">检查点：${CPN.slice(1).map((c, k) => `<span data-cp="${k + 1}">${k + 1} ${c}</span>`).join('')}</div>
-      <p class="sub">时间、类、沙箱内外、审批结果取自会话记录；"做了什么"为人工标注；连线走向为教学示意（预存回放＋教学构造）。</p>`;
-    const board = body.querySelector('.rp-board'), svg = body.querySelector('.rp-svg');
-    const rect = (id) => { const bb = board.getBoundingClientRect(), r = board.querySelector(`[data-n="${id}"]`).getBoundingClientRect(); return { x: r.left - bb.left, y: r.top - bb.top, w: r.width, h: r.height }; };
-    /* 从卡片中心朝对方连线，截到卡片边上，线只画在卡片之间的空隙里 */
-    const edge = (R, tx, ty) => { const cx = R.x + R.w / 2, cy = R.y + R.h / 2; const dx = tx - cx, dy = ty - cy; const t = Math.min(dx ? (R.w / 2 + 4) / Math.abs(dx) : 1e9, dy ? (R.h / 2 + 4) / Math.abs(dy) : 1e9); return [cx + dx * t, cy + dy * t]; };
-    const pathD = (a, b) => { const A = rect(a), B = rect(b); const ca = [A.x + A.w / 2, A.y + A.h / 2], cb = [B.x + B.w / 2, B.y + B.h / 2]; const [x1, y1] = edge(A, ...cb), [x2, y2] = edge(B, ...ca); return `M${x1},${y1} L${x2},${y2}`; };
-    const reset = () => { i = 0; svg.querySelectorAll('path.rp-seg').forEach((x) => x.remove()); board.querySelectorAll('.rp-node').forEach((n) => { n.classList.remove('on', 'hot'); n.querySelector('.rp-cnt').textContent = '0'; n.querySelector('.rp-log').innerHTML = ''; }); body.querySelectorAll('.rp-cps span').forEach((s) => s.classList.remove('on')); body.querySelector('.rp-now-body').innerHTML = '<p>重新开始。</p>'; ctl.querySelector('.rp-n').textContent = `0 / ${ev.length}`; ctl.querySelector('.rp-clock').textContent = '--:--:--'; };
-    async function show(e) {
-      const route = ROUTE[e.kind] || ['codex']; const b = board.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
-      svg.querySelectorAll('path.rp-seg').forEach((p) => { p.classList.add('old'); p.removeAttribute('marker-end'); });
-      ctl.querySelector('.rp-clock').textContent = e.t; ctl.querySelector('.rp-n').textContent = `${i} / ${ev.length}`;
-      const out = e.sandbox === '沙箱外';
-      body.querySelector('.rp-now-body').innerHTML = `<p><span class="rp-kind k-${esc(e.kind)}">${esc(e.kind)}</span> <b>${esc(e.t)}</b>${e.t_end ? `—${esc(e.t_end)}（${e.n} 次）` : ''} <span class="${out ? 'bad' : 'sub'}">${esc(e.sandbox || '')}</span></p><p>${esc(e.what)}</p>
-        ${e.review ? `<p class="rp-rev">自动审查 ${esc(e.review.t)}：风险<b>${esc(e.review.risk)}</b>，结果<b>${esc(e.review.outcome)}</b>。<br><span class="sub">理由：${esc(e.review.rationale)}</span></p>` : ''}
-        ${e.cp.length ? `<p class="sub">与检查点有关：${e.cp.map((c) => `${c} ${CPN[c]}`).join('、')}</p>` : ''}`;
-      for (let k = 0; k < route.length - 1; k++) {
-        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', pathD(route[k], route[k + 1])); p.setAttribute('class', `rp-seg ${out && k >= 2 ? 'out' : ''}`); p.setAttribute('marker-end', 'url(#rp-arr)'); svg.appendChild(p);
-        const n = board.querySelector(`[data-n="${route[k]}"]`); n.classList.add('on'); await st.wait(380);
-      }
-      const last = board.querySelector(`[data-n="${route[route.length - 1]}"]`); last.classList.add('on'); if (out) last.classList.add('hot');
-      route.forEach((id) => { const n = board.querySelector(`[data-n="${id}"]`); const c = n.querySelector('.rp-cnt'); c.textContent = +c.textContent + 1; });
-      const tgt = board.querySelector(`[data-n="${route[route.length - 1]}"] .rp-log`); tgt.insertAdjacentHTML('afterbegin', `<div><b>${esc(e.t)}</b> ${esc(e.what.slice(0, 40))}${e.what.length > 40 ? '……' : ''}</div>`); while (tgt.children.length > 4) tgt.lastChild.remove();
-      e.cp.forEach((c) => body.querySelector(`.rp-cps [data-cp="${c}"]`)?.classList.add('on'));
-      await st.wait(700); board.querySelectorAll('.rp-node.on').forEach((n) => n.classList.remove('on'));
-    }
-    async function next() { if (i >= ev.length) return false; const e = ev[i++]; await show(e); return true; }
-    async function play() { if (playing) { st.pause = !st.pause; ctl.querySelector('[data-rp="play"]').textContent = st.pause ? '▶ 继续' : '❚❚ 暂停'; return; } playing = true; st.pause = false; ctl.querySelector('[data-rp="play"]').textContent = '❚❚ 暂停';
-      try { while (await next()) await st.wait(500 + 400 * (ev[i - 1].review ? 3 : 1)); body.querySelector('.rp-now-body').insertAdjacentHTML('beforeend', '<p class="good"><b>回放完毕。</b>共 ' + ev.length + ' 步；出沙箱 3 次，都经自动审查放行。</p>'); } catch (err) { /* 关闭 */ }
-      playing = false; ctl.querySelector('[data-rp="play"]') && (ctl.querySelector('[data-rp="play"]').textContent = '▶ 播放'); }
-    ctl.addEventListener('click', async (e) => { const b = e.target.closest('[data-rp]'); if (!b) return; const k = b.dataset.rp;
-      if (k === 'play') play(); else if (k === 'step' && !playing) { try { await next(); } catch (err) { /* */ } } else if (k === 'restart' && !playing) reset(); });
-    ctl.addEventListener('change', (e) => { if (e.target.dataset.ov === 'speed') st.speed = +e.target.value; });
-  }
 
   /* ---------- D22："一步怎么算"自动播放 ---------- */
   function cv(w, h, scale, cls = '') { const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale; c.className = 'w13-cv ' + cls; return c; }
@@ -143,5 +89,5 @@
     showCell(0, 0); calcB.innerHTML = '<p class="sub">点"播放"。先慢走几格，看清 9 个数怎么乘、怎么加；再快速扫完整张图。</p>';
   }
 
-  window.W13.replay = replay; window.W13.calcPlay = calcPlay;
+  window.W13.calcPlay = calcPlay;
 })();
