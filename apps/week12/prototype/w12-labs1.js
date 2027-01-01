@@ -1,4 +1,4 @@
-/* 第十二周页面组件（一）：D07、D10、D11｜候选，未经教师确认｜2026-12-02（第一批） */
+/* 第十二周 D07 · 候选，未经教师确认 */
 (() => {
   'use strict';
   const { register } = window.Deck;
@@ -39,38 +39,5 @@
   }
   register('w12-git', Git);
 
-  /* ================= D10 自觉快不等于实际快 ================= */
-  class Studies extends Lab {
-    defaults() { return { guess: null, shown: false }; }
-    render() {
-      const st = S.studies; const metr = st.items[0]; const s = this.s;
-      const bar = (b) => `<div class="w12-hbar"><span class="lab">${esc(b.label)}</span><span class="axis"><i class="${b.value < 0 ? 'neg' : 'pos'}" style="${b.value < 0 ? `right:50%;width:${Math.abs(b.value) * 1.6}%` : `left:50%;width:${b.value * 1.6}%`}"></i></span><b>${esc(b.text)}</b></div>`;
-      this.out(`<div class="w12-two"><section><h4>${esc(metr.name)} ${tier('静态', '论文所报数字，不复算')}</h4>
-        ${s.shown ? metr.bars.map(bar).join('') : `<p>先猜：有经验的开发者在自己熟悉的大项目上允许用 AI 以后，完成任务的耗时会怎样？</p><p>${[['faster', '变快'], ['same', '差不多'], ['slower', '变慢']].map(([k, l]) => `<label><input type="radio" name="g" value="${k}" ${s.guess === k ? 'checked' : ''}> ${l}</label>`).join('　')}</p><button class="small" data-show ${s.guess ? '' : 'disabled'}>翻开实测</button>`}
-        ${s.shown ? `<p>${esc(metr.findings)}</p><p class="sub">实验条件：${esc(metr.conditions)}</p>` : ''}</section>
-        <section>${st.items.slice(1).map((x) => `<div class="w12-card2"><h4>${esc(x.name)}（${esc(x.id)}）</h4><p>${esc(x.findings)}</p><p class="sub">${esc(x.conditions)}</p></div>`).join('')}<p class="sub">出处：${esc(st.source)}。</p></section></div>`);
-    }
-    onChange(e) { if (e.target.name === 'g') this.set({ guess: e.target.value }); }
-    onClick(e) { if (e.target.dataset.show !== undefined) this.set({ shown: true }); }
-  }
-  register('w12-studies', Studies);
 
-  /* ================= D11 测试的分类与金字塔 ================= */
-  class Kinds extends Lab {
-    defaults() { return { grain: {}, goal: {} }; }
-    render() {
-      const s = this.s;
-      const tbl = (key, fig) => `<table class="items">${fig.items.map((it, i) => { const v = s[key][i]; const ok = v && v === it.answer; return `<tr class="${v ? (ok ? 'okrow' : 'badrow') : ''}"><td>${esc(it.name)}</td><td><select data-key="${key}" data-i="${i}"><option value="">放到哪一类？</option>${fig.bins.map((b) => `<option ${v === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></td><td>${v ? (ok ? '<span class="ok">对</span>' : `<span class="nil">再想想</span>`) : ''}</td></tr>`; }).join('')}</table><p class="sub">${esc(fig.source)}</p>`;
-      const done = (key, fig) => fig.items.filter((it, i) => s[key][i] === it.answer).length;
-      const live = D.dezoomify.files['live_dezoomers.head.rs'];
-      this.out(`<div class="w12-two"><section><h4>按颗粒度（讲义图 4）${tier('实际计算', '判定')} <span class="sub">${done('grain', S.test_grain)}/${S.test_grain.items.length}</span></h4>${tbl('grain', S.test_grain)}
-        <h4>按目标（讲义图 5）<span class="sub">${done('goal', S.test_goal)}/${S.test_goal.items.length}</span></h4>${tbl('goal', S.test_goal)}
-        ${srcBox('一个测试长什么样：tests/live_dezoomers.rs 开头（562e87e）', live)}
-        <p class="sub">${term('测试')}就是一小段程序；上面这个联网测试在没有设${term('环境变量')} DEZOOMIFY_LIVE_TESTS 时直接返回（${term('依赖', '外部依赖', '外部依赖')}：网络）。</p></section>
-        <section><h4>cargo test 的回放（R-12）</h4><w12-cast rec="R-12" track='[{"line_match":"Compiling","kind":"term","atom":"编译","sense_id":"译成可执行文件"},{"line_match":"Finished","kind":"term","atom":"构建"},{"line_match":"test result: ok","kind":"term","atom":"测试"}]'></w12-cast>
-        <p class="sub">实际结果：314 个通过、0 失败（核心库与命令行外壳都测了）。其中 tests/live_dezoomers.rs 的 34 个在没有打开联网测试时直接返回，也算"通过"——真正做了检查的是 280 个。讲义已改为"三百多个"，＊注说明了计数口径。</p></section></div>`);
-    }
-    onChange(e) { const t = e.target; if (t.dataset.key) { const m = { ...this.s[t.dataset.key], [t.dataset.i]: t.value }; this.set({ [t.dataset.key]: m }); } }
-  }
-  register('w12-kinds', Kinds);
 })();

@@ -1,4 +1,4 @@
-/* 第十二周页面组件（二）：D08、D12、D13、D20、D21、D29 与录制页通用组件｜候选，未经教师确认｜2026-12-02（第一批） */
+/* 第十二周 D08、D20、D21、D29 与录制页 · 候选，未经教师确认 */
 (() => {
   'use strict';
   const { register, pageById } = window.Deck;
@@ -35,98 +35,6 @@
   }
   register('w12-agent', Agent);
 
-  /* ================= D12 写三条测试用例 ================= */
-  // 示例用例（教学构造；期望值都写明从哪里知道）
-  const CASE_EX = [
-    { name: 'tiny-tiles：分片计算', task: '给定图像宽 W、高 H、小块边长 t，算出全部小块的位置与宽高',
-      rows: { normal: { in: 'W=5，H=3，t=2', out: '6 块，面积之和 15；最右一列宽 1、最下一行高 1（手算，见 D01）' },
-        edge: { in: 'W=1，H=1，t=2（图比一块还小）', out: '只有 1 块，宽高都是 1（手算；Hypothesis 缩小出的反例正是这一组）' },
-        bad: { in: 't=0', out: '报错"小块边长必须是正整数"，不进入死循环（需求：出了错要用中文说清楚）' } } },
-    { name: 'tiny-tiles：下载整图', task: '给一个 IIIF info.json 网址，下载最高分辨率的全部小块并拼成整图',
-      rows: { normal: { in: '京都大学《日本国備図》的 info.json', out: '得到 6144×4096 的整图，共 96 块（info.json 里写的最大尺寸；R-01 实测）' },
-        edge: { in: '同馆《二条御城廻図》，3072×2048，正好是块边长的整数倍', out: '24 块，没有不满一块的边缘小块，整图尺寸不变' },
-        bad: { in: '服务器对小块一律回 400 的那张图', out: '用中文报出"下载小块"这一步失败及状态码，不生成残缺的整图（R-14 日志）' } } },
-    { name: '引文核对器：起始页', task: '给一段引文和带页码的原文，判断是否逐字相同，并报出起始页',
-      rows: { normal: { in: '原文第 120 页中间截取的一句', out: '"逐字相同"，起始页 120（翻原书核对）' },
-        edge: { in: '从第 197 页最后一句跨到第 198 页的引文', out: '起始页报 197，而不是 198（案例 C-07 的错误就在这里）' },
-        bad: { in: '空引文；或原文没有页码标记', out: '报错说明缺什么，不给出页码' } } },
-    { name: '和历与公历换算', task: '把"明治××年"一类和历年份换算成公历年份',
-      rows: { normal: { in: '明治 10 年', out: '1877 年（年表）' },
-        edge: { in: '明治 45 年／大正元年', out: '都是 1912 年；改元那年两个年号并存（年表）' },
-        bad: { in: '明治 50 年', out: '报错"明治只到 45 年"，不推算出 1917 年' } } },
-  ];
-  const KINDS3 = [['normal', '正常', '这条输入在"一般情况"的哪一类里？同一类里换一个值，结果该不该一样？（等价类）'], ['edge', '边界', '它是不是正好落在"刚好可以"与"刚好不行"的交界上？（边界值）'], ['bad', '错误输入', '程序遇到它时，应该给出什么样的报错，而不是崩溃或给出错的结果？（错误输入）']];
-  class Cases extends Lab {
-    defaults() { return { task: '', rows: { normal: { in: '', out: '' }, edge: { in: '', out: '' }, bad: { in: '', out: '' } } }; }
-    render() {
-      const s = this.s; const full = KINDS3.every(([k]) => s.rows[k].in && s.rows[k].out);
-      this.out(`<p>我导入时写下的那件事：<input data-task value="${esc(s.task)}" size="50" placeholder="例如：把一百张图片按拍摄日期重命名"></p>
-        <table class="items w12-cases"><tr><th></th><th>给什么输入</th><th>期望什么输出（从哪里知道）</th></tr>${KINDS3.map(([k, l]) => `<tr><th>${l}</th><td><textarea rows="2" data-r="${k}" data-f="in">${esc(s.rows[k].in)}</textarea></td><td><textarea rows="2" data-r="${k}" data-f="out">${esc(s.rows[k].out)}</textarea></td></tr>`).join('')}</table>
-        ${full ? `<h4>自查</h4><ul>${KINDS3.map(([, l, q]) => `<li><b>${l}</b>：${esc(q)}</li>`).join('')}</ul>` : '<p class="sub">三栏填完后显示自查问题。也可以写在纸上。</p>'}
-        <p><button class="small" data-export>导出 Markdown</button> ${tier('实际计算', '只存在本浏览器')}</p>
-        <details class="w12-caseex" ${s.ex != null ? 'open' : ''}><summary>看几组示例 ${tier('教学构造')}</summary>
-        <p>${CASE_EX.map((x, i) => `<button class="small ${s.ex === i ? 'on' : ''}" data-ex="${i}">${esc(x.name)}</button>`).join(' ')}</p>
-        ${s.ex != null ? (() => { const x = CASE_EX[s.ex]; return `<p class="sub">要做的事：${esc(x.task)}</p><table class="items"><tr><th></th><th>给什么输入</th><th>期望什么输出（从哪里知道）</th></tr>${KINDS3.map(([k, l]) => `<tr><th>${l}</th><td>${esc(x.rows[k].in)}</td><td>${esc(x.rows[k].out)}</td></tr>`).join('')}</table><p><button class="small" data-fill="${s.ex}">照这一组填进上面的表</button> <span class="sub">${full ? '（会覆盖已填的内容）' : ''}</span></p>`; })() : '<p class="sub">点一组看看：每条都写明期望值从哪里来，而不是让程序自己算。</p>'}</details>`);
-    }
-    onInput(e) { const t = e.target; if (t.dataset.task !== undefined) this.set({ task: t.value }, { redraw: false }); if (t.dataset.r) { const rows = this.s.rows; rows[t.dataset.r][t.dataset.f] = t.value; this.set({ rows }, { redraw: false }); } }
-    onChange() { this.render(); }
-    onClick(e) {
-      if (e.target.dataset.ex !== undefined) return this.set({ ex: +e.target.dataset.ex });
-      if (e.target.dataset.fill !== undefined) { const x = CASE_EX[+e.target.dataset.fill]; return this.set({ task: x.task, rows: JSON.parse(JSON.stringify(x.rows)) }); }
-      if (e.target.dataset.export !== undefined) { const s = this.s; download('三条测试用例.md', `# 三条测试用例\n\n要做的事：${s.task}\n\n${KINDS3.map(([k, l]) => `## ${l}\n- 输入：${s.rows[k].in}\n- 期望输出：${s.rows[k].out}`).join('\n\n')}\n`); } }
-  }
-  register('w12-cases', Cases);
-
-  /* ================= D13 属性测试与模糊测试 ================= */
-  class Props extends Lab {
-    get tabKeys() { return [['prop', '属性测试（tile-grid）'], ['fuzz', '模糊测试（mini-fuzz）'], ['rec', 'B 线检查点④⑤']].map((x) => x[0]); }
-    get activeStep() { return Math.max(0, this.tabKeys.indexOf(this.s.tab)); }
-    onStep(i) { this.set({ tab: this.tabKeys[i] }); }
-    defaults() { return { tab: 'prop', variant: 'correct', n: 100, seed: 1, ran: false, fseed: 1, fn: 1000 }; }
-    render() {
-      const s = this.s; const tabs = [['prop', '属性测试（tile-grid）'], ['fuzz', '模糊测试（mini-fuzz）'], ['rec', 'B 线检查点④⑤']];
-      let body = '';
-      if (s.tab === 'prop') {
-        const r = s.ran ? { count: L.check(s.variant, 'count', { seed: s.seed, n: s.n }), area: L.check(s.variant, 'area', { seed: s.seed, n: s.n }) } : null;
-        const ex = L.tiles(5, 3, 2, s.variant);
-        body = `<div class="w12-two"><section><h4>先手算：W=5、H=3、t=2 ${tier('实际计算')}</h4>
-          <table class="items"><tr><th>块</th><th>x</th><th>y</th><th>宽 w</th><th>高 h</th><th>w·h</th></tr>${ex.map(([x, y, w, h], i) => `<tr><td>${i + 1}</td><td>${x}</td><td>${y}</td><td>${w}</td><td>${h}</td><td>${w * h}</td></tr>`).join('')}<tr><th colspan="5">合计</th><th>${ex.reduce((a, [, , w, h]) => a + w * h, 0)}（应为 15）</th></tr></table>
-          <p class="w12-formula">两条性质：块数 ＝ ⌈W/t⌉·⌈H/t⌉；面积之和 ＝ W·H。对一切输入都该成立。</p>
-          <p>被测${term('函数')}的写法 <select data-k="variant">${Object.entries({ correct: '正确写法（扩充部分乙二）', 'edge-width-t': '错误一：边缘宽度写死为 t', 'drop-partial': '错误二：丢掉边缘不满一块的小块', 'swap-wh': '错误三：宽高写反' }).map(([k, l]) => `<option value="${k}" ${s.variant === k ? 'selected' : ''}>${l}</option>`).join('')}</select> ${s.variant === 'correct' || s.variant === 'edge-width-t' ? '' : tier('教学构造')}</p>
-          <p>随机生成 <select data-k="n"><option ${s.n === 100 ? 'selected' : ''}>100</option><option ${s.n === 1000 ? 'selected' : ''}>1000</option></select> 组　种子 <input type="number" value="${s.seed}" data-k="seed" size="4"> <button data-run>生成并检验</button></p></section>
-          <section><h4>结果</h4>${!r ? '<p class="sub">点"生成并检验"。</p>' : ['count', 'area'].map((p) => { const x = r[p]; return `<div class="w12-card2"><b>${esc(L.PROPS[p].label)}</b>：${x.failing ? `<span class="nil">在第 ${x.passed + 1} 组失败</span>` : `<span class="ok">${x.passed}/${x.total} 组全部通过</span>`}
-            ${x.failing ? `<p>最初的反例 W=${x.failing.W}、H=${x.failing.H}、t=${x.failing.t}，一步步缩小：</p><ol class="w12-shrink">${x.steps.map((st) => `<li>W=${st.W}，H=${st.H}，t=${st.t}</li>`).join('')}</ol><p>最简反例 <b>W=${x.shrunk.W}、H=${x.shrunk.H}、t=${x.shrunk.t}</b>：左边 ${x.sides.lhs}，右边 ${x.sides.rhs}。把它抄到左边的手算表里核一遍。</p>` : ''}</div>`; }).join('') + `
-            <p class="sub">页面的缩小用贪心法（依次试着减半、减一）。用扩充部分乙二的 Python 代码实际跑 Hypothesis（2026-12-02），"边缘宽写死为 t"同样缩到 W=1、H=1、t=2；原样运行时大输入会超时，见回改清单。</p>`}</section></div>`;
-      } else if (s.tab === 'fuzz') {
-        const seedText = JSON.stringify(D.iiifInfo['jp-kyoto-RB00000128'], null, 1);
-        const r = this._fz;
-        body = `<div class="w12-two"><section><h4>被测的${term('JSON')}解析器 ${tier('教学构造', '预置解析器与它的缺陷')}</h4>
-          ${srcBox('解析器的写法（页面内实际运行的就是这一段）', L.parseInfo.toString(), { open: false })}
-          <p>这个解析器有两种走法（程序里的${term('分支', '分支', '程序')}）：格式不对就报"格式错误"；格式对就算出每行有几块。缺陷：${esc(L.DEFECT)}。</p>
-          <p>初始输入：京都大学《日本国備図》的 info.json。变异 <select data-k="fn"><option ${s.fn === 200 ? 'selected' : ''}>200</option><option ${s.fn === 1000 ? 'selected' : ''}>1000</option></select> 次　种子 <input type="number" value="${s.fseed}" data-k="fseed" size="4"> <button data-fuzz>开始</button></p>
-          ${srcBox('初始输入', seedText)}</section>
-          <section><h4>结果 ${tier('实际计算')}</h4>${!r ? '<p class="sub">点"开始"。</p>' : `<p>格式错误（期望的报错）<b>${r.counts.format}</b>　解析成功 <b>${r.counts.ok}</b>　<span class="nil">崩溃 <b>${r.counts.crash}</b></span></p>
-            ${r.crashes.slice(0, 6).map((c, i) => `<div class="w12-card2"><b>崩溃 ${i + 1}</b>（第 ${c.index + 1} 次变异）：${esc(c.error.name)}：${esc(c.error.message)} <button class="small" data-dl="${i}">下载这个输入</button> <button class="small" data-re="${i}">重现</button><pre class="srcbox">${esc(c.input.slice(0, 400))}</pre></div>`).join('')}
-            <p class="sub">大多数变异被"格式错误"正常拒绝；少数让程序崩溃，被保存下来。下载的输入交给同一个解析器即可重现——它就是下一条回归测试。真正的模糊测试工具（atheris、libFuzzer）靠覆盖率引导，这里只是随机变异。</p>`}
-            <div data-reout></div></section></div>`;
-      } else {
-        body = `${castTabs([{ label: 'B 线④：属性测试', html: cpCast(4, '属性测试') }, { label: 'B 线⑤：模糊测试', html: cpCast(5, '模糊测试') }])}<p class="sub">进阶：变异测试见 D24；正则耗时见 D03 进阶。</p>`;
-      }
-      this.out(`${body}`);
-    }
-    onChange(e) { const k = e.target.dataset.k; if (k === 'variant') this.set({ variant: e.target.value, ran: false }); if (k === 'n' || k === 'fn') this.set({ [k]: +e.target.value, ran: false }); if (k === 'seed' || k === 'fseed') this.set({ [k]: Math.max(1, +e.target.value || 1), ran: false }); }
-    onClick(e) {
-      const t = e.target;
-      if (t.dataset.tab) this.set({ tab: t.dataset.tab });
-      if (t.dataset.run !== undefined) this.set({ ran: true });
-      if (t.dataset.fuzz !== undefined) { this._fz = L.run(JSON.stringify(D.iiifInfo['jp-kyoto-RB00000128'], null, 1), { seed: this.s.fseed, n: this.s.fn }); this.render(); }
-      if (t.dataset.dl !== undefined) download(`crash-${t.dataset.dl}.json`, this._fz.crashes[+t.dataset.dl].input, 'application/json');
-      if (t.dataset.re !== undefined) { const c = this._fz.crashes[+t.dataset.re]; let msg; try { L.parseInfo(c.input); msg = '没有崩溃（与记录不符）'; } catch (er) { msg = `重现：${er.name}：${er.message}`; } this.querySelector('[data-reout]').innerHTML = `<p class="nil">${esc(msg)}</p>`; }
-    }
-  }
-  register('w12-props', Props);
-
-  /* ================= D20 使用说明中的代码部分 ================= */
   class Decl extends Lab {
     defaults() { return { tests: true, att: [] }; }
     render() {

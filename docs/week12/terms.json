@@ -260,7 +260,7 @@
     {
      "page": "D13",
      "atom": "函数",
-     "where": "tile-grid 显示被测函数的签名",
+     "where": "分片函数按宽、高与边长算出每块的位置和大小",
      "source": "页面内计算",
      "status": "ready"
     }
@@ -833,7 +833,7 @@
     {
      "page": "D14",
      "atom": "环境",
-     "where": "新电脑上缺 Python 的那一行",
+     "where": "第 0 步核对 Python 指向的环境及第 4 步报错",
      "source": "R-13",
      "status": "ready"
     }
@@ -1241,7 +1241,7 @@
     {
      "page": "D13",
      "atom": "分支",
-     "where": "预置解析器源码里 if／else 两条走法高亮",
+     "where": "查看解析器源码，区分正常拒绝与继续计算",
      "source": "页面内计算",
      "status": "ready",
      "sense": "程序"
@@ -1686,7 +1686,7 @@
     {
      "page": "D11",
      "atom": "测试",
-     "where": "点开一个测试名：十来行源码",
+     "where": "回放签查看联网测试入口的源码",
      "source": "dezoomify-rs tests/（562e87e）",
      "status": "ready"
     }

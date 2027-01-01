@@ -123,6 +123,9 @@
     document.body.append(dlg);
     paint(pos,cue&&!matches(rows,cue).length?'定位未命中':'');dlg.showModal();
   }
+  // 第十二周后续页面共用同一回放器。
+  frame.reader=reader;
+  frame.transcript=transcript;
   class Dev extends First {
     act(k,v){
       if(k==='show')return reader(this,v,this.querySelector('[data-do=show][data-v="'+v+'"]').dataset.cue);

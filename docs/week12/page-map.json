@@ -1067,8 +1067,8 @@
   "title": "自觉快不等于实际快",
   "question": "用了 AI，开发是变快了还是变慢了？谁说了算？",
   "transition": "测试为什么要放在中心？先看三项研究。",
-  "student_operation": "先在心里猜“用 AI 后耗时变化”，再点“翻开实测”，对照自估与实测。",
-  "observable_output": "METR 2025 三个数字（事前预计、事后自估、实测）并排，附置信区间与实验条件；Perry 2023、Shen 与 Tamkin 2026 各一张卡。",
+  "student_operation": "先猜方向，翻开三项数字，再换读论文和实验条件。",
+  "observable_output": "同一轴上比较事前预计、事后自估与实测。置信区间只对应实测。",
   "lesson_evidence": "讲义 4.1；案例 C-09、C-10、C-11（数字已在 11-29 核对）",
   "layers": {
    "basic": "三项研究。",
@@ -1107,9 +1107,9 @@
   "component": "w12-studies",
   "through": "",
   "steps": [
-   "先猜",
-   "翻开实测",
-   "对照"
+   "耗时",
+   "条件",
+   "另两项研究"
   ]
  },
  {
@@ -1122,12 +1122,12 @@
   "title": "测试的分类与金字塔",
   "question": "一个项目的测试，各在测什么、在哪一层？",
   "transition": "测试有颗粒度之分，也有目标之分。",
-  "student_operation": "用下拉框切换颗粒度与目标两种分法，看 dezoomify-rs 的测试落在哪一格；看 cargo test 的回放。",
-  "observable_output": "放对的格子变绿；点开测试名显示文件与行号（562e87e）；cargo test 回放逐个列出测试名与 ok。",
+  "student_operation": "按颗粒度和目标分别拖放或选择分类，查源码和 R-12。",
+  "observable_output": "逐项核对两组分类，区分 314 项报告通过和 34 项提前返回。",
   "lesson_evidence": "讲义 4.2 @fig-test-grain、@fig-test-goal；扩充部分甲二；R-12",
   "layers": {
    "basic": "拖放分类；测试源码。",
-   "advanced": "体检表；可切换为引文核对器（教学构造）的测试清单。"
+   "advanced": "对读金字塔与引文核对器的教学构造。"
   },
   "priority": "P0",
   "batch": 1,
@@ -1137,13 +1137,11 @@
   "recordings": [
    "R-12"
   ],
-  "missing": [
-   "R-12（回放部分）"
-  ],
+  "missing": [],
   "term_anchors": [
    {
     "atom": "测试",
-    "where": "点开一个测试名：十来行源码",
+    "where": "回放签查看联网测试入口的源码",
     "source": "dezoomify-rs tests/（562e87e）",
     "status": "ready"
    },
@@ -1183,7 +1181,7 @@
   "notes": {
    "purpose": "两种分类各有用处。",
    "guide": "时间不足时只讲颗粒度一张（讲义压缩办法）。",
-   "mechanism": "测试清单从 562e87e 源码统计（#[test] 247 个；tests/ 约 30 个）。"
+   "mechanism": "对读 562e87e 的联网测试入口与 R-12。源码标记数和运行数分开。"
   },
   "nature": [
    {
@@ -1210,9 +1208,10 @@
   "component": "w12-kinds",
   "through": "",
   "steps": [
-   "按颗粒度",
-   "按目标",
-   "看 cargo test 回放"
+   "颗粒度",
+   "目标",
+   "金字塔",
+   "回放"
   ]
  },
  {
@@ -1225,8 +1224,8 @@
   "title": "写三条测试用例",
   "question": "为自己的那件事，写出正常、边界、错误输入三条测试用例。",
   "transition": "分类讲完，自己写三条。",
-  "student_operation": "在三栏里填写（或在纸上写），填完看每栏的自查问题；可导出。",
-  "observable_output": "三条用例；按等价类、边界值、错误输入各给一个自查问题；可导出。",
+  "student_operation": "逐条填入三组输入和期望，查示例、自查，导出或恢复。",
+  "observable_output": "六格填齐后可逐问核对。草稿可导出 Markdown 或本机 JSON。",
   "lesson_evidence": "讲义 4.3",
   "layers": {
    "basic": "三栏表格。",
@@ -1243,7 +1242,7 @@
   "notes": {
    "purpose": "学生自己写。",
    "guide": "纸上写也可以。",
-   "mechanism": "只存在本页浏览器内存；导出为 Markdown。"
+   "mechanism": "存于本机浏览器。Markdown 供阅读，JSON 用于恢复。"
   },
   "nature": [
    {
@@ -1266,10 +1265,10 @@
   "component": "w12-cases",
   "through": "",
   "steps": [
-   "写那件事",
-   "填三栏",
+   "填写",
+   "示例",
    "自查",
-   "导出"
+   "保存"
   ]
  },
  {
@@ -1282,12 +1281,12 @@
   "title": "不写固定例子：属性测试与模糊测试（B 线检查点④⑤）",
   "question": "不给固定例子，怎样检验“对一切输入都成立”？",
   "transition": "固定例子总有想不到的情况。",
-  "student_operation": "点上方步骤切换。属性测试：先手算 W=5、H=3、t=2，再点“生成并检验”；换一种错误写法，看反例怎样缩小。模糊测试：点“开始”，点开一个崩溃输入并下载。",
-  "observable_output": "正确写法一百组（验收一千组）全部通过；“边缘宽度写死为 t”缩小到 W=1、H=1、t=2，面积两边 2 与 1；大多数变异被“格式错误”正常拒绝，少数崩溃被标红保存。",
+  "student_operation": "先算 5×3 的图，再换写法，生成输入、缩小反例。变异京都记录，重现并下载异常输入，核对④⑤。",
+  "observable_output": "块数与面积分别检验。格式拒绝、成功和崩溃分列。⑤随机测试发现两处，定向另得一处。",
   "lesson_evidence": "讲义 4.4；扩充部分甲三、乙二、乙三、乙四；案例 C-06；R-10 ④⑤",
   "layers": {
    "basic": "tile-grid、mini-fuzz、检查点④⑤回放。",
-   "advanced": "缩小过程逐步动画（甲三：W=93847、H=2、t=512 → W=513、H=1、t=512）；覆盖率引导（预存）；regex-timer；变异测试见 D24。"
+   "advanced": "甲三缩小举例、覆盖率引导原理、D03 计时及 D24 变异测试。"
   },
   "priority": "P0",
   "batch": 1,
@@ -1303,9 +1302,7 @@
   "recordings": [
    "R-10 ④⑤"
   ],
-  "missing": [
-   "R-10 ④⑤（回放部分）"
-  ],
+  "missing": [],
   "changes": [
    "扩充部分乙二只点名一种错误写法（把 min(t, W - x) 改成 t）；“三种常见错误”另两种（丢掉边缘不满的小块、宽高写反）由本线程补出，标教学构造，教师 12-02 同意使用。",
    "D24（变异测试）保留为单独的课后页，本页进阶层放链接，不并入：本页课上已有三层。"
@@ -1313,13 +1310,13 @@
   "term_anchors": [
    {
     "atom": "函数",
-    "where": "tile-grid 显示被测函数的签名",
+    "where": "分片函数按宽、高与边长算出每块的位置和大小",
     "source": "页面内计算",
     "status": "ready"
    },
    {
     "atom": "分支",
-    "where": "预置解析器源码里 if／else 两条走法高亮",
+    "where": "查看解析器源码，区分正常拒绝与继续计算",
     "source": "页面内计算",
     "status": "ready",
     "sense": "程序"
@@ -1354,14 +1351,14 @@
    },
    {
     "tier": "预存回放",
-    "what": "R-10 ④⑤；覆盖率引导；甲三缩小动画"
+    "what": "R-10 ④⑤"
    },
    {
     "tier": "教学构造",
     "what": "预置解析器与它的缺陷"
    }
   ],
-  "mode": "实际计算（tile-grid、mini-fuzz）｜预存回放（R-10 ④⑤；覆盖率引导；甲三缩小动画）｜教学构造（预置解析器与它的缺陷）　〔课程旧档：浏览器实时／保存结果回放／教学构造〕",
+  "mode": "实际计算（tile-grid、mini-fuzz）｜预存回放（R-10 ④⑤）｜教学构造（预置解析器与它的缺陷）　〔课程旧档：浏览器实时／保存结果回放／教学构造〕",
   "status": "prototype",
   "theme": "light",
   "aliases": [],
@@ -1370,9 +1367,11 @@
   "component": "w12-props",
   "through": "④⑤ 测试",
   "steps": [
-   "属性测试（tile-grid）",
-   "模糊测试（mini-fuzz）",
-   "B 线检查点④⑤"
+   "手算",
+   "检验",
+   "变异",
+   "④⑤",
+   "进阶"
   ]
  },
  {
@@ -1386,13 +1385,14 @@
   "question": "开发者自己没想到的问题，怎样才能发现？",
   "transition": "自动测试之外，还要换一个人、换一台电脑试。",
   "steps": [
-   "拿到成品",
+   "取得",
    "运行",
-   "卡住的地方",
-   "写成回归测试"
+   "卡点",
+   "改进",
+   "环境"
   ],
-  "student_operation": "点上方步骤切换：先看拿到成品与运行两段的实际结果，再只看卡住的几步；最后一步把每处卡住之处对到一条改进或回归测试，并写下一个开发者没试过的问题。右边按标签看三张录屏截图。",
-  "observable_output": "每一处卡住的地方配一行“写成哪一条回归测试”。",
+  "student_operation": "分步对照换机记录与三张截图，再查六个卡点和改进建议，写下一个问题。",
+  "observable_output": "核对原行、录屏补录与待核的改进建议。",
   "lesson_evidence": "讲义 4.5；R-13",
   "layers": {
    "basic": "R-13 回放。",
@@ -1403,16 +1403,14 @@
   "recordings": [
    "R-13"
   ],
-  "missing": [
-   "R-13"
-  ],
+  "missing": [],
   "changes": [
    "12-03 R-13 在教师的 Windows 电脑上录完；PowerShell 5.1 文字记录收不到外部程序输出，据录屏补录并标明；这台电脑不是全新机器。"
   ],
   "term_anchors": [
    {
     "atom": "环境",
-    "where": "新电脑上缺 Python 的那一行",
+    "where": "第 0 步核对 Python 指向的环境及第 4 步报错",
     "source": "R-13",
     "status": "ready"
    }
@@ -1420,7 +1418,7 @@
   "notes": {
    "purpose": "“在我电脑上能跑”的反面。",
    "guide": "—",
-   "mechanism": "R-13 在第二台电脑或新用户账户上录。"
+   "mechanism": "R-13 用已有开发工具的 Windows 电脑，外部程序输出据录屏补录。"
   },
   "nature": [
    {

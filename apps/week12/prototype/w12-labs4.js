@@ -1,5 +1,5 @@
-/* 第十二周页面组件（四）：D14 人工测试（R-13）；D25 从机制卡到程序；带校验与重试的固定抽取流程｜候选，未经教师确认｜2026-12-03
- * 公开构建只含教学构造的样例；第七周、第九周的材料由教师在课堂现场"导入本机材料包"（存于本浏览器，不进公开站点）。 */
+/* 第十二周 D25 与抽取流程 · 候选，未经教师确认 */
+/* 公开构建只含教学构造的样例；第七周、第九周的材料由教师在课堂现场"导入本机材料包"（存于本浏览器，不进公开站点）。 */
 (() => {
   'use strict';
   const { register, store } = window.Deck;
@@ -140,32 +140,5 @@
   }
   register('w12-d25', D25);
 
-  /* ---------- D14 人工测试：换一台电脑（R-13） ---------- */
-  const PHASE = [[0, 1, 2, 3], [4, 5, 6, 7, 8, 9], null, null];
-  class D14 extends Lab {
-    defaults() { return { step: 0, mine: '' }; }
-    get activeStep() { return this.s.step; }
-    onStep(i) { this.set({ step: i }); }
-    render() {
-      const m = recMeta('R-13');
-      if (m.status === 'pending') return this.out(pending('R-13', '在第二台电脑上从下载到运行'));
-      const st = m.steps || []; const k = this.s.step;
-      const show = k < 2 ? st.filter((x) => PHASE[k].includes(x.n)) : st.filter((x) => x.stuck);
-      const rows = show.map((x) => `<tr class="${x.stuck ? 'badrow' : 'okrow'}"><td>${x.n}</td><td>${esc(x.what)}</td><td>${esc(x.result)}</td>${k < 3 ? `<td>${x.stuck ? `<b class="nil">${esc(x.stuck)}</b>` : '—'}</td>` : `<td>${esc(x.stuck)}</td><td>${esc(x.fix)}</td>`}</tr>`).join('');
-      const head = k < 3 ? '<tr><th>步</th><th>做了什么</th><th>实际结果</th><th>卡住之处</th></tr>' : '<tr><th>步</th><th>做了什么</th><th>实际结果</th><th>卡住之处</th><th>改进；能写成的回归测试</th></tr>';
-      const shots = castTabs(Object.entries(m.screenshots || {}).map(([f, cap]) => ({ label: f.replace(/^R-13_|\.png$/g, '').replace('step', '第 ').replace('-sync', ' 步 uv sync') + (f.includes('sync') ? '' : ' 步'), html: recShot('R-13', f, cap) })));
-      const tx = Object.entries(m.files || {}).find(([f]) => f.endsWith('.txt'));
-      this.out(`${recLine(m)}
-        <div class="w12-two"><section><table class="items">${head}${rows}</table>
-          ${k === 3 ? `<p class="sub">“卡住之处”由 Claude 据记录整理，待教师复核；教师录制时没有另写卡住之处的文件。</p>
-          <p><label>你想到的、开发者自己没试过的一个问题：<br><textarea data-mine rows="2" style="width:100%" placeholder="如：图像网址里有中文；网络中途断开；输出文件已存在">${esc(this.s.mine)}</textarea></label></p>` : ''}
-          <p class="sub">${esc(m.observed || '')}</p>
-          <details><summary>局限：这次录制能说明什么、不能说明什么</summary><p class="sub">${esc(m.machine || '')}。${esc(m.limit || '')}</p></details></section>
-        <section>${shots}${tx ? `<details><summary>文字记录（已清理）</summary><pre class="srcbox">${esc(tx[1])}</pre></details>` : ''}</section></div>
-        <p class="sub">本页的${term('环境')}问题：同一份代码，在开发者的电脑上能跑，换一台电脑先卡在“该装什么、怎么装”。</p>`);
-    }
-    onInput(e) { if (e.target.dataset.mine !== undefined) this.set({ mine: e.target.value }, { redraw: false }); }
-  }
-  register('w12-d14', D14);
 
 })();

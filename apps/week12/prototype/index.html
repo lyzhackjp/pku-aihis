@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="w12.css">
 <link rel="stylesheet" href="w12-first.css">
 <link rel="stylesheet" href="w12-dev.css">
+<link rel="stylesheet" href="w12-testing.css">
 <script src="data/data.js"></script>
 <script src="data/w12-data.js"></script>
 <script src="w12-lib.js"></script>
@@ -14,6 +15,7 @@
 <script src="w12-core.js"></script>
 <script src="w12-first.js"></script>
 <script src="w12-dev.js"></script>
+<script src="w12-testing.js"></script>
 <script src="w12-labs1.js"></script>
 <script src="w12-labs2.js"></script>
 <script src="w12-labs3.js"></script>
@@ -56,16 +58,16 @@
 机制背景：数字照论文所报；实验条件用完整陈述句写（L-018）。"><w12-studies></w12-studies><div slot="footer">D10 · 静态；讲义 4.1</div></deck-slide>
 <deck-slide slide-id="D11" data-status="prototype" kicker="D11 / 教案 4.2" header-title="测试的分类与金字塔" transition="测试有颗粒度之分，也有目标之分。" theme="light" layout="workbench" mode="实际计算（拖放判定）｜静态（测试源码（562e87e））｜预存回放（R-12 cargo test）　〔课程旧档：浏览器实时／静态内容／保存结果回放〕" notes="目的：两种分类各有用处。
 范例引导：时间不足时只讲颗粒度一张（讲义压缩办法）。
-机制背景：测试清单从 562e87e 源码统计（#[test] 247 个；tests/ 约 30 个）。"><w12-kinds></w12-kinds><div slot="footer">D11 · 实际计算／静态／预存回放；讲义 4.2 @fig-test-grain、@fig-test-goal</div></deck-slide>
+机制背景：对读 562e87e 的联网测试入口与 R-12。源码标记数和运行数分开。"><w12-kinds></w12-kinds><div slot="footer">D11 · 实际计算／静态／预存回放；讲义 4.2 @fig-test-grain、@fig-test-goal</div></deck-slide>
 <deck-slide slide-id="D12" data-status="prototype" kicker="D12 / 教案 4.3" header-title="写三条测试用例" transition="分类讲完，自己写三条。" theme="light" layout="workbench" mode="实际计算（表格与导出）　〔课程旧档：浏览器实时〕" notes="目的：学生自己写。
 范例引导：纸上写也可以。
-机制背景：只存在本页浏览器内存；导出为 Markdown。"><w12-cases></w12-cases><div slot="footer">D12 · 实际计算；讲义 4.3</div></deck-slide>
-<deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 教案 4.4" header-title="不写固定例子：属性测试与模糊测试（B 线检查点④⑤）" transition="固定例子总有想不到的情况。" theme="light" layout="workbench" mode="实际计算（tile-grid、mini-fuzz）｜预存回放（R-10 ④⑤；覆盖率引导；甲三缩小动画）｜教学构造（预置解析器与它的缺陷）　〔课程旧档：浏览器实时／保存结果回放／教学构造〕" notes="目的：让“缩小反例”被看见。
+机制背景：存于本机浏览器。Markdown 供阅读，JSON 用于恢复。"><w12-cases></w12-cases><div slot="footer">D12 · 实际计算；讲义 4.3</div></deck-slide>
+<deck-slide slide-id="D13" data-status="prototype" kicker="D13 / 教案 4.4" header-title="不写固定例子：属性测试与模糊测试（B 线检查点④⑤）" transition="固定例子总有想不到的情况。" theme="light" layout="workbench" mode="实际计算（tile-grid、mini-fuzz）｜预存回放（R-10 ④⑤）｜教学构造（预置解析器与它的缺陷）　〔课程旧档：浏览器实时／保存结果回放／教学构造〕" notes="目的：让“缩小反例”被看见。
 范例引导：先手算，再随机。
 机制背景：tile-grid 与 D01 共用；随机数用固定种子，课上可复现。"><w12-props></w12-props><div slot="footer">D13 · 实际计算／预存回放／教学构造；讲义 4.4</div></deck-slide>
 <deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 4.5" header-title="人工测试：换一台电脑" transition="自动测试之外，还要换一个人、换一台电脑试。" theme="light" layout="flow4" mode="预存回放（R-13 文字记录与录屏截图（教师的 Windows 电脑，2026-12-03））　〔课程旧档：保存结果回放〕" notes="目的：“在我电脑上能跑”的反面。
 范例引导：—
-机制背景：R-13 在第二台电脑或新用户账户上录。"><w12-d14></w12-d14><div slot="footer">D14 · 预存回放；讲义 4.5</div></deck-slide>
+机制背景：R-13 用已有开发工具的 Windows 电脑，外部程序输出据录屏补录。"><w12-d14></w12-d14><div slot="footer">D14 · 预存回放；讲义 4.5</div></deck-slide>
 <deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.6" header-title="日志与调试器" transition="测试告诉我们错了，日志与调试器告诉我们错在哪里。" theme="light" layout="workbench" mode="预存回放（R-14 日志）｜实际计算（级别过滤）｜教学构造（pdb-sim 的变量快照（预存））　〔课程旧档：保存结果回放／浏览器实时／教学构造〕" notes="目的：日志是给将来的自己看的。
 范例引导：时间不足只演示 breakpoint() 与 p。
 机制背景：日志附生成它的命令行与版本号。"><w12-logs></w12-logs><div slot="footer">D15 · 预存回放／实际计算／教学构造；讲义 4.6</div></deck-slide>
