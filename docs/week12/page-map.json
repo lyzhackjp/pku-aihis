@@ -1448,8 +1448,8 @@
   "title": "日志与调试器",
   "question": "程序出错时，怎样知道它做到哪一步、哪里出了问题？",
   "transition": "测试告诉我们错了，日志与调试器告诉我们错在哪里。",
-  "student_operation": "切换日志文件（京都的成功、史密森尼的失败）与级别复选框，看显示的行数变化。进阶：在调试器里点 n、c，看变量。",
-  "observable_output": "级别越低显示的行越多；pdb-sim 当前行移动、变量表更新。",
+  "student_operation": "换馆藏和记录级别，读筛后首尾，比较同位置请求。模拟单步或停在断点，改写一条日志。",
+  "observable_output": "命中行数和原行号、两馆响应、边缘宽度和总面积。",
   "lesson_evidence": "讲义 4.6；扩充部分甲四、丙二；R-14",
   "layers": {
    "basic": "log-filter 读 R-14 日志。",
@@ -1464,17 +1464,15 @@
   "recordings": [
    "R-14"
   ],
-  "missing": [
-   "R-14"
-  ],
+  "missing": [],
   "concepts": [
    "日志",
    "调试器"
   ],
   "notes": {
    "purpose": "日志是给将来的自己看的。",
-   "guide": "时间不足只演示 breakpoint() 与 p。",
-   "mechanism": "日志附生成它的命令行与版本号。"
+   "guide": "先看两份 info.json 都返回 200，再核小块的响应。",
+   "mechanism": "R-14 为保存的文本，教学模拟按两种宽度写法计算快照。"
   },
   "nature": [
    {
@@ -1487,10 +1485,10 @@
    },
    {
     "tier": "教学构造",
-    "what": "pdb-sim 的变量快照（预存）"
+    "what": "分片调试器模拟"
    }
   ],
-  "mode": "预存回放（R-14 日志）｜实际计算（级别过滤）｜教学构造（pdb-sim 的变量快照（预存））　〔课程旧档：保存结果回放／浏览器实时／教学构造〕",
+  "mode": "预存回放（R-14 日志）｜实际计算（级别过滤）｜教学构造（分片调试器模拟）　〔课程旧档：保存结果回放／浏览器实时／教学构造〕",
   "status": "prototype",
   "theme": "light",
   "aliases": [],
@@ -1502,9 +1500,10 @@
   "component": "w12-logs",
   "through": "",
   "steps": [
-   "读日志",
-   "按级别过滤",
-   "进阶：调试器"
+   "筛日志",
+   "同块对照",
+   "调试器",
+   "改写"
   ]
  },
  {
@@ -1517,8 +1516,8 @@
   "title": "偶发失败与测试的维护",
   "question": "同一份代码，测试有时过、有时不过，是怎么回事？",
   "transition": "测试多了，本身也要维护。",
-  "student_operation": "点矩阵里时过时不过的一行，选最可能的成因；读右边 live-compat.yml 的三处。",
-  "observable_output": "全绿全红的为确定；时红时绿的高亮并算出失败率；配置中“每周一定时”“失败不阻止合并”“用环境变量开关”三处标出。",
+  "student_operation": "点一项看十次结果，选可能成因，查配置原行。",
+  "observable_output": "失败数除以运行次数。假设与配置的依据分列。",
   "lesson_evidence": "讲义 4.7；扩充部分甲五；dezoomify-rs live-compat.yml（562e87e）",
   "layers": {
    "basic": "flaky-matrix；live-compat.yml。",
@@ -1554,8 +1553,8 @@
   ],
   "notes": {
    "purpose": "偶发失败不能忽略。",
-   "guide": "—",
-   "mechanism": "矩阵若用教学构造，页面标明。"
+   "guide": "第四、八次临时文件测试失败，不能据此断定原因。",
+   "mechanism": "六行均为教学构造。核定时、路径、失败处理和联网开关。"
   },
   "nature": [
    {
@@ -1564,14 +1563,14 @@
    },
    {
     "tier": "教学构造",
-    "what": "结果矩阵（若取得 dezoomify-rs 实际记录则改为预存回放）"
+    "what": "六项各十次"
    },
    {
     "tier": "静态",
     "what": "live-compat.yml"
    }
   ],
-  "mode": "实际计算（失败率）｜教学构造（结果矩阵（若取得 dezoomify-rs 实际记录则改为预存回放））｜静态（live-compat.yml）　〔课程旧档：浏览器实时／教学构造／静态内容〕",
+  "mode": "实际计算（失败率）｜教学构造（六项各十次）｜静态（live-compat.yml）　〔课程旧档：浏览器实时／教学构造／静态内容〕",
   "status": "prototype",
   "theme": "light",
   "aliases": [],
@@ -1584,10 +1583,9 @@
   "component": "w12-flaky",
   "through": "",
   "steps": [
-   "看十次运行",
-   "找时过时不过的一行",
-   "选成因",
-   "读 live-compat.yml"
+   "十次结果",
+   "成因",
+   "联网配置"
   ]
  },
  {
@@ -1596,18 +1594,17 @@
   "slot": "130—135",
   "minutes": 5,
   "anchor": "代码评审（5分钟）",
-  "layout": "flow4",
+  "layout": "workbench",
   "title": "代码评审",
   "question": "别人（或另一个智能体）怎样检查你的改动？",
   "transition": "测试之外，还要有人看。",
   "steps": [
-   "开拉取请求",
-   "三平台检查",
-   "另开会话评审",
-   "意见贴回拉取请求"
+   "回放顺序",
+   "三条意见",
+   "查截图"
   ],
-  "student_operation": "看检查点⑥：推分支、开拉取请求、三平台检查通过后合并；再看补录的评审：另开一个只读会话，只给它差异，它提出三条意见；对照拉取请求页截图。",
-  "observable_output": "拉取请求页上三项检查通过；补录的评审会话列出三条意见，贴在拉取请求页上。",
+  "student_operation": "查⑥的失败与合并，读补录意见，对照拉取请求和 Actions 页。",
+  "observable_output": "补录在合并之后。三条建议与判断可以对读。",
   "lesson_evidence": "讲义 4.8；R-10 ⑥ 与补录的评审会话",
   "layers": {
    "basic": "检查点⑥回放与拉取请求页截图。",
@@ -1616,11 +1613,10 @@
   "priority": "P1",
   "batch": 2,
   "recordings": [
-   "R-10 ⑥ 附：另开新会话评审"
-  ],
-  "missing": [
+   "R-10 ⑥",
    "R-10 ⑥ 附"
   ],
+  "missing": [],
   "changes": [
    "方案写“它的意见由教师逐条贴到 PR 页面上”；在公开仓库的 PR 页发评论属于对外操作，录制时每次先经教师确认。"
   ],
@@ -1637,8 +1633,8 @@
   ],
   "notes": {
    "purpose": "评审是测试之外的另一道防线。",
-   "guide": "—",
-   "mechanism": "评审意见来自另一个新会话，只给它 diff 与测试结果。"
+   "guide": "第三条把写法与理由分开看。",
+   "mechanism": "给出差异后，评审者还自行读了仓库文件。"
   },
   "nature": [
    {
@@ -1657,8 +1653,8 @@
   "extension": [],
   "cases": [],
   "footer": "D17 · 预存回放／静态；讲义 4.8",
-  "build": "部分：页表内容、已有静态材料与录制槽（待课前录制）",
-  "component": "w12-page",
+  "build": "完整",
+  "component": "w12-review",
   "through": "⑥ 评审"
  },
  {
@@ -1671,9 +1667,9 @@
   "title": "打包、安装包与发布（B 线检查点⑥）",
   "question": "怎样把工具交到不会用命令行的人手里？",
   "transition": "测试通过，接下来把它交出去。",
-  "student_operation": "选运行方式、受众、平台，看交付卡变化；看 B 线检查点⑥的打包回放；读 optimized-builds.yml。",
-  "observable_output": "对应的交付方式卡片；配置行与“三台虚拟机—三个文件—一个发布页”联动；dist/ 中出现一个文件，大小说明解释器也装进去了。",
-  "lesson_evidence": "讲义 5.1 @fig-pack、5.2；扩充部分丙三；dezoomify-rs optimized-builds.yml（562e87e）；R-15",
+  "student_operation": "改运行方式、受众和平台，看交付建议。核⑥的文件和帮助，再切换配置行、对读发布页。",
+  "observable_output": "一个 macOS 成品与另一个项目的三平台发布流程分开核对。",
+  "lesson_evidence": "讲义 5.1 @fig-pack、5.2；扩充丙三；optimized-builds.yml（562e87e）；R-10 ⑥、R-01",
   "layers": {
    "basic": "pack-decide；配置注释；检查点⑥。",
    "advanced": "签名与 macOS 首次运行被拦（R-01 附）。"
@@ -1684,17 +1680,18 @@
    "丙三"
   ],
   "recordings": [
-   "R-15",
-   "R-01 附"
+   "R-10 ⑥",
+   "R-01"
   ],
   "missing": [
-   "R-15"
+   "R-15",
+   "R-01 附"
   ],
   "term_anchors": [
    {
     "atom": "可执行文件",
     "where": "dist/ 中出现的那个文件",
-    "source": "R-15",
+    "source": "R-10 ⑥",
     "status": "ready"
    },
    {
@@ -1723,8 +1720,8 @@
   ],
   "notes": {
    "purpose": "交付方式由受众决定。",
-   "guide": "—",
-   "mechanism": "pack-decide 规则照扩充部分丙三。"
+   "guide": "三项检查通过不等于打出三个安装包。",
+   "mechanism": "讲义 5.1–5.2、扩充丙三。R-15 无独立录制，打包见 R-10 ⑥。"
   },
   "nature": [
    {
@@ -1737,10 +1734,10 @@
    },
    {
     "tier": "预存回放",
-    "what": "R-15"
+    "what": "R-10 ⑥"
    }
   ],
-  "mode": "实际计算（pack-decide）｜静态（optimized-builds.yml）｜预存回放（R-15）　〔课程旧档：浏览器实时／静态内容／保存结果回放〕",
+  "mode": "实际计算（pack-decide）｜静态（optimized-builds.yml）｜预存回放（R-10 ⑥）　〔课程旧档：浏览器实时／静态内容／保存结果回放〕",
   "status": "prototype",
   "theme": "light",
   "aliases": [],
@@ -1751,10 +1748,10 @@
   "component": "w12-pack",
   "through": "⑥ 打包",
   "steps": [
-   "选运行方式与受众",
-   "看交付卡",
-   "B 线⑥ 打包",
-   "读发布流程"
+   "交付",
+   "打包",
+   "发布流程",
+   "发布页"
   ]
  },
  {
@@ -1767,8 +1764,8 @@
   "title": "许可证、数据去向与项目记录",
   "question": "交出去之前，还要交代哪些事？",
   "transition": "交出去之前，还要交代清楚三件事。",
-  "student_operation": "对照三种许可证；填 CITATION.cff 的几个字段，看下方生成的引用格式。",
-  "observable_output": "MIT、GPL-3.0、Apache-2.0 三栏对照；CITATION.cff 预览实时更新。",
+  "student_operation": "按问题对读三种许可，核讲义记录的条款差异，修改五项资料。",
+  "observable_output": "字段改变时更新 CITATION.cff 与引文草稿。",
   "lesson_evidence": "讲义 5.3",
   "layers": {
    "basic": "许可证卡、数据条款对照、CITATION.cff。",
@@ -1790,8 +1787,8 @@
   ],
   "notes": {
    "purpose": "许可证、数据去向、项目记录。",
-   "guide": "—",
-   "mechanism": "数据条款据讲义 5.3，查看日期照录。"
+   "guide": "对照网页与接口的核读日期。",
+   "mechanism": "仅在浏览器预览，引用仍须人工核对。"
   },
   "nature": [
    {
@@ -1817,9 +1814,10 @@
   "component": "w12-lic",
   "through": "",
   "steps": [
-   "对照三种许可证",
-   "填 CITATION.cff",
-   "看生成的引用"
+   "许可",
+   "数据",
+   "引用",
+   "项目记录"
   ]
  },
  {

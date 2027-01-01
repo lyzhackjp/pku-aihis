@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="w12-first.css">
 <link rel="stylesheet" href="w12-dev.css">
 <link rel="stylesheet" href="w12-testing.css">
+<link rel="stylesheet" href="w12-release.css">
 <script src="data/data.js"></script>
 <script src="data/w12-data.js"></script>
 <script src="w12-lib.js"></script>
@@ -16,6 +17,7 @@
 <script src="w12-first.js"></script>
 <script src="w12-dev.js"></script>
 <script src="w12-testing.js"></script>
+<script src="w12-release.js"></script>
 <script src="w12-labs1.js"></script>
 <script src="w12-labs2.js"></script>
 <script src="w12-labs3.js"></script>
@@ -68,21 +70,21 @@
 <deck-slide slide-id="D14" data-status="prototype" kicker="D14 / 教案 4.5" header-title="人工测试：换一台电脑" transition="自动测试之外，还要换一个人、换一台电脑试。" theme="light" layout="flow4" mode="预存回放（R-13 文字记录与录屏截图（教师的 Windows 电脑，2026-12-03））　〔课程旧档：保存结果回放〕" notes="目的：“在我电脑上能跑”的反面。
 范例引导：—
 机制背景：R-13 用已有开发工具的 Windows 电脑，外部程序输出据录屏补录。"><w12-d14></w12-d14><div slot="footer">D14 · 预存回放；讲义 4.5</div></deck-slide>
-<deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.6" header-title="日志与调试器" transition="测试告诉我们错了，日志与调试器告诉我们错在哪里。" theme="light" layout="workbench" mode="预存回放（R-14 日志）｜实际计算（级别过滤）｜教学构造（pdb-sim 的变量快照（预存））　〔课程旧档：保存结果回放／浏览器实时／教学构造〕" notes="目的：日志是给将来的自己看的。
-范例引导：时间不足只演示 breakpoint() 与 p。
-机制背景：日志附生成它的命令行与版本号。"><w12-logs></w12-logs><div slot="footer">D15 · 预存回放／实际计算／教学构造；讲义 4.6</div></deck-slide>
-<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 4.7" header-title="偶发失败与测试的维护" transition="测试多了，本身也要维护。" theme="light" layout="workbench" mode="实际计算（失败率）｜教学构造（结果矩阵（若取得 dezoomify-rs 实际记录则改为预存回放））｜静态（live-compat.yml）　〔课程旧档：浏览器实时／教学构造／静态内容〕" notes="目的：偶发失败不能忽略。
-范例引导：—
-机制背景：矩阵若用教学构造，页面标明。"><w12-flaky></w12-flaky><div slot="footer">D16 · 实际计算／教学构造／静态；讲义 4.7</div></deck-slide>
-<deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 4.8" header-title="代码评审" transition="测试之外，还要有人看。" theme="light" layout="flow4" mode="预存回放（R-10 ⑥ 与补录的评审会话）｜静态（拉取请求页截图（2026-12-03））　〔课程旧档：保存结果回放／静态内容〕" notes="目的：评审是测试之外的另一道防线。
-范例引导：—
-机制背景：评审意见来自另一个新会话，只给它 diff 与测试结果。"><w12-page></w12-page><div slot="footer">D17 · 预存回放／静态；讲义 4.8</div></deck-slide>
-<deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 5.1—5.2" header-title="打包、安装包与发布（B 线检查点⑥）" transition="测试通过，接下来把它交出去。" theme="light" layout="workbench" mode="实际计算（pack-decide）｜静态（optimized-builds.yml）｜预存回放（R-15）　〔课程旧档：浏览器实时／静态内容／保存结果回放〕" notes="目的：交付方式由受众决定。
-范例引导：—
-机制背景：pack-decide 规则照扩充部分丙三。"><w12-pack></w12-pack><div slot="footer">D18 · 实际计算／静态／预存回放；讲义 5.1 @fig-pack、5.2</div></deck-slide>
+<deck-slide slide-id="D15" data-status="prototype" kicker="D15 / 教案 4.6" header-title="日志与调试器" transition="测试告诉我们错了，日志与调试器告诉我们错在哪里。" theme="light" layout="workbench" mode="预存回放（R-14 日志）｜实际计算（级别过滤）｜教学构造（分片调试器模拟）　〔课程旧档：保存结果回放／浏览器实时／教学构造〕" notes="目的：日志是给将来的自己看的。
+范例引导：先看两份 info.json 都返回 200，再核小块的响应。
+机制背景：R-14 为保存的文本，教学模拟按两种宽度写法计算快照。"><w12-logs></w12-logs><div slot="footer">D15 · 预存回放／实际计算／教学构造；讲义 4.6</div></deck-slide>
+<deck-slide slide-id="D16" data-status="prototype" kicker="D16 / 教案 4.7" header-title="偶发失败与测试的维护" transition="测试多了，本身也要维护。" theme="light" layout="workbench" mode="实际计算（失败率）｜教学构造（六项各十次）｜静态（live-compat.yml）　〔课程旧档：浏览器实时／教学构造／静态内容〕" notes="目的：偶发失败不能忽略。
+范例引导：第四、八次临时文件测试失败，不能据此断定原因。
+机制背景：六行均为教学构造。核定时、路径、失败处理和联网开关。"><w12-flaky></w12-flaky><div slot="footer">D16 · 实际计算／教学构造／静态；讲义 4.7</div></deck-slide>
+<deck-slide slide-id="D17" data-status="prototype" kicker="D17 / 教案 4.8" header-title="代码评审" transition="测试之外，还要有人看。" theme="light" layout="workbench" mode="预存回放（R-10 ⑥ 与补录的评审会话）｜静态（拉取请求页截图（2026-12-03））　〔课程旧档：保存结果回放／静态内容〕" notes="目的：评审是测试之外的另一道防线。
+范例引导：第三条把写法与理由分开看。
+机制背景：给出差异后，评审者还自行读了仓库文件。"><w12-review></w12-review><div slot="footer">D17 · 预存回放／静态；讲义 4.8</div></deck-slide>
+<deck-slide slide-id="D18" data-status="prototype" kicker="D18 / 教案 5.1—5.2" header-title="打包、安装包与发布（B 线检查点⑥）" transition="测试通过，接下来把它交出去。" theme="light" layout="workbench" mode="实际计算（pack-decide）｜静态（optimized-builds.yml）｜预存回放（R-10 ⑥）　〔课程旧档：浏览器实时／静态内容／保存结果回放〕" notes="目的：交付方式由受众决定。
+范例引导：三项检查通过不等于打出三个安装包。
+机制背景：讲义 5.1–5.2、扩充丙三。R-15 无独立录制，打包见 R-10 ⑥。"><w12-pack></w12-pack><div slot="footer">D18 · 实际计算／静态／预存回放；讲义 5.1 @fig-pack、5.2</div></deck-slide>
 <deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 教案 5.3" header-title="许可证、数据去向与项目记录" transition="交出去之前，还要交代清楚三件事。" theme="light" layout="workbench" mode="静态（许可证卡与数据条款）｜实际计算（CITATION.cff 预览）　〔课程旧档：静态内容／浏览器实时〕" notes="目的：许可证、数据去向、项目记录。
-范例引导：—
-机制背景：数据条款据讲义 5.3，查看日期照录。"><w12-lic></w12-lic><div slot="footer">D19 · 静态／实际计算；讲义 5.3</div></deck-slide>
+范例引导：对照网页与接口的核读日期。
+机制背景：仅在浏览器预览，引用仍须人工核对。"><w12-lic></w12-lic><div slot="footer">D19 · 静态／实际计算；讲义 5.3</div></deck-slide>
 <deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 结语" header-title="使用说明中的代码部分" transition="最后，把这一路留下的记录写进使用说明。" theme="light" layout="workbench" mode="实际计算（草稿生成）｜预存回放（输入取自 tiny-tiles-demo 的真实记录（R-10））　〔课程旧档：浏览器实时／保存结果回放〕" notes="目的：回到第十一周的使用说明。
 范例引导：—
 机制背景：导出中不含 Key（schema 强制）。"><w12-decl></w12-decl><div slot="footer">D20 · 实际计算／预存回放；讲义结语</div></deck-slide>
