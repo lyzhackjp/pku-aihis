@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="w12-dev.css">
 <link rel="stylesheet" href="w12-testing.css">
 <link rel="stylesheet" href="w12-release.css">
+<link rel="stylesheet" href="w12-close.css">
 <script src="data/data.js"></script>
 <script src="data/w12-data.js"></script>
 <script src="w12-lib.js"></script>
@@ -18,6 +19,7 @@
 <script src="w12-dev.js"></script>
 <script src="w12-testing.js"></script>
 <script src="w12-release.js"></script>
+<script src="w12-close.js"></script>
 <script src="w12-labs1.js"></script>
 <script src="w12-labs2.js"></script>
 <script src="w12-labs3.js"></script>
@@ -85,20 +87,20 @@
 <deck-slide slide-id="D19" data-status="prototype" kicker="D19 / 教案 5.3" header-title="许可证、数据去向与项目记录" transition="交出去之前，还要交代清楚三件事。" theme="light" layout="workbench" mode="静态（许可证卡与数据条款）｜实际计算（CITATION.cff 预览）　〔课程旧档：静态内容／浏览器实时〕" notes="目的：许可证、数据去向、项目记录。
 范例引导：对照网页与接口的核读日期。
 机制背景：仅在浏览器预览，引用仍须人工核对。"><w12-lic></w12-lic><div slot="footer">D19 · 静态／实际计算；讲义 5.3</div></deck-slide>
-<deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 结语" header-title="使用说明中的代码部分" transition="最后，把这一路留下的记录写进使用说明。" theme="light" layout="workbench" mode="实际计算（草稿生成）｜预存回放（输入取自 tiny-tiles-demo 的真实记录（R-10））　〔课程旧档：浏览器实时／保存结果回放〕" notes="目的：回到第十一周的使用说明。
-范例引导：—
-机制背景：导出中不含 Key（schema 强制）。"><w12-decl></w12-decl><div slot="footer">D20 · 实际计算／预存回放；讲义结语</div></deck-slide>
+<deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 结语" header-title="使用说明中的代码部分" transition="最后，把这一路留下的记录写进使用说明。" theme="light" layout="workbench" mode="实际计算（草稿生成）｜预存回放（工具、图像及运行次序取自 R-10）｜教学构造（声明示例中的先后假设）　〔课程旧档：浏览器实时／保存结果回放〕" notes="目的：回到第十一周的使用说明。
+范例引导：对照③拼图和④测试的先后。
+机制背景：导出保留示例输入和勾选状态，单独标出假设。"><w12-decl></w12-decl><div slot="footer">D20 · 教学构造／实际计算／预存回放；讲义结语</div></deck-slide>
 <deck-slide slide-id="D29" data-status="prototype" kicker="D29 / 贯穿" header-title="贯穿：一个小工具的六个检查点" transition="把散在各页的 B 线串成一条线。" theme="light" layout="through" mode="预存回放（R-10 各检查点）｜实际计算（贯穿记录的保存、导出与恢复）｜静态（阶段说明）　〔课程旧档：保存结果回放／浏览器实时／静态内容〕" notes="目的：让六个检查点成为全讲的一条线。
-范例引导：课上在各讲解页点“贯穿”进出；课后学生自己填完。
-机制背景：记录存浏览器；导出前不含 Key；导入先验证，坏文件保留旧记录。"><w12-thru></w12-thru><div slot="footer">D29 · 预存回放／实际计算／静态；B 线示例仓库 tiny-tiles-demo（录制后）</div></deck-slide>
+范例引导：⑤在⑥之后录制，随机发现两处，定向另得一处。
+机制背景：六个检查点中①与 D05 共用。D00 另存五栏。恢复需先验文件再确认。"><w12-thru></w12-thru><div slot="footer">D29 · R-10 预存回放与本机贯穿记录</div></deck-slide>
 <deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 附录" header-title="词语页" transition="课后可在这里查任何一个背景词。" theme="light" layout="concepts" mode="静态（词表）｜实际计算（搜索、自测、登记导出）　〔课程旧档：静态内容／浏览器实时〕" notes="目的：三处释义同出一源。
-范例引导：—
+范例引导：查“分支”，对比版本控制与程序走法。
 机制背景：由 terms.json 生成，不在页面另写释义。"><w12-words></w12-words><div slot="footer">D21 · 静态／实际计算；扩充部分甲〇（演示接口）</div></deck-slide>
-<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 附录" header-title="概念页（40 条）" transition="课后复习概念。" theme="light" layout="concepts" mode="静态（概念表）　〔课程旧档：静态内容〕" notes="目的：沿用第十、十一周做法。
-范例引导：—
-机制背景：typ-concepts-to-md.mjs 转换。"><concept-table></concept-table><div slot="footer">D22 · 静态；概念讲解表_修订候选_20261128.typ</div></deck-slide>
+<deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 附录" header-title="概念页（40 条）" transition="课后复习概念。" theme="light" layout="concepts" mode="静态（概念表）｜实际计算（检索与本机导入校验）　〔课程旧档：静态内容〕" notes="目的：沿用第十、十一周做法。
+范例引导：检索属性测试，到首见页读例子。
+机制背景：概念页可读入 Markdown 或 JSON。课堂简释仍据原表。"><w12-concepts></w12-concepts><div slot="footer">D22 · 静态；概念讲解表_修订候选_20261128.typ</div></deck-slide>
 <deck-slide slide-id="D24" data-status="prototype" kicker="D24 / 教案 4.4、4.8（课后）" header-title="变异测试" transition="课后进阶：检验测试本身。" theme="light" layout="workbench" mode="预存回放（三组测试的变异结果（mutmut 3.9.0 实跑））｜实际计算（补一条测试后的重算）　〔课程旧档：保存结果回放／浏览器实时〕" notes="目的：覆盖率不等于测试质量。
-范例引导：—
+范例引导：先查块数，再看第三块与面积。覆盖率没有单列实测读数。
 机制背景：变异得分＝被杀死的变异体数／变异体总数。"><w12-mut></w12-mut><div slot="footer">D24 · 预存回放／实际计算；扩充部分乙四</div></deck-slide>
 <deck-slide slide-id="D25" data-status="prototype" kicker="D25 / 课后" header-title="从机制卡到程序；带校验的固定抽取流程" transition="课后进阶：把前几周的东西做成程序。" theme="light" layout="workbench" mode="教学构造（公开构建里的样例机制卡与样例抽取记录（虚构））｜静态（导入的本机材料包里的机制卡）｜预存回放（本机材料包里的模型输出）｜实际计算（程序骨架、校验、重试路径与正确率）　〔课程旧档：教学构造／静态内容／保存结果回放／浏览器实时〕" notes="目的：连接前几周。
 范例引导：—

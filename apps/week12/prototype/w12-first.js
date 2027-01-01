@@ -72,7 +72,7 @@
       return `<div class="f-row">${pick('lookup','查词',words,at)}${first?button('first',first,'首见 '+first):''}</div>
         <div class="f-reading"><b>${h(w)}</b><p>${h(parts[part])}</p></div>
         ${steps('part',part,parts.length)}${line('课程概念原表 · 扩充甲〇　｜　D22 可另查本机导入表')}
-        ${button('full',0,'D22 概念表')}${button('note',0,unknown.get().some(x=>x.word===w)?'已登记在词语页':'登记到不懂的词')}`;
+        ${owner.pid==='D22'?'':button('full',0,'D22 概念表')}${button('note',0,unknown.get().some(x=>x.word===w)?'已登记在词语页':'登记到不懂的词')}`;
     });
   }
   class First extends HTMLElement {
@@ -500,7 +500,8 @@
   document.addEventListener('click',e=>{
     const el=e.target.closest('[data-entry=concepts]');
     const page=document.querySelector('deck-slide.current .f-lab');
-    if(el&&page){
+    // 末五页和从概念表跳到的首见页，顶栏直接往返 D22。
+    if(el&&page&&!page.classList.contains('endpage')&&document.querySelector('deck-container')?.returnTo?.concepts!==page.pid){
       e.stopPropagation();
       dictionary(page,page.s.word||page.words()[0]);
     }

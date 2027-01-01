@@ -1,4 +1,4 @@
-/* 第十二周页面组件（三）：第二、三批页 D06、D24、D27、D28｜候选，未经教师确认｜2026-12-02 */
+/* 第十二周页面组件（三）：第二、三批页 D06、D27、D28｜候选，未经教师确认｜2026-12-02 */
 (() => {
   'use strict';
   const { register } = window.Deck;
@@ -24,33 +24,6 @@
     onChange(e) { const m = e.target.name?.match(/^p(\d)$/); if (m) this.set({ picks: { ...this.s.picks, [m[1]]: e.target.value } }); }
   }
   register('w12-env', Env);
-
-  /* ================= D24 变异测试 ================= */
-  // 存活的 4 个变异体，照 mutmut 3.9.0 的实际输出改写为 JS，学生加测试后页面重算
-  const MUT = [['range(0, H, t) → range(0, t)', (W, H, t) => { const o = []; for (let y = 0; y < t; y += 1) for (let x = 0; x < W; x += t) o.push([x, y, Math.min(t, W - x), Math.min(t, H - y)]); return o; }],
-    ['append(…) → append(None)', (W, H, t) => { const o = []; for (let y = 0; y < H; y += t) for (let x = 0; x < W; x += t) o.push(null); return o; }],
-    ['W - x → W + x', (W, H, t) => { const o = []; for (let y = 0; y < H; y += t) for (let x = 0; x < W; x += t) o.push([x, y, Math.min(t, W + x), Math.min(t, H - y)]); return o; }],
-    ['H - y → H + y', (W, H, t) => { const o = []; for (let y = 0; y < H; y += t) for (let x = 0; x < W; x += t) o.push([x, y, Math.min(t, W - x), Math.min(t, H + y)]); return o; }]];
-  const ADD = [['面积之和等于 W·H（5, 3, 2）', (f) => { const o = f(5, 3, 2); return o.every(Boolean) && o.reduce((a, [, , w, h]) => a + w * h, 0) === 15; }], ['第三块是 (4, 0, 1, 2)', (f) => JSON.stringify(f(5, 3, 2)[2]) === JSON.stringify([4, 0, 1, 2])], ['块数等于 ⌈W/t⌉·⌈H/t⌉（7, 7, 2）', (f) => f(7, 7, 2).length === 16]];
-  class Mut extends Lab {
-    defaults() { return { add: [] }; }
-    render() {
-      const m = D.mutmut; const s = this.s;
-      const killed = MUT.map(([, f]) => s.add.some((i) => { try { return !ADD[i][1](f); } catch { return true; } }));
-      const g1 = m.groups[0]; const k = g1.killed + killed.filter(Boolean).length;
-      this.out(`<div class="w12-two"><section><h4>三组测试的变异得分 ${tier('预存回放', 'mutmut 3.9.0 实际运行，2026-12-02')}</h4>
-        <table class="items"><tr><th>测试</th><th>杀死／总数</th><th>变异得分</th></tr>${m.groups.map((g) => `<tr><td>${esc(g.label)}</td><td>${g.killed}／${g.total}</td><td>${(100 * g.killed / g.total).toFixed(1)}%</td></tr>`).join('')}</table>
-        <p class="w12-formula">变异得分 ＝ 被杀死的变异体数 ／ 变异体总数；例：22／26 ＝ 84.6%</p>
-        <p class="sub">${esc(m.source)}。只有一个固定例子时 4 个变异体存活；补上面积与边缘宽，26 个全部杀死，再加属性测试也是 26 个——这个小函数上，差距在"有没有查面积"，扩充部分乙四已据此改写。</p>
-        ${srcBox('被测函数（扩充部分乙二的 tiles.py）', m.function)}${srcBox('第一组测试', m.groups[0].tests)}</section>
-        <section><h4>为存活的变异体补一条测试 ${tier('实际计算', '页面把 4 个存活变异体改写成 JS 重算')}</h4>
-        <table class="items">${MUT.map(([l], i) => `<tr class="${killed[i] ? 'badrow' : ''}"><td><code>${esc(l)}</code></td><td>${killed[i] ? '<span class="nil">被杀死</span>' : '存活'}</td></tr>`).join('')}</table>
-        <p>加哪条测试？<br>${ADD.map(([l], i) => `<label><input type="checkbox" data-add="${i}" ${s.add.includes(i) ? 'checked' : ''}> ${esc(l)}</label>`).join('<br>')}</p>
-        <p>第一组加上这些以后：<b>${k}／26</b>（${(100 * k / 26).toFixed(1)}%）</p></section></div>`);
-    }
-    onChange(e) { const i = e.target.dataset.add; if (i !== undefined) { const a = new Set(this.s.add); e.target.checked ? a.add(+i) : a.delete(+i); this.set({ add: [...a].sort() }); } }
-  }
-  register('w12-mut', Mut);
 
   /* ================= D27 案例页 ================= */
   class Cases17 extends Lab {

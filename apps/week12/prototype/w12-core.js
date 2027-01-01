@@ -167,12 +167,17 @@
     get() { const r = store.get(TK, null); return r && r.kind === 'w12-through/v1' ? r : { kind: 'w12-through/v1', mine: {}, todo: '' }; },
     save(r) { store.set(TK, r); document.dispatchEvent(new CustomEvent('w12-through')); },
     exportJson() { const r = this.get(); return JSON.stringify({ ...r, exported: new Date().toISOString() }, (k, v) => (/^(apiKey|key|token|authorization)$/i.test(k) ? undefined : v), 1); },
-    importJson(text) {
-      let j; try { j = JSON.parse(text); } catch { throw new Error('不是 JSON 文件'); }
-      if (j.kind !== 'w12-through/v1' || typeof j.mine !== 'object') throw new Error('不是第十二周的贯穿记录（kind 应为 w12-through/v1）');
-      for (const v of Object.values(j.mine)) if (typeof v !== 'string') throw new Error('记录内容格式不对');
-      this.save({ kind: j.kind, mine: j.mine, todo: String(j.todo || '') });
+    parse(text) {
+      const j=JSON.parse(text);
+      if (j?.kind!=='w12-through/v1'||!j.mine||typeof j.mine!=='object'||Array.isArray(j.mine)||
+          Object.keys(j).some(k=>!['kind','mine','todo','exported'].includes(k))||
+          (j.todo!==undefined && typeof j.todo!=='string')||
+          (j.exported!==undefined && typeof j.exported!=='string')||
+          Object.entries(j.mine).some(([k,v])=>! /^(cp[0-5]|stage[0-4])$/.test(k)||typeof v!=='string'))
+        throw Error('记录内容格式不对');
+      return {kind:j.kind,mine:j.mine,todo:j.todo||''};
     },
+    importJson(text) { this.save(this.parse(text)); },
   };
 
   /* ---------- 顶栏：词语层开关、不懂的词 ---------- */

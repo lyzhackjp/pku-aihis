@@ -1,4 +1,4 @@
-/* 第十二周 D08、D20、D21、D29 与录制页 · 候选，未经教师确认 */
+/* 第十二周 D08 与录制页 · 候选，未经教师确认 */
 (() => {
   'use strict';
   const { register, pageById } = window.Deck;
@@ -34,85 +34,6 @@
     onClick(e) { if (e.target.dataset.preset !== undefined) this.set({ match: 'regex', pattern: L.PRESET_RM_REGEX }); }
   }
   register('w12-agent', Agent);
-
-  class Decl extends Lab {
-    defaults() { return { tests: true, att: [] }; }
-    render() {
-      const s = this.s; const input = { ...D.declaration, attachments: s.att };
-      const d = L.draft(input, { include: { tests: s.tests } });
-      this.out(`<div class="w12-two"><section><h4>勾选 ${tier('实际计算')}</h4>
-        <p><label><input type="checkbox" data-t ${s.tests ? 'checked' : ''}> 我写了测试，而且全部通过</label></p>
-        <p>随附材料（默认都不附）：<br>${[['prompts', '附件一：关键提示'], ['commits', '附件二：提交历史'], ['tests', '附件三：测试与运行日志']].map(([k, l]) => `<label><input type="checkbox" data-att="${k}" ${s.att.includes(k) ? 'checked' : ''}> ${l}</label>`).join('<br>')}</p>
-        <p class="sub">输入取自 tiny-tiles-demo 的真实记录（R-10）：工具与模型版本、五次提交（${esc((D.declaration.commits || []).join('；'))}）、测试结果。${tier('预存回放')}</p></section>
-        <section><h4>草稿</h4><blockquote class="w12-decl">${esc(d.text)}</blockquote>${d.hints.map((h) => `<p class="warn">${esc(h)}</p>`).join('')}
-        <p><button class="small" data-exp>导出（不含 Key）</button></p></section></div>`);
-    }
-    onChange(e) { const t = e.target; if (t.dataset.t !== undefined) this.set({ tests: t.checked }); if (t.dataset.att) { const a = new Set(this.s.att); t.checked ? a.add(t.dataset.att) : a.delete(t.dataset.att); this.set({ att: ['prompts', 'commits', 'tests'].filter((k) => a.has(k)) }); } }
-    onClick(e) { if (e.target.dataset.exp !== undefined) download('使用说明_代码部分.json', JSON.stringify(L.exportDraft({ ...D.declaration, attachments: this.s.att }, { include: { tests: this.s.tests } }), null, 1), 'application/json'); }
-  }
-  register('w12-decl', Decl);
-
-  /* ================= D21 词语页 ================= */
-  class Words extends Lab {
-    get noShell() { return true; }
-    defaults() { return { q: '', only: 'all' }; }
-    render() {
-      const s = this.s; const q = s.q.trim();
-      const list = TERMS.filter((t) => (s.only === 'all' || (s.only === 'A' && t.level === 'A') || (s.only === 'poly' && t.senses?.length) || (s.only === 'prod' && t.level === '产品名')) && (!q || JSON.stringify([t.word, t.lecture, t.gloss_long, t.names]).includes(q)));
-      const card = (t) => `<div class="w12-word" id="w-${esc(t.term_id)}"><h4>${esc(t.word)} <span class="sub">${esc(t.level)}${t.group ? '｜甲〇' + esc(t.group.split('、')[0]) : ''}</span></h4>
-        ${t.names ? `<p>${esc(t.names)}</p>` : ''}
-        ${t.lecture.map((l) => `<p><span class="sub">讲义 ${esc(l.section)}：</span>${esc(l.gloss_short)}</p>`).join('')}
-        ${t.gloss_long ? `<p><span class="sub">甲〇：</span>${esc(t.gloss_long)}</p>` : ''}${t.seen_in_demo ? `<p class="sub">演示时在哪里看到：${esc(t.seen_in_demo)}</p>` : ''}
-        ${t.senses ? `<p class="w12-poly">${t.senses.map((x) => `<span><b>${esc(x.sense_id)}</b>：${esc(x.gloss)}${x.used ? '' : '（本讲不用）'}${x.source === '待回写甲〇' ? '（待回写甲〇）' : ''}</span>`).join('<br>')}</p>` : ''}
-        ${t.concept ? `<p class="sub">见概念页"${esc(t.concept)}"。</p>` : ''}
-        ${t.anchors.length ? `<p class="sub">看见锚点：${t.anchors.map((a) => `<a href="#${esc(a.page)}">${esc(a.page)}</a> ${esc(a.atom)}${a.sense ? '（' + esc(a.sense) + '）' : ''}：${esc(a.where)}${a.status === 'planned' ? '【待课前录制】' : ''}`).join('；')}</p>` : ''}</div>`;
-      const mine = unknown.get();
-      this.out(`<p><input type="search" data-q value="${esc(s.q)}" placeholder="搜索词或释义" size="24"> ${[['all', '全部'], ['A', 'A 级'], ['poly', '同词异义'], ['prod', '产品名']].map(([k, l]) => `<label><input type="radio" name="only" value="${k}" ${s.only === k ? 'checked' : ''}> ${l}</label>`).join(' ')} <span class="sub">${list.length} 条｜释义取自讲义"本节用词"与扩充部分甲〇（同一份 terms.json）</span> ${tier('静态')}</p>
-        <div class="w12-words-grid">${list.map(card).join('')}</div>
-        <h4>我不懂的词（${mine.length}）</h4><p>${mine.map((m) => esc(m.word)).join('、') || '<span class="sub">在任何一页的浮注里点"我还是不懂这个词"，会记在这里。</span>'}</p>
-        <p><input data-add placeholder="补一个词" size="12"> <button class="small" data-addb>登记</button> <button class="small" data-exp>导出给教师</button></p>`);
-    }
-    onInput(e) { if (e.target.dataset.q !== undefined) { this.s.q = e.target.value; clearTimeout(this._t); this._t = setTimeout(() => this.set({ q: e.target.value }), 250); } }
-    onChange(e) { if (e.target.name === 'only') this.set({ only: e.target.value }); }
-    onClick(e) {
-      if (e.target.dataset.addb !== undefined) { const v = this.querySelector('[data-add]').value.trim(); if (v) { unknown.add(v, 'D21'); this.render(); } }
-      if (e.target.dataset.exp !== undefined) download('我不懂的词.md', '# 我不懂的词\n\n' + unknown.get().map((m) => `- ${m.word}（${m.page || ''}，${m.at}）`).join('\n') + '\n');
-    }
-  }
-  register('w12-words', Words);
-
-  /* ================= D29 贯穿：一个小工具的六个检查点 ================= */
-  class Thru extends Lab {
-    get noShell() { return true; }
-    defaults() { return { at: 0 }; }
-    render() {
-      const s = this.s; const cps = S.checkpoints; const r = Through.get(); const cp = cps[s.at];
-      const recId = 'R-10'; const m = recMeta(recId);
-      this.out(`<p class="flow-question">${esc(this.page().question || '')}</p><div class="w12-thru"><aside>
-        ${cps.map((c, i) => `<button class="${i === s.at ? 'on' : ''}" data-at="${i}">${esc(c.id)} ${esc(c.name)}${r.mine['cp' + i] ? ' ✓' : ''}</button>`).join('')}
-        <p class="w12-thru-tools"><button class="small" data-exp>导出 Markdown</button> <button class="small" data-expj>导出 JSON</button> <label class="small pack-btn">恢复<input type="file" accept=".json" data-imp hidden></label></p><details><summary class="sub">需求原文（B 线，教师 12-02 定稿）</summary><blockquote>${esc(S.b_line_requirement)}</blockquote></details><p class="sub" data-msg></p></aside>
-        <section><h4>${esc(cp.id)} ${esc(cp.name)}：${esc(cp.what)}</h4>
-        <p class="sub">讲解页：${cp.pages.map((p) => `<a href="#${p}">${p} ${esc(pageById(p)?.title || '')}</a>`).join('　')}</p>
-        <h4>tiny-tiles-demo 在这一步</h4>${cpCast(s.at + 1, cp.name)}
-        <h4>换成我的那件事 ${tier('实际计算', '存在本浏览器')}</h4><textarea rows="5" data-cp="${s.at}" placeholder="这一步你要做什么？用什么工具？怎样知道做对了？">${esc(r.mine['cp' + s.at] || '')}</textarea>
-        <p class="sub">之后若另做引文核对器，作为第二条线放在这里；也可以按这六步自己做一个小程序，或复现一个小工具。</p></section></div>`);
-    }
-    onClick(e) {
-      const t = e.target;
-      if (t.dataset.at !== undefined) this.set({ at: +t.dataset.at });
-      if (t.dataset.exp !== undefined) { const r = Through.get(); download('贯穿记录.md', `# 一个小工具的六个检查点\n\n${S.checkpoints.map((c, i) => `## ${c.id} ${c.name}\n\n${r.mine['cp' + i] || '（未填）'}`).join('\n\n')}\n\n## 五个阶段（D00 第四列）\n\n${S.lifecycle.stages.map((st, i) => `- ${st}：${r.mine['stage' + i] || ''}`).join('\n')}\n`); }
-      if (t.dataset.expj !== undefined) download('w12-贯穿记录.json', Through.exportJson(), 'application/json');
-    }
-    onInput(e) { if (e.target.dataset.cp !== undefined) { const r = Through.get(); r.mine['cp' + e.target.dataset.cp] = e.target.value; Through.save(r); } }
-    async onChange(e) {
-      if (e.target.dataset.imp !== undefined && e.target.files[0]) {
-        const msg = this.querySelector('[data-msg]');
-        try { Through.importJson(await e.target.files[0].text()); this.render(); } catch (er) { msg.textContent = '未恢复，原记录保留：' + er.message; }
-        e.target.value = '';
-      }
-    }
-  }
-  register('w12-thru', Thru);
 
   /* ================= 依赖录制的页：页表内容＋已有的静态材料＋录制槽 ================= */
   const EXTRA = {
