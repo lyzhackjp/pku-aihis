@@ -1,4 +1,4 @@
-/* 第十三周：封面（D00）与课前准备（D21）｜候选，未经教师确认｜2026-12-08
+/* 第十三周：课前准备（D21）｜候选，未经教师确认｜2026-12-08
    课前准备只在本机浏览器里做：检查 WebGL、载入演示⑧的两份训练数据、预热、测速；不联网、不下载。
    预热与载入的结果只在这个网页打开期间有效；"上次准备"的摘要存在本浏览器。 */
 (() => {
@@ -7,27 +7,6 @@
   const reg = (n, c) => window.Deck.register(n, c);
   const TR = () => window.W13.train;
   const PKEY = 'prep';
-
-  /* ================= D00 封面 ================= */
-  const PARTS = [['导入', 'D01', '同一部书，两个分数'], ['一　选型', 'D02', '模型的种类与挑选'], ['二　数据', 'D05', '特点、预处理、划分、增强'],
-    ['三　训练的阶段', 'D09', '预训练、微调、偏好与强化学习'], ['四　动手微调', 'D12', '浏览器、Mac、网页界面、Codex'], ['五　权重与部署', 'D17', '格式、部署、模型卡'], ['贯穿', 'D20', '我的模型使用说明']];
-  class Cover extends Lab {
-    defaults() { return {}; }
-    connectedCallback() { super.connectedCallback(); if (!this._hc) { this._hc = () => { if (location.hash === '#D00') this.render(); }; window.addEventListener('hashchange', this._hc); } }
-    render() {
-      const P = store.get(PKEY, null);
-      const prep = P && P.summary ? `<span class="good">上次准备：${esc(P.summary)}（${esc(P.at)}）</span>` : '<span>还没有在这台电脑上准备过</span>';
-      window.Deck.rerender(this, `<div class="hero-lab w13-hero"><div>
-          <p class="w13-hero-k">第十三讲</p><p class="hero-title">定制属于你自己的机器学习模型</p>
-          <p class="hero-lead">这一讲回答一个问题：什么时候值得为自己的材料训练一个模型，又怎样知道它学会了。我们挑一个现成的模型，按书分好数据，在浏览器、Mac 和网页界面上各训练一次，再把它部署出去、写成模型卡。</p></div>
-        <div class="hero-claim"><small>五节，一条贯穿（点进对应页）</small>
-          <div class="hero-path">${PARTS.map(([a, p, t]) => `<a href="#${p}"><b>${esc(a)}</b> <small>${p}｜${esc(t)}</small></a>`).join('')}</div>
-          <p class="w13-hero-line">页面上每一处结果都标明来历：${['实际计算', '实际运行', '预存回放', '教学构造', '静态'].map((t) => tier(t, '')).join(' ')}</p>
-          <p class="w13-hero-line">浏览器里训练的两页（演示⑧）要先准备：<a href="#D21" class="w13-hero-prep">课前准备 →</a> ${prep}</p>
-          <p class="w13-hero-line">从数据到模型卡，在浏览器里动手走一遍：<a href="#D22" class="w13-hero-prep">动手全流程 →</a></p></div></div>`);
-    }
-  }
-  reg('w13-cover', Cover);
 
   /* ================= D21 课前准备 ================= */
   const ST = { idle: '未开始', run: '进行中', ok: '完成', bad: '没成功', skip: '不需要' };

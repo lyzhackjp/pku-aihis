@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="w13-d12.css">
 <link rel="stylesheet" href="w13-d22.css">
 <link rel="stylesheet" href="w13-d23.css">
+<link rel="stylesheet" href="w13-first.css">
 <script src="data/data.js"></script>
 <script src="data/w13-data.js"></script>
 <script src="data/w13-ndl.js"></script>
@@ -24,24 +25,25 @@
 <script src="w13-labs7.js"></script>
 <script src="w13-labs8.js"></script>
 <script src="w13-d23.js"></script>
+<script src="w13-first.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
 <deck-slide slide-id="D00" data-status="prototype" kicker="D00 / 全讲" header-title="第十三讲　定制属于你自己的机器学习模型" transition="先看清分数是怎么量出来的。" theme="dark" layout="hero" mode="静态（封面与图例）" notes="目的：开场点明本讲题目与一句话的任务。
-范例引导：念中心问题；指一下五节的落点和右上角的运行性质标签；提醒学生先做课前准备。
+范例引导：点开图例，再从导入开始。课前准备只能保留上次摘要，刷新后需再预热。
 机制背景：运行性质五档与各页右上角标签同一套。"><w13-cover></w13-cover><div slot="footer">D00 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
 <deck-slide slide-id="D01" data-status="prototype" kicker="D01 / 导入" header-title="同一部书，两个分数" transition="先看清分数是怎么量出来的，再谈挑模型、备数据、训练。" theme="light" layout="flow4" mode="预存回放（教师 Mac 实跑 B7、B9、B6b）" notes="目的：用一组实测数字引出&quot;验证集怎么分&quot;这个问题。
-范例引导：先问学生哪个分数可信，再揭示两种划分。
+范例引导：请学生判断哪组更像拿到新书。先比两种留法，再查七次均值、换字体和微调反例。
 机制背景：随机划分让同书的字同时进训练和验证，量到的是&quot;见过以后&quot;的水平。"><w13-two-scores></w13-two-scores><div slot="footer">D01 · 第十三讲 定制属于你自己的机器学习模型 · 演示④</div></deck-slide>
 <deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 教案 1.1" header-title="三条轴：任务、结构、发布形态" transition="定了任务和结构，接着挑具体的模型。" theme="light" layout="diagram" mode="静态（表格据讲义 1.1）＋教学构造（名字拆解与任务建议的规则）" notes="目的：让学生能把任何一个模型和自己的任务放到同一组坐标上。
 范例引导：先拆名字逗一下，再停在&quot;结构不等于任务&quot;，最后每人选一次输入输出。
-机制背景：三条轴互不决定；只有开放权重的模型才能拿来本机训练。"><w13-axes></w13-axes><div slot="footer">D02 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
-<deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 教案 1.2" header-title="同一页，四个模型零样本识读" transition="先零样本试过，才知道要不要训练、训练谁。" theme="light" layout="flow4" mode="预存回放（教师 Mac 实跑 B3）" notes="目的：把&quot;看材料&quot;落到一页真实的くずし字上。
+机制背景：三条轴分别核对。本机训练要拿到可训练的权重并核查许可。"><w13-axes></w13-axes><div slot="footer">D02 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+<deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 教案 1.2" header-title="同一页，四个模型零样本识读" transition="先零样本试过，才知道要不要训练、训练谁。" theme="light" layout="flow4" mode="预存回放（B3、B5）＋实际计算（编辑次数合计）" notes="目的：把&quot;看材料&quot;落到一页真实的くずし字上。
 范例引导：让学生先自己读，再看模型错在哪里。
-机制背景：流水线模型只认切好的一行，且专门训练过；视觉语言模型训练材料以今天的文档为主。"><w13-zeroshot></w13-zeroshot><div slot="footer">D03 · 第十三讲 定制属于你自己的机器学习模型 · 演示①</div></deck-slide>
+机制背景：同样输入行图。PaddleOCR-VL 1.8 插入、删除和替换共 20,467 次，标准录文长 19,602 字。单看插入次数解释不了 104.41%。"><w13-zeroshot></w13-zeroshot><div slot="footer">D03 · 第十三讲 定制属于你自己的机器学习模型 · 演示①</div></deck-slide>
 <deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 教案 1.3" header-title="挑选预训练模型" transition="模型挑好了，训练能学到什么取决于数据。" theme="light" layout="workbench" mode="实际计算（内存估算）＋预存回放（零样本，B2、B3）" notes="目的：把&quot;挑模型&quot;落到能算、能试的两件事上。
 范例引导：先让学生估自己电脑能跑多大，再用零样本表说明&quot;先试再训练&quot;。
-机制背景：M≈N×b 只是放得下的门槛；训练要多出数倍，LoRA 绕过这道门槛。"><w13-choose></w13-choose><div slot="footer">D04 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+机制背景：只放参数约需 N × b 字节。LoRA 冻结原参数，仍需内存存放权重、可训练参数和中间结果。"><w13-choose></w13-choose><div slot="footer">D04 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
 <deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="史料数据的四个特点" transition="知道了数据的脾气，下一步把它整理成模型能吃的样子。" theme="light" layout="diagram" mode="预存回放（字频由 build-data.py 预先算好；错误率 B3、B6）" notes="目的：用本讲自己的数据讲四个特点，不靠举例。
 范例引导：长尾一步停下来问：你的人名地名在哪一边？
 机制背景：平均分由常用字主导；罕见字往往是人名、地名、术语。"><w13-traits></w13-traits><div slot="footer">D05 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>

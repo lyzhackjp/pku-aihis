@@ -1,4 +1,4 @@
-/* 第十三周讲解页与贯穿页：D02 三条轴、D04 挑选、D05 史料数据、D09 训练层次、D10 有监督微调、D11 奖励、
+/* 第十三周讲解页与贯穿页：D05 史料数据、D09 训练层次、D10 有监督微调、D11 奖励、
    D14 演示⑨、D15 云端、D18 模型卡、D20 贯穿｜候选，未经教师确认｜2026-12-08
    数字取自 data/w13-data.js（scripts/build-data.py 从运行记录生成）；讲义里的表格与示例照讲义录入，标"据讲义"；
    页面里的判断规则、示例句为教学构造，逐处标出。贯穿记录存本浏览器（键 through），D02、D04、D05、D09、D11、D15、D18 与 D20 读写同一份记录。 */
@@ -30,122 +30,7 @@
     lab.addEventListener('click', (e) => { const t = e.target.closest('[data-tp]'); if (t) { const cur = T.get()[t.dataset.tp]; T.set({ [t.dataset.tp]: cur === t.dataset.tv ? '' : t.dataset.tv }); lab.render(); } });
   }
 
-  /* ================= D02 三条轴 ================= */
-  const AXES = [ // 据讲义 1.1 图"用三条轴给本课见过的模型定位"
-    ['第三周的嵌入模型', '文本→向量', '只编码器', '开放权重为主'], ['NDLOCR-Lite（第六周）', '图像→框；行图→文字', '检测网络＋识读网络，两步', '开放权重（ONNX 文件）'],
-    ['dots.ocr（第六周）', '整页图像→框、类别与文字', '视觉语言模型', '开放权重'], ['SikuRoBERTa', '古文→每字的标签', '只编码器', '开放权重'],
-    ['honkoku-ocr', '行图→文字', '编码器—解码器', '开放权重'], ['PaddleOCR-VL-0.9B', '图像→文字、表格等', '视觉语言模型', '开放权重'],
-    ['DeepSeek、Kimi（第九周）', '文本→文本', '只解码器', '接口调用；部分有开放权重']];
-  const NAME_RULES = [ // 教学构造：常见命名习惯，不是规范
-    [/^(Qwen\d*(\.\d+)?|Llama|DeepSeek|Gemma|Phi|PaddleOCR|SIKU|honkoku|dots)/i, '家族'], [/^(VL|BERT|RoBERTa|ViT|OCR)$/i, '结构或任务'],
-    [/^\d+(\.\d+)?[BM]$/i, '规模'], [/^A\d+(\.\d+)?B$/i, '每次计算的规模（混合专家）'], [/^(Base|Instruct|Chat|Thinking|it)$/i, '训练阶段'],
-    [/^(gguf|mlx|onnx|safetensors)$/i, '文件格式'], [/^(Q\d(_K)?(_[MSL])?|4bit|8bit|int8|bf16|fp16)$/i, '压缩等级'], [/^\d{4}$/, '版本（发布年月）']];
-  const NAMES = ['Qwen3-4B-Instruct-2507', 'Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf', 'Qwen3-30B-A3B-Instruct-2507-mlx-4bit', 'SIKU-BERT/sikuroberta', 'PaddleOCR-VL-0.9B'];
-  const IO = { // 教学构造：据讲义 1.1 第一条轴整理
-    '文本|标签': ['分类、断句、实体识别（第七周）', '只编码器（如 SikuRoBERTa）；只解码器也能做，让它回答类别'],
-    '文本|文本': ['生成、翻译、抽取成表格', '只解码器（如 Qwen）；编码器—解码器'],
-    '文本|向量': ['嵌入（第三周）', '只编码器'],
-    '图像|框': ['版面检测（第六周）', '检测网络；视觉语言模型也能只输出框'],
-    '图像|文本': ['识读', '编码器—解码器（如 honkoku-ocr）；视觉语言模型（如 PaddleOCR-VL）'],
-    '图像|标签': ['图像分类（一张字图分到几千类中的一类）', '卷积网络；只编码器的图像模型'],
-    '表格|标签': ['传统机器学习的分类与预测', '梯度提升树；小表格可试 TabPFN（讲义 1.3 小字注）'],
-  };
-  class Axes extends Lab {
-    get tpl() { return 'minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)'; }
-    defaults() { return { step: 0, name: 0, custom: '', axis: '' }; }
-    get activeStep() { return this.s.step; }
-    onStep(i) { this.set({ step: i }); }
-    connectedCallback() { super.connectedCallback(); bindThrough(this); }
-    badges() { return tier('静态', '表格据讲义 1.1') + ' ' + tier('教学构造', '名字拆解与任务建议为本课整理的规则'); }
-    onClick(e) { const t = e.target.closest('[data-nm],[data-ax]'); if (!t) return; if (t.dataset.nm) this.set({ name: +t.dataset.nm, custom: '' }); if (t.dataset.ax != null) this.set({ axis: this.s.axis === t.dataset.ax ? '' : t.dataset.ax }); }
-    onInput(e) { const t = e.target.closest('[data-custom]'); if (t) { this.s.custom = t.value; store.set('page:' + this.pid, this.s); this.querySelector('.w13-namebox').innerHTML = this.parse(t.value); } }
-    parse(name) {
-      const toks = name.split(/[-_/.\s]+/).filter(Boolean);
-      return `<div class="w13-tokens">${toks.map((t) => { const r = NAME_RULES.find(([re]) => re.test(t)); return `<span class="w13-tok ${r ? '' : 'unk'}"><b>${esc(t)}</b><i>${esc(r ? r[1] : '？')}</i></span>`; }).join('')}</div>`;
-    }
-    render() {
-      const s = this.s; const R = T.get(); let body = '';
-      if (s.step === 0) {
-        const name = s.custom || NAMES[s.name];
-        body = `<p>模型网站上的名字里混着好几种信息。点一个名字，或自己贴一个：</p>
-          <p class="w13-pick">${NAMES.map((n, i) => `<button class="${!s.custom && i === s.name ? 'on' : ''}" data-nm="${i}">${esc(n)}</button>`).join('')}</p>
-          <p><input data-custom value="${esc(s.custom)}" placeholder="贴一个模型名，例如 Qwen3-1.7B-Base" style="width:min(520px,100%)"></p>
-          <div class="w13-namebox">${this.parse(name)}</div>
-          <p class="sub">拆法是按常见的命名习惯，不是规范；标"？"的部分要去读模型卡。名字只告诉你"它是什么"，三条轴要问的是"它能不能做我的事"。</p>`;
-      } else if (s.step === 1) {
-        const col = { 任务: 1, 结构: 2, 发布形态: 3 };
-        body = `<p>同一个模型，按三条轴各问一次。点一个格子，看同一列里还有谁和它相同。</p>
-          <table class="items"><tr><th>本课见过的模型</th>${Object.keys(col).map((k) => `<th>${k}</th>`).join('')}</tr>
-          ${AXES.map((r) => `<tr>${r.map((c, j) => `<td class="${j && s.axis === c ? 'w13-on' : ''}"${j ? ` data-ax="${esc(c)}" style="cursor:pointer"` : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
-          <p class="sub">据讲义 1.1 图。同一行的三格互不决定。</p>`;
-      } else if (s.step === 2) {
-        body = `<div class="w13-two"><section><h4>认一个字：当作分类</h4><p>一张字图 → 几千类里的一类。卷积网络就能做；字表外的字永远认不出。本讲的浏览器演示（⑧）就是这样。</p></section>
-          <section><h4>认一个字：当作生成</h4><p>一张行图 → 一串文字。编码器—解码器或视觉语言模型；可以写出字表外的字，也可能写出原文没有的字。</p></section></div>
-          <p>只解码器的大语言模型也能做分类（让它回答"是"或"否"），视觉语言模型也能只输出版面框：<b>结构和任务不一一对应</b>。先定任务，再看哪些结构做这个任务又快又稳，最后看对方以什么形态发布、我们能不能拿到参数。</p>
-          <div class="adv card"><p>混合专家（MoE）模型的名字里常有两个规模，如 Qwen3-30B-A3B：总量 300 亿，每次约计算 30 亿。估内存看总量，估速度看每次计算的量。</p></div>`;
-      } else {
-        const k = R.input && R.output ? R.input + '|' + R.output : ''; const hit = IO[k];
-        body = `<p>把导入时写下的那件事放到三条轴上。下面写的内容会记进贯穿记录（${go('D20', '贯穿页')}）。</p>
-          <p>那件事：${field('task', R.task, '例如：从地方志的人物传里抽出科第与仕履')}</p>
-          <p>输入：${pick('input', R.input, ['文本', '图像', '表格'])}　输出：${pick('output', R.output, ['标签', '文本', '向量', '框'])}</p>
-          ${hit ? `<div class="card"><b>任务：</b>${esc(hit[0])}<br><b>常见结构：</b>${esc(hit[1])}<p class="sub">建议为本课整理的规则（教学构造）；下一步按六个问题挑具体模型（${go('D04', 'D04')}）。</p></div>` : (k ? '<p class="sub">这个组合讲义没有举例，可以和老师讨论它更接近哪一类。</p>' : '<p class="sub">选好输入、输出后显示建议。</p>')}`;
-      }
-      this.out(body);
-    }
-  }
-  reg('w13-axes', Axes);
-
-  /* ================= D04 挑选预训练模型 ================= */
-  const MEM = [['honkoku-ocr', 1], ['PaddleOCR-VL-0.9B', 9], ['Qwen3-1.7B', 17], ['Qwen3-4B', 40], ['Qwen2.5-VL-7B', 70]];
-  const SIX = [['任务对得上吗', '用三条轴先筛一遍。'], ['许可证允许我做什么', '代码与参数可能用不同的许可证；CC BY-SA 的模型，再发布要用同样的许可证。'],
-    ['我的电脑跑得动吗', 'M ≈ N × b；训练比运行多出数倍。'], ['模型卡写了什么', '用途、训练数据、评测、已知弱点；一片空白本身就是信号。'],
-    ['榜单能信到什么程度', '通用榜单不考くずし字与竖排古籍。'], ['先拿自己的材料试一试', '五十到一百条、写好正确答案，零样本比一比。']];
-  class Choose extends Lab {
-    get tpl() { return 'minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr)'; }
-    defaults() { return { step: 0, n: 17, b: 2, mode: 'run' }; }
-    get activeStep() { return this.s.step; }
-    onStep(i) { this.set({ step: i }); }
-    connectedCallback() { super.connectedCallback(); bindThrough(this); }
-    badges() { return tier('实际计算', '内存估算在页面里按公式算') + ' ' + tier('预存回放', '零样本成绩取自教师 Mac 上的运行记录（B2、B3）'); }
-    onClick(e) { const t = e.target.closest('[data-mm],[data-bb],[data-md]'); if (!t) return; if (t.dataset.mm) this.set({ n: +t.dataset.mm }); if (t.dataset.bb) this.set({ b: +t.dataset.bb }); if (t.dataset.md) this.set({ mode: t.dataset.md }); }
-    onInput(e) { const t = e.target.closest('[data-nn]'); if (t) { const v = +t.value; if (v > 0) { this.s.n = v; store.set('page:' + this.pid, this.s); this.querySelector('.w13-memout').innerHTML = this.mem(); } } }
-    mem() {
-      const s = this.s; const M = s.n * 1e8 * s.b / 1e9; const mult = { run: 1, lora: 1.3, full: 4 }[s.mode];
-      const need = M * mult; const lab = { run: '只放下参数', lora: 'LoRA（参数冻结，另加少量可训练参数与中间数据，粗估 ×1.3）', full: '全参数训练（梯度与优化器记录，至少 ×4）' }[s.mode];
-      return `<p class="w13-formula">M ≈ N × b = ${num(s.n)} 亿 × ${s.b} 字节 = <b>${M.toFixed(1)} GB</b></p>
-        <p>${esc(lab)}：约 <b>${need.toFixed(1)} GB</b></p>
-        <table class="items">${[8, 16, 24, 48].map((g) => `<tr><td>${g} GB 内存的电脑</td><td>${bar(Math.min(1, need / g), need > g * 0.75 ? 'bad' : 'good')}</td><td>${need > g * 0.75 ? '<span class="bad">吃紧或放不下</span>' : '<span class="good">放得下</span>'}</td></tr>`).join('')}</table>
-        <p class="sub">"×1.3""×4"是粗估（教学构造）；实测：Qwen3-4B 做 LoRA，峰值内存约 15 GB（讲义 4.2）。运行时另需计算中间数据；苹果电脑的统一内存还要分给系统，约按四分之三算可用。</p>`;
-    }
-    render() {
-      const s = this.s; const R = T.get(); let body = '';
-      if (s.step === 0) body = `<p>确定了任务和路线，按顺序问六个问题：</p><ol class="w13-six">${SIX.map(([q, a], i) => `<li><b>${esc(q)}</b>　${esc(a)}</li>`).join('')}</ol><p class="sub">据讲义 1.3。第三问下一步算一算，第六问看本讲的实际结果。</p>`;
-      else if (s.step === 1) {
-        body = `<p class="w13-pick">模型：${MEM.map(([n, v]) => `<button class="${s.n === v ? 'on' : ''}" data-mm="${v}">${esc(n)}</button>`).join('')}　或参数量 <input data-nn type="number" min="0.1" step="0.1" value="${s.n}" style="width:6em"> 亿</p>
-          <p class="w13-pick">每个参数：${[[4, '单精度 4 字节'], [2, '半精度 2 字节'], [1, '8 位 1 字节'], [0.5, '4 位约 0.5 字节']].map(([v, l]) => `<button class="${s.b === v ? 'on' : ''}" data-bb="${v}">${l}</button>`).join('')}</p>
-          <p class="w13-pick">用来：${[['run', '运行'], ['lora', 'LoRA 训练'], ['full', '全参数训练']].map(([v, l]) => `<button class="${s.mode === v ? 'on' : ''}" data-md="${v}">${l}</button>`).join('')}</p>
-          <div class="w13-memout">${this.mem()}</div>
-          <div class="adv card"><h4>训练时内存里放着什么（扩充甲一）</h4>
-          <p class="w13-formula">M<sub>全参数</sub> ≈ N ×（2 参数 + 2 梯度 + 12 参数副本与两个优化器记录）= 16N ＋ 中间结果</p>
-          <p class="w13-formula">M<sub>LoRA</sub> ≈ 2N ＋ 16N<sub>LoRA</sub> ＋ 中间结果</p>
-          <table class="items"><tr><th>做法（${num(s.n)} 亿参数）</th><th class="num">每参数</th><th class="num">按公式</th></tr>${[['推理，半精度', 2], ['推理，4 位', 0.5], ['全参数训练，混合精度', 16], ['全参数训练，纯半精度', 8], ['LoRA（原参数冻结，半精度）', 2], ['QLoRA（原参数 4 位）', 0.5]].map(([n, b]) => `<tr><td>${n}</td><td class="num">${b} 字节</td><td class="num">${(s.n * 1e8 * b / 1e9).toFixed(1)} GB ＋</td></tr>`).join('')}</table>
-          <p class="sub">"＋"是中间结果：随每批条数、每条长度、层数增长，唯一能靠设置压下去的部分（少放几条、截短、只训部分层、梯度检查点）。70 亿参数时 LlamaFactory 开发者的估计：全参数 120 GB、纯半精度 60 GB、LoRA 16 GB、QLoRA 6 GB。</p></div>`;
-      } else if (s.step === 2) {
-        const zs = (D.c04?.runs || []).filter((r) => r.label.includes('零样本')); const O = D.ocr; const M = Object.fromEntries(O.models.map((m) => [m.key, m]));
-        body = `<p>最可靠的选型证据，是用自己的材料不经训练试一遍。本讲课前就这样试过两件事：</p>
-          <div class="w13-two"><section><h4>王珪传抽取（23 段）</h4><table class="items"><tr><th>候选</th><th class="num">11 个单值字段（严格）</th><th class="num">合法 JSON</th></tr>${zs.map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.macro_strict)}</td><td class="num">${pct(r.format_valid)}</td></tr>`).join('')}</table></section>
-          <section><h4>くずし字识读（1,000 行）</h4><table class="items"><tr><th>候选</th><th class="num">字错误率</th></tr>${['hk_zs', 'p_v1', 'p_16', 'p_18'].map((k) => `<tr><td>${esc(M[k].label)}</td><td class="num">${pct(M[k].cer.fold_voicing)}</td></tr>`).join('')}</table></section></div>
-          <p>左边：4B 零样本已有八成，1.7B 只有一半，这决定了"训练谁"。右边：专门的小模型远胜通用的大模型，这决定了"要不要训练"。${go('D03', '演示①')} ${go('D13', '演示⑤')}</p>`;
-      } else {
-        body = `<p>为自己的那件事写下两三个候选和零样本试法，会记进贯穿记录。</p>
-          <p>那件事：<b>${esc(R.task || '（还没写，回 D02 第 4 步）')}</b></p>
-          <p>候选模型（名字、许可证、能否在本机跑）：${field('candidates', R.candidates, '例如：Qwen3-4B-Instruct（Apache-2.0，本机 LoRA 约 15 GB）；……', 3)}</p>
-          <p>零样本怎样试（多少条、谁写答案、怎样算对）：${field('zeroshot', R.zeroshot, '例如：挑 60 段，自己写好答案，三个候选不训练各跑一遍，逐项比对', 3)}</p>`;
-      }
-      this.out(body + recNote(['讲义 1.3', ...(D.sources.c04 || []).slice(0, 2)]));
-    }
-  }
-  reg('w13-choose', Choose);
+  window.W13.through = T;
 
   /* ================= D05 史料数据的四个特点 ================= */
   class Traits extends Lab {

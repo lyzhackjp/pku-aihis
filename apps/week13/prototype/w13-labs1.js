@@ -1,108 +1,10 @@
-/* 第十三周 ①④⑤⑦：零样本对照、两个分数、微调前后、部署链｜候选，未经教师确认｜2026-12-07
+/* 第十三周 ⑤⑦：微调前后、部署链｜候选，未经教师确认｜2026-12-07
    全部数字取自 data/w13-data.js（由 scripts/build-data.py 从教师 Mac 上的运行记录生成）。 */
 (() => {
   'use strict';
   const { D, esc, tier, tabs, Lab, pct, num, gb, diffMark, bar, lineChart } = window.W13;
   const reg = (n, c) => window.Deck.register(n, c);
   const recNote = (list) => `<p class="sub w13-rec">运行记录：${(list || []).map((x) => `<code>${esc(x)}</code>`).join('、')}</p>`;
-
-  /* ================= ① 同一页，零样本识读 ================= */
-  const ZS = ['hk_zs', 'p_v1', 'p_16', 'p_18'];
-  class ZeroShot extends Lab {
-    get tpl() { return 'minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.9fr)'; }
-    defaults() { return { step: 0, page: 0, line: 0, show: 'hk_zs,p_18' }; }
-    get activeStep() { return this.s.step; }
-    onStep(i) { this.set({ step: i }); }
-    badges() { return tier('预存回放', '教师 Mac 上实跑（B3，2026-12-06），页面回放保存的输出'); }
-    onClick(e) {
-      const t = e.target.closest('[data-pg],[data-ln],[data-mdl]'); if (!t) return;
-      if (t.dataset.pg) this.set({ page: +t.dataset.pg, line: 0 });
-      if (t.dataset.ln) this.set({ line: +t.dataset.ln });
-      if (t.dataset.mdl) { const on = new Set(this.s.show.split(',').filter(Boolean)); on.has(t.dataset.mdl) ? on.delete(t.dataset.mdl) : on.add(t.dataset.mdl); this.set({ show: [...on].join(',') }); }
-    }
-    render() {
-      const O = D.ocr; const s = this.s; const P = O.pages[s.page] || O.pages[0]; const M = Object.fromEntries(O.models.map((m) => [m.key, m]));
-      const pagePick = `<p class="w13-pick">这一页：${O.pages.map((p, i) => `<button class="${i === s.page ? 'on' : ''}" data-pg="${i}">${esc(p.page)}</button>`).join('')}</p>`;
-      const strip = (sel) => `<div class="w13-strip" dir="rtl">${P.lines.map((l, i) => `<button class="w13-lineimg ${sel && i === s.line ? 'on' : ''}" data-ln="${i}" title="${esc(l.id)}"><img src="${l.img}" alt="第 ${i + 1} 行"></button>`).join('')}</div>`;
-      let body = '';
-      if (s.step === 0) {
-        body = `${pagePick}<p>CODH 测试集里的一页，切成 ${P.lines.length} 行（从右往左读）。先自己读一读：哪几行容易，哪几行难？</p>${strip(false)}
-          <details><summary>这一页的金标准录文</summary><ol>${P.lines.map((l) => `<li>${esc(l.gold)}</li>`).join('')}</ol></details>
-          <p class="sub">${esc(O.test)}</p>`;
-      } else if (s.step === 1) {
-        const on = s.show.split(',').filter(Boolean); const l = P.lines[s.line];
-        body = `<p class="w13-pick">比较：${ZS.map((k) => `<button class="${on.includes(k) ? 'on' : ''}" data-mdl="${k}">${esc(M[k].label)}</button>`).join('')}</p>
-          <div class="w13-split"><div>${strip(true)}</div><div>
-          <table class="items w13-ocr"><tr><th>金标准</th><td class="w13-gold">${esc(l.gold)}</td></tr>
-          ${on.map((k) => `<tr><th>${esc(M[k].label)}<br><span class="sub">${esc(M[k].family)}</span></th><td>${l.preds[k] ? diffMark(l.gold, l.preds[k]) : '<span class="sub">（空）</span>'}</td></tr>`).join('')}</table>
-          <p class="sub"><mark class="sub-c">字</mark> 认错　<mark class="ins-c">字</mark> 多出　<mark class="del-c">·</mark> 漏掉。点左边的行图换一行。页面上去掉了 honkoku-ocr 输出里的注音标记；评分另外不计标点与浊点，所以这里标出的个别差别不算错。</p></div></div>`;
-      } else if (s.step === 2) {
-        const rows = ZS.map((k) => M[k]);
-        const books = Object.keys(rows[0].by_book || {});
-        body = `<p>同样四个模型，在 5 部书、${num(rows[0].n)} 行上的<b>字错误率</b>（错的字数 ÷ 应有字数；浊点不计）。超过 100%，说明多写出来的字比原文还多。</p>
-          <table class="items"><tr><th>模型</th><th>类型</th><th class="num">字错误率</th><th></th>${D.ocr.models[1].sec_per_line != null ? '<th class="num">每行秒数</th>' : ''}</tr>
-          ${rows.map((m) => `<tr><td>${esc(m.label)}</td><td>${esc(m.family)}</td><td class="num"><b>${pct(m.cer.fold_voicing)}</b></td><td>${bar(Math.min(1, m.cer.fold_voicing), m.cer.fold_voicing > 0.5 ? 'bad' : 'good')}</td><td class="num">${m.sec_per_line ?? '—'}</td></tr>`).join('')}</table>
-          <div class="adv"><h4>错在哪里：多写、漏写、写错</h4><table class="items"><tr><th>模型</th><th class="num">多写</th><th class="num">漏写</th><th class="num">写错</th><th class="num">原文字数</th><th class="num">整行全对</th></tr>
-          ${rows.map((m) => `<tr><td>${esc(m.label)}</td><td class="num">${num(m.ops.insertions)}</td><td class="num">${num(m.ops.deletions)}</td><td class="num">${num(m.ops.substitutions)}</td><td class="num">${num(m.ops.chars)}</td><td class="num">${pct(m.exact)}</td></tr>`).join('')}</table>
-          <h4>分书看</h4><table class="items"><tr><th>模型</th>${books.map((b) => `<th class="num">${esc(b)}</th>`).join('')}</tr>${rows.map((m) => `<tr><td>${esc(m.label)}</td>${books.map((b) => `<td class="num">${pct(m.by_book[b])}</td>`).join('')}</tr>`).join('')}</table>
-          <h4>三种算法</h4><table class="items"><tr><th>模型</th><th class="num">全部内容</th><th class="num">不计标点</th><th class="num">不计标点与浊点</th></tr>${rows.map((m) => `<tr><td>${esc(m.label)}</td><td class="num">${pct(m.cer.content)}</td><td class="num">${pct(m.cer.no_punct)}</td><td class="num">${pct(m.cer.fold_voicing)}</td></tr>`).join('')}</table>
-          <p class="sub">CODH 的录文加了浊点、不标标点，所以默认看最后一栏。</p></div>`;
-      } else {
-        const hz = M.hk_zs, p = M.p_18, mh = D.ocr.minhon_zs || {};
-        body = `<div class="w13-two"><section><h4>honkoku-ocr：${pct(hz.cer.fold_voicing)}</h4><p>${esc(hz.family)}：版面先切成行，它只管认一行字。专门拿みんなで翻刻约 117 万行训练，见过的就是这种字。</p></section>
-          <section><h4>PaddleOCR-VL 1.8：${pct(p.cer.fold_voicing)}</h4><p>${esc(p.family)}：看整张图、照提示写出文字，什么文档都想读。训练材料以今天的印刷与手写文档为主，没有专门学过くずし字。</p></section></div>
-          <p>同一页、同一种任务，"更大更新"的模型并不更会读。挑模型先看材料：先拿自己的几页零样本试一试，再决定要不要训练、训练谁。</p>
-          <div class="adv card"><h4>这个分数可信吗：见过和没见过</h4><p>honkoku-ocr 的训练数据就是みんなで翻刻。拿みんなで翻刻里的书来考它，分数可能偏高（见过）。本周另取 5 部みんなで翻刻的书做对照：它在那里的字错误率是 <b>${pct(mh.hk)}</b>，反而比 CODH 上（${pct(hz.cer.fold_voicing)}）高——这几部书的字体与录文规范与 CODH 不同，所以这次没能拿它当"见过就偏高"的例子。</p></div>`;
-      }
-      this.out(body + recNote(D.sources.ocr.slice(0, 3)));
-    }
-  }
-  reg('w13-zeroshot', ZeroShot);
-
-  /* ================= ④ 两个分数 ================= */
-  const meanBy = (arr, key) => { const g = {}; for (const r of arr) (g[r[key]] ||= []).push(r.val_acc); return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length])); };
-  class TwoScores extends Lab {
-    get tpl() { return 'minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr)'; }
-    defaults() { return { step: 0 }; }
-    get activeStep() { return this.s.step; }
-    onStep(i) { this.set({ step: i }); }
-    badges() { return tier('预存回放', '教师 Mac 上实跑（B7、B9、B6b），页面回放保存的结果'); }
-    folds(C) {
-      const bb = meanBy(C.by_book, 'val_book'); const rr = {}; C.random.forEach((r) => { (rr[r.fold] ||= []).push(r.val_acc); });
-      return C.books.map((b, i) => ({ name: b, book: bb[b], random: rr[i].reduce((a, x) => a + x, 0) / rr[i].length }));
-    }
-    foldTable(C, label) {
-      const f = this.folds(C); const wins = f.filter((x) => x.random > x.book).length;
-      return `<table class="items"><tr><th>留出的${label}</th><th class="num">按${label}划分</th><th></th><th class="num">随机划分</th><th></th></tr>
-        ${f.map((x) => `<tr><td>${esc(x.name)}</td><td class="num">${pct(x.book)}</td><td>${bar(x.book, 'warn')}</td><td class="num">${pct(x.random)}</td><td>${bar(x.random, 'good')}</td></tr>`).join('')}</table>
-        <p>${f.length} 次里，随机划分的分数 <b>${wins} 次</b>更高。每格是 3 个随机种子的平均。</p>`;
-    }
-    render() {
-      const S = D.split; const C = S.codh, G = S.glyph; let body = '';
-      if (this.s.step === 0) {
-        body = `<p>同一个小网络（${num(C.params)} 个参数），同一批 CODH 字图（${C.books.length} 部书 × ${esc(C.chars.length)} 个字：${esc(C.chars)}），同样训练 25 轮。只有一处不同：拿哪些图来<b>验证</b>。</p>
-          <div class="w13-big"><div><span>留出一整部书验证</span><b>${pct(C.mean.by_book_mean)}</b></div><div><span>字图随机抽一份验证</span><b>${pct(C.mean.random_mean)}</b></div></div>
-          <p>哪个才是这个模型的真实水平？要看你打算拿它做什么：拿去读一部<b>没见过的书</b>，该信左边。</p>
-          <div class="adv card"><p>随机划分时，同一部书、同一位写手的字同时出现在训练集和验证集里，模型在验证时"见过"这种写法。按书划分，验证集里的书一张也没进过训练集，才像真的拿到一部新书。</p></div>`;
-      } else if (this.s.step === 1) {
-        body = `<p>七部书轮流留出，各做一次。</p>${this.foldTable(C, '书')}<p class="sub">每轮约 ${C.sec_per_epoch.toFixed(2)} 秒（PyTorch ${esc(C.torch)}，${esc(C.device)}）。范围：按书 ${pct(C.mean.by_book_min)}—${pct(C.mean.by_book_max)}，随机 ${pct(C.mean.random_min)}—${pct(C.mean.random_max)}。</p>`;
-      } else if (this.s.step === 2) {
-        body = `<p>换一份数据：换一组：11 个容易混的中文字（${esc(G.chars)}），用四种字体印出来。"留出一种字体"相当于"留出一部书"。</p>
-          <div class="w13-big"><div><span>留出一种字体</span><b>${pct(G.mean.by_book_mean)}</b></div><div><span>随机划分</span><b>${pct(G.mean.random_mean)}</b></div></div>
-          ${this.foldTable({ ...G, books: S.glyph_fonts }, '字体')}<p class="sub">字形是程序合成的（教学构造的数据）；训练与评分是实际运行。</p>`;
-      } else {
-        const b = S.c01b; const last = (a) => Math.min(...a.map((x) => x.val));
-        body = `<p>同样的对比放到 honkoku-ocr 的微调上：一次按书留出验证，一次按行随机留出。</p>
-          <table class="items"><tr><th></th><th class="num">最好的验证损失</th><th class="num">CODH 测试字错误率</th></tr>
-          <tr><td>按书留出</td><td class="num">${last(b.book).toFixed(4)}</td><td class="num">${pct(b.cer_book, 2)}</td></tr>
-          <tr><td>按行随机</td><td class="num">${last(b.row).toFixed(4)}</td><td class="num">${pct(b.cer_row, 2)}</td></tr></table>
-          <p>这一次<b>没有出现</b>"随机划分分数更好看"的差别：两种划分的验证损失几乎一样。</p>
-          <div class="adv card"><p>可能的原因（未经实验区分）：模型已在约 117 万行上训练过，再加几千行，验证集里认不认得这部书影响不大；按书留出的验证集只有 2 部书，波动大。结论照实写：分组划分的差别在小模型、少数据上很明显，在已经见过大量同类材料的模型上不一定看得出来。</p></div>`;
-      }
-      this.out(body + recNote(D.sources.split));
-    }
-  }
-  reg('w13-two-scores', TwoScores);
 
   /* ================= ⑤ 微调前后 ================= */
   const FIELDS = ['字', '初名', '籍貫', '徙居', '出身', '初任', '封爵', '卒年', '享年', '贈官', '諡號'];
