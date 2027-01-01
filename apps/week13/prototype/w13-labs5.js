@@ -1,4 +1,4 @@
-/* 第十三周讲解页与贯穿页：D05 史料数据、D09 训练层次、D10 有监督微调、D11 奖励、
+/* 第十三周讲解页与贯穿页：D10 有监督微调、D11 奖励、
    D14 演示⑨、D15 云端、D18 模型卡、D20 贯穿｜候选，未经教师确认｜2026-12-08
    数字取自 data/w13-data.js（scripts/build-data.py 从运行记录生成）；讲义里的表格与示例照讲义录入，标"据讲义"；
    页面里的判断规则、示例句为教学构造，逐处标出。贯穿记录存本浏览器（键 through），D02、D04、D05、D09、D11、D15、D18 与 D20 读写同一份记录。 */
@@ -31,88 +31,6 @@
   }
 
   window.W13.through = T;
-
-  /* ================= D05 史料数据的四个特点 ================= */
-  class Traits extends Lab {
-    get tpl() { return 'minmax(0,1fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr)'; }
-    defaults() { return { step: 0 }; }
-    get activeStep() { return this.s.step; }
-    onStep(i) { this.set({ step: i }); }
-    connectedCallback() { super.connectedCallback(); bindThrough(this); }
-    badges() { return tier('预存回放', '字频由 build-data.py 从 CODH 测试集金标准预先算好') + ' ' + tier('预存回放', '分类错误率取自教师 Mac 上的运行记录'); }
-    render() {
-      const s = this.s; const L = D.longtail; const R = T.get(); let body = '';
-      if (s.step === 0) {
-        const hk = D.ocr.models.find((m) => m.key === 'hk_zs');
-        body = `<p><b>标签就是录文规范。</b>同一份 honkoku-ocr 的零样本输出、同一份金标准，只换比较的规范，字错误率就不同：</p>
-          <table class="items"><tr><th>比较时</th><th class="num">字错误率</th><th></th></tr>
-          <tr><td>只去掉注音等结构标记</td><td class="num">${pct(hk.cer.content)}</td><td>${bar(hk.cer.content * 5, 'warn')}</td></tr>
-          <tr><td>再不计句读</td><td class="num">${pct(hk.cer.no_punct)}</td><td>${bar(hk.cer.no_punct * 5, 'warn')}</td></tr>
-          <tr><td>再不分清浊、踊字统一</td><td class="num">${pct(hk.cer.fold_voicing)}</td><td>${bar(hk.cer.fold_voicing * 5, 'warn')}</td></tr></table>
-          <p>训练时也是这样：标签按哪种规范写，模型就学成哪种。honkoku-ocr 的作者提醒，用不带结构标记的录文微调，模型会永久丢掉标出注音、返点的能力。</p>
-          <p>你的材料从哪里来、许可是什么：${field('source', R.source, '例如：CODH 公开数据，CC BY-SA 4.0；自己拍的档案，未刊不外传')}</p><p>你的标签按什么规范写：${field('norm', R.norm, '例如：照录原字形，异体字不改；人名地名不加标点')}</p>`;
-      } else if (s.step === 1) {
-        const pts = L.counts.map((c, i) => [i + 1, Math.log10(c)]);
-        body = `<div class="w13-split"><div>${lineChart([{ name: '每个字出现的次数（取对数）', cls: 's1', pts }], { ylab: 'log10 次数', xlab: '字按次数排序', ymin: 0 })}
-            <p class="sub">CODH 测试集 ${num(L.n_lines)} 行、${num(L.n_chars)} 字，共 ${num(L.n_types)} 种字。最常见的：${L.top.slice(0, 8).map(([c, n]) => `${esc(c)}（${n}）`).join('、')}。</p></div>
-          <div><div class="w13-big"><div><span>出现 ≥ ${L.common_min} 次的字</span><b>${num(L.n_common_types)} 种</b><span>占全部字数的 ${pct(L.chars_in_common / L.n_chars)}</span></div><div><span>只出现 1 次的字</span><b>${num(L.n_single)} 种</b><span>占字种的 ${pct(L.n_single / L.n_types)}</span></div></div>
-          <table class="items"><tr><th>模型</th><th class="num">常用字读错</th><th class="num">罕见字读错</th></tr>${L.by_model.map((m) => `<tr><td>${esc(m.label)}</td><td class="num">${pct(m.by_freq?.common)}</td><td class="num">${pct(m.by_freq?.rare)}</td></tr>`).join('')}</table>
-          <p>honkoku-ocr 读罕见字的错误率差不多是常用字的两倍，微调以后罕见字反而更差：平均分把这些错误掩盖了，而罕见字往往正是人名、地名。</p>
-          <p class="adv sub">"罕见"按这 1,000 行里出现不到 ${L.common_min} 次算（与评分程序 ocr_metrics.py 同一口径）。PaddleOCR-VL 零样本时常用字错得更多，是因为它大段改写、重复，错误不分字的常见与否。</p></div></div>
-          <p>你的材料里哪些类别会是长尾：${field('tail', R.tail, '例如：罕见姓氏、地名、官名')}</p>`;
-      } else if (s.step === 2) {
-        const C = D.split.codh.mean;
-        body = `<p><b>成批相关。</b>同一部书的行出自同一位写工或刻工，纸张、墨色、扫描条件都一样。随机分训练与验证，验证集里就是"见过的写法"。</p>
-          <div class="w13-big"><div><span>留出一整部书验证</span><b>${pct(C.by_book_mean)}</b></div><div><span>字图随机抽一份验证</span><b>${pct(C.random_mean)}</b></div></div>
-          <p>这就是导入那两个分数的来由（${go('D01', 'D01')}），下一节的划分（${go('D07', '演示⑧')}）就从这里出发。</p>`;
-      } else {
-        body = `<p><b>标注噪声。</b>众包录文难免有错，专家录文也有见仁见智之处。几百行的小数据上，几个错标就可能把模型带偏。</p>
-          <div class="card"><p>本讲的王珪传数据：138 篇传记的标签由 agent 起草，程序检查 879 条依据都能在原文逐字找到，再由教师抽查（标签规范 v0.2）。程序能查"依据在不在原文"，查不了"判断对不对"。</p></div>
-          <p>你准备怎样抽查标签、记下什么：${field('noise', R.noise, '例如：每 20 条抽 1 条，记下错几条、错在哪类')}</p>`;
-      }
-      this.out(body + recNote([L.rec, ...(D.sources.ocr || []).slice(0, 2)]));
-    }
-  }
-  reg('w13-traits', Traits);
-
-  /* ================= D09 训练的三个层次 ================= */
-  const LAYERS = [ // 据讲义第三节图"训练的三个层次"；数据量取自讲义例子与本讲的训练集
-    { k: 'scratch', name: '从零预训练', data: '数十亿至数万亿字的无标注文字', change: '全部参数，从随机数开始', who: '大公司；研究团队可做十亿参数以下的小模型', ex: 'Lüshi-1840：1840 年以前 12,262 部书，约 12.8 亿字，约十亿参数', chars: 1.28e9, params: 1 },
-    { k: 'cont', name: '继续预训练', data: '某一领域的大量无标注文字', change: '全部或大部分参数', who: '有算力的研究团队', ex: '"荀子"：约二十亿字古代汉语加二十亿字现代汉语；SikuRoBERTa：《四库全书》全文', chars: 4e9, params: 1 },
-    { k: 'sft', name: '后训练：有监督微调', data: '成千上万对"输入＋期望输出"', change: '全部参数，或只改一小部分（LoRA）', who: '个人研究者用 LoRA 即可', ex: '本讲：王珪传 120 段', chars: null, params: null },
-    { k: 'pref', name: '后训练：偏好与强化学习', data: '人的排序，或能自动判对错的题目', change: '同上', who: '主要是模型发布方', ex: 'DeepSeek-R1、Tülu 3（下一页）', chars: null, params: null }];
-  class Layers extends Lab {
-    get tpl() { return 'minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr)'; }
-    defaults() { return { step: 0, sel: 'sft' }; }
-    get activeStep() { return this.s.step; }
-    onStep(i) { this.set({ step: i }); }
-    connectedCallback() { super.connectedCallback(); bindThrough(this); }
-    badges() { return tier('静态', '三层表与例子据讲义第三节') + ' ' + tier('预存回放', '本讲训练的数据量与可训练参数取自运行记录'); }
-    onClick(e) { const t = e.target.closest('[data-ly]'); if (t) this.set({ sel: t.dataset.ly }); }
-    render() {
-      const s = this.s; const R = T.get(); const sftChars = D.sft.user_chars + D.sft.asst_chars;
-      const codexPct = D.codex?.checks?.train?.trainable_pct; let body = '';
-      if (s.step === 0) {
-        body = `<table class="items w13-layers"><tr><th>阶段</th><th>用什么数据</th><th>改动什么</th><th>谁做得起</th></tr>${LAYERS.map((l) => `<tr class="${s.sel === l.k ? 'w13-hl' : ''}" data-ly="${l.k}" style="cursor:pointer"><td><b>${esc(l.name)}</b></td><td>${esc(l.data)}</td><td>${esc(l.change)}</td><td>${esc(l.who)}</td></tr>`).join('')}</table>
-          <p class="card">${esc(LAYERS.find((l) => l.k === s.sel).ex)}</p><p>越往下，需要的数据与算力越少，研究者越能自己动手。</p>`;
-      } else if (s.step === 1) {
-        const rows = [['从零预训练（Lüshi-1840）', 1.28e9], ['继续预训练（"荀子"）', 4e9], ['有监督微调（本讲王珪传，训练集）', sftChars]];
-        const mx = Math.log10(4e9);
-        body = `<p>同是"训练"，数据量相差上万倍（按字数，取对数画）：</p><table class="items">${rows.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="num">${c >= 1e8 ? (c / 1e8).toFixed(1) + ' 亿字' : num(c) + ' 字'}</td><td>${bar(Math.log10(c) / mx, 'good')}</td></tr>`).join('')}</table>
-          <p>改动的参数也一样：从零与继续预训练动全部参数；本讲在 Mac 上做 LoRA，只训练 ${codexPct != null ? codexPct + '%' : '约 0.3%'} 的参数（Codex 那次的日志），其余全部冻住。</p>
-          <p class="sub">前两行数字据讲义所引的论文与报道；第三行是本讲训练集 ${D.sft.n} 段的实际字数（提示与回答合计）。</p>
-          ${(() => { const A = D.adapt_ref?.codh?.summary; if (!A) return ''; const rows = [['full', '全参数'], ['last', '只训最后一层'], ['lora_fc1_r4', 'LoRA（秩 4）'], ['lora_fc1_r2', 'LoRA（秩 2）']]; return `<div class="adv card"><h4>改得越多，忘得越多（扩充甲七）</h4><p>本讲的小网络在一部新书上用四种做法各训一次（教师 Mac，B7b）：</p><table class="items"><tr><th>做法</th><th class="num">可训练参数</th><th class="num">新书</th><th class="num">旧书掉了</th></tr>${rows.map(([k, l]) => `<tr><td>${l}</td><td class="num">${num(A[k].trainable)}</td><td class="num">${pct(A[k].new_acc)}</td><td class="num bad">${(A[k].forget * 100).toFixed(1)} 点</td></tr>`).join('')}</table><p class="sub">Biderman 等 2024 在 70 亿参数的模型上看到同样的方向："LoRA 学得少，也忘得少"。演示⑧现场再跑一次（${go('D12', 'D12')}）。</p></div>`; })()}`;
-      } else if (s.step === 2) {
-        body = `<div class="card"><h4>Lüshi-1840 的教训</h4><p>作者想让模型只知道 1840 年以前的事。最初按一种常用办法给书断代，筛出的语料实际止于 1644 年，却仍混进 20 世纪的材料；重建流程以后，用另一套标记审计，仍能找到后世的材料，而他设计的几种探针都没测出这些污染。</p></div>
-          <p>"只用某年以前的材料"落到实处就是断代：哪部书成于何时，后人的增补与注疏怎样处理，后世刻本里有没有混入晚出的文字。这正是史学研究者比工程师更擅长判断的地方。</p>`;
-      } else {
-        body = `<p>你的那件事，打算动哪一层？会记进贯穿记录。</p><p>${pick('layer', R.layer, ['不训练（提示、检索、限定格式）', 'LoRA 有监督微调', '继续预训练', '偏好或强化学习', '从零预训练'])}</p>
-          <p class="sub">讲义结语的建议：先不训练；要训练，改得越少越好，大多数时候 LoRA 有监督微调就够了。</p>`;
-      }
-      this.out(body + recNote(['讲义第三节、3.1', D.sft.src]));
-    }
-  }
-  reg('w13-layers', Layers);
 
   /* ================= D10 有监督微调 ================= */
   const SFT_QUIZ = [ // 教学构造

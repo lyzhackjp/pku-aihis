@@ -90,6 +90,10 @@
     T.set({[k]:v});
     // 翻页用 replaceState，不一定触发旧页的 hashchange。写入后标记贯穿页待重读。
     const target=document.querySelector('w13-through');
+    if(k==='source'){
+      const card=document.querySelector('w13-card');
+      if(card&&!card.onShow){card.setAttribute('data-onshow','');card.onShow=()=>card.render();}
+    }
     if(target&&!target.onShow){
       target.setAttribute('data-onshow','');
       target.onShow=()=>target.render();
@@ -468,4 +472,5 @@
     }
   }
   register('w13-choose',Choose);
+  window.W13.study={First, btn,row,note,group,select,pair,metric,table,field,brief,remember,folds};
 })();

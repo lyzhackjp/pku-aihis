@@ -1,0 +1,59 @@
+/* 第十三周 D05–D09 · 候选，未经教师确认 */
+.s-bars,.s-lines,.s-turn,.s-controls,.s-picks,.s-routes,.s-routes>div {display:grid;gap:.65em}
+.s-bars>div{display:grid;grid-template-columns:12em 1fr 6em;align-items:center;gap:12px;padding:.45em .65em}
+.s-bars b:last-child{text-align:right}
+.s-sel{background:#f5e5d7;color:var(--rust)}
+.s-sel .f-scale i{background:var(--rust)}
+.s-freq,.s-plot{display:block;margin:auto;max-width:100%;width:auto;height:22vh}
+.s-run{font:1em/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#183541;color:#f6f6e9;padding:1em}
+.s-turn{grid-template-columns:1fr 4fr;align-items:center;background:#eeeadd;padding:.7em}
+.s-turn img{margin:auto;object-fit:contain;display:block;max-width:100%;height:27vh}
+.s-turn div img{margin:1em 0;max-height:13vh;width:auto}
+.s-lines{font:1.35em/1.5 'Songti SC',serif;background:#fffefa;padding:.65em 1em}
+.s-lines mark{color:#802d17;background:#f7cf9b;padding:0 3px;font-weight:bold}
+.s-controls{grid-template-columns:repeat(5,auto);background:#dfeae5;padding:.9em}
+.s-controls label{display:grid;gap:.25em}
+.f-lab .s-controls select{width:100%;max-width:100%}
+.s-key{color:var(--sea)}
+.s-key+.s-key{color:var(--rust)}
+.f-lab [data-do=start]{background:var(--sea);color:white}
+.f-lab [data-do=stop]{background:var(--rust);color:white}
+.s-gallery,.s-combo{display:flex;gap:1.4em;justify-content:center}
+.s-gallery figure{margin:0;text-align:center;flex:1;background:#edeae0;padding:.4em}
+.s-gallery img{height:29vh;max-width:100%;object-fit:contain}
+.s-combo span{color:var(--sea);font-weight:bold}
+.s-combo .skip{color:#536268;font-weight:normal}
+.s-routes{grid-template-columns:1fr 1fr 1fr;align-items:start}
+.s-routes>div{padding:.8em;border-top:3px solid var(--sea);background:#e1ebe5}
+.s-picks{grid-template-columns:repeat(2,1fr)}
+.s-picks button:first-child{grid-column:1/-1}
+@media(max-height:810px) and (min-width:761px){
+  .s-controls,.s-routes>div{padding:.55em}
+  .s-freq{height:16vh}
+  w13-traits .f-pair article{padding:.55em 1em}
+  w13-traits .f-pair article strong{font-size:3.8vw}
+  .s-gallery img{height:25vh}
+  .s-turn img{height:24vh}
+}
+@media(max-width:760px){
+  .s-bars>div{grid-template-columns:9.7em 1fr 4.75em;font-size:15px;gap:5px;padding:7px 2px}
+  .s-freq,.s-plot{height:auto;width:100%}
+  .s-run{font-size:15px;line-height:1.38;padding:.7em}
+  .s-lines{font-size:17px;padding:.75em .5em}
+  .s-turn{gap:8px}
+  .s-turn img{height:24vh}
+  .s-turn div img{height:auto;max-height:14vh}
+  .s-controls{grid-template-columns:1.2fr 1fr;gap:5px;padding:8px}
+  .s-controls label:first-child{grid-column:1/-1}
+  .s-gallery,.s-combo{gap:.5em}
+  .s-combo span{flex:1;font-size:14px}
+  .s-gallery img{height:25vh}
+  .s-routes{grid-template-columns:1fr;gap:5px}
+  .s-routes>div{grid-template-columns:7em 1fr;align-items:center;gap:5px;padding:.35em}
+  .s-routes>div:last-child small{grid-row:1/3}
+  .s-key{font-size:15px}
+  w13-ndl-conv .f-stage table{table-layout:fixed}
+  w13-ndl-conv .f-stage :is(th,td):first-child{width:20%}
+  w13-ndl-conv .f-stage :is(th,td){overflow-wrap:anywhere}
+}
+w13-train .f-books i.mixed{background:linear-gradient(0deg,#b34b25 var(--fraction),#14645f var(--fraction))}

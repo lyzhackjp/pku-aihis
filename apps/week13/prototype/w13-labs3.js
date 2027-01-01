@@ -149,7 +149,10 @@
 
   /* ---------- 引擎一：TF.js WebGL（核心运算写出网络，LoRA 才能只训 A、B） ---------- */
   const TF = {
-    async ready() { await loadScript('vendor/tf-4.22.0.min.js'); const ok = await tf.setBackend('webgl').catch(() => false); await tf.ready(); if (!ok || tf.getBackend() !== 'webgl') throw new Error('这台电脑的浏览器没有可用的 WebGL'); return 'TF.js ' + tf.version.tfjs + ' · WebGL'; },
+    async ready() {
+      // TF.js 4.22.0 内嵌的 regenerator 会写全局变量。预留名字，避免严格模式下转用动态代码。
+      if (!('regeneratorRuntime' in globalThis)) globalThis.regeneratorRuntime = undefined;
+      await loadScript('vendor/tf-4.22.0.min.js'); const ok = await tf.setBackend('webgl').catch(() => false); await tf.ready(); if (!ok || tf.getBackend() !== 'webgl') throw new Error('这台电脑的浏览器没有可用的 WebGL'); return 'TF.js ' + tf.version.tfjs + ' · WebGL'; },
     init(nc, seed) {
       const u = (shape, fanIn, s) => tf.variable(tf.randomUniform(shape, -1 / Math.sqrt(fanIn), 1 / Math.sqrt(fanIn), 'float32', s));
       const P = { 'c1.w': u([3, 3, 1, 8], 9, seed + 1), 'c1.b': u([8], 9, seed + 2), 'c2.w': u([3, 3, 8, 16], 72, seed + 3), 'c2.b': u([16], 72, seed + 4), 'c3.w': u([3, 3, 16, 32], 144, seed + 5), 'c3.b': u([32], 144, seed + 6),
@@ -209,8 +212,8 @@
       const { X, Y, nc } = m;
       if (m.cmd === 'split') {
         for (const tag of ['book', 'random']) {
-          const net = C.makeNet(nc, m.seed); const opt = C.makeAdam(net, m.lr); const r = C.rng(m.seed + 99); const sp = m.split[tag];
-          for (let e = 0; e < m.epochs && !stop; e++) { const t0 = performance.now(); const l = C.trainEpoch(net, opt, X, Y, sp.tr, m.bs, r); const sec = (performance.now() - t0) / 1000; self.postMessage({ type: 'epoch', tag, e, loss: l, sec, val: C.accuracy(net, X, Y, sp.va) }); }
+          const net = C.makeNet(nc, m.seed); const opt = C.makeAdam(net, m.lr); const r = C.rng(m.seed + 99); const sp = m.split[tag]; const change = probe(net);
+          for (let e = 0; e < m.epochs && !stop; e++) { const t0 = performance.now(); const l = C.trainEpoch(net, opt, X, Y, sp.tr, m.bs, r); const sec = (performance.now() - t0) / 1000; self.postMessage({ type: 'epoch', tag, e, loss: l, sec, val: C.accuracy(net, X, Y, sp.va), update: change() }); }
         }
       } else if (m.cmd === 'adapt') {
         const sp = m.split; const base = C.makeNet(nc, m.seed), change = probe(base); await train(base, X, Y, sp.oldTrain, m.baseEpochs, m.lr, m.bs, m.seed + 1, 'base');
@@ -232,77 +235,5 @@
   }
   const EP = { webgl: { split: 15, base: 25, adapt: 60 }, pure: { split: 5, base: 8, adapt: 30 } };
 
-  class Train extends Lab {
-    get mode() { return this.getAttribute('mode') || 'split'; }
-    get tpl() { return this.mode === 'split' ? 'minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)'; }
-    defaults() { return { set: 'codh', group: this.mode === 'split' ? 1 : SETS.codh.newDefault, engine: 'auto', seed: 0, shots: 15 }; }
-    get activeStep() { return this.run?.phase === 'done' ? 2 : this.run ? 1 : 0; }
-    onStep() {}
-    badges() { return tier('实际计算', '在这台电脑的浏览器里当场训练、当场评分') + (this.run?.engine ? ` <span class="sub">${esc(this.run.engine.label)}</span>` : ''); }
-    onChange(e) { const k = e.target.dataset.k; if (!k || this.run?.phase === 'running') return; const v = e.target.value; this.set({ [k]: ['group', 'seed', 'shots'].includes(k) ? +v : v, ...(k === 'set' ? { group: this.mode === 'split' ? 1 : SETS[v].newDefault } : {}) }); }
-    onClick(e) { const b = e.target.closest('[data-train]'); if (!b) return; e.stopPropagation(); if (b.dataset.train === 'go') this.go(); if (b.dataset.train === 'stop') this.stop(); }
-    connectedCallback() { super.connectedCallback(); if (!this._hc) { this._hc = () => { if (location.hash === '#' + this.pid && this.run?.phase !== 'running') this.render(); }; window.addEventListener('hashchange', this._hc); } }
-    disconnectedCallback() { this.stop(); }
-    stop() { const r = this.run; if (r && !r.stopped && (r.phase === 'running' || r.phase === 'loading')) { r.stopped = true; if (r.worker) { r.worker.terminate(); r.resolve?.(); } } }
-    async go() {
-      const s = this.s; const run = this.run = { phase: 'loading', curves: { book: [], random: [] }, methods: [], stopped: false, t0: performance.now() }; this.render();
-      try {
-        const d = await getData(s.set); run.d = d; run.engine = await pickEngine(s.engine); run.ep = EP[run.engine.kind]; run.phase = 'running'; this.render();
-        await this.goSplit(run, d, s);
-        run.phase = run.stopped ? 'stopped' : 'done';
-      } catch (err) { run.phase = 'error'; run.err = err.message; }
-      run.total = (performance.now() - run.t0) / 1000; this.render();
-    }
-    async goSplit(run, d, s) {
-      const sp = splitByGroup(d, s.group, s.seed); run.sizes = { tr: sp.book.tr.length, va: sp.book.va.length };
-      if (run.engine.kind === 'webgl') {
-        for (const tag of ['book', 'random']) { if (run.stopped) break; const net = TF.init(d.nc, 100 + s.seed); run.params = TF.count(net);
-          await TF.train(net, d, sp[tag].tr, { epochs: run.ep.split, lr: 1e-3, bs: 64, seed: s.seed + 99, stop: () => run.stopped, onEpoch: async (e, loss, sec) => { run.curves[tag].push({ e: e + 1, loss, sec, val: await TF.acc(net, d, sp[tag].va) }); this.render(); } });
-          TF.dispose(net); }
-      } else {
-        await new Promise((ok) => { run.resolve = ok; const w = run.worker = makeWorker(); w.onmessage = (ev) => { const m = ev.data; if (m.type === 'epoch') { run.curves[m.tag].push({ e: m.e + 1, loss: m.loss, sec: m.sec, val: m.val }); this.render(); } if (m.type === 'done') { w.terminate(); ok(); } };
-          w.postMessage({ cmd: 'split', X: d.X, Y: d.Y, nc: d.nc, split: sp, epochs: run.ep.split, lr: 1e-3, bs: 64, seed: s.seed }); });
-      }
-    }
-    controls() {
-      const s = this.s; const busy = this.run?.phase === 'running' || this.run?.phase === 'loading'; const S = SETS[s.set];
-      const groups = S.names || (s.set === 'codh' ? D.split.codh.books : D.split.glyph.books);
-      return `<div class="w13-controls"><label>数据 <select data-k="set" ${busy ? 'disabled' : ''}>${Object.entries(SETS).map(([k, v]) => `<option value="${k}" ${k === s.set ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
-        <label>${this.mode === 'split' ? '留出的' : '"新"'}${S.unit} <select data-k="group" ${busy ? 'disabled' : ''}>${groups.map((g, i) => `<option value="${i}" ${i === s.group ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
-        ${this.mode === 'adapt' ? `<label>每字给几张 <select data-k="shots" ${busy ? 'disabled' : ''}>${[5, 15, 30].map((n) => `<option ${n === s.shots ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
-        <label class="adv-inline">计算方式 <select data-k="engine" ${busy ? 'disabled' : ''}><option value="auto" ${s.engine === 'auto' ? 'selected' : ''}>自动（有 WebGL 用 WebGL）</option><option value="webgl" ${s.engine === 'webgl' ? 'selected' : ''}>TF.js WebGL</option><option value="pure" ${s.engine === 'pure' ? 'selected' : ''}>纯 JavaScript</option></select></label>
-        <label class="adv-inline">种子 <select data-k="seed" ${busy ? 'disabled' : ''}>${[0, 1, 2].map((n) => `<option ${n === s.seed ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-        ${busy ? '<button data-train="stop">停止</button>' : `<button class="primary" data-train="go">${this.run ? '再训练一次' : '开始训练'}</button>`}</div>`;
-    }
-    status() {
-      const r = this.run; if (!r) return `<p class="sub">数据约 ${this.s.set === 'codh' ? '7.7' : '4.8'} MB，点"开始训练"时才载入；不联网。</p>`;
-      if (r.phase === 'loading') return '<p>正在载入数据和计算库……</p>';
-      if (r.phase === 'error') return `<p class="bad">没能训练：${esc(r.err)}。可在"进阶"里把计算方式改成纯 JavaScript 再试。</p>`;
-      const t = r.total ? `，共 ${r.total.toFixed(0)} 秒` : ''; const why = r.engine?.why ? `（${esc(r.engine.why)}，改用纯 JavaScript）` : '';
-      return `<p class="sub">${esc(r.engine?.label || '')}${why}｜${r.phase === 'running' ? '训练中' : r.phase === 'stopped' ? '已停止' : '完成'}${t}</p>`;
-    }
-    render() { return this.renderSplit(); }
-    renderSplit() {
-      const r = this.run; const s = this.s; const ref = (s.set === 'codh' ? D.split.codh : D.split.glyph);
-      const refBook = ref.by_book.filter((x) => x.val_book === ref.books[s.group]).map((x) => x.val_acc); const refRand = ref.random.filter((x) => x.fold === s.group).map((x) => x.val_acc); const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-      const c1 = `<p>同一个小网络，同一份数据，两种划分各训练一次：<b>留出${SETS[s.set].whole}</b>做验证，或者<b>随机抽同样多</b>的图做验证。</p>${this.controls()}${this.status()}`;
-      let h = '';
-      if (!(r && r.curves)) h = `<div class="card"><p>点左栏"开始训练"。这里会逐轮画出两条验证准确率曲线：一条留出${SETS[s.set].whole}，一条随机划分。</p><p class="sub">默认 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），教师 Mac 的 Chrome 上约 70 秒。</p></div>`;
-      if (r && r.curves) {
-        const last = (a) => a.length ? a[a.length - 1].val : null; const ep = r.ep?.split || 0;
-        h += `<div class="w13-big"><div><span>留出${SETS[s.set].whole}（${r.curves.book.length}/${ep} 轮）</span><b>${pct(last(r.curves.book))}</b></div><div><span>随机划分（${r.curves.random.length}/${ep} 轮）</span><b>${pct(last(r.curves.random))}</b></div></div>
-          ${lineChart([{ name: '留出' + SETS[s.set].whole, pts: r.curves.book.map((x) => [x.e, x.val]), cls: 's1' }, { name: '随机划分', pts: r.curves.random.map((x) => [x.e, x.val]), cls: 's2' }].filter((x) => x.pts.length), { ylab: '验证准确率', xlab: '轮', ymin: 0, ymax: 1 })}`;
-        if (r.sizes) h += `<p class="sub">训练 ${num(r.sizes.tr)} 张，验证 ${num(r.sizes.va)} 张；每轮约 ${(avg([...r.curves.book, ...r.curves.random].slice(1).map((x) => x.sec)) || 0).toFixed(2)} 秒。</p>`;
-      }
-      const lastv = (a) => (a && a.length ? a[a.length - 1].val : null); const bb = lastv(r?.curves?.book), rr = lastv(r?.curves?.random);
-      let c3 = `<table class="items"><tr><th></th><th class="num">留出${SETS[s.set].whole}</th><th class="num">随机</th><th class="num">差</th></tr>
-        <tr><td>这台电脑，刚才</td><td class="num">${pct(bb)}</td><td class="num">${pct(rr)}</td><td class="num">${bb != null && rr != null ? ((rr - bb) * 100).toFixed(1) + ' 点' : '—'}</td></tr>
-        <tr><td>教师 Mac，PyTorch 25 轮（3 个种子平均）</td><td class="num">${pct(avg(refBook))}</td><td class="num">${pct(avg(refRand))}</td><td class="num">${((avg(refRand) - avg(refBook)) * 100).toFixed(1)} 点</td></tr></table>
-        <p>哪一个才是这个模型的真实水平？要看拿它做什么：拿去<b>${SETS[s.set].unseen}</b>，该信留出的那个。</p><p class="sub">留出"${esc((SETS[s.set].names || ref.books)[s.group])}"；对照记录 ${esc(D.sources.split[s.set === 'codh' ? 0 : 1])}。</p>`;
-      c3 += `<div class="adv card"><p>浏览器里默认训练 ${EP.webgl.split} 轮（WebGL）或 ${EP.pure.split} 轮（纯 JavaScript），比 Mac 上的 25 轮少，所以分数会低一些；两种划分的差别照样看得出来。B10 实测（Mac Chrome）：WebGL 每轮 ${D.browser_ref.filter((x) => x.impl === 'tfjs-webgl').at(-1)?.steady_mean.toFixed(2)} 秒，纯 JS ${D.browser_ref.filter((x) => x.impl === 'pure').at(-1)?.steady_mean.toFixed(1)} 秒，Mac 上 PyTorch ${ref.sec_per_epoch.toFixed(2)} 秒。</p></div>`;
-      this.outCols([c1, h, c3]);
-    }
-  }
-  reg('w13-train', Train);
   window.W13.train = { METHODS, getData, splitByGroup, splitAdapt, TF, makeWorker, EP, pickEngine, SETS, pureSrc: pureFactory.toString() };  // EP 供测试时把轮数调小
 })();

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="w13-d22.css">
 <link rel="stylesheet" href="w13-d23.css">
 <link rel="stylesheet" href="w13-first.css">
+<link rel="stylesheet" href="w13-study.css">
 <script src="data/data.js"></script>
 <script src="data/w13-data.js"></script>
 <script src="data/w13-ndl.js"></script>
@@ -16,7 +17,6 @@
 <script src="deck-core.js"></script>
 <script src="w13-core.js"></script>
 <script src="w13-labs1.js"></script>
-<script src="w13-labs2.js"></script>
 <script src="w13-labs3.js"></script>
 <script src="w13-d12.js"></script>
 <script src="w13-labs4.js"></script>
@@ -26,6 +26,7 @@
 <script src="w13-labs8.js"></script>
 <script src="w13-d23.js"></script>
 <script src="w13-first.js"></script>
+<script src="w13-labs2.js"></script>
 </head><body><div id="app"></div>
 <!-- 由 assemble-prototype.mjs 依 page-map.json 生成；请改页表后重新生成，不要直接改这里。 -->
 <template id="deck-template"><deck-container>
@@ -44,21 +45,21 @@
 <deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 教案 1.3" header-title="挑选预训练模型" transition="模型挑好了，训练能学到什么取决于数据。" theme="light" layout="workbench" mode="实际计算（内存估算）＋预存回放（零样本，B2、B3）" notes="目的：把&quot;挑模型&quot;落到能算、能试的两件事上。
 范例引导：先让学生估自己电脑能跑多大，再用零样本表说明&quot;先试再训练&quot;。
 机制背景：只放参数约需 N × b 字节。LoRA 冻结原参数，仍需内存存放权重、可训练参数和中间结果。"><w13-choose></w13-choose><div slot="footer">D04 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
-<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="史料数据的四个特点" transition="知道了数据的脾气，下一步把它整理成模型能吃的样子。" theme="light" layout="diagram" mode="预存回放（字频由 build-data.py 预先算好；错误率 B3、B6）" notes="目的：用本讲自己的数据讲四个特点，不靠举例。
+<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 教案 2.1" header-title="史料数据的四个特点" transition="选定录文规范以后，读入程序还会改动哪些字？" theme="light" layout="diagram" mode="预存回放（字频由 build-data.py 预先算好；错误率 B3、B6）" notes="目的：用本讲自己的数据讲四个特点，不靠举例。
 范例引导：长尾一步停下来问：你的人名地名在哪一边？
 机制背景：平均分由常用字主导；罕见字往往是人名、地名、术语。"><w13-traits></w13-traits><div slot="footer">D05 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
 <deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 教案 2.2" header-title="照着说明书，把 48 行みんなで翻刻变成训练数据" transition="数据装好了，要分出训练、验证、测试。" theme="light" layout="flow4" mode="预存回放（agent 云端实跑，运行记录 D23_cloud）" notes="目的：让学生看到&quot;预处理&quot;每一步都是具体的判断。
 范例引导：按五步逐个展开，每步停下来问一句&quot;这一步是研究判断吗&quot;。
 机制背景：转换脚本与 PARSeq 读数据两处都会改动标签；划分按行随机。"><w13-ndl-conv></w13-ndl-conv><div slot="footer">D06 · 第十三讲 定制属于你自己的机器学习模型 · 演示②</div></deck-slide>
-<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.3" header-title="在浏览器里训练：两种划分，两个分数" transition="划分管住了，再看怎样&quot;变出&quot;更多训练样本。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练：TF.js WebGL；无 WebGL 时纯 JavaScript）" notes="目的：让学生亲手复现导入页的两个分数。
+<deck-slide slide-id="D07" data-status="prototype" kicker="D07 / 教案 2.3" header-title="在浏览器里训练：两种划分，两个分数" transition="划分管住了，再看怎样&quot;变出&quot;更多训练样本。" theme="light" layout="workbench" mode="实际计算（在本浏览器里当场训练：TF.js WebGL；无 WebGL 时纯 JavaScript）" notes="目的：比较读新书与读已见书中其他字的验证成绩。
 范例引导：先猜哪条线在上，再训练。
-机制背景：两种划分的验证集一样大；差别只在验证集里的书有没有进过训练集。"><w13-train mode="split"></w13-train><div slot="footer">D07 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧</div></deck-slide>
+机制背景：两组验证图数相等，组成不同。两次训练同一起点，按实测判断差距，不预设高低。"><w13-train mode="split"></w13-train><div slot="footer">D07 · 第十三讲 定制属于你自己的机器学习模型 · 演示⑧</div></deck-slide>
 <deck-slide slide-id="D08" data-status="prototype" kicker="D08 / 教案 2.4" header-title="数据增强：同一行字，变出更多样本" transition="数据讲完，进入训练的阶段。" theme="light" layout="flow4" mode="预存回放（agent 云端实算，运行记录 D23_cloud）" notes="目的：说明&quot;增强不能改变答案&quot;不是空话。
 范例引导：先让学生找出把字推出画面的那一种操作。
 机制背景：PARSeq 参数按 4:1 的单词图设定；十倍长的行上错切会出界。"><w13-augment></w13-augment><div slot="footer">D08 · 第十三讲 定制属于你自己的机器学习模型 · 演示③</div></deck-slide>
 <deck-slide slide-id="D09" data-status="prototype" kicker="D09 / 教案 3.1" header-title="训练的三个层次" transition="研究者能做的多在最下一层；先看最常用的有监督微调。" theme="light" layout="diagram" mode="静态（三层表与例子据讲义第三节）＋预存回放（本讲训练集字数与可训练参数）" notes="目的：分清三层各改动什么、需要什么。
 范例引导：Lüshi-1840 一步多停：断代是史学问题。
-机制背景：越往下数据与算力越少，研究者越能动手。"><w13-layers></w13-layers><div slot="footer">D09 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
+机制背景：比较各例起点、材料和更新范围。用 B7b 检验参数数量与遗忘的关系。"><w13-layers></w13-layers><div slot="footer">D09 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
 <deck-slide slide-id="D10" data-status="prototype" kicker="D10 / 教案 3.2" header-title="有监督微调" transition="写不出标准答案时，还有另一类后训练。" theme="light" layout="diagram" mode="静态（训练集原样）＋预存回放（字数预先统计）＋教学构造（四个判断例）" notes="目的：让学生看清&quot;输入＋期望输出&quot;的真实样子。
 范例引导：提醒：教会的是格式与口径，不是新知识。
 机制背景：--mask-prompt 只在回答部分算损失。"><w13-sft></w13-sft><div slot="footer">D10 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
