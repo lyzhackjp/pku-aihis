@@ -1,0 +1,42 @@
+/* 第十二周 · 课后查阅与实验。候选，未经教师确认。 */
+.ex-lab .f-stage {gap:clamp(11px,1.9vh,21px)}
+.ex-lab .f-stage>.f-row {align-items:center}
+.ex-lab select {max-width:min(46vw,32em)}
+.ex-lab .ex-pair article {padding:.95em 1.2em}
+.ex-lab article p,.ex-lab .ex-meter {margin-top:.5em}
+.ex-lab article strong {margin:.22em 0;font-size:1.9em}
+.ex-lab .ex-meter {height:.6em;background:linear-gradient(90deg,var(--sea) var(--n),#e0dfd3 var(--n));margin-bottom:.52em}
+.ex-lab [data-move] {cursor:grab}
+.ex-lab [data-field=property] {width:min(50vw,26em)}
+.ex-lab .ex-places {display:grid;grid-template-columns:1fr 1fr;gap:.35em;margin-top:.35em}
+.ex-lab .ex-places button {font-size:.93em}
+.ex-lab .ex-resource {display:grid;grid-template-columns:1fr auto;align-items:center;background:#fffefa;border-top:4px solid var(--sea);padding:1.6em;gap:1.4em}
+.ex-lab .ex-resource h2 {font-size:1.9em;margin-top:.35em}
+.ex-lab .ex-resource a {display:inline-block;margin:.9em 0 .35em;color:var(--sea);text-decoration:underline}
+.ex-lab .ex-resource img {width:min(23vw,32vh);height:auto;display:block}
+.f-sheet .ex-text {white-space:pre-wrap;line-height:1.55}
+@media(max-width:760px){
+  .ex-lab .f-stage {gap:9px}
+  .ex-lab select {max-width:240px}
+  .ex-lab [data-field=index] {max-width:300px}
+  .ex-lab [data-field=record] {max-width:138px}
+  .ex-lab [data-field=col] {max-width:136px}
+  .ex-lab [data-field=attempt] {max-width:163px}
+  .ex-lab .ex-pair article {padding:8px 11px}
+  .ex-lab .ex-pair article p {display:block;margin-top:4px;line-height:1.42}
+  .ex-lab .f-tabs {gap:6px}
+  .ex-lab .f-tabs button {padding:6px 8px}
+  .ex-lab .ex-resource {grid-template-columns:1fr;padding:.8em;gap:8px}
+  .ex-lab .ex-resource h2 {font-size:1.3em}
+  .ex-lab .ex-resource img {width:156px;margin:auto}
+  .ex-lab .ex-resource a {margin:.5em 0}
+  .ex-lab .ex-places {gap:5px}
+  .ex-lab .f-row input[type=number] {width:5.2em}
+  .ex-lab [data-field=property] {width:250px}
+  .ex-lab .ex-places button {padding:5px}
+  .ex-lab .f-stage>.f-row {gap:7px}
+}
+@media(min-width:761px) and (max-height:800px){
+  .ex-lab .ex-pair article {padding:.68em 1em}
+  .ex-lab .f-stage {gap:9px}
+}

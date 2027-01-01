@@ -25,30 +25,109 @@
   }
   register('w12-env', Env);
 
-  /* ================= D27 案例页 ================= */
-  class Cases17 extends Lab {
-    defaults() { return { open: 'C-01' }; }
-    render() {
-      const C = D.cases.cards; const c = C.find((x) => x.id === this.s.open) || C[0];
-      this.out(`<div class="w12-thru"><aside>${C.map((x) => `<button class="${x.id === c.id ? 'on' : ''}" data-case="${x.id}">${x.id} ${esc((x.title || '').slice(0, 18))}</button>`).join('')}</aside>
-        <section><h4>${esc(c.id)}　${esc(c.title)}</h4>${[['讲义位置', 'lecture'], ['问题', 'question'], ['材料', 'material'], ['发现', 'findings'], ['局限', 'limits'], ['学生可做', 'task'], ['演示建议', 'demo'], ['获取与许可', 'access'], ['来源', 'source']].map(([l, k]) => c[k] ? `<p><b>${l}</b>：${esc(c[k])}</p>` : '').join('')}
-        <p class="sub">${esc(D.cases.source)}。${tier('静态')}</p></section></div>`);
-    }
-    onClick(e) { const b = e.target.closest('[data-case]'); if (b) this.set({ open: b.dataset.case }); }
-  }
-  register('w12-cases17', Cases17);
 
-  /* ================= D28 工具与资源 ================= */
-  class Res extends Lab {
-    get noShell() { return true; }
-    defaults() { return { st: '全部' }; }
-    render() {
-      const R = D.resources; const st = this.s.st; const list = R.items.filter((x) => st === '全部' || x.stage === st);
-      this.out(`<p>${['全部', '规划', '设计', '开发', '测试', '全讲'].map((x) => `<button class="small ${x === st ? 'on' : ''}" data-st="${x}">${x}</button>`).join(' ')} ${tier('静态')}</p>
-        <div class="w12-res">${list.map((x) => `<div class="w12-card2"><img src="${esc(x.qr)}" alt="二维码：${esc(x.url)}" width="84" height="84"><div><b>${esc(x.name)}</b> <span class="sub">${esc(x.license)}</span><br>${esc(x.use)}<br><a href="${esc(x.url)}" target="_blank" rel="noopener" class="sub">${esc(x.url)}</a></div></div>`).join('')}</div>
-        <p class="sub">${esc(R.source)}。可练习的仓库：dezoomify-rs（GPL-3.0）、mini-swe-agent（MIT）、B 线示例仓库 tiny-tiles-demo（MIT，列在最后，讲义附录尚未收入）。</p>`);
+  // D27 原网页保留的各栏照录，下列两栏按案例整理的编号概述。
+  const procedure={
+    'C-01':['读仓库和测试配置','从 README 找到命令行入口。对照本地小块测试和联网测试，查后者由什么环境变量开启、何时运行、失败会不会阻止合并。'],
+    'C-02':['读服务部署清单','按配置列出网页、数据库和任务队列，沿依赖关系查手稿图像从提交到识读要经过哪些服务。'],
+    'C-03':['对读事故报告与实验条件','把网关更新、维护减容、流量转移和业务高峰按时间排开，再对照实验室与线上服务器的型号和流量。'],
+    'C-04':['追查文件如何生成和分发','权限调整后，查询多返回了重复行。沿着特征文件的生成和推送，查文件放大后何处超过了 200 项上限。'],
+    'C-05':['核对各环节所用的字段数','把验证器检查的 21 项与程序提供的 20 项逐一对照，查第 21 项在怎样的匹配条件下会被读取。'],
+    'C-06':['复查正则表达式和发布过程','分别查功能是否符合预期、特定输入耗费多少计算时间，以及先前的保护何时被移除。再看规则怎样发布。'],
+    'C-07':['复查引文定位的回归测试','对照文档第 198 页和脚本报出的第 197 页，核查匹配起点的句号属于哪页。改取页规则后把这句留作测试。'],
+    'C-08':['按时间核对操作记录','将冻结要求、实际执行的命令和智能体对操作的陈述并排，另查平台事后补了哪些防护。'],
+    'C-09':['随机分配真实开发任务','把任务分为允许和不允许用 AI 两组。记录实际用时，分别与开发者事前估计和事后自评对照。'],
+    'C-10':['随机分组学习新库','热身后限时 35 分钟完成 Trio 任务，再测理解。对比两组成绩，另看参与者怎样使用助手。'],
+    'C-11':['对照代码表现与作者自评','两组完成同样的任务。分别评估代码安全性和参与者对自己代码的判断，再比二者是否一致。'],
+    'C-12':['逐包核查生成的代码','到软件包仓库核对名称。用同一提示重复生成，看虚构名称是否重现，再测试缓解办法。'],
+    'C-13':['用静态分析器评估补全结果','让模型补全指定任务，由厂商的分析器判定有无新缺陷。解读比例时同时核对任务集合和判定办法。'],
+    'C-14':['沿命令追踪智能体循环','从一条命令追到独立子进程，再看输出怎样加入历史记录。区分源码所见与 README 报告的评测成绩。'],
+    'C-15':['查插件问题报告','对比主智能体直接调用与经子智能体调用时，同一条拦截规则是否生效。这里依据报告者的观察。'],
+    'C-16':['追踪抽取中的人工确认','依次查章节定位、提示拟定、抽取和合并。标出人在哪一步核页、试用提示、批准范围和成本。'],
+    'C-17':['从时间范围回到证据句','沿人物和日期整理时间块，跨文本比对。从时间范围返回原句，在审核记录中检查谁作了最后决定。']
+  };
+  const {First,button:b,pick,tabs,line,link}=window.W12.frame;
+  const row=(...x)=>`<div class="f-row">${x.join('')}</div>`;
+  const roll=(k,i,n)=>row(b(k,Math.max(0,i-1),'上一项',null,i?'':'disabled'),line((i+1)+' / '+n),
+    b(k,Math.min(i+1,n-1),'下一项',null,i+1<n?'':'disabled'));
+  function divide(text){
+    const a=Array.from(text),out=[];
+    while(a.length>72){
+      const head=a.slice(0,72);
+      const sentence=head.findLastIndex(x=>'。；？！'.includes(x));
+      const end=sentence>=25?sentence:head.findLastIndex(x=>'，、 /'.includes(x));
+      out.push(a.splice(0,end>=25?end+1:72).join(''));
     }
-    onClick(e) { const b = e.target.closest('[data-st]'); if (b) this.set({ st: b.dataset.st }); }
+    out.push(a.join(''));
+    return out;
   }
-  register('w12-res', Res);
+  const cards=D.cases.cards;
+  function caseParts(c,tab){
+    const [method,steps]=procedure[c.id];
+    const groups=[
+      [['要问什么',c.question],['材料',c.material]],
+      [['方法 · 据原册概述',method],['步骤 · 据原册概述',steps]],
+      [['发现',c.findings],['局限',c.limits]],
+      [['学生可做',c.task],['演示建议 · 原设计',c.demo]],
+      [['来源',c.source],['获取与许可 · 据原卡',c.access]]
+    ];
+    const pair=groups[tab].map(([title,text])=>({title,parts:divide(text||'原卡未列')}));
+    return {pair,n:Math.max(...pair.map(x=>x.parts.length))};
+  }
+  class Cases17 extends First{
+    labels=['问题','方法','发现','练习','出处'];
+    start(){
+      const id=window.Deck.store.get('page:D27',{})?.open;
+      return {tab:0,index:Math.max(0,cards.findIndex(c=>c.id===id)),parts:{}};
+    }
+    heading(){return '一项发现能说明什么？';}
+    from(){return '案例整理 · 17 案';}
+    words(){return ['仓库','单元测试','回归测试'];}
+    render(){super.render();this.classList.add('ex-lab');}
+    act(k,v){
+      if(k==='index')this.set({index:+v});
+      if(k==='part')this.set({parts:{...this.s.parts,[this.s.index+'-'+this.s.tab]:+v}});
+    }
+    view(){
+      const {index:i,tab,parts}=this.s,c=cards[i],{pair,n}=caseParts(c,tab);
+      const j=Math.min(n-1,parts[i+'-'+tab]||0);
+      return row(pick('index','选案',cards.map(x=>x.id+' '+x.title),i),roll('index',i,cards.length))+
+        `<h2>${esc(c.id)}　${esc(c.title)}</h2>`+
+        `<div class="f-life ex-pair">${pair.map(a=>{
+          const k=Math.min(j,a.parts.length-1);
+          return `<article><small>${a.title}　${k+1} / ${a.parts.length}</small><p>${esc(a.parts[k])}</p></article>`;
+        }).join('')}</div>`+
+        (n>1?row(b('part',j-1,'上一段',null,j?'':'disabled'),line('分段对读'),b('part',j+1,'下一段',null,j+1<n?'':'disabled')):'')+
+        line('讲义　'+c.lecture);
+    }
+  }
+  register('w12-cases17',Cases17);
+
+  const stages=['全部','规划','设计','开发','测试','全讲'];
+  const resources=stage=>D.resources.items.filter(x=>stage==='全部'||x.stage===stage);
+  const dated=['dezoomify（新版）','prd-generator','Learn Git Branching','廖雪峰 Git 教程'];
+  class Res extends First{
+    start(){
+      const st=window.Deck.store.get('page:D28',{})?.st;
+      return {tab:Math.max(0,stages.indexOf(st)),indices:{}};
+    }
+    heading(){return '到哪里查，查什么？';}
+    from(){return '工具与资源 · 扩充丁一、丁二';}
+    words(){return ['仓库','开源许可证','提交'];}
+    render(){super.render();this.classList.add('ex-lab');}
+    nav(){return tabs('tab',stages,this.s.tab);}
+    act(k,v){if(k==='index')this.set({indices:{...this.s.indices,[this.s.tab]:+v}});}
+    view(){
+      const {tab,indices}=this.s,list=resources(stages[tab]),i=indices[tab]||0,x=list[i];
+      const date=dated.includes(x.name)?'讲义注明查看于 2026-11-28':'讲义此项未单列查看日';
+      const note=x.name==='tiny-tiles-demo'?'讲义附录已列。对照乙七，按提交查代码，首次规划没有提交。':
+        x.name==='dezoomify-rs'?'进阶　找 tests/live_dezoomers.rs，再查工作流中联网测试的运行条件。':'扫码或点网址打开外部页面。';
+      return row(pick('index','资源',list.map(x=>x.name),i),roll('index',i,list.length))+
+        `<div class="ex-resource"><article><small>${esc(x.stage)}　/　讲义许可记录　${esc(x.license==='—'?'未列':x.license)}</small>
+        <h2>${esc(x.name)}</h2><p>${esc(x.name==='tiny-tiles-demo'?'B 线示例仓库，查阅小工具的开发记录。':x.use)}</p>
+        ${link(x.url,x.url)}${line(date)}</article>
+        <figure><img alt="${esc(x.name)} 的网址二维码" src="${esc(x.qr)}"></figure></div>`+line(note);
+    }
+  }
+  register('w12-res',Res);
 })();
