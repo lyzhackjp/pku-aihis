@@ -1,0 +1,64 @@
+/* 候选，未经教师确认。继承本周放映区与按钮，窄屏按证据分层对读。 */
+.reading {font-size:clamp(18px,min(1.56vw,2.48vh),25px)}
+.reading .study {gap:1.65vh}
+.reading .pair {grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3.3vw}
+.reading .pair section {gap:1.2vh}
+.reading .pair section+section {padding-left:3.3vw}
+.reading h2 strong {font-size:1.55em}
+.reading blockquote {font-size:1.14em; margin:0;line-height:1.64; padding-left:.8em}
+.reading .excerpt {white-space:pre-line}
+.reading .rgrid {display:grid;grid-template-columns:repeat(5,1fr);gap:.36em}
+.reading .rgrid button {padding:.4em .1em}
+.reading .hit:not([aria-pressed=true]) {background:#daeee4; color:#075e52}
+.reading .rbar {display:grid; grid-template-columns:minmax(9.5em,auto) 1fr 2.4em; gap:.5em;align-items:center}
+.reading .rbar i {display:block;background:#e4e9e6;height:.75em}
+.reading .rbar b {display:block;background:var(--o-green);height:100%}
+.reading .rbar strong {text-align:right;color:var(--o-blue)}
+.reading a {font-weight:600;text-decoration:underline;text-underline-offset:.2em;color:var(--o-blue)}
+.reading .tools select {min-width:0}
+.reading .tools label {white-space:nowrap}
+.reading .rbins {display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;text-align:center}
+.reading .rbins div {padding:.5em 0; border-block:1px solid var(--o-line)}
+.reading .rbins strong {display:block;font:600 1.95em/1.35 Arial,sans-serif}
+.reading .rbins .active {background:#d9eee6;color:#05584d;border-color:var(--o-green)}
+.reading .load {font-size:.88em}
+.reading input[type=file] {max-width:72%; font-size:inherit}
+.reading input[data-edit] {width:100%;margin:.36em 0;padding:.44em;border-radius:4px;border:1px solid #679589;font:inherit}
+.reading .foot .switch {gap:.32em}
+.reading .foot button {padding:.35em .64em}
+.reading .brief {width:44%;min-height:3.1em}
+.reading .study>.switch:has([data-do=case]) button {padding:.27em .65em}
+@media(max-width:760px){
+  .reading {font-size:16px;line-height:1.4}
+  .reading .study {gap:9px}
+  .reading .pair {grid-template-columns:100%;gap:10px}
+  .reading .pair section {gap:6px}
+  .reading .pair section+section {padding:9px 0 0}
+  .reading .switch {gap:5px}
+  .reading .switch button {padding:7px}
+  .reading .switch:has([data-do=view]) button {flex:auto}
+  .reading .study>.switch:has([data-do=case]) button {font-size:14px;padding:6px 4px;flex:auto}
+  .reading .rgrid {gap:4px}
+  .reading .rgrid button {padding:6px 0}
+  .reading .tools {gap:7px}
+  .reading select {padding:6px 4px}
+  .reading .rbar {font-size:15px;gap:5px}
+  .reading blockquote {font-size:16px;line-height:1.48}
+  .reading .brief {width:100%;min-height:2.85em}
+  .reading .foot {gap:4px}
+  .reading .foot .switch {gap:4px;width:100%}
+  .reading .foot button {padding:7px 4px;font-size:14px;flex:auto}
+  .reading .eyebrow {font-size:15px}
+  .reading .pager {margin-top:0}
+  .reading .pager button {padding:6px 9px}
+  .reading .study:has([data-edit], [data-field=book], [data-do=case]) {gap:6px}
+  .reading .study:has([data-edit], [data-field=book], [data-do=case]) .pair {gap:6px}
+  .reading .study:has([data-edit], [data-field=book], [data-do=case]) .pair section {gap:4px}
+  .reading .study:has([data-edit]) blockquote {line-height:1.38;line-break:anywhere}
+  .reading .study:has([data-field=book], [data-do=case], [data-w14-pack]) .excerpt {
+    white-space:normal;line-break:anywhere
+  }
+  .reading .study:has([data-do=book]) .pair {gap:7px}
+  .reading .study:has([data-do=book]) .excerpt {font-size:15px}
+  .reading .study:has([data-do=book]) .pair section {gap:4px}
+}

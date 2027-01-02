@@ -5,11 +5,13 @@
 <link rel="stylesheet" href="vendor/week11/deck.css">
 <link rel="stylesheet" href="w14.css">
 <link rel="stylesheet" href="opening.css">
+<link rel="stylesheet" href="reading.css">
 <script defer src="data/data.js"></script>
 <script defer src="data/w14-public.js"></script>
 <script defer src="vendor/week11/deck-core.js"></script>
 <script defer src="w14-core.js"></script>
 <script defer src="opening.js"></script>
+<script defer src="reading.js"></script>
 <script defer src="w14-labs.js"></script>
 </head><body><div id="app"><p id="w14-loading" style="padding:2em;font-size:18px;color:#56616b">正在载入演示数据……</p></div>
 <template id="deck-template"><deck-container>
@@ -28,21 +30,21 @@
 <deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 一 1.3（S1）" header-title="参考人检索：查不到也是结果" transition="按姓名没查到发言，与职务栏写法不合，分别能说明什么？" theme="light" layout="normal" mode="实际运行（保存结果）＋实际计算" notes="目的：停止理由要写成可复核的一句话，零命中也要分清性质。
 范例引导：先核 B11 和 B12，再以 C02 职务栏检查 B03、B04 的字段限制。
 机制背景：B09 至 B12 分别计数。按保存的第三版停止理由作课堂试写，四项齐全只表示范围交代齐全。"><w14-page pid="D03"></w14-page><div slot="footer">D03 · 查询记录为实际运行；停止理由经作者采用</div></deck-slide>
-<deck-slide slide-id="D03L" data-status="prototype" kicker="D03L / 二 2.1（S1—S2，既有研究）" header-title="既有研究：检索、召回、阅读笔记与综述矩阵" transition="一手材料之外，还要知道别人已经说过什么。" theme="light" layout="normal" mode="实际运行（检索工具、读证职能、A 端）＋实际计算（短引核对、召回）" notes="目的：补上第三、四、十、十一讲的既有研究一线：检索、召回检验、带页码的阅读笔记、以问题为纲的综述矩阵。
-范例引导：先看召回：中文研究不在三个系统里；再看矩阵 A1 一列几乎是空的——这正是本文所补；最后看 06a/06b 两个版本页码不能混用。
+<deck-slide slide-id="D03L" data-status="prototype" kicker="D03L / 二 2.1（S1—S2，既有研究）" header-title="既有研究：检索、召回、阅读笔记与综述矩阵" transition="一手材料之外，还要知道别人已经说过什么。" theme="light" layout="normal" mode="实际运行回放＋实际计算" notes="目的：补上第三、四、十、十一讲的既有研究一线：检索、召回检验、带页码的阅读笔记、以问题为纲的综述矩阵。
+范例引导：核对 07 和 09 分别由哪条查询找到。A1 有五格填写，几格直接讨论政府答辩？再对读 06a 和 06b 各自的页码。
 机制背景：检索工具 wb/tools/literature.py（查询清单经作者核准）；插件 course.lit-read 抽全文、核短引、合矩阵；读证职能 DeepSeek 写笔记，A 端 Kimi 做矩阵；2026-12-16 实跑。"><w14-page pid="D03L"></w14-page><div slot="footer">D03L · 既有研究；原文短引限本机材料包</div></deck-slide>
-<deck-slide slide-id="D03X" data-status="prototype" kicker="D03X / 二 2.1（S2，转引核对）" header-title="转引核对：一事几说" transition="别人转述的一手材料，回到原文看一眼。" theme="light" layout="normal" mode="实际运行（读证职能 DeepSeek、A 端 DeepSeek）＋实际计算（语料检索、依据句逐字核对）" notes="目的：第十讲“一事几说”与有据核查落到既有研究：研究者的转述可以回原文核，核不了的要标无法核。
+<deck-slide slide-id="D03X" data-status="prototype" kicker="D03X / 二 2.1（S2，转引核对）" header-title="转引核对：一事几说" transition="别人转述的一手材料，回到原文看一眼。" theme="light" layout="normal" mode="实际运行回放＋实际计算" notes="目的：第十讲“一事几说”与有据核查落到既有研究：研究者的转述可以回原文核，核不了的要标无法核。
 范例引导：先看判断分布；再看 C001：候选里没有此人发言，起初判“归属错误”，重裁后改为“无法核”；最后点出 A 端起初全部采纳，引向谄媚自检。
 机制背景：插件 course.cross-check（通用：语料由 workbench.toml [corpus] 指定，笔记位置由 [plugin_cfg.cross_check] 指定）；2026-12-16 实跑。"><w14-page pid="D03X"></w14-page><div slot="footer">D03X · 转引核对；主张原文与研究出处限本机材料包</div></deck-slide>
 <deck-slide slide-id="D04" data-status="prototype" kicker="D04 / 二 2.1（S2）" header-title="发言卡与主张表：短引逐字可查" transition="模型拆出的主张，先核短引，再核归属。" theme="light" layout="normal" mode="预存回放（DeepSeek、Kimi）＋实际计算" notes="目的：抽取可以交给模型，核对必须由宿主或人做，归属须作者确认。
 范例引导：先看 873/876 逐字一致；再切到“关闭思考”，比较超长比例。
 机制背景：读证职能 DeepSeek V4 Pro（2026-12-14），A 端复核 Kimi K3.1 pro（2026-12-15）；短引核对为宿主实际计算。"><w14-page pid="D04"></w14-page><div slot="footer">D04 · 主张为预存回放；短引核对为实际计算</div></deck-slide>
-<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 二 2.3（S3）" header-title="原页—识读—修订：OCR 文本回画像" transition="帝国议会战前部分是 OCR 文本，引用前要回画像。" theme="light" layout="normal" mode="实际运行（插件 course.ocr-check：画像取回、Kimi 读图）＋实际计算（逐字对齐、分类）" notes="目的：四层（原页、识读、修订、引用）各自可回查。
+<deck-slide slide-id="D05" data-status="prototype" kicker="D05 / 二 2.3（S3）" header-title="原页—识读—修订：OCR 文本回画像" transition="帝国议会战前部分是 OCR 文本，引用前要回画像。" theme="light" layout="normal" mode="实际运行回放＋实际计算" notes="目的：四层（原页、识读、修订、引用）各自可回查。
 范例引导：点画像链接在检索系统中打开原页；示范标一处误识。
 机制背景：整号画像 PDF 取自帝国议会会议录检索系统（只在本机，再利用范围待 A14-04）；pdftoppm 150 dpi 转页；读证职能以 Kimi（kimi-k3.1-pro）读图；宿主逐字对齐与分类；修订一栏只由作者确认。2026-12-16 实跑。"><w14-page pid="D05"></w14-page><div slot="footer">D05 · 层次标注为实际数据；课堂修订为教学操作</div></deck-slide>
 <deck-slide slide-id="D06" data-status="prototype" kicker="D06 / 二 2.4（S3）" header-title="证据表：用途与许可决定材料包" transition="一条证据进不进公开包，由许可决定。" theme="light" layout="normal" mode="实际计算" notes="目的：公开范围按材料性质与许可判断，不按方便。
-范例引导：把一条会议录改为“受限”，看它移到本机包。
-机制背景：会议录与法令的再利用范围待 A14-04；页面按引注表的许可字段实际计算。"><w14-page pid="D06"></w14-page><div slot="footer">D06 · 三栏归类为实际计算；许可待 A14-04</div></deck-slide>
+范例引导：先改用途，核查要求随之改变。再改为“受限”，看它移到本机包。
+机制背景：会议录与法令的再利用范围待 A14-04；页面按证据表的许可试算，不改引注表。"><w14-page pid="D06"></w14-page><div slot="footer">D06 · 三栏归类为实际计算；许可待 A14-04</div></deck-slide>
 <deck-slide slide-id="D06C" data-status="prototype" kicker="D06C / 二 2.2（S3，插件丙）" header-title="插件：皇室典範两版对校（第十讲）" transition="程序对齐，作者判断：哪一处改动要紧。" theme="light" layout="normal" mode="实际计算（插件 course.collate）" notes="目的：把第十讲的“对齐交给程序、判断留给人”落到本文最关键的法令文本上。
 范例引导：先看第 1 条“相同”——2026 年改正没有改皇位继承资格；再看第 9、10、15 条与新设第 38 条。
 机制背景：两版均为 S1 已取得的 e-Gov 原件（7-24 施行版与 10-24 施行版）；按条号对齐、逐字比对；2026-12-15 实跑（实际计算）。"><w14-page pid="D06C"></w14-page><div slot="footer">D06C · 插件 course.collate 实际计算；判断为课堂操作</div></deck-slide>

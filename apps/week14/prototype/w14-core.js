@@ -100,6 +100,16 @@
       const j = JSON.parse(await e.target.files[0].text());
       if (j.format !== 'w14-pack/v1') throw new Error('不是第十四周本机材料包（format 应为 w14-pack/v1）');
       if (/"(apiKey|api_key|authorization)"\s*:/i.test(JSON.stringify(j))) throw new Error('材料包含 Key 一类的字段，整份拒绝');
+      // 整周包会触发所有页面重绘。检查必读文本及第二节的可选记录，再替换旧包。
+      const record = v => v && typeof v === 'object' && !Array.isArray(v);
+      const a = j.entries;
+      if (!record(a) || typeof a.diagnosis !== 'string' || typeof a.paper_marked !== 'string' ||
+          ('lit_s6' in a && !(Array.isArray(a.lit_s6) && a.lit_s6.every(t => typeof t === 'string'))) ||
+          ('lit_quotes' in a && !(record(a.lit_quotes) && Object.values(a.lit_quotes).every(
+            list => Array.isArray(list) && list.every(q => q == null || (record(q) && typeof q.quote === 'string'))))) ||
+          ('xc_rows' in a && !(record(a.xc_rows) && Object.values(a.xc_rows).every(
+            x => record(x) && typeof x.study === 'string' && typeof x.claim === 'string'))))
+        throw new Error('材料包的条目或阅读记录格式不符');
       W.pack = j.entries; W.packMsg = '已导入'; W.packOK = true;
     } catch (err) { W.packMsg = '未导入：' + err.message; W.packOK = false; }
     W.emit();

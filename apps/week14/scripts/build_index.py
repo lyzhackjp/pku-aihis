@@ -31,11 +31,13 @@ idx = f"""<!doctype html>
 <link rel="stylesheet" href="vendor/week11/deck.css">
 <link rel="stylesheet" href="w14.css">
 <link rel="stylesheet" href="opening.css">
+<link rel="stylesheet" href="reading.css">
 <script defer src="data/data.js"></script>
 <script defer src="data/w14-public.js"></script>
 <script defer src="vendor/week11/deck-core.js"></script>
 <script defer src="w14-core.js"></script>
 <script defer src="opening.js"></script>
+<script defer src="reading.js"></script>
 <script defer src="w14-labs.js"></script>
 </head><body><div id="app"><p id="w14-loading" style="padding:2em;font-size:18px;color:#56616b">正在载入演示数据……</p></div>
 <template id="deck-template"><deck-container>

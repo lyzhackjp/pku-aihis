@@ -316,5 +316,5 @@
     });
     paint();
   }
-  W.opening = {initial,screen,mount};
+  W.opening = {initial,screen,mount,ui:{controls,menu,note,pair,rule,group,pager,ja,folder,card}};
 })();
