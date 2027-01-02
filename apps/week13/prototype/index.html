@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="w13-study.css">
 <link rel="stylesheet" href="w13-tuning.css">
 <link rel="stylesheet" href="w13-records.css">
+<link rel="stylesheet" href="w13-prep.css">
 <script src="data/data.js"></script>
 <script src="data/w13-data.js"></script>
 <script src="data/w13-ndl.js"></script>
@@ -21,11 +22,11 @@
 <script src="w13-labs3.js"></script>
 <script src="w13-d12.js"></script>
 <script src="w13-labs5.js"></script>
-<script src="w13-labs6.js"></script>
 <script src="w13-labs7.js"></script>
 <script src="w13-labs8.js"></script>
 <script src="w13-d23.js"></script>
 <script src="w13-first.js"></script>
+<script src="w13-labs6.js"></script>
 <script src="w13-labs2.js"></script>
 <script src="w13-tuning.js"></script>
 <script src="w13-labs4.js"></script>
@@ -97,9 +98,9 @@
 <deck-slide slide-id="D20" data-status="prototype" kicker="D20 / 贯穿" header-title="贯穿：我的模型使用说明" transition="带着这份记录去下一讲的工作坊。" theme="light" layout="through" mode="静态（学生自己的记录，存本浏览器，可导出导入；不调用模型）" notes="目的：把开头的问题收成一份可带走的模型说明。
 范例引导：待检查的回答就是导入那个 92 分；第三步回到 D01。
 机制背景：与前页共用二十个字段。填过不等于已经核实。备份含可恢复的 JSON，重载前先核对。"><w13-through></w13-through><div slot="footer">D20 · 第十三讲 定制属于你自己的机器学习模型</div></deck-slide>
-<deck-slide slide-id="D21" data-status="prototype" kicker="D21 / 课前" header-title="课前准备：在这台电脑上准备演示⑧" transition="准备好了，回到封面或直接去演示⑧。" theme="light" layout="workbench" mode="实际计算（检查、载入、预热、测速；不联网、不下载）" notes="目的：把演示⑧要用的东西在课前备好，课上不必等。
-范例引导：课前请学生打开本页点一次；慢的电脑把轮数减半。
-机制背景：WebGL 第一次计算要准备 GPU 程序，第一轮特别慢；预热只在网页打开期间有效。"><w13-prep></w13-prep><div slot="footer">D21 · 第十三讲 定制属于你自己的机器学习模型 · 课前准备</div></deck-slide>
+<deck-slide slide-id="D21" data-status="implemented" kicker="D21 / 课前" header-title="课前准备：在这台电脑上准备演示⑧" transition="准备好了，回到封面或直接去演示⑧。" theme="light" layout="workbench" mode="实际运行（本机检查、校验、预热与一轮训练，两页用时为估算）" notes="目的：课前用随站的字图测一轮，判断课上要留多少时间。
+范例引导：点「一键准备」，看 D07 和 D12 的估时。慢机可把常规轮数减半，或看教师演示。
+机制背景：WebGL 首轮可能要编译程序。按每张训练图的用时估算，不含验证和绘图。刷新后恢复轮数，须重新准备。"><w13-prep></w13-prep><div slot="footer">D21 · 第十三讲 定制属于你自己的机器学习模型 · 课前准备</div></deck-slide>
 <deck-slide slide-id="D22" data-status="prototype" kicker="D22 / 工作坊" header-title="动手全流程 · 换了模型，哪些字要重校？" transition="把图号和判读写进模型卡，再说明哪些材料还没考过。" theme="light" layout="workbench" mode="实际计算 · 本机纯 JS · 种子 13" notes="目的：从一张“戌”字图出发，问合计数没有变时，能否沿用上一版的校订记录。按图号核对两版，再写下判断。
 范例引导：工作坊另计约 57 分钟。定任务 4 分，看数据 6 分，划分 5 分，训练 9 分，评估 10 分，适配 9 分，导出再考 8 分，模型卡 6 分。先只导出 32 位，直接去第八站看哪些项仍空。返回手选文件，再做 8 位量化。对读图 370 和 2174，以本机结果为准。
 机制背景：3,520 张公开字体合成字图，分五组。用仿宋选轮次。默认按文楷成绩、同分再按宋黑成绩选法。两组参与选择，文件重读只核一致性。若要独立评估，另留未参与选择的样本。D07、D12 的纯 JavaScript 引擎，实际耗时与输出按设备记录。"><w13-pipe></w13-pipe><div slot="footer">D22 · 第十三讲 定制属于你自己的机器学习模型 · 动手全流程</div></deck-slide>

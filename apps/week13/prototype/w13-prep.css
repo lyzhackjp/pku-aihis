@@ -1,0 +1,26 @@
+/* 第十三周 D21 · 候选，未经教师确认 */
+w13-prep .prep-route,w13-prep .prep-times{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3vw}
+w13-prep .prep-route div{border-top:3px solid #90a6ae;display:flex;justify-content:space-between;align-items:baseline;padding-top:.4em}
+w13-prep .prep-route span{font-size:.85em}
+w13-prep [data-state="完成"],w13-prep [data-state="免预热"]{color:var(--sea);border-color:currentColor}
+w13-prep [data-state="进行中"],w13-prep [data-state="失败"]{color:var(--rust)}
+w13-prep .prep-times{grid-template-columns:1fr 1fr}
+w13-prep .prep-times article{background:#fffefa;padding:.65em 1.2em}
+w13-prep .prep-times article div{background:#e2e9e6;height:.6em;margin:.3em 0}
+w13-prep .prep-times i{display:block;background:var(--sea);height:100%}
+w13-prep .prep-times article+article i{background:var(--rust)}
+w13-prep .prep-times article+article strong{color:var(--rust)}
+w13-prep button[data-do=run]{background:#124b51;color:white;border-color:#124b51;padding-inline:1.3em}
+w13-prep button[data-do=run]:hover{background:#093639;color:white}
+w13-prep .f-chart>div{grid-template-columns:6em 1fr 8em}
+w13-prep [role=status]{flex:1;font-size:.91em}
+w13-prep .f-stage h2{color:#143e43}
+@media(max-width:760px){
+  w13-prep .prep-route{grid-template-columns:1fr 1fr;gap:5px 14px}
+  w13-prep .prep-times article{padding:.5em;font-size:14px}
+  w13-prep .prep-times strong{font-size:25px}
+  w13-prep .f-chart>div{grid-template-columns:4em 1fr 6em;gap:8px}
+  w13-prep .f-stage .f-row{gap:6px}
+  w13-prep .f-stage h2{font-size:20px}
+  w13-prep .f-stage [role=status]{flex:1 1 7em;font-size:14px}
+}

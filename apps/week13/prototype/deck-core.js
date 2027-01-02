@@ -140,8 +140,8 @@
     }
     toggleEntry(kind, target) {
       const here = this.ids[this.cur];
-      // 概念表与贯穿记录刷新后也可返回本标签页的上次入口。
-      const scoped = target === 'D19' || target === 'D20';
+      // 概念表、贯穿记录与课前准备刷新后也可返回本标签页的上次入口。
+      const scoped = target === 'D19' || target === 'D20' || target === 'D21';
       const key = STORE + 'return:' + target;
       if (here === target) {
         let back = this.returnTo[kind];
