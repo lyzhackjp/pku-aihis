@@ -4,28 +4,30 @@
 <!-- 候选，未经教师确认。由 scripts/build_index.py 依页表生成；请改页表后重新生成。 -->
 <link rel="stylesheet" href="vendor/week11/deck.css">
 <link rel="stylesheet" href="w14.css">
+<link rel="stylesheet" href="opening.css">
 <script defer src="data/data.js"></script>
 <script defer src="data/w14-public.js"></script>
 <script defer src="vendor/week11/deck-core.js"></script>
 <script defer src="w14-core.js"></script>
+<script defer src="opening.js"></script>
 <script defer src="w14-labs.js"></script>
 </head><body><div id="app"><p id="w14-loading" style="padding:2em;font-size:18px;color:#56616b">正在载入演示数据……</p></div>
 <template id="deck-template"><deck-container>
 <deck-slide slide-id="D00" data-status="prototype" kicker="D00 / 全讲" header-title="第十四讲　从研究到写作：一篇历史论文的人机协同流程" transition="一份排版整齐的稿件，不等于每一步都可靠。" theme="dark" layout="hero" mode="教学构造（封面：中心问题、六部分入口与运行性质图例）" notes="目的：开场点明本讲的中心问题与这一讲要做的事：把前十三讲串成一条从问题到投稿的流程，并用一个空文件夹真跑一遍。
-范例引导：念中心问题；指出六部分对应讲义的六节、十站；再指右上角的运行性质标签，与图例同一套。
-机制背景：中心问题取自讲义导入；六部分入口与各档页数由页表实际计算，不手填。"><w14-page pid="D00"></w14-page><div slot="footer">D00 · 第十四讲 从研究到写作：一篇历史论文的人机协同流程</div></deck-slide>
+范例引导：从中心问题讲起，用第五节示范跳转。顶栏的材料包只列清单。
+机制背景：由页表计算，封面不计入各档。地图、运行记录和材料包另列，不编入六节和结语。"><w14-page pid="D00"></w14-page><div slot="footer">D00 · 第十四讲 从研究到写作：一篇历史论文的人机协同流程</div></deck-slide>
 <deck-slide slide-id="D00M" data-status="prototype" kicker="D00M / 导入" header-title="空文件夹：十站、三份记录与三种实现" transition="从一个空的论文文件夹开始，每页推进一站。" theme="light" layout="normal" mode="教学构造（十站与三种实现）＋实际计算（文件夹按运行记录重建）" notes="目的：让学生先看到全讲的地图：十站、门、三份记录，以及实现方式不改变“做什么、留什么”。
-范例引导：先拖到 S9 看文件夹的终点，再拨回 S0；切换三种实现，请学生指出哪一列变了。
-机制背景：文件夹由运行记录中每个文件第一次被写入的运行号重建，不是手绘；十站与门问题取自讲义图 1。"><w14-page pid="D00M"></w14-page><div slot="footer">D00M · 文件夹由运行记录重建（实际计算）；十站取自讲义图 1</div></deck-slide>
+范例引导：到 S9 看累计件数，再退到 S0。试换分工，核对问题和件数。
+机制背景：按站累计，无站号的宿主文件按路径归站。这里不能还原某一时刻的完整目录。十站见讲义图 1。"><w14-page pid="D00M"></w14-page><div slot="footer">D00M · 文件夹由运行记录重建（实际计算）；十站取自讲义图 1</div></deck-slide>
 <deck-slide slide-id="D01" data-status="prototype" kicker="D01 / 一 1.1（S0）" header-title="问题卡三版：收窄的问题决定检索清单" transition="兴趣怎样变成可回答的问题？先看三种收窄。" theme="light" layout="normal" mode="预存回放＋实际计算" notes="目的：问题的写法直接决定要查什么。
-范例引导：先读 Q-B，再切到 Q-C，看清单从“发言者职务”转向“用语”。
-机制背景：Q-B 清单为 S1 实际核准的查询；Q-A、Q-C 的清单是教学构造（未执行），页面标出。"><w14-page pid="D01"></w14-page><div slot="footer">D01 · Q-B 为实际执行的清单；Q-A、Q-C 为教学构造</div></deck-slide>
+范例引导：从 Q-B 切到 Q-C，对读发言者职务和用语。回到戊戌示范，收窄自己的问题。
+机制背景：读取 B 组的关键词、职务、角色、姓名、会次和日期。另有 T、C、D 组，不计入这 13 条。"><w14-page pid="D01"></w14-page><div slot="footer">D01 · Q-B 为实际执行的清单；Q-A、Q-C 为教学构造</div></deck-slide>
 <deck-slide slide-id="D02" data-status="prototype" kicker="D02 / 一 1.2（S1）" header-title="两套会议录：写法与命中" transition="检索不是把关键词交给模型。" theme="light" layout="normal" mode="实际运行（保存结果）＋实际计算" notes="目的：命中数取决于写法、系统与字段。
-范例引导：先输“皇統”，再输“皇位繼承”与“皇位継承”比较；指出系统把新旧字体同一视。
-机制背景：命中来自 2026-12-14 经 API 取回并保存的 3517 条发言（预存的真实结果）；页面内计数为实际计算。"><w14-page pid="D02"></w14-page><div slot="footer">D02 · 发言为 2026-12-14 实际取回的保存结果；计数为页面内实际计算</div></deck-slide>
-<deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 一 1.3（S1）" header-title="参考人检索：查不到也是结果" transition="零命中有两种：真没有，和查法造成的没有。" theme="light" layout="normal" mode="实际运行（保存结果）＋实际计算" notes="目的：停止理由要写成可复核的一句话，零命中也要分清性质。
-范例引导：先看苇津、里见零命中；再看 B03 的零命中为何是查询设计造成的。
-机制背景：职务分布由 C02（不限发言者）的 1086 条实际计算；停止理由为作者采用的第三版。"><w14-page pid="D03"></w14-page><div slot="footer">D03 · 查询记录为实际运行；停止理由经作者采用</div></deck-slide>
+范例引导：选女帝，比较女性天皇。前五条中看原目标词和所选词，按链接回查。
+机制背景：2026-12-14 保存的查询与上下文样本。样本按发言日期以 1947 年分组，按十年计行。两种字形命中数相同，日期条件不同，归一机制待查。"><w14-page pid="D02"></w14-page><div slot="footer">D02 · 发言为 2026-12-14 实际取回的保存结果；计数为页面内实际计算</div></deck-slide>
+<deck-slide slide-id="D03" data-status="prototype" kicker="D03 / 一 1.3（S1）" header-title="参考人检索：查不到也是结果" transition="按姓名没查到发言，与职务栏写法不合，分别能说明什么？" theme="light" layout="normal" mode="实际运行（保存结果）＋实际计算" notes="目的：停止理由要写成可复核的一句话，零命中也要分清性质。
+范例引导：先核 B11 和 B12，再以 C02 职务栏检查 B03、B04 的字段限制。
+机制背景：B09 至 B12 分别计数。按保存的第三版停止理由作课堂试写，四项齐全只表示范围交代齐全。"><w14-page pid="D03"></w14-page><div slot="footer">D03 · 查询记录为实际运行；停止理由经作者采用</div></deck-slide>
 <deck-slide slide-id="D03L" data-status="prototype" kicker="D03L / 二 2.1（S1—S2，既有研究）" header-title="既有研究：检索、召回、阅读笔记与综述矩阵" transition="一手材料之外，还要知道别人已经说过什么。" theme="light" layout="normal" mode="实际运行（检索工具、读证职能、A 端）＋实际计算（短引核对、召回）" notes="目的：补上第三、四、十、十一讲的既有研究一线：检索、召回检验、带页码的阅读笔记、以问题为纲的综述矩阵。
 范例引导：先看召回：中文研究不在三个系统里；再看矩阵 A1 一列几乎是空的——这正是本文所补；最后看 06a/06b 两个版本页码不能混用。
 机制背景：检索工具 wb/tools/literature.py（查询清单经作者核准）；插件 course.lit-read 抽全文、核短引、合矩阵；读证职能 DeepSeek 写笔记，A 端 Kimi 做矩阵；2026-12-16 实跑。"><w14-page pid="D03L"></w14-page><div slot="footer">D03L · 既有研究；原文短引限本机材料包</div></deck-slide>

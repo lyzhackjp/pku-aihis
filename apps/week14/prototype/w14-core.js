@@ -25,6 +25,7 @@
   /* 文件归哪一站：导出带站号的照用；不带的（宿主文件）按路径归站 */
   const fileStation = (f) => f.station || (/^package\/材料包|^records\/引注表/.test(f.path) ? 'S7'
     : /AI使用日志/.test(f.path) ? 'S9' : /使用说明_补充/.test(f.path) ? 'S9' : 'S0');
+  W.fileStation = fileStation;
   W.treeHTML = (st) => {
     const k = st ? ST.indexOf(st) : -1;
     const files = D.tree.filter((f) => ST.indexOf(fileStation(f)) <= k && !f.path.startsWith('.wb/'));

@@ -13,114 +13,12 @@
   const tw = (h) => `<div class="tw">${h}</div>`; // 表格外包：窄屏可横向滚动
   const R = {};
 
-  /* D00 封面：中心问题、六部分入口与运行性质图例（照前几周的 hero 封面） */
-  const PARTS = [['一', '问题与检索', 'S0—S1'], ['二', '阅读与材料', 'S2—S3'], ['三', '分析与论证', 'S4'], ['四', '起草与修改', 'S5—S6'], ['五', '核注、格式与模拟评审', 'S7—S8'], ['六', '投稿包与真实回顾', 'S9']];
-  const TIERS = [['实际计算', 'ok', '页面或宿主按记录现场算出（计数、比对、检查）'], ['实际运行', 'pend', '课前在论文工作区真实调用的工具或模型，附运行号与模型'], ['预存回放', '', '课前真实运行的保存结果，注明模型与日期'], ['教学构造', 'err', '人工示意：十站表、提示词卡片、对照表']];
-  R.D00 = () => {
-    const s = st('D00', { tier: '' });
-    const pages = (window.DECK_DATA?.pages || []).filter((p) => p.id !== 'D00');
-    const partOf = (p) => (p.kicker.match(/\s([一二三四五六])\s/) || [])[1] || (/结语/.test(p.kicker) ? '结' : '');
-    const first = (k) => pages.find((p) => partOf(p) === k);
-    const n = (k) => pages.filter((p) => partOf(p) === k).length;
-    const inTier = (t) => pages.filter((p) => p.mode.split(/[＋｜]/).some((x) => x.trim().startsWith(t)));
-    const sel = s.tier ? inTier(s.tier) : [];
-    return `<div class="hero-lab w14-hero"><div>
-        <p class="hero-title">AI 进入论文流程以后，我怎样知道每一步做到了哪里，读者又怎样从终稿查回我的问题、材料与判断？</p>
-        <p class="hero-lead">这一讲把前十三讲串成一条从问题到投稿的流程：十站、门与三份记录；再从一个空的论文文件夹出发真跑一遍，交出一篇课程论文、一份使用说明和一个出处材料包。</p></div>
-      <div class="hero-claim"><small>六部分（点进第一页）</small>
-        <div class="hero-path">${PARTS.map(([k, t, st2]) => { const f = first(k); return f ? `<a href="#${f.id}"><b>${k}　${esc(t)}</b> <small>${st2}｜${n(k)} 页</small></a>` : ''; }).join('')}
-          ${first('结') ? `<a href="#${first('结').id}"><b>结语</b> <small>覆盖对照与提示词卡片｜${n('结')} 页</small></a>` : ''}<a href="#D00M"><b>先看地图</b> <small>D00M 十站与三种实现</small></a></div>
-        <p class="w14-hero-line">各页右上角标明结果的来历（点一档，列出各页；一页可兼两档）：</p>
-        <ul class="w14-legend">${TIERS.map(([t, c, d]) => `<li><button class="tag ${c} ${s.tier === t ? 'cur' : ''}" data-ctier="${t}">${t}</button> ${esc(d)} <span class="sub">${inTier(t).length} 页</span></li>`).join('')}</ul>
-        ${s.tier ? `<p class="w14-hero-list" data-res="ct">${sel.map((p) => `<a href="#${p.id}">${p.id}</a>`).join('　')}</p>` : ''}
-        <p class="w14-hero-status">涉及教师草稿与演示论文正文的页，线上只显示占位；课上由教师从顶栏导入本机材料包。</p></div></div>`;
-  };
-
-  /* D00M 十站与三种实现 */
-  R.D00M = () => {
-    const s = st('D00M', { k: -1, impl: 'L2' });
-    const who = {
-      L0: { S0: '作者', S1: '作者＋一个聊天窗口', S2: '作者', S3: '作者', S4: '作者', S5: '作者', S6: '作者＋聊天窗口', S7: '作者', S8: '作者＋聊天窗口', S9: '作者' },
-      L1: { S0: '作者', S1: '作者', S2: '读证员', S3: '读证员', S4: '框架顾问', S5: '作者', S6: '框架顾问', S7: '读证员', S8: '框架顾问＋读证员', S9: '作者' },
-      L2: { S0: '作者（框架提替代表述）', S1: '检索职能', S2: '读证职能', S3: '读证职能', S4: '框架职能＋插件', S5: '作者', S6: '框架职能', S7: '读证职能＋citecheck', S8: '审稿人甲、乙', S9: '宿主生成草稿，作者写责任声明' } }[s.impl];
-    const cur = s.k >= 0 ? W.ST[s.k] : null;
-    const mid = `<div class="why">一个论文文件夹、三份记录（流程卡、AI 使用日志、引注表）与十道门；实现方式可以不同，“做什么、留什么”不变。</div>
-      <div class="try">动手观察：切换 L0、L1、L2，只有高亮的最后一列变化；拖动滑块，左栏文件夹按运行记录逐站长出来。</div>
-      <div class="ctl">推进到 <input type="range" min="-1" max="9" value="${s.k}" data-k style="width:260px"> <b data-klabel>${cur || '空文件夹'}</b></div>
-      <div class="ctl">实现方式 ${['L0', 'L1', 'L2'].map((x) => `<label><input type="radio" name="d00-impl" value="${x}" ${s.impl === x ? 'checked' : ''} data-impl> ${x}</label>`).join(' ')}
-        <span class="sub">L0 纸笔或本地文档＋一个聊天窗口；L1 两个智能体；L2 指挥＋职能（本演示）</span></div>
-      ${tw(`<table><tr><th>站</th><th>名称</th><th>过门前必须回答</th><th class="hlcol">谁来做（${s.impl}）</th></tr>
-      ${D.stations.map((x, i) => `<tr class="${i === s.k ? 'cur' : ''}"><td>${x.id}</td><td>${esc(x.name)}</td><td>${esc(x.gate)}</td><td class="hlcol" data-res="who-${x.id}">${esc(who[x.id])}</td></tr>`).join('')}</table>`)}`;
-    return W.three(cur, mid);
-  };
-
-  /* D01 问题卡三版 */
-  R.D01 = () => {
-    const s = st('D01', { q: 'B' });
-    const qb = D.S1.queries.filter((q) => /^B/.test(q.id));
-    const P = (q) => q.params || {};
-    const plans = {
-      A: { name: 'Q-A 两个时刻', text: '议会怎样说明“皇统”：1946 年皇室典范审议与 2005—2026 年皇位继承论争的比较', real: false,
-        rows: [['—', '皇統、男系、皇位繼承', '（不限）', '第 90—91 回帝国议会', '1946 年的说明'], ['—', '皇位継承、皇室典範', '（不限）', '第 162—165 回、第 221 回国会', '2005 年后的论争']] },
-      B: { name: 'Q-B 政府答辩（作者选定）', text: '政府在议会中怎样为皇位继承制度辩护——从金森德次郎到 2026 年法案说明', real: true,
-        rows: qb.map((q) => [q.id, P(q).any || '', P(q).speakerPosition || P(q).speakerRole || P(q).speaker || '（不限）', [P(q).from, P(q).until].filter(Boolean).join('—') || '（不限）', q.purpose || '']) },
-      C: { name: 'Q-C 用语', text: '“男系”何时成为议会中的争点：会议录中“皇統”“男系”“女系”的用法变化（1946—2026）', real: false,
-        rows: [['—', '男系', '（不限）', '1947—2026', '用法变化'], ['—', '女系', '（不限）', '1947—2026', '用法变化'], ['—', '皇統', '（不限）', '第 90—91 回帝国议会', '起点']] } }[s.q];
-    const mid = `<div class="why">问题的写法决定 S1 要查什么。作者 2026-12-14 选定 Q-B，Q-A 留作之后的进一步做法。</div>
-      <div class="try">动手观察：从 Q-B 切到 Q-C，检索的重心从“谁在说”（发言者一栏）转到“用什么词”（关键词一栏）。</div>
-      <div class="ctl">${['A', 'B', 'C'].map((x) => `<label><input type="radio" name="d01-q" value="${x}" ${s.q === x ? 'checked' : ''} data-q> Q-${x}</label>`).join(' ')}</div>
-      <div data-res="plan"><p><b>${esc(plans.name)}</b>：${esc(plans.text)}</p>
-      <h4>由此得出的 S1 检索清单 ${plans.real ? '<span class="tag ok">实际核准并执行</span>' : '<span class="tag pend">教学构造（未执行）</span>'}</h4>
-      ${tw(`<table><tr><th>编号</th><th>关键词</th><th>发言者／职务</th><th>时段或会次</th><th>用途</th></tr>
-      ${plans.rows.map((r) => `<tr>${r.map((c, i) => `<td${i === 1 || i === 2 ? ' lang="ja"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`)}</div>`;
-    return W.three('S0', mid);
-  };
-
-  /* D02 写法与命中 */
-  R.D02 = () => {
-    const s = st('D02', { kw: '皇統', sys: 'all' });
-    const hits = D.S4.kwic.filter((h) => h.term === s.kw || (h.left + h.hit + h.right).includes(s.kw));
-    const recs = D.S1.records;
-    const sel = hits.filter((h) => s.sys === 'all' || (s.sys === 'teikoku' ? (h.date || '') < '1947' : (h.date || '') >= '1947'));
-    const by = W.count(sel, (h) => (h.date || '????').slice(0, 3) + '0s');
-    const b13 = recs.find((r) => r['查询'] === 'B13'), c02 = recs.find((r) => r['查询'] === 'C02');
-    const mid = `<div class="why">同一个问题，换一种写法、换一个系统，命中就不同。下面的计数在已取回的发言上实时计算。</div>
-      <div class="try">动手观察：把关键词从“女帝”换到“女性天皇”，看命中的年代向后移动。</div>
-      <div class="ctl">关键词 <select data-kw>${['皇統', '男系', '女系', '女帝', '女性天皇'].map((k) => `<option ${k === s.kw ? 'selected' : ''}>${k}</option>`).join('')}</select>
-        系统 <select data-sys><option value="all">两套</option><option value="teikoku" ${s.sys === 'teikoku' ? 'selected' : ''}>帝国议会（1946）</option><option value="kokkai" ${s.sys === 'kokkai' ? 'selected' : ''}>国会（1947—）</option></select></div>
-      <div data-res="d02"><h4>按年代的命中（关键词上下文 ${sel.length} 处）</h4>${sel.length ? W.bars(by, 'key') : empty('这一组合在已取回的发言中没有命中。')}</div>
-      <h4>新旧字体：国会会议录检索系统的实际命中</h4>
-      ${tw(`<table><tr><th>查询</th><th>条件</th><th>命中数</th></tr>
-        <tr><td>C02</td><td lang="ja">皇位継承（新字体）</td><td>${esc(c02?.['命中数'])}</td></tr>
-        <tr><td>B13</td><td lang="ja">皇位繼承（旧字体）</td><td>${esc(b13?.['命中数'])}</td></tr></table>`)}
-      <p class="sub">两者相同：该系统检索时把新旧字体当作同一个字。帝国议会战前部分是 OCR 文本，零命中不等于没有。</p>
-      <h4>示例（前 5 处）</h4>${sel.slice(0, 5).map((h) => `<div class="card"><span class="jp" lang="ja">${esc(h.left)}<mark>${esc(h.hit)}</mark>${esc(h.right)}</span><div class="sub">${esc(h.date)} ${W.ja(h.speaker || '')} ${link(h.speechURL, '发言')}</div></div>`).join('')}`;
-    return W.three('S1', mid, W.cardHTML('S1') + '<h3>本站运行记录</h3>' + W.runsHTML('S1', (r) => /tool:/.test(r.action), 6));
-  };
-
-  /* D03 停止理由 */
-  R.D03 = () => {
-    const s = st('D03', { kokkai: true, teikoku: true, role: true, names: true });
-    const rec = Object.fromEntries(D.S1.records.map((r) => [r['查询'], r]));
-    const part = (on, txt) => `<span class="${on ? '' : 'del'}">${esc(txt)}</span>`;
-    const ok = s.kokkai && s.teikoku && s.role && s.names;
-    const pos = D.S1.positions.slice(0, 8);
-    const mid = `<div class="why">停止理由要写成一句可以复核的话：在哪些系统、什么范围、以什么条件、截至哪一天、结果如何。</div>
-      <div class="try">动手观察：去掉“参考人、公述人”，停止理由里那一句被划掉，门不放行。</div>
-      <div class="ctl">${[['kokkai', '国会会议录'], ['teikoku', '帝国议会会议录'], ['role', '参考人、公述人'], ['names', '指定论者姓名']].map(([k, t]) => `<label><input type="checkbox" data-scope="${k}" ${s[k] ? 'checked' : ''}> ${t}</label>`).join(' ')}</div>
-      <div class="card ${ok ? 'pass' : 'block'}" data-res="stop"><b>${ok ? '停止理由完整：S1 的门放行' : '范围不全：S1 的门不放行'}</b><br>截至 2026-12-14，
-        ${part(s.kokkai, '已在国会会议录（1947-05-03—2026-12-31）按“皇位継承”“男系”“男系男子”“女性天皇”“女系”“皇室典範”及职务条件检索；')}
-        ${part(s.teikoku, '并在帝国议会会议录第 90—91 回按“皇位”“皇統”“女帝”及皇室典範案委员会全文检索；')}
-        ${part(s.role, `参考人项下“皇位継承”命中 ${rec.B09?.['命中数']} 条，公述人项下命中 ${rec.B10?.['命中数']} 条；`)}
-        ${part(s.names, `苇津珍彦、里见岸雄按发言者姓名检索均为 ${rec.B11?.['命中数']} 命中，仅表示上述系统和条件下未见其作为发言者的记录；`)}
-        不宣称已经找全。</div>
-      <h4>零命中的两种性质</h4>
-      ${tw(`<table><tr><th>查询</th><th>条件</th><th>命中</th><th>性质</th></tr>
-        ${['B03', 'B04', 'B11', 'B12'].map((k) => `<tr><td>${k}</td><td lang="ja">${esc(rec[k]?.['条件'])}</td><td>${esc(rec[k]?.['命中数'])}</td><td>${esc(rec[k]?.['处理'])}</td></tr>`).join('')}</table>`)}
-      <h4>C02（不限发言者）中政府一方的实际职务写法</h4>
-      ${tw(`<table><tr><th>职务栏</th><th>发言数</th></tr>${pos.map((p) => `<tr><td lang="ja">${esc(Object.values(p)[0])}</td><td>${esc(Object.values(p)[1])}</td></tr>`).join('')}</table>`)}`;
-    return W.three('S1', mid);
-  };
+  // 这五页的交互由 opening.js 管理，其他页面继续共用原组件。
+  R.D00 = W.opening.mount;
+  R.D00M = W.opening.mount;
+  R.D01 = W.opening.mount;
+  R.D02 = W.opening.mount;
+  R.D03 = W.opening.mount;
 
   /* D03L 既有研究：检索、召回、阅读笔记与综述矩阵（第三、四、十、十一讲） */
   R.D03L = () => {
@@ -774,8 +672,6 @@
 
   /* 控件 → 状态 的对应：[选择器, 处理函数(s, t)] */
   const H = [
-    ['[data-k]', (s, t) => { s.k = +t.value; }], ['[data-impl]', (s, t) => { s.impl = t.value; }], ['[data-q]', (s, t) => { s.q = t.value; }],
-    ['[data-kw]', (s, t) => { s.kw = t.value; }], ['[data-sys]', (s, t) => { s.sys = t.value; }], ['[data-scope]', (s, t) => { s[t.dataset.scope] = t.checked; }],
     ['[data-per]', (s, t) => { s.per = t.value; }], ['[data-th]', (s, t) => { s.th = t.value; }],
     ['[data-attr]', (s, t) => { const c = D.S2.claims.find((x) => x.claim_id === t.dataset.attr); if (t.value !== c.attribution) s.changed[t.dataset.attr] = t.value; else delete s.changed[t.dataset.attr]; }],
     ['[data-fix]', (s, t) => { s.fix[t.dataset.fix] = t.value; }], ['[data-lic]', (s, t) => { if (t.value === '官方公开文本') delete s.lic[t.dataset.lic]; else s.lic[t.dataset.lic] = t.value; }],
@@ -786,7 +682,6 @@
     ['[data-rst]', (s, t) => { s.st = t.value; }], ['[data-rres]', (s, t) => { s.res = t.value; }], ['[data-rwho]', (s, t) => { s.who = t.value; }], ['[data-rprov]', (s, t) => { s.prov = t.value; }],
     ['[data-pf]', (s, t) => { s.f = t.value; }], ['[data-lax]', (s, t) => { s.ax = t.value; }], ['[data-xv]', (s, t) => { s.v = t.value; }], ['[data-xev]', (s, t) => { s.ev = t.value; }], ['[data-tpart]', (s, t) => { s.part = t.value; }], ['[data-treg]', (s, t) => { s.reg = t.checked; }], ['[data-tcorr]', (s, t) => { s.corr = t.checked; }], ['[data-twit]', (s, t) => { s.wit = t.value; }], ['[data-rt]', (s, t) => { s.t = +t.value; }], ['[data-rlab]', (s, t) => { s.lab = t.value; }], ['[data-wonly]', (s, t) => { s.only = t.checked; }], ['[data-sonly]', (s, t) => { s.only = t.checked; }], ['[data-lrel]', (s, t) => { s.rel = t.value; }], ['[data-ocat]', (s, t) => { s.cat = t.value; }], ['[data-jrv]', (s, t) => { s.rv = t.value; }], ['[data-jd]', (s, t) => { s.done[t.dataset.jd] = t.checked; }], ['[data-cf]', (s, t) => { s.f = t.value; }], ['[data-cj]', (s, t) => { if (t.value) s.judge[t.dataset.cj] = t.value; else delete s.judge[t.dataset.cj]; }], ['[data-nper]', (s, t) => { s.per = t.value; s.e = 0; }], ['[data-nrole]', (s, t) => { s.role = t.value; s.e = 0; }], ['[data-nterm]', (s, t) => { s.term = t.value; }], ['[data-ppk]', (s, t) => { s.pk = t.value; }]];
   const B = [ // 按钮
-    ['[data-ctier]', (s, t) => { s.tier = s.tier === t.dataset.ctier ? '' : t.dataset.ctier; }],
     ['[data-ret]', (s, t) => { s.ret = t.dataset.ret; }], ['[data-try]', (s) => { s.tried = true; }], ['[data-next]', (s) => { s.i = (s.i || 0) + 1; s.edit = null; }],
     ['[data-ret13]', (s, t) => { s.ret = t.dataset.ret13; }], ['[data-lid]', (s, t) => { s.id = t.dataset.lid; }], ['[data-rf]', (s, t) => { s.f = s.f === t.dataset.rf ? '' : t.dataset.rf; }], ['[data-sf]', (s, t) => { s.f = t.dataset.sf; }], ['[data-nedge]', (s) => { s.e = (s.e || 0) + 1; }], ['[data-para]', (s, t) => { s.para = +t.dataset.para; }], ['[data-spid]', (s, t) => { s.p = t.dataset.spid; }], ['[data-card]', (s, t) => { s.c = +t.dataset.card; s.copied = ''; }],
     ['[data-copy]', (s, t) => { const c = CARDS.find((x) => x.n === +t.dataset.copy); try { navigator.clipboard?.writeText(c.p); } catch { /* 无剪贴板权限时只标记 */ } s.copied = c.n; }]];
@@ -796,6 +691,7 @@
   class W14Page extends HTMLElement {
     connectedCallback() {
       this.pid = this.getAttribute('pid');
+      if (R[this.pid] === W.opening.mount) return W.opening.mount(this, this.pid);
       this.render();
       document.addEventListener('w14-change', () => this.render());
       this.addEventListener('input', (e) => this.on(e));
@@ -820,6 +716,7 @@
       h[1](s, t); this.render();
     }
     render() {
+      if (R[this.pid] === W.opening.mount) return W.opening.mount(this, this.pid);
       const tpl = document.createElement('template');
       tpl.innerHTML = (R[this.pid] || (() => '<p>（未实现）</p>'))();
       tpl.content.querySelectorAll('input,select,textarea').forEach((n) => {

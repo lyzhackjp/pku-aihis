@@ -1,0 +1,132 @@
+/* 候选，未经教师确认。封面、导入与第一节。 */
+.deck-shell:has(.current .opening) {
+  --o-blue:#114d70; --o-green:#007567; --o-ink:#152f43; --o-note:#4c6472;
+  --o-line:#c2d0d1; --o-paper:#faf9f4;
+  height:100dvh; grid-template-rows:46px minmax(0,1fr) 42px;
+  background:var(--o-paper); color:var(--o-ink);
+}
+deck-slide.current:has(.opening) {height:100%}
+deck-slide:has(.opening) .slide-page {height:100%; min-height:0; padding:1.6vh 4vw 1vh}
+deck-slide:has(.opening) .slide-header {margin:0; padding:0 0 1.2vh!important; border-color:var(--o-line)}
+deck-slide:has(.opening) .slide-title {font-size:clamp(26px,2.2vw,40px);font-weight:650}
+deck-slide:has(.opening) .slide-kicker {color:var(--o-green);font-size:14px}
+deck-slide:has(.opening) .slide-mode {max-width:none; color:var(--o-blue); background:#e2edf1; border:0; font-size:14px}
+deck-slide:has(.opening) .slide-transition,deck-slide:has(.opening) .slide-footer {display:none}
+deck-slide:has(.opening) .slide-body {flex:1; min-height:0; overflow:visible}
+deck-slide:has(.opening) w14-page {display:block; height:100%}
+deck-slide:has(.cover) .slide-page {background:#102d48; color:#fffcf3; padding:0 5vw}
+deck-slide:has(.cover) .slide-header {display:none}
+.opening {
+  font-size:clamp(18px,min(1.6vw,2.55vh),26px);line-height:1.52; height:100%;
+  display:flex;flex-direction:column; padding:1.5vh 0 .6vh; gap:1vh;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.opening :is(section,div,article) {min-width:0}
+.opening :is(button,select,a,input):focus-visible {outline:3px solid #da8124; outline-offset:2px}
+.opening button,.opening select {background:transparent; border:1px solid var(--o-line);padding:.33em .85em;font-size:.92em; border-radius:5px}
+.opening button:hover {color:inherit;border-color:currentColor}
+.opening button[aria-pressed=true] {color:white;background:var(--o-blue);border-color:var(--o-blue)}
+.opening select {max-width:100%;text-overflow:clip; field-sizing:content}
+.opening input {accent-color:var(--o-green)}
+.opening :is(.switch,.tools,.track,.pager,.decision) {display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+.opening .switch:has([data-do=k]) button {flex:1; padding:.3em}
+.opening .tools select {min-width:9em}
+.opening h2 {font:650 clamp(27px,min(2.6vw,4.3vh),48px)/1.42 "Songti SC","STSong",serif; text-wrap:pretty}
+.opening h3 {font-size:1.16em;line-height:1.45}
+.opening h2 strong {font:650 1.65em/1.1 Arial,sans-serif; color:var(--o-green)}
+.opening :is(.fine,.brief,small) {font-size:.85em;color:var(--o-note);display:block}
+.opening :is(.eyebrow,.accent) {color:var(--o-green);font-weight:650}
+.opening .eyebrow {letter-spacing:.08em;font-size:.91em}
+.opening .study {display:flex;flex-direction:column;flex:1;justify-content:center;gap:2.2vh}
+.opening article {width:min(90%,980px);margin-inline:auto; display:grid;gap:2.5vh}
+.opening .pair {display:grid; grid-template-columns:1fr 1.12fr;gap:4vw; align-items:center}
+.opening .pair section {display:grid; gap:1.5vh; grid-template-columns:minmax(0,1fr)}
+.opening .pair section+section {padding:1.3vh 0 1.3vh 4vw; border-left:1px solid var(--o-line)}
+.opening .rule {display:flex;justify-content:space-between;gap:1em;padding:.35em 0;border-bottom:1px solid var(--o-line);align-items:center}
+.opening .rule b {text-align:right;color:var(--o-blue)}
+.opening .pager {justify-content:space-between; margin-top:.4em; font-size:.94em}
+.opening .track input {flex:1;padding:0}
+.opening .track b {color:var(--o-green)}
+.opening .recordline {text-align:center;background:#e7f1ec;padding:.55em;color:#135749}
+.opening .foot {display:flex;align-items:center;flex-direction:row-reverse;justify-content:space-between;border-top:1px solid var(--o-line);padding-top:1.2vh}
+.opening .foot button {font-size:.84em}
+.opening .brief {max-width:49%}
+.opening .stations {display:grid; gap:.65vh}
+.opening .stations b {color:var(--o-green); margin-right:1em}
+.opening .stations div {border-bottom:1px solid var(--o-line)}
+.opening .figure {display:grid;gap:.26em;font-size:.94em}
+.opening :is(.axis,.bars) {display:grid;grid-template-columns:3em 1fr 1fr;gap:.65em;align-items:center}
+.opening .axis {font-weight:bold}
+.opening .axis span:nth-child(2) {color:var(--o-green)}
+.opening .axis span:last-child {color:var(--o-blue)}
+.opening .bars div {position:relative;height:1.5em;background:#e9eee9; margin-right:2.3em}
+.opening .bars i {display:block;background:var(--o-green);height:100%}
+.opening .bars div:last-child i {background:var(--o-blue)}
+.opening .bars b {position:absolute;left:100%;padding-left:.3em;top:0;white-space:nowrap}
+.opening blockquote {font-size:1.37em;line-height:1.75;margin:0;padding-left:1em;border-left:4px solid var(--o-green)}
+.opening [lang=ja] {font-family:"Hiragino Sans","Yu Gothic",sans-serif}
+.opening mark {background:#ffe093}
+.opening .decision {color:var(--o-green);justify-content:space-between}
+.opening .decision b {font-size:1.3em}
+.opening .decision.missing {color:#9f3623}
+.opening .scopes label {display:grid;grid-template-columns:12em 1fr;gap:.5em;align-items:center; border-top:1px solid var(--o-line);padding:.67em 0;cursor:pointer}
+.opening .scopes input {width:1em;height:1em;vertical-align:middle}
+.opening .cut {text-decoration:line-through;color:#69524d}
+.opening .cover {height:100%;display:grid; grid-template-columns:1.13fr 1fr;align-items:center;gap:6vw;--o-line:#527088;--o-note:#c2d8e7}
+.opening .cover section {display:grid;gap:2.6vh}
+.opening .cover h2 strong {font:inherit;font-weight:650}
+.opening .cover h2 {font-size:clamp(32px,min(3vw,5.6vh),72px);font-weight:500;letter-spacing:.01em}
+.opening .cover :is(.eyebrow,strong,.start,.chapters b) {color:#8ce6d1}
+.opening .cover p:not(.fine) {color:#d6e4ee}
+.opening .cover a {color:inherit}
+.opening .cover .start {width:fit-content;border-bottom:1px solid;padding:.3em 0;font-weight:600}
+.opening .cover button[aria-pressed=true] {background:#94e4d2;color:#102d48}
+.opening .chapters a {display:grid;grid-template-columns:1.6em 1fr auto;align-items:center;border-top:1px solid var(--o-line);padding:1.2vh 0}
+.opening .targets {display:grid;grid-template-columns:repeat(6,1fr);gap:.25em}
+.opening .targets a {text-align:center;border-bottom:1px solid var(--o-line);padding:.2em}
+@media(max-width:760px){
+  .deck-shell:has(.current .opening) .deck-top {flex-wrap:nowrap;justify-content:space-between;gap:4px;padding:4px 10px}
+  .deck-shell:has(.current .opening) :is(.deck-top,.deck-nav) button {padding:6px 8px;font-size:14px}
+  .deck-shell:has(.current .opening) .deck-nav {padding:0 14px}
+  deck-slide:has(.opening) .slide-page {padding:10px 16px 6px}
+  deck-slide:has(.opening) .slide-header {display:grid;grid-template-columns:auto 1fr;gap:4px;padding-bottom:7px!important;align-items:center}
+  deck-slide:has(.opening) .slide-title {grid-row:2;grid-column:1/-1;font-size:21px;line-height:1.32}
+  deck-slide:has(.opening) .slide-kicker {font-size:12px;letter-spacing:0}
+  deck-slide:has(.opening) .slide-mode {margin:0;font-size:12px;padding:2px;justify-self:end;max-width:100%}
+  deck-slide:has(.cover) .slide-header {display:none}
+  .opening {font-size:16px;line-height:1.45;padding:8px 0 0;gap:8px}
+  .opening button,.opening select {padding:7px 9px}
+  .opening .study,.opening article {gap:13px;width:100%}
+  .opening .switch,.opening .tools {gap:6px}
+  .opening .tools select {min-width:8em}
+  .opening .switch:has([data-do=k]) {display:grid;grid-template-columns:repeat(5,1fr)}
+  .opening .pair {grid-template-columns:100%;gap:12px}
+  .opening .pair section {gap:7px}
+  .opening .pair section+section {border:0;border-top:1px solid var(--o-line);padding:10px 0 0}
+  .opening h2 {font-size:21px}
+  .opening h3 {font-size:18px}
+  .opening .rule {padding:4px 0}
+  .opening .foot {flex-direction:column;gap:5px;padding-top:4px}
+  .opening .foot button {padding:6px 7px;font-size:14px}
+  .opening .foot .brief {max-width:none;min-height:2.9em}
+  .opening .stations {grid-template-columns:1fr 1fr;gap:5px;font-size:14px}
+  .opening .stations b {margin-right:0}
+  .opening .decision {gap:4px}
+  .opening .decision b {font-size:19px}
+  .opening .scopes label {grid-template-columns:1fr;gap:2px;padding:6px 0;font-size:15px}
+  .opening .scopes span:first-child {font-weight:650}
+  .opening .figure {gap:2px}
+  .opening .study:has(.figure) {gap:9px}
+  .opening .study:has(.figure) .pair {gap:6px}
+  .opening .study:has(.figure) .pair section+section {padding-top:6px}
+  .opening .recordline {font-size:15px}
+  .opening .cover {grid-template-columns:100%;gap:18px;align-content:center}
+  .opening .cover section {gap:10px}
+  .opening .cover h2 strong {font-size:1.12em}
+  .opening .cover h2 {font-size:23px;line-height:1.37}
+  .opening .cover .eyebrow {font-size:14px}
+  .opening .chapters a {padding:7px 0;font-size:15px}
+  .opening .cover .targets {grid-template-columns:repeat(5,1fr);font-size:14px}
+  .opening .cover .start {padding:0}
+  .opening .cover p:not(.fine) {font-size:15px}
+}
